@@ -1,0 +1,199 @@
+"""Passa una foto o un vídeo pel sistema i en desa els retalls. Ho fan servir els scripts i l'API.
+
+Cada objecte és una fila: un diccionari amb les claus de COLUMNES_FOTO o COLUMNES_VIDEO.
+"""
+import numpy as np
+import supervision as sv
+from PIL import Image
+
+from fauna.analisi import motiu
+from fauna.detector import NOMS, OCELL, TIPUS, quadrat
+from fauna.filtres import DESCARTAT, per_que_descarta
+from fauna.fotos import ERRORS, obre_foto
+from fauna.persones import a_prop, persones, tapa
+from fauna.revisio import CARPETES
+from fauna.seguiment import crea_seguidor, vota
+
+VIDEOS = {".mp4", ".avi", ".mov", ".mkv"}
+COLUMNES_FOTO = ["foto", "numero", "objecte", "data", "mes", "proposada", "confianca", "resultat", "vigilada",
+                 "x1", "y1", "x2", "y2", "altres", "retall"]
+COLUMNES_VIDEO = ["video", "numero", "objecte", "primer_segon", "fotogrames", "vots", "proposada", "confianca",
+                  "resultat", "data", "mes", "retall"]
+
+
+class Illegible(Exception):
+    """El fitxer no és una foto o un vídeo que es pugui obrir. No ha d'aturar la resta."""
+
+
+def prepara(desti):
+    """Crea la carpeta de resultats, que no pot existir."""
+    for carpeta in ("avisos", "cua"):
+        (desti / carpeta).mkdir(parents=True)
+
+
+def mira_foto(foto, nom, numero_foto, analitzador, filtres, desti, mes=None):
+    """Retorna (files, quants se n'han descartat). mes: per si la foto no té data.
+
+    """
+    try:
+        imatge, data, hora = obre_foto(foto)
+    except ERRORS as error:
+        raise Illegible("no es pot obrir la foto") from error
+    mes = data.month if data else mes
+
+    def es_mira(objecte):
+        return not motiu(objecte, imatge.size, mes, hora, filtres)
+
+    trobats, gent = analitzador.mira(imatge, es_mira)
+    # El detector busca més avall de les regles per trobar persones: allò no compta com a trobat.
+    trobats = [o for o in trobats if filtres.es_mira(o["tipus"])
+               and o["confianca"] >= filtres.objectes[o["tipus"]].confianca]
+    files = []
+    for i, objecte in enumerate(filter(es_mira, trobats), 1):
+        proposades = objecte["propostes"] or [(objecte["tipus"], objecte["confianca"])]
+        especie, confianca = proposades[0]
+        que = analitzador.decideix(objecte["tipus"], proposades[0], mes, filtres)
+        retall = ""
+        if que in CARPETES:
+            retall = f"{CARPETES[que]}/{numero_foto:05d}_{i:02d}_{especie.replace(' ', '_')}_{confianca:.2f}.jpg"
+            lloc = quadrat(objecte["caixa"], *imatge.size)
+            tapa(imatge.crop(lloc), gent, lloc[:2]).save(desti / retall)
+        files.append({
+            "foto": nom, "numero": i, "objecte": objecte["tipus"], "data": data or "", "mes": mes or "",
+            "proposada": especie, "confianca": round(confianca, 4), "resultat": que,
+            "vigilada": "si" if especie in analitzador.vigilats else "no",
+            **{k: round(v) for k, v in zip(("x1", "y1", "x2", "y2"), objecte["caixa"])},
+            "altres": "; ".join(altra for altra, _ in proposades[1:]), "retall": retall,
+        })
+    return files, len(trobats) - len(files)
+
+
+def info_video(video):
+    try:
+        info = sv.VideoInfo.from_video_path(str(video))
+    except Exception as error:  # cada versió de supervision en dona un de diferent
+        raise Illegible("no es pot obrir el vídeo") from error
+    if not (info.fps and info.width and info.height):
+        raise Illegible("no es pot obrir el vídeo")
+    return info
+
+
+def mira_video(video, nom, prefix, analitzador, filtres, desti, mes=None, cada=5, avanca=lambda: None):
+    """Retorna (files, fotogrames, {tipus: (creuen en un sentit, en l'altre)}).
+
+    prefix: comença el nom dels fitxers que es desen, per si n'hi ha més d'un a la carpeta.
+    avanca: es crida un cop per fotograma analitzat.
+    """
+    info = info_video(video)
+    linia = None
+    if filtres.linia:
+        (amplada, alcada), (x1, y1, x2, y2) = info.resolution_wh, filtres.linia
+        linia = sv.LineZone(sv.Point(x1 * amplada, y1 * alcada), sv.Point(x2 * amplada, y2 * alcada),
+                            triggering_anchors=(sv.Position.CENTER,))
+    objectes, fotogrames, gent = segueix(video, analitzador, cada, filtres, mes, linia, avanca)
+    files, etiquetes = [], {}
+    for numero, objecte in objectes.items():
+        tipus, (seguretat, net, lloc, i) = objecte["tipus"], objecte["millor"]
+        especie, confianca = vota(objecte["propostes"]) if tipus == OCELL else (tipus, seguretat)
+        que = analitzador.decideix(tipus, (especie, confianca), mes, filtres)
+        if objecte["fotogrames"] / info.fps < filtres.objectes[tipus].segons_minims:
+            que = DESCARTAT  # es veu massa poc
+        etiquetes[numero] = f"#{numero} {especie} {confianca:.2f} {que}"
+        retall = ""
+        if que in CARPETES:
+            retall = f"{CARPETES[que]}/{prefix}{numero:04d}_{especie.replace(' ', '_')}_{confianca:.2f}.jpg"
+            tapa(net, a_prop(gent, i, marge_persones(info.fps)), lloc[:2]).save(desti / retall)
+        files.append({"video": nom, "numero": numero, "objecte": tipus, "primer_segon": objecte["primer_segon"],
+                      "fotogrames": objecte["fotogrames"], "vots": len(objecte["propostes"]), "proposada": especie,
+                      "confianca": round(confianca, 4), "resultat": que, "data": "", "mes": mes or "", "retall": retall})
+    dibuixa(video, desti / f"{prefix}video.mp4", fotogrames, etiquetes, gent, linia)
+    creuen = {} if linia is None else {
+        NOMS[int(t)]: (linia.in_count_per_class.get(t, 0), linia.out_count_per_class.get(t, 0))
+        for t in {*linia.in_count_per_class, *linia.out_count_per_class}}
+    return files, len(fotogrames), creuen
+
+
+def seguits_de(objectes, seguidor):
+    """Passa els objectes d'un sol tipus al seguidor i en retorna [(número, caixa, confiança)]."""
+    if objectes:
+        deteccions = sv.Detections(xyxy=np.array([caixa for _, caixa, _ in objectes], dtype=np.float32),
+                                   confidence=np.array([confianca for *_, confianca in objectes], dtype=np.float32))
+    else:
+        deteccions = sv.Detections(xyxy=np.empty((0, 4), dtype=np.float32), confidence=np.empty(0, dtype=np.float32))
+    seguits = seguidor.update(deteccions)
+    return [(int(n), tuple(map(float, caixa)), float(confianca))
+            for n, caixa, confianca in zip(seguits.tracker_id, seguits.xyxy, seguits.confidence)
+            if n != -1]  # -1: encara no n'està segur
+
+
+def segueix(video, analitzador, cada, filtres, mes=None, linia=None, avanca=lambda: None):
+    """Primera passada. Retorna (objectes seguits, caixes de cada fotograma, persones de cada fotograma)."""
+    info = sv.VideoInfo.from_video_path(str(video))
+    # Un seguidor per tipus: si no, un gos podria heretar el número d'un ocell que passa per davant.
+    seguidors = {tipus: crea_seguidor(info.fps, regla.confianca)
+                 for tipus, regla in filtres.objectes.items() if filtres.es_mira(tipus)}
+    objectes, numeros, fotogrames, persones_vistes = {}, {}, [], []
+    for i, fotograma in enumerate(sv.get_video_frames_generator(str(video))):
+        imatge = Image.fromarray(fotograma[:, :, ::-1].copy())  # el vídeo ve en BGR
+        trobats = analitzador.detector.deteccions(imatge)
+        persones_vistes.append(persones(trobats))
+        es_miren = [o for o in trobats if not per_que_descarta(*o, imatge.size, filtres, mes)]
+
+        caixes, a_mirar = [], []
+        for tipus, seguidor in seguidors.items():
+            for numero, caixa, confianca in seguits_de([o for o in es_miren if o[0] == tipus], seguidor):
+                numero = numeros.setdefault((tipus, numero), len(numeros))
+                objecte = objectes.setdefault(numero, {
+                    "tipus": tipus, "propostes": [], "fotogrames": 0, "primer_segon": round(i / info.fps, 1),
+                    "millor": (0, None, None, None)})
+                caixes.append((numero, tipus, caixa, confianca))
+                # Mirar tots els fotogrames és lent i són gairebé iguals: un de cada uns quants.
+                if objecte["fotogrames"] % cada == 0:
+                    lloc = quadrat(caixa, *imatge.size)
+                    retall = imatge.crop(lloc)
+                    if tipus == OCELL:
+                        a_mirar.append((objecte, retall))
+                    if confianca > objecte["millor"][0]:
+                        objecte["millor"] = (confianca, retall, lloc, i)
+                objecte["fotogrames"] += 1
+        for (objecte, _), proposta in zip(a_mirar, analitzador.identificador.identifica([r for _, r in a_mirar])):
+            objecte["propostes"].append(proposta)
+        fotogrames.append(per_dibuixar(caixes))
+        if linia is not None:
+            linia.trigger(fotogrames[-1])
+        avanca()
+    return objectes, fotogrames, persones_vistes
+
+
+def per_dibuixar(caixes):
+    if not caixes:
+        return sv.Detections(xyxy=np.empty((0, 4)), confidence=np.empty(0), class_id=np.empty(0, dtype=int),
+                             tracker_id=np.empty(0, dtype=int))
+    numeros, tipus, llocs, confiances = zip(*caixes)
+    return sv.Detections(xyxy=np.array(llocs), confidence=np.array(confiances),
+                         class_id=np.array([TIPUS[t] for t in tipus]), tracker_id=np.array(numeros))
+
+
+def dibuixa(video, desti, fotogrames, noms, persones_vistes, linia=None):
+    """Segona passada: ara que ja se sap l'espècie de cada ocell, la dibuixa a tot el vídeo."""
+    info = sv.VideoInfo.from_video_path(str(video))
+    per_objecte = {"color_lookup": sv.ColorLookup.TRACK}
+    caixes, cami = sv.BoxAnnotator(**per_objecte), sv.TraceAnnotator(trace_length=60, **per_objecte)
+    etiquetes, dibuix_linia = sv.LabelAnnotator(**per_objecte), sv.LineZoneAnnotator()
+    with sv.VideoSink(str(desti), info) as sortida:
+        for i, (fotograma, seguits) in enumerate(zip(sv.get_video_frames_generator(str(video)), fotogrames)):
+            fotograma = fotograma.copy()
+            tapades = a_prop(persones_vistes, i, marge_persones(info.fps))
+            if tapades:
+                fotograma = np.array(tapa(Image.fromarray(fotograma), tapades))
+            if len(seguits):
+                fotograma = cami.annotate(caixes.annotate(fotograma, seguits), seguits)
+                fotograma = etiquetes.annotate(fotograma, seguits, [noms[int(n)] for n in seguits.tracker_id])
+            if linia is not None:
+                fotograma = dibuix_linia.annotate(fotograma, linia)
+            sortida.write_frame(fotograma)
+
+
+def marge_persones(fps):
+    """Quants fotogrames abans i després es tapa una persona: un terç de segon."""
+    return max(1, round(fps / 3))

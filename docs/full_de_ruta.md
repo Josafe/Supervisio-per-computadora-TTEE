@@ -1,6 +1,6 @@
 # Full de ruta
 
-Estat: **aprovat pel propietari el 2026-12-23**. Fase 1 feta, amb una peça oberta; la següent és la 2.
+Estat: **aprovat pel propietari el 2026-12-23**. Fases 1 i 2 fetes, amb una peça oberta a la 1; la següent és la 3.
 
 L'[especificació](especificacio.md) diu què ha de fer el sistema. Aquest document diu en quin
 ordre es construeix. En començar cada fase, els seus requisits s'escriuen primer allà.
@@ -15,7 +15,7 @@ ordre es construeix. En començar cada fase, els seus requisits s'escriuen prime
 | Seguir ocells en vídeo | Fet, provat només amb vídeos sintètics |
 | Filtres amb nom, amb una regla per tipus d'objecte | Fet |
 | Panell de filtres i pàgina de repàs | Fets, són dues eines soltes i només a l'ordinador |
-| Resultats | Una carpeta amb un CSV per execució, sense històric comú |
+| Resultats | Base de dades comuna i API; els scripts encara fan carpetes amb un CSV |
 
 ## Ordre
 
@@ -79,16 +79,19 @@ números, i un filtre nou pot, per exemple, avisar de barques fora d'una zona. C
 
 ## Fase 2. Dades i API
 
-- [ ] Base de dades: càmeres, anàlisis, objectes trobats, avisos, repassos i filtres.
-- [ ] Desar amb cada resultat quins filtres i quins models s'han fet servir. Un filtre
-      canviat no ha de modificar els resultats antics.
-- [ ] Importar els CSV que ja hi ha.
-- [ ] API: llançar anàlisis, veure'n el progrés, consultar resultats, repassar i editar filtres.
-- [ ] Un sol procés que tingui els models carregats i faci les anàlisis d'una en una.
-- [ ] Tests de l'API, també amb peticions incorrectes.
+- [x] Base de dades (`fauna/basedades.py`): anàlisis, fitxers i objectes, amb el seu repàs. Un avís
+      és un objecte amb un resultat que avisa. Els filtres continuen en fitxers, perquè també els
+      fan servir els scripts. Les càmeres hi entraran a la fase 4; ara, un filtre per càmera.
+- [x] Desar amb cada anàlisi quins filtres, models i llistes s'han fet servir. Un filtre
+      canviat no modifica els resultats antics.
+- [x] Importar el que fan els scripts, amb el seu repàs (`scripts/importa.py`).
+- [x] API (`fauna/api.py`): llançar anàlisis, veure'n el progrés, consultar resultats, repassar i
+      editar filtres.
+- [x] Un sol procés que té els models carregats i fa les anàlisis d'una en una (`fauna/cua.py`).
+- [x] Tests de l'API, també amb peticions incorrectes.
 
 **Feta quan:** revisar, filtrar i repassar es pot fer tot per l'API, i els scripts continuen
-funcionant.
+funcionant. Comprovat el 2026-12-23: [resultats.md](resultats.md), apartat 8.
 
 ## Fase 3. Front end professional
 
@@ -100,6 +103,8 @@ Primer es dissenyen les pantalles i s'aproven; després es programen.
 - [ ] **Filtres:** dibuixar zones i línies sobre la imatge, una regla per tipus d'objecte, i
       veure què canviaria abans de desar.
 - [ ] **Anàlisis:** pujar fotos o vídeos i seguir-ne el progrés.
+- [ ] El vídeo amb les caixes es desa en un format (MPEG-4 Part 2) que els navegadors no solen
+      reproduir: cal passar-lo a H.264 i mirar-ne la llicència.
 - [ ] **Espècies:** quan i quantes vegades s'ha vist cadascuna, i exportar-ho a CSV.
 - [ ] **(tu)** Un component senzill de principi a fi, per exemple la targeta d'un avís.
 - [ ] Accessibilitat: contrast, teclat i no dependre només del color.

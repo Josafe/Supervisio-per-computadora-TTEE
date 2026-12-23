@@ -200,3 +200,17 @@ Amb els filtres per defecte, abans i després del canvi:
   repassar. Passa en fotos d'anellament; amb una càmera fixa hauria de ser rar.
 - **Provat amb barques, motos i persones**, en fotos i en dos vídeos sintètics. **No s'ha provat
   amb gossos, gats ni bestiar de veritat:** no n'hi ha a les fotos que tenim.
+
+## 8. Base de dades i API (2026-12-23)
+
+Amb els models de veritat i un servidor local:
+
+- **Mateixos resultats:** les 411 fotos pujades per l'API donen les mateixes 919 files que
+  `revisa.py`. Els 26 vídeos amb l'script continuen donant els mateixos 45 ocells.
+- **Temps:** 7 s per pujar les 411 fotos i 51 s per analitzar-les amb 3 vídeos, comptant la càrrega
+  dels models i amb altres proves en marxa alhora.
+- **Tancament brusc a mitja anàlisi:** en tornar a engegar, la tallada queda com a fallada, sense
+  resultats, i la que esperava torn es fa. Els originals pujats no hi queden.
+- **Importació:** 27 carpetes fetes pels scripts, 51 objectes. Una carpeta no entra dues vegades.
+
+Límit: s'ha provat amb una sola persona fent-lo servir i sense cap vídeo llarg.

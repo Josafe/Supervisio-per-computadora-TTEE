@@ -15,6 +15,26 @@ COLUMNES = ["retall", "veredicte", "especie", "resultat"]
 ALTRES_TIPUS = tuple(t for t in TIPUS if t != OCELL)
 
 
+def jutja(proposada, mes, veredicte, especie, filtres, llista, vigilats):
+    """El que queda després que una persona miri un cas: (espècie, resultat).
+
+    mes: d'1 a 12 o None. Un ValueError vol dir que la resposta no és vàlida.
+    """
+    if veredicte not in VEREDICTES:
+        raise ValueError("veredicte desconegut")
+    if veredicte in (NO_OCELL, NO_SE):
+        return "", veredicte
+    if veredicte == CONFIRMADA:
+        especie = proposada
+    # Pot no ser a la llista: justament es busquen espècies noves (RF-5).
+    elif especie not in ALTRES_TIPUS and not re.fullmatch(r"[A-Z][a-z]+( [a-z-]+){1,2}", especie):
+        raise ValueError("cal el nom científic, per exemple Egretta garzetta, o un tipus d'objecte")
+    if especie in ALTRES_TIPUS:
+        return especie, decideix_objecte(especie, filtres)
+    # Una persona ja ha dit quina espècie és: la confiança és total.
+    return especie, decideix(especie, mes, 1.0, filtres, llista, vigilats)
+
+
 class Repas:
     """Els ocells per repassar d'una carpeta de resultats i el que n'ha dit la persona."""
 
@@ -40,27 +60,12 @@ class Repas:
         fets = dict(self.fets)
         if veredicte is None:
             fets.pop(cas["retall"], None)
-        elif veredicte not in VEREDICTES:
-            raise ValueError("veredicte desconegut")
         else:
-            if veredicte == CONFIRMADA:
-                especie = cas["proposada"]
-            elif veredicte == CORREGIDA:
-                # Pot no ser a la llista: justament es busquen espècies noves (RF-5).
-                if especie not in ALTRES_TIPUS and not re.fullmatch(r"[A-Z][a-z]+( [a-z-]+){1,2}", especie):
-                    raise ValueError("cal el nom científic, per exemple Egretta garzetta, o un tipus d'objecte")
-            else:
-                especie = ""
-            que = self._decideix(especie, cas["mes"]) if especie else veredicte
+            especie, que = jutja(cas["proposada"], int(cas["mes"]) if cas["mes"] else None, veredicte, especie,
+                                 self.filtres, self.llista, self.vigilats)
             fets[cas["retall"]] = dict(zip(COLUMNES, (cas["retall"], veredicte, especie, que)))
         self._desa(fets)
         self.fets = fets
-
-    def _decideix(self, especie, mes):
-        if especie in ALTRES_TIPUS:
-            return decideix_objecte(especie, self.filtres)
-        # Una persona ja ha dit quina espècie és: la confiança és total.
-        return decideix(especie, int(mes) if mes else None, 1.0, self.filtres, self.llista, self.vigilats)
 
     def _desa(self, fets):
         provisional = self.fitxer.with_suffix(".tmp")

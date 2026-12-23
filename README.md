@@ -52,6 +52,19 @@ Repassar al navegador els avisos i la cua (sense carpeta, els últims resultats)
 
 Les respostes es desen a `repas.csv`, dins de la carpeta de resultats.
 
+Engegar l'API, amb la base de dades i la cua d'anàlisis:
+
+```powershell
+.venv/Scripts/python scripts/serveix.py
+```
+
+Es pot provar al navegador a http://localhost:8770/docs (la pàgina de proves necessita internet).
+La base de dades és `resultats/fauna.db`. Per posar-hi el que ja han fet els scripts:
+
+```powershell
+.venv/Scripts/python scripts/importa.py
+```
+
 Tornar a crear les llistes (Python 3, sense instal·lar res):
 
 ```powershell

@@ -1,0 +1,169 @@
+"""Fa les anàlisis d'una en una, en un fil a part (RF-15).
+
+Els models ocupen la targeta gràfica: només hi ha un Analitzador, i es carrega amb la
+primera anàlisi, no en engegar.
+"""
+import logging
+import shutil
+from pathlib import Path
+from threading import Event, Thread
+from time import monotonic
+
+from fauna.basedades import EN_MARXA, FALLADA
+from fauna.filtres import Filtres, escriu
+from fauna.passada import VIDEOS, Illegible, info_video, mira_foto, mira_video, prepara
+
+registre = logging.getLogger("fauna")
+
+
+class Aturada(Exception):
+    """L'han cancel·lada, o el programa es tanca."""
+
+
+def cami_entrada(entrades, id_analisi, numero, nom):
+    """On es desa un fitxer pujat. El nom que té és només un text: del disc en decidim nosaltres."""
+    return Path(entrades) / str(id_analisi) / f"{numero:05d}{Path(nom).suffix.lower()}"
+
+
+def nom_carpeta(id_analisi):
+    return f"analisi_{id_analisi:06d}"
+
+
+class Treballador:
+    def __init__(self, bd, entrades, resultats, crea_analitzador):
+        self.bd, self.entrades, self.resultats = bd, Path(entrades), Path(resultats)
+        self.crea_analitzador, self.analitzador = crea_analitzador, None
+        self.plega, self.hi_ha_feina = Event(), Event()
+        self.fil = None
+
+    def engega(self):
+        esperen, tallades = self.bd.recupera()
+        for id_analisi in tallades:
+            _esborra(self.resultats / nom_carpeta(id_analisi))
+        if self.entrades.is_dir():
+            for carpeta in self.entrades.iterdir():
+                if carpeta.name not in map(str, esperen):
+                    _esborra(carpeta)  # originals sense tapar d'una sessió que es va tallar (RF-16)
+        self.plega.clear()
+        self.hi_ha_feina.set()
+        self.fil = Thread(target=self._bucle, name="analisis", daemon=True)
+        self.fil.start()
+
+    def atura(self):
+        self.plega.set()
+        self.hi_ha_feina.set()
+        if self.fil:
+            self.fil.join(timeout=30)
+
+    def desperta(self):
+        self.hi_ha_feina.set()
+
+    def oblida(self, id_analisi):
+        """Esborra els fitxers pujats d'una anàlisi que ja no es farà."""
+        _esborra(self.entrades / str(id_analisi))
+
+    def _bucle(self):
+        while True:
+            self.hi_ha_feina.clear()  # abans de mirar res: si algú avisa mentrestant, l'avís no es perd
+            if self.plega.is_set():
+                return
+            try:
+                id_analisi = self.bd.seguent()
+                if id_analisi is not None:
+                    self.fes(id_analisi)
+                    continue
+            except Exception:
+                registre.exception("la cua d'anàlisis ha fallat; ho torno a provar d'aquí a un moment")
+                self.plega.wait(5)
+                continue
+            self.hi_ha_feina.wait()
+
+    def fes(self, id_analisi):
+        """Analitza una anàlisi que ja està en marxa. Si no acaba bé, no en queda res."""
+        carpeta = nom_carpeta(id_analisi)
+        desti, error, feta = self.resultats / carpeta, None, False
+        try:
+            files, errors = self._analitza(id_analisi, desti)
+        except Aturada:
+            error = "el programa es va tancar abans d'acabar"  # si l'han cancel·lada, ja ho diu l'estat
+        except Illegible as motiu:
+            error = str(motiu)
+        except Exception as motiu:
+            error = self._ha_fallat(id_analisi, motiu)
+        # Fora dels except: mentre dura l'error, el vídeo continua obert i Windows no el deixa esborrar.
+        # I abans de dir que està feta: llavors els originals ja no hi han de ser (RF-16).
+        self.oblida(id_analisi)
+        if error is None:
+            try:
+                feta = self.bd.acaba(id_analisi, files, errors, self.analitzador.models, carpeta)
+            except Exception as motiu:
+                error = self._ha_fallat(id_analisi, motiu)
+        if not feta:
+            _esborra(desti)
+        if error is not None:
+            self.bd.canvia(id_analisi, (EN_MARXA,), FALLADA, error)
+
+    @staticmethod
+    def _ha_fallat(id_analisi, error):
+        registre.error("l'anàlisi %s ha fallat", id_analisi, exc_info=error)
+        return str(error) or type(error).__name__
+
+    def _analitza(self, id_analisi, desti):
+        """Retorna (files, {número de fitxer: per què no s'ha pogut obrir})."""
+        analisi = self.bd.analisi(id_analisi)
+        filtres = Filtres.de_dades(analisi["filtres"])
+        fitxers = [(f["numero"], f["nom"], cami_entrada(self.entrades, id_analisi, f["numero"], f["nom"]))
+                   for f in analisi["fitxers"]]
+        errors, passos = {}, {}
+        for numero, _, cami in fitxers:  # una foto és un pas; un vídeo, un per fotograma
+            try:
+                passos[numero] = max(1, info_video(cami).total_frames or 1) if cami.suffix in VIDEOS else 1
+            except Illegible as error:
+                errors[numero] = str(error)
+        avanca = self._comptador(id_analisi, sum(passos.values()))
+
+        if self.analitzador is None:
+            self.analitzador = self.crea_analitzador()
+        self.analitzador.detector.llindar = filtres.llindar()
+        _esborra(desti)  # d'un intent anterior que es va tallar de cop
+        prepara(desti)
+        escriu(desti / "filtres.json", filtres)
+        files = []
+        for numero, nom, cami in fitxers:
+            if numero in errors:
+                continue
+            try:
+                if cami.suffix in VIDEOS:
+                    files += mira_video(cami, nom, f"{numero:05d}_", self.analitzador, filtres, desti, analisi["mes"],
+                                        avanca=avanca)[0]
+                else:
+                    files += mira_foto(cami, nom, numero, self.analitzador, filtres, desti, analisi["mes"])[0]
+                    avanca()
+            except Illegible as error:
+                errors[numero] = str(error)
+        if len(errors) == len(fitxers):
+            raise Illegible("no s'ha pogut obrir cap fitxer")
+        return files, errors
+
+    def _comptador(self, id_analisi, total):
+        """Una funció per cridar a cada pas. Com a molt cada mig segon ho apunta i mira si s'ha d'aturar."""
+        fet, ultim = 0, monotonic()
+
+        def avanca():
+            nonlocal fet, ultim
+            fet += 1
+            if self.plega.is_set():
+                raise Aturada
+            if monotonic() - ultim >= 0.5:
+                ultim = monotonic()
+                if not self.bd.progres(id_analisi, min(fet, total), total):
+                    raise Aturada
+
+        self.bd.progres(id_analisi, 0, total)
+        return avanca
+
+
+def _esborra(carpeta):
+    shutil.rmtree(carpeta, ignore_errors=True)
+    if carpeta.exists():
+        registre.warning("no s'ha pogut esborrar %s", carpeta)

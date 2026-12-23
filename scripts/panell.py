@@ -24,10 +24,10 @@ from fauna import filtres as motor  # noqa: E402
 from fauna.analisi import Analitzador, motiu  # noqa: E402
 from fauna.detector import TIPUS  # noqa: E402
 from fauna.fotos import EXTENSIONS, obre_foto  # noqa: E402
+from fauna.passada import VIDEOS  # noqa: E402
 from fauna.revisio import A_LA_CUA, AVISEN  # noqa: E402
 from fauna.servidor import Gestor, numero, serveix  # noqa: E402
 
-VIDEOS = {".mp4", ".avi", ".mov", ".mkv"}
 LLINDAR_MINIM = 0.1  # el panell no pot baixar el detector per sota d'això
 
 
@@ -49,7 +49,8 @@ class Analisi:
             mig = sv.VideoInfo.from_video_path(str(fitxer)).total_frames // 2
             fotograma = next(sv.get_video_frames_generator(str(fitxer), start=mig))
             return Image.fromarray(fotograma[:, :, ::-1].copy()), None, None
-        return obre_foto(fitxer)
+        imatge, data, hora = obre_foto(fitxer)
+        return imatge, data and data.month, hora
 
     def analitza(self, i):
         with self.pany:

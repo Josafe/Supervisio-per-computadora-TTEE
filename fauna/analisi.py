@@ -1,9 +1,19 @@
 """El camí comú de les fotos, el vídeo i el panell: trobar, filtrar, identificar i decidir."""
-from fauna.avisos import carrega_llista
+import hashlib
+from importlib.metadata import version
+
+from fauna.avisos import LLISTA, carrega_llista
 from fauna.detector import OCELL, Detector, de_gran_a_petit, quadrat
 from fauna.filtres import decideix, decideix_objecte, per_que_descarta
-from fauna.identificador import Identificador, carrega_vigilats, noms_possibles
+from fauna.identificador import VIGILATS, Identificador, carrega_vigilats, noms_possibles
 from fauna.persones import persones
+
+
+def empremta():
+    """Amb què s'analitza: serveix per saber d'on surt un resultat antic (RF-14)."""
+    return {"detector": "RF-DETR Medium, COCO", "rfdetr": version("rfdetr"),
+            "especies": "BioCLIP 2", "open_clip": version("open-clip-torch"),
+            "llistes": {f.name: hashlib.sha256(f.read_bytes()).hexdigest()[:12] for f in (LLISTA, VIGILATS)}}
 
 
 class Analitzador:
@@ -13,6 +23,7 @@ class Analitzador:
         self.llista, self.vigilats = carrega_llista(), carrega_vigilats()
         self.especies = noms_possibles(self.llista, self.vigilats)
         self.detector, self.identificador = Detector(llindar), Identificador(self.especies)
+        self.models = empremta()
 
     def mira(self, imatge, es_mira=lambda objecte: True):
         """Retorna (objectes, caixes de persones), del més gran al més petit.

@@ -93,6 +93,16 @@ cranc blau, mamífers i insectes.
   miri. Una persona es pot registrar, però no avisa ni se'n desa cap retall. En un vídeo també
   es tapa on era un instant abans i després, per si el detector falla en algun fotograma. No és
   una garantia: una persona que el detector no vegi en cap moment no quedarà tapada.
+- **RF-14** Desar totes les anàlisis en una base de dades comuna. Cada anàlisi guarda una còpia dels
+  filtres, els models i les llistes d'espècies amb què s'ha fet: canviar un filtre després no
+  modifica res del que ja hi ha. De cada foto se'n desa també la data, si la diu.
+- **RF-15** Una API per pujar fotos i vídeos, seguir-ne el progrés, cancel·lar, consultar els
+  resultats, repassar-los i editar filtres. Les anàlisis es fan d'una en una. Si una falla o es
+  cancel·la, no en queda cap resultat a mitges. Un fitxer que no es pot obrir no atura la resta.
+- **RF-16** Els fitxers pujats s'esborren quan l'anàlisi acaba, bé o malament: hi pot sortir gent
+  sense tapar (RF-13). L'original el conserva qui l'ha pujat.
+- **RF-17** L'API només respon a aquest ordinador fins que hi hagi entrada amb usuari, i rebutja
+  les peticions que vinguin d'una altra web.
 
 ## Com sabrem si funciona
 

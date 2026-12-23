@@ -1,0 +1,74 @@
+"""Crea la llista d'ocells registrats al delta de l'Ebre a partir de GBIF.
+
+Escriu dades/ocells_delta.csv: una fila per espècie, amb les observacions
+totals, les recents i les de cada mes. Només fa servir la biblioteca estàndard.
+
+Ús: python scripts/llista_especies.py
+"""
+import csv
+import json
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+API = "https://api.gbif.org/v1"
+# Rectangle aproximat: inclou el Delta i també una mica de mar i de terra endins.
+ZONA = "POLYGON((0.55 40.55,0.90 40.55,0.90 40.82,0.55 40.82,0.55 40.55))"
+OCELLS = 212
+RECENT_DES_DE = 2016
+LIMIT = 1000
+SORTIDA = Path(__file__).resolve().parent.parent / "dades" / "ocells_delta.csv"
+
+
+def demana(cami, **params):
+    url = f"{API}{cami}?{urllib.parse.urlencode(params)}"
+    for intent in range(5):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as resposta:
+                return json.load(resposta)
+        except (urllib.error.URLError, TimeoutError) as error:
+            if intent == 4:
+                raise RuntimeError(f"GBIF no respon: {url}") from error
+            time.sleep(2 ** intent)
+
+
+def compta_per_especie(**filtres):
+    dades = demana(
+        "/occurrence/search", geometry=ZONA, taxonKey=OCELLS, limit=0,
+        basisOfRecord="HUMAN_OBSERVATION", facet="speciesKey",
+        facetLimit=LIMIT, **filtres,
+    )
+    recomptes = dades["facets"][0]["counts"] if dades["facets"] else []
+    if len(recomptes) >= LIMIT:
+        raise RuntimeError("Hi ha més espècies que el límit: la llista sortiria tallada")
+    return {int(r["name"]): r["count"] for r in recomptes}
+
+
+def nom_cientific(clau):
+    fitxa = demana(f"/species/{clau}")
+    return fitxa.get("canonicalName") or fitxa["scientificName"]
+
+
+def main():
+    filtres = [{}, {"year": f"{RECENT_DES_DE},*"}] + [{"month": m} for m in range(1, 13)]
+    with ThreadPoolExecutor(max_workers=6) as fils:
+        total, recents, *mesos = fils.map(lambda f: compta_per_especie(**f), filtres)
+        claus = sorted(total, key=total.get, reverse=True)
+        noms = list(fils.map(nom_cientific, claus))
+
+    SORTIDA.parent.mkdir(exist_ok=True)
+    with SORTIDA.open("w", newline="", encoding="utf-8") as fitxer:
+        sortida = csv.writer(fitxer)
+        sortida.writerow(["clau_gbif", "especie", "total", f"des_de_{RECENT_DES_DE}"]
+                         + [f"mes_{m:02d}" for m in range(1, 13)])
+        for clau, nom in zip(claus, noms):
+            sortida.writerow([clau, nom, total[clau], recents.get(clau, 0)]
+                             + [mes.get(clau, 0) for mes in mesos])
+    print(f"{len(claus)} espècies escrites a {SORTIDA}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,45 @@
+# Fauna del delta de l'Ebre
+
+Identificar ocells en fotos del Delta i avisar quan n'apareix un que no és habitual.
+
+- [Especificació](docs/especificacio.md): què ha de fer i com es mesura.
+- `dades/ocells_delta.csv`: 454 espècies, amb observacions totals, recents i per mes.
+- `dades/ocells_vigilats.csv`: 135 espècies del catàleg espanyol d'exòtiques invasores.
+
+- [Resultats](docs/resultats.md): què s'ha mesurat i què falla.
+
+Preparar l'entorn i mesurar (BioCLIP 2 va a `models/bioclip-2` i els pesos de
+RF-DETR Medium a `models/rf-detr/medium_coco.pth`):
+
+```powershell
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt
+python scripts/baixa_fotos.py
+python scripts/baixa_fotos.py --invasores
+.venv/Scripts/python scripts/mesura_especies.py
+.venv/Scripts/python scripts/mesura_especies.py --detector
+.venv/Scripts/python scripts/mesura_especies.py --detector --invasores
+```
+
+Revisar una carpeta de fotos (cal tenir escrita `classifica()` a `fauna/avisos.py`):
+
+```powershell
+.venv/Scripts/python scripts/revisa.py CARPETA --mes 5
+```
+
+Tornar a crear les llistes (Python 3, sense instal·lar res):
+
+```powershell
+python scripts/llista_especies.py
+python scripts/llista_vigilades.py
+```
+
+Passar els tests:
+
+```powershell
+python -m unittest discover tests -t .
+```
+
+Dades d'observacions: [GBIF.org](https://www.gbif.org), consultades el 2026-12-23.
+
+Codi amb llicència [Apache 2.0](LICENSE). Les dades i les fotos conserven la seva.

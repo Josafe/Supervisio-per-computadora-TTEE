@@ -1,0 +1,109 @@
+# Especificació: avisos d'espècies inesperades al delta de l'Ebre
+
+Estat: **esborrany, pendent d'aprovar**. Data: 2026-12-23.
+
+## Objectiu
+
+A partir de fotos fetes al Delta, dir quins ocells hi surten i avisar quan una
+espècie no és habitual en aquell lloc i època. Una persona revisa cada avís.
+
+## Decisions
+
+- **2026-12-23, propietari:** el projecte és per aprendre. Si més endavant la
+  Generalitat o un altre organisme el vol aplicar al territori, s'ha de poder proposar.
+- **2026-12-23, propietari:** només *inesperada* genera un avís immediat. *Dubtosa* va a
+  una cua per revisar amb calma.
+
+## Fets (consultats a GBIF el 2026-12-23)
+
+Zona: rectangle aproximat del Delta, amb una mica de mar i de terra endins.
+
+| Dada | Valor |
+|---|---|
+| Espècies d'ocells amb observacions | 454 (377 des de 2016) |
+| Observacions d'ocells amb imatge | 20.052, de 290 espècies |
+| Espècies amb 100 observacions amb imatge o més | 56 |
+| Observacions de mamífers amb imatge | 84 |
+| Llicència d'aquestes observacions d'ocells | 92 % CC BY-NC, 7 % CC BY, 1 % CC0 |
+
+- Hi ha poques fotos públiques de mamífers. No vol dir que n'hi hagi pocs al Delta.
+- Les fotos CC BY-NC no permeten un ús comercial.
+- La llicència de la foto pot ser més restrictiva que la de l'observació. Cal mirar
+  sempre la de la foto: per això hi ha menys fotos lliures que observacions lliures.
+- Algunes «imatges» són espectrogrames de cants, no fotos.
+
+## Abast de la primera versió
+
+**Hi entra:** ocells, fotos fixes desades en una carpeta, execució a l'ordinador.
+
+**No hi entra, de moment:** vídeo, càmeres en directe, panell web, caragol poma,
+cranc blau, mamífers i insectes.
+
+## Requisits
+
+- **RF-1** Trobar els ocells de cada foto i donar-ne la posició.
+- **RF-2** Proposar una espècie per a cada ocell, amb la confiança del model.
+- **RF-3** Comparar l'espècie amb `dades/ocells_delta.csv` i donar un resultat:
+  - *habitual*: registrada sovint en aquella època;
+  - *inesperada*: no registrada, o molt rara, al Delta;
+  - *dubtosa*: el model no n'està prou segur.
+
+  Una foto genera **avís** si algun ocell és *inesperada*. Si no, va a la **cua de
+  revisió** si algun ocell és *dubtosa*. Si la foto no té data i el resultat depèn del
+  mes, també va a la cua.
+- **RF-4** Desar els resultats en una taula, amb la foto i el retall de l'ocell.
+- **RF-5** No descartar mai una espècie perquè no és a la llista del Delta.
+- **RF-6** Guardar l'origen, l'autor i la llicència de cada foto pública.
+- **RF-7** (proposat) Fer servir només codi i models amb llicència permissiva (MIT,
+  Apache, BSD), sense components AGPL.
+- **RF-8** (proposat) Poder repetir qualsevol mesurament o entrenament només amb fotos
+  CC BY i CC0.
+
+## Com sabrem si funciona
+
+Prova principal, **simular una arribada**: barrejar fotos d'espècies habituals amb
+fotos d'ibis sagrat (*Threskiornis aethiopicus*) fetes en altres llocs. Al Delta té
+9 observacions a GBIF i cap des de 2016, i al món n'hi ha unes 2.000 amb imatge i
+llicència CC BY o CC0 (no totes les fotos ho són).
+
+- **CA-1** Percentatge de fotos d'ibis sagrat que generen avís. S'hi compta a part quantes
+  no generen avís ni van a la cua: són les que es perden del tot.
+- **CA-2** Percentatge de fotos d'ocells habituals que generen un avís fals.
+- **CA-3** Encert d'espècie, separat per espècie i no només la mitjana.
+- **CA-4** Percentatge de fotos d'ocells habituals que van a la cua: és la feina de revisió.
+
+Els llindars d'acceptació es fixen després del primer mesurament, no abans.
+
+## Riscos
+
+- Les fotos de GBIF són sovint primers plans fets per persones. Una càmera fixa veu
+  ocells petits, lluny i amuntegats, i l'encert pot baixar molt.
+- La llista reflecteix on i quan miren els observadors, no només on hi ha ocells.
+- Un model pot haver vist aquestes mateixes fotos quan es va entrenar, i això
+  inflaria els resultats.
+- Una espècie pot tenir noms científics diferents segons la font (per exemple
+  *Larus audouinii* i *Ichthyaetus audouinii*). Si no s'unifiquen, hi haurà avisos falsos.
+- La ubicació de nius i d'espècies amenaçades no s'ha de publicar.
+
+## Proposta tècnica (recomanacions, no decisions)
+
+- Detector: RF-DETR Medium (Apache 2.0) amb la classe «ocell», ja provat. Alternativa: MegaDetector v6 en variant
+  MIT o Apache. El paquet PytorchWildlife instal·la `ultralytics`, que és AGPL: si es
+  tria MegaDetector, cal carregar-lo sense aquest paquet (RF-7).
+- Espècie: BioCLIP 2 (MIT), ja provat, amb la llista del Delta més
+  `dades/ocells_vigilats.csv`: els ocells del catàleg espanyol d'exòtiques invasores
+  ([RD 630/2013](https://www.boe.es/buscar/act.php?id=BOE-A-2013-8565)).
+- `supervision` per dibuixar i retallar. El seguiment arribarà amb el vídeo.
+- Sense entrenar res fins a tenir el primer mesurament.
+
+## Preguntes obertes
+
+1. A partir de quantes observacions una espècie és *habitual*? Amb més de 10 des de
+   2016 en són 297; amb més de 100, 203.
+   El codi fa servir un mínim de 10 com a valor provisional.
+2. Més endavant, d'on sortiran les imatges reals: càmera pròpia, càmeres públiques o
+   un acord amb el Parc Natural?
+3. Una invasora que ja s'ha vist prou pot sortir com a *habitual*: la cotorra argentina
+   (*Myiopsitta monachus*, 41 observacions des de 2016) i, a la tardor, l'oca del Nil
+   (*Alopochen aegyptiaca*, 12). Han d'avisar sempre les vigilades? De moment la
+   taula només la marca amb «vigilada: si».

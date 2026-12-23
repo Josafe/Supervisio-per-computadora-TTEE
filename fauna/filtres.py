@@ -75,6 +75,10 @@ def carrega(nom="general"):
 def desa(nom, filtres):
     fitxer = cami(nom)
     fitxer.parent.mkdir(exist_ok=True)
+    escriu(fitxer, filtres)
+
+
+def escriu(fitxer, filtres):
     provisional = fitxer.with_suffix(".tmp")
     provisional.write_text(json.dumps(asdict(filtres), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     provisional.replace(fitxer)  # si es talla a mitges, el fitxer bo no es perd

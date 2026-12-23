@@ -21,15 +21,15 @@ from PIL import UnidentifiedImageError
 
 ARREL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ARREL))
-from fauna.avisos import carrega_llista, classifica  # noqa: E402
+from fauna.avisos import carrega_llista  # noqa: E402
 from fauna.detector import Detector, quadrat  # noqa: E402
-from fauna.filtres import DESCARTAT, carrega, decideix, per_que_descarta  # noqa: E402
+from fauna.filtres import DESCARTAT, carrega, decideix, escriu, per_que_descarta  # noqa: E402
 from fauna.fotos import EXTENSIONS, obre_foto  # noqa: E402
 from fauna.identificador import Identificador, carrega_vigilats, noms_possibles  # noqa: E402
 from fauna.revisio import A_LA_CUA, AVISEN, CARPETES  # noqa: E402
 
 COLUMNES = ["foto", "ocell", "mes", "proposada", "confianca", "resultat", "vigilada",
-            "x1", "y1", "x2", "y2", "altres"]
+            "x1", "y1", "x2", "y2", "altres", "retall"]
 
 
 def main():
@@ -47,15 +47,12 @@ def main():
     except (OSError, ValueError) as error:
         sys.exit(f"No es poden obrir els filtres «{opcions.filtres}»: {error}")
     llista, vigilats = carrega_llista(), carrega_vigilats()
-    try:
-        classifica("", 1, 0.0, llista)
-    except NotImplementedError:
-        sys.exit("Falta escriure classifica() a fauna/avisos.py")
 
     detector, identificador = Detector(filtres.confianca_detector), Identificador(noms_possibles(llista, vigilats))
     desti = ARREL / "resultats" / f"revisio_{datetime.now():%Y%m%d_%H%M%S}"
     for carpeta in ("avisos", "cua"):
         (desti / carpeta).mkdir(parents=True)
+    escriu(desti / "filtres.json", filtres)
 
     recompte, amb_avis, amb_cua, sense_ocell, illegibles = Counter(), 0, 0, 0, []
     with (desti / "taula.csv").open("w", newline="", encoding="utf-8") as fitxer:
@@ -79,16 +76,17 @@ def main():
                 que = decideix(especie, mes, confianca, filtres, llista, vigilats)
                 resultats.add(que)
                 recompte[que] += 1
+                nom = ""
+                if que in CARPETES:
+                    nom = f"{CARPETES[que]}/{numero:05d}_{i:02d}_{especie.replace(' ', '_')}_{confianca:.2f}.jpg"
+                    retall.save(desti / nom)
                 taula.writerow({
                     "foto": foto.relative_to(opcions.carpeta).as_posix(), "ocell": i, "mes": mes or "",
                     "proposada": especie, "confianca": round(confianca, 4), "resultat": que,
                     "vigilada": "si" if especie in vigilats else "no",
                     **{k: round(v) for k, v in zip(("x1", "y1", "x2", "y2"), caixa)},
-                    "altres": "; ".join(nom for nom, _ in proposades[1:]),
+                    "altres": "; ".join(altra for altra, _ in proposades[1:]), "retall": nom,
                 })
-                if que in CARPETES:
-                    nom = f"{numero:05d}_{i:02d}_{especie.replace(' ', '_')}_{confianca:.2f}.jpg"
-                    retall.save(desti / CARPETES[que] / nom)
             sense_ocell += not trobats
             amb_avis += bool(resultats & AVISEN)
             amb_cua += not resultats & AVISEN and bool(resultats & A_LA_CUA)
@@ -97,7 +95,7 @@ def main():
     print(f"Fotos amb avis: {amb_avis}. Fotos a la cua: {amb_cua}. Fotos sense cap ocell: {sense_ocell}")
     for foto in illegibles:
         print(f"No s'ha pogut obrir: {foto}")
-    print(f"Resultats a {desti}")
+    print(f"Resultats a {desti}\nPer repassar-los: scripts/repassa.py")
 
 
 if __name__ == "__main__":

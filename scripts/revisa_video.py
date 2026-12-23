@@ -25,9 +25,9 @@ from PIL import Image
 
 ARREL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ARREL))
-from fauna.avisos import carrega_llista, classifica  # noqa: E402
+from fauna.avisos import carrega_llista  # noqa: E402
 from fauna.detector import Detector, quadrat  # noqa: E402
-from fauna.filtres import Filtres, carrega, decideix, per_que_descarta  # noqa: E402
+from fauna.filtres import Filtres, carrega, decideix, escriu, per_que_descarta  # noqa: E402
 from fauna.identificador import Identificador, carrega_vigilats, noms_possibles  # noqa: E402
 from fauna.revisio import CARPETES  # noqa: E402
 from fauna.seguiment import crea_seguidor, vota  # noqa: E402
@@ -100,10 +100,6 @@ def main():
     except (OSError, ValueError) as error:
         sys.exit(f"No es poden obrir els filtres «{opcions.filtres}»: {error}")
     llista, vigilats = carrega_llista(), carrega_vigilats()
-    try:
-        classifica("", 1, 0.0, llista)
-    except NotImplementedError:
-        sys.exit("Falta escriure classifica() a fauna/avisos.py")
     detector, identificador = Detector(filtres.confianca_detector), Identificador(noms_possibles(llista, vigilats))
 
     for video in opcions.videos:
@@ -117,20 +113,23 @@ def main():
         desti = ARREL / "resultats" / f"video_{video.stem}_{datetime.now():%Y%m%d_%H%M%S}"
         for carpeta in ("avisos", "cua"):
             (desti / carpeta).mkdir(parents=True)
+        escriu(desti / "filtres.json", filtres)
 
         noms = {}
         with (desti / "taula.csv").open("w", newline="", encoding="utf-8") as fitxer:
             taula = csv.writer(fitxer)
-            taula.writerow(["ocell", "primer_segon", "fotogrames", "vots", "proposada", "confianca", "resultat"])
+            taula.writerow(["ocell", "primer_segon", "fotogrames", "vots", "proposada", "confianca", "resultat",
+                            "mes", "retall"])
             for numero, ocell in ocells.items():
                 especie, confianca = vota(ocell["propostes"])
                 que = decideix(especie, opcions.mes, confianca, filtres, llista, vigilats)
                 noms[numero] = f"#{numero} {especie} {confianca:.2f} {que}"
-                taula.writerow([numero, ocell["primer_segon"], ocell["fotogrames"], len(ocell["propostes"]),
-                                especie, round(confianca, 4), que])
+                retall = ""
                 if que in CARPETES:
-                    nom = f"{numero:04d}_{especie.replace(' ', '_')}_{confianca:.2f}.jpg"
-                    ocell["millor"][1].save(desti / CARPETES[que] / nom)
+                    retall = f"{CARPETES[que]}/{numero:04d}_{especie.replace(' ', '_')}_{confianca:.2f}.jpg"
+                    ocell["millor"][1].save(desti / retall)
+                taula.writerow([numero, ocell["primer_segon"], ocell["fotogrames"], len(ocell["propostes"]),
+                                especie, round(confianca, 4), que, opcions.mes or "", retall])
         dibuixa(video, desti / "video.mp4", fotogrames, noms, linia)
 
         print(f"\n{video.name}: {len(fotogrames)} fotogrames, {len(ocells)} ocells seguits")

@@ -4,33 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Filtres de fauna</title>
+<link rel="stylesheet" href="/estil.css">
 <style>
-  :root {
-    --fons: #f3f5f2; --paper: #ffffff; --tinta: #1d2a26; --suau: #5c6b65; --vora: #d3dad5;
-    --accent: #0f6b5c; --avis: #b3261e; --cua: #8a5a00; --habitual: #1f7a3d; --descartat: #6b7471; --pendent: #3b5b8c;
-    color-scheme: light;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --fons: #121917; --paper: #1b2522; --tinta: #e6ece9; --suau: #9dada7; --vora: #33413c;
-      --accent: #5cc4b0; --avis: #ff8a80; --cua: #f0b84d; --habitual: #7fd49a; --descartat: #98a39f; --pendent: #9dbcf0;
-      color-scheme: dark;
-    }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--fons); color: var(--tinta); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
-  header { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--vora); background: var(--paper); }
-  h1 { font-size: 17px; margin: 0 auto 0 0; }
-  h2 { font-size: 14px; margin: 0 0 8px; }
-  main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; padding: 16px; max-width: 1500px; margin: 0 auto; }
-  @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); padding: 12px; } }
-  section { background: var(--paper); border: 1px solid var(--vora); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
-  button, select, input { font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--vora); border-radius: 6px; padding: 6px 10px; max-width: 100%; }
-  button { cursor: pointer; }
-  button:hover { border-color: var(--accent); }
-  button[aria-pressed=true], button.principal { background: var(--accent); border-color: var(--accent); color: var(--paper); }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  input[type=range] { width: 100%; padding: 0; accent-color: var(--accent); }
   #imatges { flex: 1 1 220px; min-width: 0; max-width: 420px; }
   #marc { position: relative; line-height: 0; text-align: center; }
   #llenc { position: relative; display: inline-block; max-width: 100%; }
@@ -43,7 +18,7 @@
   .linia { stroke: #ffd54a; stroke-width: 3; vector-effect: non-scaling-stroke; }
   .punt { fill: #fff; stroke: #000; vector-effect: non-scaling-stroke; }
   #eines { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
-  #ajuda, .nota { color: var(--suau); font-size: 13px; }
+  #ajuda { color: var(--suau); font-size: 13px; }
   .control { margin-bottom: 14px; }
   .control label { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
   output { font-variant-numeric: tabular-nums; }
@@ -53,8 +28,6 @@
   li.ocell i { overflow-wrap: anywhere; }
   summary { cursor: pointer; padding: 8px 0; color: var(--suau); }
   .marca { font-weight: 700; }
-  .avis { color: var(--avis); } .cua { color: var(--cua); } .habitual { color: var(--habitual); }
-  .descartat { color: var(--descartat); } .pendent { color: var(--pendent); }
   .xips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
   .xips button { font-size: 13px; padding: 3px 8px; border-radius: 99px; }
   .fila { display: flex; gap: 6px; } .fila > :first-child { flex: 1; min-width: 0; }
@@ -110,9 +83,9 @@
 const $ = id => document.getElementById(id);
 const NS = "http://www.w3.org/2000/svg";
 const MESOS = ["gener","febrer","març","abril","maig","juny","juliol","agost","setembre","octubre","novembre","desembre"];
-const COLORS = {avis: "#ff5a4f", cua: "#ffb52e", habitual: "#4fd37a", descartat: "#a7afac", pendent: "#7fb0ff"};
+const COLORS = {avis: "#ff5a4f", cua: "#ffb52e", habitual: "#4fd37a", descartat: "#a7afac"};
 const TEXTOS = {inesperada: "Avís: inesperada", vigilada: "Avís: vigilada", dubtosa: "Cua: dubtosa",
-  sense_data: "Cua: depèn del mes", habitual: "Habitual", descartat: "Descartat", pendent: "Falta classifica()"};
+  sense_data: "Cua: depèn del mes", habitual: "Habitual", descartat: "Descartat"};
 const pct = v => (v * 100).toLocaleString("ca", {maximumFractionDigits: 2}) + " %";
 const CONTROLS = [
   ["controls", "confianca_detector", "Seguretat que és un ocell", 0.1, 0.95, 0.01, pct, "Més alt: menys branques i plomes, però es perden ocells llunyans."],

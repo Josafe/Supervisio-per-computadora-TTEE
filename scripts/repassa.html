@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repàs d'ocells</title>
+<link rel="stylesheet" href="/estil.css">
+<style>
+  #retall { display: block; width: 100%; height: 56vh; object-fit: contain; background: #0b0f0e; border-radius: 6px; }
+  #cap { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin: 10px 0; }
+  #proposada { font-size: 20px; overflow-wrap: anywhere; }
+  #marca { font-weight: 700; }
+  .botons { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .botons button { min-height: 44px; }
+  #fila { display: flex; gap: 8px; } #fila input { flex: 1; min-width: 0; }
+  progress { width: 100%; accent-color: var(--accent); }
+  dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 10px 0 0; font-variant-numeric: tabular-nums; }
+  dd { margin: 0; font-weight: 700; text-align: right; }
+  ul { list-style: none; margin: 0; padding: 0; } ul li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+  #missatge { min-height: 1.4em; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Repàs d'ocells</h1>
+  <button id="anterior" aria-label="Ocell anterior">←</button>
+  <span id="posicio"></span>
+  <button id="seguent" aria-label="Ocell següent">→</button>
+</header>
+<main>
+  <section>
+    <img id="retall" alt="Retall de l'ocell">
+    <div id="cap"><i id="proposada"></i><span id="marca"></span><span id="dades" class="nota"></span></div>
+    <div class="botons" id="veredictes">
+      <button data-v="confirmada">Sí, ho és</button>
+      <button data-v="no_ocell">No és cap ocell</button>
+      <button data-v="no_se">No ho sé</button>
+      <button id="esborra">Esborra la resposta</button>
+    </div>
+    <div class="nota">O bé és una altra espècie:</div>
+    <div class="botons" id="altres"></div>
+    <div id="fila"><input id="especie" list="especies" placeholder="Nom científic" aria-label="Una altra espècie"><datalist id="especies"></datalist><button id="corregeix">Corregeix</button></div>
+    <div id="missatge" role="status"></div>
+  </section>
+  <div>
+    <section>
+      <h2 id="nom"></h2>
+      <progress id="barra" value="0"></progress>
+      <dl id="resum"></dl>
+    </section>
+    <section><h2>Avisos confirmats per espècie</h2><ul id="llista"></ul></section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const TEXTOS = {inesperada: "Avís: inesperada", vigilada: "Avís: vigilada", dubtosa: "Cua: dubtosa", sense_data: "Cua: depèn del mes",
+  habitual: "habitual, no avisa", descartat: "espècie ignorada", no_ocell: "no és cap ocell", no_se: "no se sap"};
+let casos, fets, especies, actual = 0, desant = false, perConfirmar = "";
+
+async function demana(url, dades) {
+  const r = await fetch(url, dades && {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(dades)});
+  const cos = await r.json();
+  if (!r.ok) throw new Error(cos.error || r.status);
+  return cos;
+}
+function crea(tag, text) { const e = document.createElement(tag); e.textContent = text; return e; }
+function avisa(text, dolent) { $("missatge").textContent = text; $("missatge").className = dolent ? "avis" : "nota"; }
+
+function mostra(i) {
+  actual = (i + casos.length) % casos.length;
+  const c = casos[actual], fet = fets[c.retall];
+  $("retall").src = "/api/retall?i=" + actual;
+  $("proposada").textContent = c.proposada;
+  $("marca").textContent = TEXTOS[c.resultat];
+  $("marca").className = c.retall.startsWith("avisos/") ? "avis" : "cua";
+  $("dades").textContent = `${(c.confianca * 100).toLocaleString("ca", {maximumFractionDigits: 1})} % · ` +
+    (c.mes ? `mes ${c.mes}` : "sense data") + (c.foto ? ` · ${c.foto}` : ` · segon ${c.primer_segon}`);
+  $("posicio").textContent = `${actual + 1} de ${casos.length}`;
+  for (const b of document.querySelectorAll("[data-v]")) b.setAttribute("aria-pressed", fet?.veredicte === b.dataset.v);
+  $("altres").replaceChildren(...(c.altres ? c.altres.split("; ") : []).map(nom => {
+    const b = crea("button", nom);
+    b.setAttribute("aria-pressed", fet?.veredicte === "corregida" && fet.especie === nom);
+    b.onclick = () => apunta("corregida", nom);
+    return b;
+  }));
+  $("especie").value = fet?.veredicte === "corregida" ? fet.especie : "";
+  $("esborra").hidden = !fet;
+  perConfirmar = "";
+  avisa(fet ? `Resposta: ${fet.especie ? fet.especie + ", " : ""}${TEXTOS[fet.resultat]}.` : "");
+}
+function pintaResum(r) {
+  $("barra").max = r.total;
+  $("barra").value = r.repassats;
+  $("resum").replaceChildren(...[["Repassats", `${r.repassats} de ${r.total}`], ["Espècie encertada", `${r.encerts} de ${r.identificats}`],
+    ["Avisos que calien", `${r.avisos_certs} de ${r.avisos}`],
+    ["Avisos trobats a la cua", r.de_la_cua]].flatMap(([a, b]) => [crea("dt", a), crea("dd", b)]));
+  $("llista").replaceChildren(...(r.especies.length ? r.especies.map(([nom, n]) => {
+    const li = crea("li", ""); li.append(crea("i", nom), crea("b", n)); return li;
+  }) : [crea("li", "Encara cap.")]));
+}
+async function apunta(veredicte, especie = "") {
+  if (desant) return;
+  desant = true;
+  try {
+    const r = await demana("/api/apunta", {i: actual, veredicte, especie});
+    fets = r.fets;
+    pintaResum(r.resum);
+    // Salta al següent que falta; si no en falta cap, es queda aquí.
+    const falta = veredicte ? casos.map((_, k) => (actual + 1 + k) % casos.length).find(k => !fets[casos[k].retall]) : undefined;
+    mostra(falta ?? actual);
+    if (veredicte && falta === undefined) avisa("Ja els has repassat tots.");
+  } catch (e) { avisa(e.message, true); }
+  finally { desant = false; }
+}
+function corregeix() {
+  const nom = $("especie").value.trim();
+  if (nom && !especies.has(nom) && perConfirmar !== nom) {
+    perConfirmar = nom;
+    return avisa(`«${nom}» no és a la llista. Si està ben escrit, torna a prémer Corregeix.`, true);
+  }
+  apunta("corregida", nom);
+}
+for (const b of document.querySelectorAll("[data-v]")) b.onclick = () => apunta(b.dataset.v);
+$("esborra").onclick = () => apunta(null);
+$("corregeix").onclick = corregeix;
+$("especie").onkeydown = e => { if (e.key === "Enter") corregeix(); };
+$("anterior").onclick = () => mostra(actual - 1);
+$("seguent").onclick = () => mostra(actual + 1);
+addEventListener("keydown", e => {
+  if (e.target.matches("input")) return;
+  if (e.key === "ArrowLeft") mostra(actual - 1);
+  if (e.key === "ArrowRight") mostra(actual + 1);
+});
+(async () => {
+  try {
+    const inici = await demana("/api/inici");
+    ({casos, fets} = inici);
+    especies = new Set(inici.especies);
+    $("especies").replaceChildren(...inici.especies.map(e => new Option(e, e)));
+    $("nom").textContent = inici.nom;
+    pintaResum(inici.resum);
+    mostra(Math.max(0, casos.findIndex(c => !fets[c.retall])));
+  } catch (e) { avisa("No s'ha pogut obrir el repàs: " + e.message, true); }
+})();
+</script>
+</body>
+</html>

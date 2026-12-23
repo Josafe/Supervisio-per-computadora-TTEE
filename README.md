@@ -22,7 +22,7 @@ python scripts/baixa_fotos.py --invasores
 .venv/Scripts/python scripts/mesura_especies.py --detector --invasores
 ```
 
-Revisar una carpeta de fotos o un vídeo (cal tenir escrita `classifica()` a `fauna/avisos.py`):
+Revisar una carpeta de fotos o un vídeo:
 
 ```powershell
 .venv/Scripts/python scripts/revisa.py CARPETA --mes 5
@@ -38,6 +38,14 @@ Ajustar els filtres mirant les teves fotos i vídeos, i després fer-los servir:
 
 El panell s'obre a http://localhost:8765, només des d'aquest ordinador. Els filtres es
 desen a `filtres/NOM.json`. Sense `--filtres` es fan servir els de `general`.
+
+Repassar al navegador els avisos i la cua (sense carpeta, els últims resultats):
+
+```powershell
+.venv/Scripts/python scripts/repassa.py
+```
+
+Les respostes es desen a `repas.csv`, dins de la carpeta de resultats.
 
 Tornar a crear les llistes (Python 3, sense instal·lar res):
 

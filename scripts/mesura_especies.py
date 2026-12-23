@@ -2,7 +2,7 @@
 
 El model compara cada foto amb els noms dels ocells del Delta i dels vigilats, i es
 queda amb el que s'hi assembla més. Escriu resultats/especies.csv i un resum.
-Si classifica() ja està escrita, també mesura els avisos i la cua de revisió (CA-1, CA-2 i CA-4).
+També mesura els avisos i la cua de revisió (CA-1, CA-2 i CA-4).
 
 Amb --detector, primer busca tots els ocells de la foto i identifica cada retall. Si
 no en troba cap, mira la foto sencera. Escriu resultats/especies_detector.csv, amb una
@@ -72,14 +72,8 @@ def main():
                       "entre_les_5": foto["especie"] in proposades,
                       "altres": "; ".join(proposades[1:]), "part_foto": part})
 
-    exercici_fet = True
-    try:
-        for f in files:
-            f["avis"] = resultat(f["proposada"], int(f["mes"]), f["confianca"], llista, vigilats)
-    except NotImplementedError:
-        exercici_fet = False
-        for f in files:
-            f["avis"] = ""
+    for f in files:
+        f["avis"] = resultat(f["proposada"], int(f["mes"]), f["confianca"], llista, vigilats)
 
     (ARREL / "resultats").mkdir(exist_ok=True)
     nom_sortida = f"especies{'_detector' * amb_detector}{'_invasores' * opcions.invasores}.csv"
@@ -103,15 +97,13 @@ def main():
     print(f"{len(resum)} fotos, {len(files)} retalls, {len(noms)} noms possibles")
     if amb_detector:
         print(f"Fotos on s'ha trobat algun ocell: {percentatge([f['trobat'] for f in resum])}")
-    if not exercici_fet:
-        print("Avis i cua: pendents d'escriure classifica() a fauna/avisos.py")
 
     def mostra(titol, grup):
-        camps = ["encert", "entre_les_5"] + ["avis", "cua"] * exercici_fet
+        camps = ["encert", "entre_les_5", "avis", "cua"]
         print(f"{titol:28}" + "".join(f"{percentatge([f[c] for f in grup]):>17}" for c in camps))
 
     print(f"\n{'especie':28}" + "".join(
-        f"{t:>17}" for t in ["encert", "entre les 5"] + ["avis", "cua"] * exercici_fet))
+        f"{t:>17}" for t in ["encert", "entre les 5", "avis", "cua"]))
     for especie, grup in sorted(per_especie.items(), key=lambda g: sum(f["encert"] for f in g[1]) / len(g[1])):
         mostra(especie, grup)
     print()

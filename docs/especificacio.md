@@ -39,7 +39,7 @@ Zona: rectangle aproximat del Delta, amb una mica de mar i de terra endins.
 
 **Hi entra:** ocells, fotos fixes i vídeos ja gravats, execució a l'ordinador.
 
-**No hi entra, de moment:** càmeres en directe, panell web, caragol poma,
+**No hi entra, de moment:** càmeres en directe, web pública, caragol poma,
 cranc blau, mamífers i insectes.
 
 ## Requisits
@@ -69,6 +69,9 @@ cranc blau, mamífers i insectes.
   línia (només vídeo), seguretat de l'espècie, observacions per ser habitual, espècies
   que avisen sempre i espècies ignorades. Un ocell és a la zona si hi té el centre.
   Una espècie ignorada no avisa mai, ni que sigui del catàleg d'invasores.
+- **RF-11** Una persona repassa els avisos i la cua: confirma l'espècie, la corregeix, diu
+  que no és cap ocell o que no ho sap. En corregir-la es torna a decidir si avisa. Pot
+  escriure una espècie que no és a cap llista. Es compta quants avisos calien de debò.
 
 ## Com sabrem si funciona
 

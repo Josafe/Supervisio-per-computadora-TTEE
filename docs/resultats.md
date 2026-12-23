@@ -170,3 +170,14 @@ per sobre d'una foto, amb soroll i canvis de llum. S'identifica 1 de cada 5 foto
   prova que les peces encaixen, no que el sistema funcioni amb una càmera al camp.
 - Els fotogrames surten d'una mateixa foto i s'assemblen molt. Amb un vídeo real hi hauria més
   varietat, i encara no sabem si la votació ajudaria més o menys.
+
+## 6. Repetició amb la `classifica()` definitiva (2026-12-23)
+
+Les proves anteriors feien servir una solució de referència. Repetides amb la funció del
+propietari (`fauna/avisos.py`), amb detector i tots els ocells, surten els mateixos números:
+
+| Fotos | Avís | Cua |
+|---|---|---|
+| Ibis sagrat (99) | 93 | 6 |
+| Cinc invasores (138) | 125 | 12 |
+| Habituals (164) | 1 | 31 |

@@ -1,16 +1,25 @@
-"""Resultat d'un ocell quan potser no se sap de quin mes és la foto."""
-from fauna.avisos import classifica
+"""Decideix què es fa amb un ocell: avisar, enviar-lo a la cua o res (RF-3).
 
+Parteix de classifica() i hi afegeix dos casos: les espècies invasores vigilades,
+que avisen sempre, i les fotos que no tenen data.
+"""
+from fauna.avisos import DUBTOSA, INESPERADA, classifica
+
+VIGILADA = "vigilada"
 SENSE_DATA = "sense_data"
+AVISEN = {INESPERADA, VIGILADA}
+A_LA_CUA = {DUBTOSA, SENSE_DATA}
 
 
-def resultat(especie, mes, confianca, llista):
-    """Com classifica(), però accepta mes=None.
+def resultat(especie, mes, confianca, llista, vigilats):
+    """Retorna el que diu classifica(), VIGILADA o SENSE_DATA. El mes pot ser None.
 
-    Sense mes, prova els dotze: si tots donen el mateix, la data no hi fa res i val
-    aquell resultat. Si depèn del mes, retorna SENSE_DATA.
+    - Una espècie vigilada avisa encara que sigui habitual, però no si és dubtosa.
+    - Sense mes, prova els dotze: si tots donen el mateix, la data no hi fa res i val
+      aquell resultat. Si depèn del mes, és SENSE_DATA.
     """
-    if mes is not None:
-        return classifica(especie, mes, confianca, llista)
-    possibles = {classifica(especie, m, confianca, llista) for m in range(1, 13)}
+    mesos = range(1, 13) if mes is None else [mes]
+    possibles = {classifica(especie, m, confianca, llista) for m in mesos}
+    if especie in vigilats and DUBTOSA not in possibles:
+        return VIGILADA
     return possibles.pop() if len(possibles) == 1 else SENSE_DATA

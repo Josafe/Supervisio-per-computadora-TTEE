@@ -7,7 +7,7 @@ Si classifica() ja està escrita, també mesura els avisos i la cua de revisió 
 Amb --detector, primer busca tots els ocells de la foto i identifica cada retall. Si
 no en troba cap, mira la foto sencera. Escriu resultats/especies_detector.csv, amb una
 fila per ocell. Una foto és un encert si algun dels seus ocells rep l'espècie de la
-fitxa. Genera avís si algun ocell és INESPERADA; si no, va a la cua si algun és DUBTOSA.
+fitxa. Genera avís si algun ocell avisa; si no, va a la cua si algun hi ha d'anar.
 
 Amb --invasores, fa servir les fotos d'imatges/invasores.csv i afegeix «_invasores» al
 nom del resultat.
@@ -24,9 +24,10 @@ from PIL import Image
 
 ARREL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ARREL))
-from fauna.avisos import DUBTOSA, INESPERADA, carrega_llista, classifica  # noqa: E402
+from fauna.avisos import carrega_llista  # noqa: E402
 from fauna.detector import Detector, quadrat  # noqa: E402
 from fauna.identificador import Identificador, carrega_vigilats, noms_possibles  # noqa: E402
+from fauna.revisio import A_LA_CUA, AVISEN, resultat  # noqa: E402
 
 
 def obre(cami, detector):
@@ -74,7 +75,7 @@ def main():
     exercici_fet = True
     try:
         for f in files:
-            f["avis"] = classifica(f["proposada"], int(f["mes"]), f["confianca"], llista)
+            f["avis"] = resultat(f["proposada"], int(f["mes"]), f["confianca"], llista, vigilats)
     except NotImplementedError:
         exercici_fet = False
         for f in files:
@@ -92,8 +93,8 @@ def main():
         per_foto[f["fitxer"]].append(f)
     resum = [{"especie": g[0]["especie"], "encert": any(f["encert"] for f in g),
               "entre_les_5": any(f["entre_les_5"] for f in g), "trobat": g[0]["part_foto"] != "",
-              "avis": any(f["avis"] == INESPERADA for f in g),
-              "cua": any(f["avis"] == DUBTOSA for f in g) and not any(f["avis"] == INESPERADA for f in g)}
+              "avis": any(f["avis"] in AVISEN for f in g),
+              "cua": any(f["avis"] in A_LA_CUA for f in g) and not any(f["avis"] in AVISEN for f in g)}
              for g in per_foto.values()]
     per_especie = defaultdict(list)
     for f in resum:

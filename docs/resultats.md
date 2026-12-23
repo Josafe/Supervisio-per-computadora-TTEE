@@ -135,3 +135,13 @@ i la solució de referència de `classifica()`.
 
 Límits: les fotos públiques són més fàcils que les d'una càmera fixa, i el model en pot
 haver vist algunes durant l'entrenament.
+
+### Després de fer que les vigilades avisin sempre
+
+| Fotos | Avís | Cua | Es perd |
+|---|---|---|---|
+| Cinc invasores (138) | 125 | 12 | 1 |
+| Ibis sagrat (99) | 93 | 6 | 0 |
+| Habituals (164) | 1 | 31 | 132 sense avís, com toca |
+
+La cotorra argentina passa de 6 a 29 avisos de 30.

@@ -2,7 +2,7 @@
 
 Crea una carpeta nova a resultats/ amb:
   taula.csv   una fila per ocell trobat
-  avisos/     retalls dels ocells «inesperada»
+  avisos/     retalls dels ocells «inesperada» o «vigilada»
   cua/        retalls dels ocells «dubtosa», o «sense_data» si el resultat depèn del mes
 
 El mes surt de la data de la foto (EXIF). Si no en té, es pot donar amb --mes.
@@ -20,13 +20,13 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 ARREL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ARREL))
-from fauna.avisos import DUBTOSA, INESPERADA, carrega_llista, classifica  # noqa: E402
+from fauna.avisos import carrega_llista, classifica  # noqa: E402
 from fauna.detector import Detector, quadrat  # noqa: E402
 from fauna.identificador import Identificador, carrega_vigilats, noms_possibles  # noqa: E402
-from fauna.revisio import SENSE_DATA, resultat  # noqa: E402
+from fauna.revisio import A_LA_CUA, AVISEN, resultat  # noqa: E402
 
 EXTENSIONS = {".jpg", ".jpeg", ".png"}
-CARPETES = {INESPERADA: "avisos", DUBTOSA: "cua", SENSE_DATA: "cua"}
+CARPETES = {**dict.fromkeys(AVISEN, "avisos"), **dict.fromkeys(A_LA_CUA, "cua")}
 COLUMNES = ["foto", "ocell", "mes", "proposada", "confianca", "resultat", "vigilada",
             "x1", "y1", "x2", "y2", "altres"]
 
@@ -79,7 +79,7 @@ def main():
             for i, (caixa, retall, proposades) in enumerate(
                     zip(caixes, retalls, identificador.identifica(retalls)), 1):
                 especie, confianca = proposades[0]
-                que = resultat(especie, mes, confianca, llista)
+                que = resultat(especie, mes, confianca, llista, vigilats)
                 resultats.add(que)
                 recompte[que] += 1
                 taula.writerow({
@@ -93,8 +93,8 @@ def main():
                     nom = f"{numero:05d}_{i:02d}_{especie.replace(' ', '_')}_{confianca:.2f}.jpg"
                     retall.save(desti / CARPETES[que] / nom)
             sense_ocell += not caixes
-            amb_avis += INESPERADA in resultats
-            amb_cua += INESPERADA not in resultats and bool(resultats & {DUBTOSA, SENSE_DATA})
+            amb_avis += bool(resultats & AVISEN)
+            amb_cua += not resultats & AVISEN and bool(resultats & A_LA_CUA)
 
     print(f"{len(fotos)} fotos, {sum(recompte.values())} ocells: {dict(recompte)}")
     print(f"Fotos amb avis: {amb_avis}. Fotos a la cua: {amb_cua}. Fotos sense cap ocell: {sense_ocell}")

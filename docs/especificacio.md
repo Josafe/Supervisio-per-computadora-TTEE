@@ -13,6 +13,8 @@ espècie no és habitual en aquell lloc i època. Una persona revisa cada avís.
   Generalitat o un altre organisme el vol aplicar al territori, s'ha de poder proposar.
 - **2026-12-23, propietari:** només *inesperada* genera un avís immediat. *Dubtosa* va a
   una cua per revisar amb calma.
+- **2026-12-23, propietari:** les espècies invasores vigilades avisen sempre, encara que
+  ja siguin habituals al Delta.
 
 ## Fets (consultats a GBIF el 2026-12-23)
 
@@ -46,9 +48,10 @@ cranc blau, mamífers i insectes.
 - **RF-3** Comparar l'espècie amb `dades/ocells_delta.csv` i donar un resultat:
   - *habitual*: registrada sovint en aquella època;
   - *inesperada*: no registrada, o molt rara, al Delta;
-  - *dubtosa*: el model no n'està prou segur.
+  - *dubtosa*: el model no n'està prou segur;
+  - *vigilada*: és a `dades/ocells_vigilats.csv` i no és dubtosa, sigui habitual o no.
 
-  Una foto genera **avís** si algun ocell és *inesperada*. Si no, va a la **cua de
+  Una foto genera **avís** si algun ocell és *inesperada* o *vigilada*. Si no, va a la **cua de
   revisió** si algun ocell és *dubtosa*. Si la foto no té data i el resultat depèn del
   mes, també va a la cua.
 - **RF-4** Desar els resultats en una taula, amb la foto i el retall de l'ocell.
@@ -103,7 +106,3 @@ Els llindars d'acceptació es fixen després del primer mesurament, no abans.
    El codi fa servir un mínim de 10 com a valor provisional.
 2. Més endavant, d'on sortiran les imatges reals: càmera pròpia, càmeres públiques o
    un acord amb el Parc Natural?
-3. Una invasora que ja s'ha vist prou pot sortir com a *habitual*: la cotorra argentina
-   (*Myiopsitta monachus*, 41 observacions des de 2016) i, a la tardor, l'oca del Nil
-   (*Alopochen aegyptiaca*, 12). Han d'avisar sempre les vigilades? De moment la
-   taula només la marca amb «vigilada: si».

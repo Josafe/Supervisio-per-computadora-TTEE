@@ -64,6 +64,11 @@ cranc blau, mamífers i insectes.
   CC BY i CC0.
 - **RF-9** En un vídeo, seguir cada ocell i decidir-ne l'espècie amb tots els fotogrames.
   Regla provisional: mitjana de la confiança que rep cada espècie.
+- **RF-10** Ajustar els filtres en un panell gràfic, sense tocar el codi, i desar-los
+  amb un nom per a cada càmera. Filtres: seguretat del detector, mida mínima, zona,
+  línia (només vídeo), seguretat de l'espècie, observacions per ser habitual, espècies
+  que avisen sempre i espècies ignorades. Un ocell és a la zona si hi té el centre.
+  Una espècie ignorada no avisa mai, ni que sigui del catàleg d'invasores.
 
 ## Com sabrem si funciona
 

@@ -12,15 +12,16 @@ A_LA_CUA = {DUBTOSA, SENSE_DATA}
 CARPETES = {**dict.fromkeys(AVISEN, "avisos"), **dict.fromkeys(A_LA_CUA, "cua")}
 
 
-def resultat(especie, mes, confianca, llista, vigilats):
+def resultat(especie, mes, confianca, llista, vigilats, **llindars):
     """Retorna el que diu classifica(), VIGILADA o SENSE_DATA. El mes pot ser None.
 
     - Una espècie vigilada avisa encara que sigui habitual, però no si és dubtosa.
     - Sense mes, prova els dotze: si tots donen el mateix, la data no hi fa res i val
       aquell resultat. Si depèn del mes, és SENSE_DATA.
+    - Els llindars (confianca_minima, minim_recents) passen a classifica() tal com són.
     """
     mesos = range(1, 13) if mes is None else [mes]
-    possibles = {classifica(especie, m, confianca, llista) for m in mesos}
+    possibles = {classifica(especie, m, confianca, llista, **llindars) for m in mesos}
     if especie in vigilats and DUBTOSA not in possibles:
         return VIGILADA
     return possibles.pop() if len(possibles) == 1 else SENSE_DATA

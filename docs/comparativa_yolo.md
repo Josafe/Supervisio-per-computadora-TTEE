@@ -29,6 +29,6 @@ Projecte anterior: [AI_Ultralytics_Supervision](https://github.com/Josafe/AI_Ult
 
 1. **El seguiment**, per no comptar el mateix ocell a cada fotograma i per decidir
    l'espècie amb molts fotogrames en lloc d'un.
-2. **Les línies**, amb `--linia`, per comptar ocells que entren o surten d'una llacuna.
+2. **Les línies**, dibuixades al panell (`scripts/panell.py`), per comptar ocells que entren o surten d'una llacuna.
 3. **El polígon**, que a `app.py` es dibuixa però no filtra, per vigilar només una zona.
    Encara no s'ha afegit.

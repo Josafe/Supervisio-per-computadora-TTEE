@@ -29,6 +29,16 @@ Revisar una carpeta de fotos o un vídeo (cal tenir escrita `classifica()` a `fa
 .venv/Scripts/python scripts/revisa_video.py VIDEO --mes 5
 ```
 
+Ajustar els filtres mirant les teves fotos i vídeos, i després fer-los servir:
+
+```powershell
+.venv/Scripts/python scripts/panell.py CARPETA
+.venv/Scripts/python scripts/revisa.py CARPETA --filtres llacuna-1
+```
+
+El panell s'obre a http://localhost:8765, només des d'aquest ordinador. Els filtres es
+desen a `filtres/NOM.json`. Sense `--filtres` es fan servir els de `general`.
+
 Tornar a crear les llistes (Python 3, sense instal·lar res):
 
 ```powershell

@@ -6,8 +6,9 @@ Crea una carpeta nova a resultats/ amb:
   cua/        retalls dels ocells «dubtosa», o «sense_data» si el resultat depèn del mes
 
 El mes surt de la data de la foto (EXIF). Si no en té, es pot donar amb --mes.
+Els filtres es preparen amb scripts/panell.py i es trien amb --filtres.
 
-Ús: .venv/Scripts/python scripts/revisa.py CARPETA [--mes 5]
+Ús: .venv/Scripts/python scripts/revisa.py CARPETA [--mes 5] [--filtres general]
 """
 import argparse
 import csv
@@ -16,46 +17,42 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import UnidentifiedImageError
 
 ARREL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ARREL))
 from fauna.avisos import carrega_llista, classifica  # noqa: E402
 from fauna.detector import Detector, quadrat  # noqa: E402
+from fauna.filtres import DESCARTAT, carrega, decideix, per_que_descarta  # noqa: E402
+from fauna.fotos import EXTENSIONS, obre_foto  # noqa: E402
 from fauna.identificador import Identificador, carrega_vigilats, noms_possibles  # noqa: E402
-from fauna.revisio import A_LA_CUA, AVISEN, CARPETES, resultat  # noqa: E402
+from fauna.revisio import A_LA_CUA, AVISEN, CARPETES  # noqa: E402
 
-EXTENSIONS = {".jpg", ".jpeg", ".png"}
 COLUMNES = ["foto", "ocell", "mes", "proposada", "confianca", "resultat", "vigilada",
             "x1", "y1", "x2", "y2", "altres"]
-
-
-def mes_de_la_foto(imatge):
-    """Mes en què es va fer la foto, o None si no ho diu."""
-    exif = imatge.getexif()
-    data = exif.get_ifd(0x8769).get(0x9003) or exif.get(0x0132)  # DateTimeOriginal o DateTime
-    try:
-        return datetime.strptime(str(data)[:10], "%Y:%m:%d").month
-    except ValueError:
-        return None
 
 
 def main():
     opcions = argparse.ArgumentParser()
     opcions.add_argument("carpeta", type=Path)
     opcions.add_argument("--mes", type=int, choices=range(1, 13), help="per a les fotos sense data")
+    opcions.add_argument("--filtres", default="general", help="nom dels filtres desats")
     opcions = opcions.parse_args()
     fotos = sorted(f for f in opcions.carpeta.rglob("*") if f.suffix.lower() in EXTENSIONS)
     if not fotos:
         sys.exit(f"No hi ha cap foto a {opcions.carpeta}")
 
+    try:
+        filtres = carrega(opcions.filtres)
+    except (OSError, ValueError) as error:
+        sys.exit(f"No es poden obrir els filtres «{opcions.filtres}»: {error}")
     llista, vigilats = carrega_llista(), carrega_vigilats()
     try:
         classifica("", 1, 0.0, llista)
     except NotImplementedError:
         sys.exit("Falta escriure classifica() a fauna/avisos.py")
 
-    detector, identificador = Detector(), Identificador(noms_possibles(llista, vigilats))
+    detector, identificador = Detector(filtres.confianca_detector), Identificador(noms_possibles(llista, vigilats))
     desti = ARREL / "resultats" / f"revisio_{datetime.now():%Y%m%d_%H%M%S}"
     for carpeta in ("avisos", "cua"):
         (desti / carpeta).mkdir(parents=True)
@@ -66,19 +63,20 @@ def main():
         taula.writeheader()
         for numero, foto in enumerate(fotos, 1):
             try:
-                with Image.open(foto) as oberta:
-                    mes = mes_de_la_foto(oberta) or opcions.mes
-                    imatge = ImageOps.exif_transpose(oberta).convert("RGB")
+                imatge, mes = obre_foto(foto)
+                mes = mes or opcions.mes
             except (OSError, UnidentifiedImageError):
                 illegibles.append(foto)
                 continue
-            caixes = [caixa for caixa, _ in detector.ocells(imatge)]
+            trobats = detector.ocells(imatge)
+            caixes = [c for c, confianca in trobats if not per_que_descarta(c, confianca, imatge.size, filtres)]
+            recompte[DESCARTAT] += len(trobats) - len(caixes)
             retalls = [imatge.crop(quadrat(caixa, *imatge.size)) for caixa in caixes]
             resultats = set()
             for i, (caixa, retall, proposades) in enumerate(
                     zip(caixes, retalls, identificador.identifica(retalls)), 1):
                 especie, confianca = proposades[0]
-                que = resultat(especie, mes, confianca, llista, vigilats)
+                que = decideix(especie, mes, confianca, filtres, llista, vigilats)
                 resultats.add(que)
                 recompte[que] += 1
                 taula.writerow({
@@ -91,7 +89,7 @@ def main():
                 if que in CARPETES:
                     nom = f"{numero:05d}_{i:02d}_{especie.replace(' ', '_')}_{confianca:.2f}.jpg"
                     retall.save(desti / CARPETES[que] / nom)
-            sense_ocell += not caixes
+            sense_ocell += not trobats
             amb_avis += bool(resultats & AVISEN)
             amb_cua += not resultats & AVISEN and bool(resultats & A_LA_CUA)
 

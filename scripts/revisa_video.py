@@ -8,7 +8,9 @@ Per cada vídeo crea una carpeta a resultats/ amb:
 Un ocell que surt del pla i torna rep un número nou: el nombre d'ocells és aproximat.
 
 Ús: .venv/Scripts/python scripts/revisa_video.py VIDEO [VIDEO ...] [--mes 5]
-        [--cada 5] [--linia X1 Y1 X2 Y2]
+        [--cada 5] [--filtres general]
+
+La zona, la línia i els llindars surten dels filtres, que es preparen amb scripts/panell.py.
 """
 import argparse
 import csv
@@ -17,6 +19,7 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
+import numpy as np
 import supervision as sv
 from PIL import Image
 
@@ -24,12 +27,13 @@ ARREL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ARREL))
 from fauna.avisos import carrega_llista, classifica  # noqa: E402
 from fauna.detector import Detector, quadrat  # noqa: E402
+from fauna.filtres import Filtres, carrega, decideix, per_que_descarta  # noqa: E402
 from fauna.identificador import Identificador, carrega_vigilats, noms_possibles  # noqa: E402
-from fauna.revisio import CARPETES, resultat  # noqa: E402
+from fauna.revisio import CARPETES  # noqa: E402
 from fauna.seguiment import crea_seguidor, vota  # noqa: E402
 
 
-def segueix(video, detector, identificador, cada, linia=None):
+def segueix(video, detector, identificador, cada, filtres=Filtres(), linia=None):
     """Primera passada. Retorna els ocells seguits i les caixes de cada fotograma."""
     info = sv.VideoInfo.from_video_path(str(video))
     seguidor = crea_seguidor(info.fps, detector.llindar)
@@ -37,7 +41,10 @@ def segueix(video, detector, identificador, cada, linia=None):
     fotogrames = []
     for numero, fotograma in enumerate(sv.get_video_frames_generator(str(video))):
         imatge = Image.fromarray(fotograma[:, :, ::-1].copy())  # el vídeo ve en BGR
-        seguits = seguidor.update(detector.deteccions(imatge))
+        trobats = detector.deteccions(imatge)
+        es_miren = [not per_que_descarta(tuple(caixa), confianca, imatge.size, filtres)
+                    for caixa, confianca in zip(trobats.xyxy, trobats.confidence)]
+        seguits = seguidor.update(trobats[np.array(es_miren, dtype=bool)])
         seguits = seguits[seguits.tracker_id != -1]  # -1: encara no n'està segur
         fotogrames.append(seguits)
         if linia is not None:
@@ -80,8 +87,7 @@ def main():
     opcions.add_argument("videos", type=Path, nargs="+")
     opcions.add_argument("--mes", type=int, choices=range(1, 13))
     opcions.add_argument("--cada", type=int, default=5, help="identifica un de cada N fotogrames")
-    opcions.add_argument("--linia", type=int, nargs=4, metavar=("X1", "Y1", "X2", "Y2"),
-                         help="compta els ocells que la creuen")
+    opcions.add_argument("--filtres", default="general", help="nom dels filtres desats")
     opcions = opcions.parse_args()
     if opcions.cada < 1:
         sys.exit("--cada ha de ser 1 o més")
@@ -89,19 +95,25 @@ def main():
         if not video.is_file():
             sys.exit(f"No existeix el vídeo {video}")
 
+    try:
+        filtres = carrega(opcions.filtres)
+    except (OSError, ValueError) as error:
+        sys.exit(f"No es poden obrir els filtres «{opcions.filtres}»: {error}")
     llista, vigilats = carrega_llista(), carrega_vigilats()
     try:
         classifica("", 1, 0.0, llista)
     except NotImplementedError:
         sys.exit("Falta escriure classifica() a fauna/avisos.py")
-    detector, identificador = Detector(), Identificador(noms_possibles(llista, vigilats))
+    detector, identificador = Detector(filtres.confianca_detector), Identificador(noms_possibles(llista, vigilats))
 
     for video in opcions.videos:
         linia = None
-        if opcions.linia:
-            x1, y1, x2, y2 = opcions.linia
-            linia = sv.LineZone(sv.Point(x1, y1), sv.Point(x2, y2), triggering_anchors=(sv.Position.CENTER,))
-        ocells, fotogrames = segueix(video, detector, identificador, opcions.cada, linia)
+        if filtres.linia:
+            amplada, alcada = sv.VideoInfo.from_video_path(str(video)).resolution_wh
+            x1, y1, x2, y2 = filtres.linia
+            linia = sv.LineZone(sv.Point(x1 * amplada, y1 * alcada), sv.Point(x2 * amplada, y2 * alcada),
+                                triggering_anchors=(sv.Position.CENTER,))
+        ocells, fotogrames = segueix(video, detector, identificador, opcions.cada, filtres, linia)
         desti = ARREL / "resultats" / f"video_{video.stem}_{datetime.now():%Y%m%d_%H%M%S}"
         for carpeta in ("avisos", "cua"):
             (desti / carpeta).mkdir(parents=True)
@@ -112,7 +124,7 @@ def main():
             taula.writerow(["ocell", "primer_segon", "fotogrames", "vots", "proposada", "confianca", "resultat"])
             for numero, ocell in ocells.items():
                 especie, confianca = vota(ocell["propostes"])
-                que = resultat(especie, opcions.mes, confianca, llista, vigilats)
+                que = decideix(especie, opcions.mes, confianca, filtres, llista, vigilats)
                 noms[numero] = f"#{numero} {especie} {confianca:.2f} {que}"
                 taula.writerow([numero, ocell["primer_segon"], ocell["fotogrames"], len(ocell["propostes"]),
                                 especie, round(confianca, 4), que])

@@ -9,6 +9,7 @@ VIGILADA = "vigilada"
 SENSE_DATA = "sense_data"
 AVISEN = {INESPERADA, VIGILADA}
 A_LA_CUA = {DUBTOSA, SENSE_DATA}
+CARPETES = {**dict.fromkeys(AVISEN, "avisos"), **dict.fromkeys(A_LA_CUA, "cua")}
 
 
 def resultat(especie, mes, confianca, llista, vigilats):

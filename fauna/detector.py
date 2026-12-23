@@ -31,10 +31,14 @@ class Detector:
         self.model = RFDETRMedium(pretrain_weights=str(PESOS))
         self.llindar = llindar
 
+    def deteccions(self, imatge):
+        """Retorna un sv.Detections només amb els ocells."""
+        trobats = self.model.predict(imatge, threshold=self.llindar)
+        return trobats[trobats.class_id == OCELL]
+
     def ocells(self, imatge):
         """Retorna [(caixa, confiança)], de l'ocell més gran al més petit."""
-        trobats = self.model.predict(imatge, threshold=self.llindar)
+        trobats = self.deteccions(imatge)
         caixes = [(tuple(map(float, caixa)), float(confianca))
-                  for caixa, confianca, classe in zip(trobats.xyxy, trobats.confidence, trobats.class_id)
-                  if classe == OCELL]
+                  for caixa, confianca in zip(trobats.xyxy, trobats.confidence)]
         return sorted(caixes, key=lambda o: (o[0][2] - o[0][0]) * (o[0][3] - o[0][1]), reverse=True)

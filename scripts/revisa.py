@@ -23,10 +23,9 @@ sys.path.insert(0, str(ARREL))
 from fauna.avisos import carrega_llista, classifica  # noqa: E402
 from fauna.detector import Detector, quadrat  # noqa: E402
 from fauna.identificador import Identificador, carrega_vigilats, noms_possibles  # noqa: E402
-from fauna.revisio import A_LA_CUA, AVISEN, resultat  # noqa: E402
+from fauna.revisio import A_LA_CUA, AVISEN, CARPETES, resultat  # noqa: E402
 
 EXTENSIONS = {".jpg", ".jpeg", ".png"}
-CARPETES = {**dict.fromkeys(AVISEN, "avisos"), **dict.fromkeys(A_LA_CUA, "cua")}
 COLUMNES = ["foto", "ocell", "mes", "proposada", "confianca", "resultat", "vigilada",
             "x1", "y1", "x2", "y2", "altres"]
 

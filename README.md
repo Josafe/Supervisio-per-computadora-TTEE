@@ -7,6 +7,7 @@ Identificar ocells en fotos del Delta i avisar quan n'apareix un que no és habi
 - `dades/ocells_vigilats.csv`: 135 espècies del catàleg espanyol d'exòtiques invasores.
 
 - [Resultats](docs/resultats.md): què s'ha mesurat i què falla.
+- [Comparativa](docs/comparativa_yolo.md) amb el projecte anterior, fet amb YOLO.
 
 Preparar l'entorn i mesurar (BioCLIP 2 va a `models/bioclip-2` i els pesos de
 RF-DETR Medium a `models/rf-detr/medium_coco.pth`):
@@ -21,10 +22,11 @@ python scripts/baixa_fotos.py --invasores
 .venv/Scripts/python scripts/mesura_especies.py --detector --invasores
 ```
 
-Revisar una carpeta de fotos (cal tenir escrita `classifica()` a `fauna/avisos.py`):
+Revisar una carpeta de fotos o un vídeo (cal tenir escrita `classifica()` a `fauna/avisos.py`):
 
 ```powershell
 .venv/Scripts/python scripts/revisa.py CARPETA --mes 5
+.venv/Scripts/python scripts/revisa_video.py VIDEO --mes 5
 ```
 
 Tornar a crear les llistes (Python 3, sense instal·lar res):

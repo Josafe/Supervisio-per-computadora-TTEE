@@ -15,6 +15,7 @@ espècie no és habitual en aquell lloc i època. Una persona revisa cada avís.
   una cua per revisar amb calma.
 - **2026-12-23, propietari:** les espècies invasores vigilades avisen sempre, encara que
   ja siguin habituals al Delta.
+- **2026-12-23, propietari:** s'hi afegeix el vídeo.
 
 ## Fets (consultats a GBIF el 2026-12-23)
 
@@ -36,9 +37,9 @@ Zona: rectangle aproximat del Delta, amb una mica de mar i de terra endins.
 
 ## Abast de la primera versió
 
-**Hi entra:** ocells, fotos fixes desades en una carpeta, execució a l'ordinador.
+**Hi entra:** ocells, fotos fixes i vídeos ja gravats, execució a l'ordinador.
 
-**No hi entra, de moment:** vídeo, càmeres en directe, panell web, caragol poma,
+**No hi entra, de moment:** càmeres en directe, panell web, caragol poma,
 cranc blau, mamífers i insectes.
 
 ## Requisits
@@ -61,6 +62,8 @@ cranc blau, mamífers i insectes.
   Apache, BSD), sense components AGPL.
 - **RF-8** (proposat) Poder repetir qualsevol mesurament o entrenament només amb fotos
   CC BY i CC0.
+- **RF-9** En un vídeo, seguir cada ocell i decidir-ne l'espècie amb tots els fotogrames.
+  Regla provisional: mitjana de la confiança que rep cada espècie.
 
 ## Com sabrem si funciona
 
@@ -96,7 +99,7 @@ Els llindars d'acceptació es fixen després del primer mesurament, no abans.
 - Espècie: BioCLIP 2 (MIT), ja provat, amb la llista del Delta més
   `dades/ocells_vigilats.csv`: els ocells del catàleg espanyol d'exòtiques invasores
   ([RD 630/2013](https://www.boe.es/buscar/act.php?id=BOE-A-2013-8565)).
-- `supervision` per dibuixar i retallar. El seguiment arribarà amb el vídeo.
+- `supervision` per dibuixar i `trackers` (ByteTrack, Apache 2.0) per al seguiment.
 - Sense entrenar res fins a tenir el primer mesurament.
 
 ## Preguntes obertes

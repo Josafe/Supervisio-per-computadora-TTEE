@@ -145,3 +145,28 @@ haver vist algunes durant l'entrenament.
 | Habituals (164) | 1 | 31 | 132 sense avís, com toca |
 
 La cotorra argentina passa de 6 a 29 avisos de 30.
+
+## 5. Seguiment i votació en vídeo (2026-12-23)
+
+26 vídeos de 3 segons, un per espècie, fets amb `scripts/video_prova.py`: la càmera passa
+per sobre d'una foto, amb soroll i canvis de llum. S'identifica 1 de cada 5 fotogrames.
+
+- **24 de 26 vídeos** amb l'espècie correcta en algun dels ocells seguits.
+- **La votació corregeix els canvis d'opinió.** En 5 ocells el model canviava d'espècie d'un
+  fotograma a l'altre (10 fotogrames equivocats). En tots 5 ha guanyat l'espècie correcta.
+- **Quan el model dubta molt, l'ocell va a la cua:** el xatrac comú (6 vots de 9) queda amb
+  0,50 i el bec de corall amb 0,30.
+- Uns 25 fotogrames per segon amb dues proves alhora, sense comptar el dibuix del vídeo.
+
+### Què falla
+
+- **Cotorra de Kramer:** ocells camuflats entre branques, de nit. El detector no en troba cap
+  i, per tant, no hi ha ni avís ni cua: **es perden sense que ningú ho sàpiga**.
+- **Malvasia de Jamaica:** silueta fosca i llunyana. Queda com a dubtosa i va a la cua.
+
+### Límits
+
+- **No són vídeos de veritat:** l'ocell no es mou, no vola ni passa per darrere d'un altre. Això
+  prova que les peces encaixen, no que el sistema funcioni amb una càmera al camp.
+- Els fotogrames surten d'una mateixa foto i s'assemblen molt. Amb un vídeo real hi hauria més
+  varietat, i encara no sabem si la votació ajudaria més o menys.

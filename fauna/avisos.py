@@ -36,4 +36,15 @@ def classifica(especie, mes, confianca, llista, confianca_minima=0.6, minim_rece
     4. Si no s'ha vist mai en aquell mes, és INESPERADA.
     5. Si no, és HABITUAL.
     """
-    raise NotImplementedError("Et toca a tu!")
+    if mes < 1 or mes > 12:
+        raise ValueError(f"mes ha de ser entre 1 i 12, però és {mes}")
+    if confianca < confianca_minima:
+        return DUBTOSA
+    if especie not in llista:
+        return INESPERADA
+    dades = llista[especie]
+    if dades["recents"] < minim_recents:
+        return INESPERADA
+    if dades["mesos"][mes - 1] == 0:
+        return INESPERADA
+    return HABITUAL

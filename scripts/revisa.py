@@ -1,12 +1,13 @@
 """Revisa una carpeta de fotos i separa els avisos de la cua de revisió (RF-4).
 
 Crea una carpeta nova a resultats/ amb:
-  taula.csv   una fila per ocell trobat
-  avisos/     retalls dels ocells «inesperada» o «vigilada»
+  taula.csv   una fila per objecte: els ocells i els altres tipus que mirin els filtres
+  avisos/     retalls dels ocells «inesperada» o «vigilada» i dels objectes que avisen
   cua/        retalls dels ocells «dubtosa», o «sense_data» si el resultat depèn del mes
 
-El mes surt de la data de la foto (EXIF). Si no en té, es pot donar amb --mes.
+El mes i l'hora surten de la data de la foto (EXIF). El mes també es pot donar amb --mes.
 Els filtres es preparen amb scripts/panell.py i es trien amb --filtres.
+Les persones es tapen als retalls.
 
 Ús: .venv/Scripts/python scripts/revisa.py CARPETA [--mes 5] [--filtres general]
 """
@@ -21,14 +22,14 @@ from PIL import UnidentifiedImageError
 
 ARREL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ARREL))
-from fauna.avisos import carrega_llista  # noqa: E402
-from fauna.detector import Detector, quadrat  # noqa: E402
-from fauna.filtres import DESCARTAT, carrega, decideix, escriu, per_que_descarta  # noqa: E402
+from fauna.analisi import Analitzador, motiu  # noqa: E402
+from fauna.detector import quadrat  # noqa: E402
+from fauna.filtres import DESCARTAT, carrega, escriu  # noqa: E402
 from fauna.fotos import EXTENSIONS, obre_foto  # noqa: E402
-from fauna.identificador import Identificador, carrega_vigilats, noms_possibles  # noqa: E402
+from fauna.persones import tapa  # noqa: E402
 from fauna.revisio import A_LA_CUA, AVISEN, CARPETES  # noqa: E402
 
-COLUMNES = ["foto", "ocell", "mes", "proposada", "confianca", "resultat", "vigilada",
+COLUMNES = ["foto", "numero", "objecte", "mes", "proposada", "confianca", "resultat", "vigilada",
             "x1", "y1", "x2", "y2", "altres", "retall"]
 
 
@@ -46,53 +47,58 @@ def main():
         filtres = carrega(opcions.filtres)
     except (OSError, ValueError) as error:
         sys.exit(f"No es poden obrir els filtres «{opcions.filtres}»: {error}")
-    llista, vigilats = carrega_llista(), carrega_vigilats()
-
-    detector, identificador = Detector(filtres.confianca_detector), Identificador(noms_possibles(llista, vigilats))
+    analitzador = Analitzador(filtres.llindar())
     desti = ARREL / "resultats" / f"revisio_{datetime.now():%Y%m%d_%H%M%S}"
     for carpeta in ("avisos", "cua"):
         (desti / carpeta).mkdir(parents=True)
     escriu(desti / "filtres.json", filtres)
 
-    recompte, amb_avis, amb_cua, sense_ocell, illegibles = Counter(), 0, 0, 0, []
+    recompte, amb_avis, amb_cua, sense_res, illegibles = Counter(), 0, 0, 0, []
     with (desti / "taula.csv").open("w", newline="", encoding="utf-8") as fitxer:
         taula = csv.DictWriter(fitxer, fieldnames=COLUMNES)
         taula.writeheader()
-        for numero, foto in enumerate(fotos, 1):
+        for numero_foto, foto in enumerate(fotos, 1):
             try:
-                imatge, mes = obre_foto(foto)
+                imatge, mes, hora = obre_foto(foto)
                 mes = mes or opcions.mes
             except (OSError, UnidentifiedImageError):
                 illegibles.append(foto)
                 continue
-            trobats = detector.ocells(imatge)
-            caixes = [c for c, confianca in trobats if not per_que_descarta(c, confianca, imatge.size, filtres)]
-            recompte[DESCARTAT] += len(trobats) - len(caixes)
-            retalls = [imatge.crop(quadrat(caixa, *imatge.size)) for caixa in caixes]
+
+            def es_mira(objecte):
+                return not motiu(objecte, imatge.size, mes, hora, filtres)
+
+            trobats, persones = analitzador.mira(imatge, es_mira)
+            # El detector busca més avall de les regles per trobar persones: allò no compta com a trobat.
+            trobats = [o for o in trobats if filtres.es_mira(o["tipus"])
+                       and o["confianca"] >= filtres.objectes[o["tipus"]].confianca]
+            objectes = [o for o in trobats if es_mira(o)]
+            recompte[DESCARTAT] += len(trobats) - len(objectes)
             resultats = set()
-            for i, (caixa, retall, proposades) in enumerate(
-                    zip(caixes, retalls, identificador.identifica(retalls)), 1):
+            for i, objecte in enumerate(objectes, 1):
+                proposades = objecte["propostes"] or [(objecte["tipus"], objecte["confianca"])]
                 especie, confianca = proposades[0]
-                que = decideix(especie, mes, confianca, filtres, llista, vigilats)
+                que = analitzador.decideix(objecte["tipus"], proposades[0], mes, filtres)
                 resultats.add(que)
                 recompte[que] += 1
                 nom = ""
                 if que in CARPETES:
-                    nom = f"{CARPETES[que]}/{numero:05d}_{i:02d}_{especie.replace(' ', '_')}_{confianca:.2f}.jpg"
-                    retall.save(desti / nom)
+                    nom = f"{CARPETES[que]}/{numero_foto:05d}_{i:02d}_{especie.replace(' ', '_')}_{confianca:.2f}.jpg"
+                    lloc = quadrat(objecte["caixa"], *imatge.size)
+                    tapa(imatge.crop(lloc), persones, lloc[:2]).save(desti / nom)
                 taula.writerow({
-                    "foto": foto.relative_to(opcions.carpeta).as_posix(), "ocell": i, "mes": mes or "",
-                    "proposada": especie, "confianca": round(confianca, 4), "resultat": que,
-                    "vigilada": "si" if especie in vigilats else "no",
-                    **{k: round(v) for k, v in zip(("x1", "y1", "x2", "y2"), caixa)},
+                    "foto": foto.relative_to(opcions.carpeta).as_posix(), "numero": i, "objecte": objecte["tipus"],
+                    "mes": mes or "", "proposada": especie, "confianca": round(confianca, 4), "resultat": que,
+                    "vigilada": "si" if especie in analitzador.vigilats else "no",
+                    **{k: round(v) for k, v in zip(("x1", "y1", "x2", "y2"), objecte["caixa"])},
                     "altres": "; ".join(altra for altra, _ in proposades[1:]), "retall": nom,
                 })
-            sense_ocell += not trobats
+            sense_res += not trobats
             amb_avis += bool(resultats & AVISEN)
             amb_cua += not resultats & AVISEN and bool(resultats & A_LA_CUA)
 
-    print(f"{len(fotos)} fotos, {sum(recompte.values())} ocells: {dict(recompte)}")
-    print(f"Fotos amb avis: {amb_avis}. Fotos a la cua: {amb_cua}. Fotos sense cap ocell: {sense_ocell}")
+    print(f"{len(fotos)} fotos, {sum(recompte.values())} objectes: {dict(recompte)}")
+    print(f"Fotos amb avis: {amb_avis}. Fotos a la cua: {amb_cua}. Fotos on no s'ha trobat res: {sense_res}")
     for foto in illegibles:
         print(f"No s'ha pogut obrir: {foto}")
     print(f"Resultats a {desti}\nPer repassar-los: scripts/repassa.py")

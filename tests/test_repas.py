@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from fauna.filtres import Filtres, escriu
+from fauna.filtres import Filtres, Regla, escriu
 from fauna.repas import Repas
 
 LLISTA = {"Egretta garzetta": {"recents": 500, "mesos": [9] * 12},
@@ -63,6 +63,17 @@ class TestRepas(unittest.TestCase):
     def test_una_especie_que_no_es_a_cap_llista_es_inesperada(self):
         self.repas.apunta(0, "corregida", "Pelecanus onocrotalus")
         self.assertEqual(self.resultat(0), "inesperada")
+
+    def test_objectes_que_no_son_ocells(self):
+        self.taula(["retall", "objecte", "proposada", "confianca", "resultat", "mes"],
+                   [("avisos/1.jpg", "gos", "gos", 0.8, "objecte", "")])
+        escriu(self.carpeta / "filtres.json", Filtres(objectes={"gos": Regla("avisa"), "barca": Regla("registra")}))
+        self.repas = self.obre()
+        for veredicte, especie, que in (("confirmada", "", "objecte"), ("corregida", "barca", "registrat"),
+                                        ("corregida", "gat", "descartat"), ("corregida", "Egretta garzetta", "habitual")):
+            with self.subTest(especie=especie):
+                self.repas.apunta(0, veredicte, especie)
+                self.assertEqual(self.resultat(0), que)
 
     def test_es_desa_i_es_pot_esborrar(self):
         self.repas.apunta(0, "confirmada")

@@ -5,12 +5,14 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from fauna.filtres import Filtres, decideix
+from fauna.detector import OCELL, TIPUS
+from fauna.filtres import Filtres, decideix, decideix_objecte
 from fauna.revisio import AVISEN, CARPETES
 
 CONFIRMADA, CORREGIDA, NO_OCELL, NO_SE = "confirmada", "corregida", "no_ocell", "no_se"
 VEREDICTES = (CONFIRMADA, CORREGIDA, NO_OCELL, NO_SE)
 COLUMNES = ["retall", "veredicte", "especie", "resultat"]
+ALTRES_TIPUS = tuple(t for t in TIPUS if t != OCELL)
 
 
 class Repas:
@@ -45,16 +47,20 @@ class Repas:
                 especie = cas["proposada"]
             elif veredicte == CORREGIDA:
                 # Pot no ser a la llista: justament es busquen espècies noves (RF-5).
-                if not re.fullmatch(r"[A-Z][a-z]+( [a-z-]+){1,2}", especie):
-                    raise ValueError("cal el nom científic, per exemple Egretta garzetta")
+                if especie not in ALTRES_TIPUS and not re.fullmatch(r"[A-Z][a-z]+( [a-z-]+){1,2}", especie):
+                    raise ValueError("cal el nom científic, per exemple Egretta garzetta, o un tipus d'objecte")
             else:
                 especie = ""
-            # Una persona ja ha dit quina espècie és: la confiança és total.
-            mes = int(cas["mes"]) if cas["mes"] else None
-            que = decideix(especie, mes, 1.0, self.filtres, self.llista, self.vigilats) if especie else veredicte
+            que = self._decideix(especie, cas["mes"]) if especie else veredicte
             fets[cas["retall"]] = dict(zip(COLUMNES, (cas["retall"], veredicte, especie, que)))
         self._desa(fets)
         self.fets = fets
+
+    def _decideix(self, especie, mes):
+        if especie in ALTRES_TIPUS:
+            return decideix_objecte(especie, self.filtres)
+        # Una persona ja ha dit quina espècie és: la confiança és total.
+        return decideix(especie, int(mes) if mes else None, 1.0, self.filtres, self.llista, self.vigilats)
 
     def _desa(self, fets):
         provisional = self.fitxer.with_suffix(".tmp")

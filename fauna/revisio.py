@@ -7,7 +7,8 @@ from fauna.avisos import DUBTOSA, INESPERADA, classifica
 
 VIGILADA = "vigilada"
 SENSE_DATA = "sense_data"
-AVISEN = {INESPERADA, VIGILADA}
+OBJECTE = "objecte"  # no és un ocell i la seva regla diu que avisi (RF-12)
+AVISEN = {INESPERADA, VIGILADA, OBJECTE}
 A_LA_CUA = {DUBTOSA, SENSE_DATA}
 CARPETES = {**dict.fromkeys(AVISEN, "avisos"), **dict.fromkeys(A_LA_CUA, "cua")}
 

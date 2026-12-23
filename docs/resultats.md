@@ -181,3 +181,22 @@ propietari (`fauna/avisos.py`), amb detector i tots els ocells, surten els matei
 | Ibis sagrat (99) | 93 | 6 |
 | Cinc invasores (138) | 125 | 12 |
 | Habituals (164) | 1 | 31 |
+
+## 7. Motor de filtres d'objectes (2026-12-23)
+
+Amb els filtres per defecte, abans i després del canvi:
+
+| Què | Resultat |
+|---|---|
+| 411 fotos amb `revisa.py` | Les 919 files de la taula són iguals |
+| 26 vídeos sintètics amb `revisa_video.py` | Els 45 ocells seguits són iguals |
+| `mesura_especies.py --detector`, amb i sense `--invasores` | Els fitxers són idèntics |
+
+- **El detector posa a vegades dos noms a la mateixa caixa.** En 401 fotos d'ocells, i a partir
+  de 0,2, posa «ovella», «gos» o «persona» a sobre d'un ocell. Per això val el nom més segur, i un
+  ocell no es treu mai.
+- **Persones tapades:** en 5 dels 647 retalls. Totes les que s'han mirat són mans.
+- **Té un preu:** si algú té l'ocell a la mà, el retall pot quedar tapat del tot i no es pot
+  repassar. Passa en fotos d'anellament; amb una càmera fixa hauria de ser rar.
+- **Provat amb barques, motos i persones**, en fotos i en dos vídeos sintètics. **No s'ha provat
+  amb gossos, gats ni bestiar de veritat:** no n'hi ha a les fotos que tenim.

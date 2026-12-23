@@ -15,7 +15,7 @@ ARREL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ARREL))
 from fauna.avisos import carrega_llista  # noqa: E402
 from fauna.identificador import carrega_vigilats, noms_possibles  # noqa: E402
-from fauna.repas import Repas  # noqa: E402
+from fauna.repas import ALTRES_TIPUS, Repas  # noqa: E402
 from fauna.servidor import Gestor, numero, serveix  # noqa: E402
 
 
@@ -61,8 +61,8 @@ def main():
         sys.exit(f"No es pot repassar {carpeta}: {error}")
     if not repas.casos:
         sys.exit(f"A {carpeta} no hi ha cap avís ni res a la cua")
-    print(f"{carpeta.name}: {len(repas.casos)} ocells per repassar")
-    serveix(crea_gestor(repas, noms_possibles(llista, vigilats)), opcions.port)
+    print(f"{carpeta.name}: {len(repas.casos)} casos per repassar")
+    serveix(crea_gestor(repas, noms_possibles(llista, vigilats) + list(ALTRES_TIPUS)), opcions.port)
 
 
 if __name__ == "__main__":

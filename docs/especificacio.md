@@ -16,6 +16,12 @@ espècie no és habitual en aquell lloc i època. Una persona revisa cada avís.
 - **2026-12-23, propietari:** les espècies invasores vigilades avisen sempre, encara que
   ja siguin habituals al Delta.
 - **2026-12-23, propietari:** s'hi afegeix el vídeo.
+- **2026-12-23, propietari:** el projecte continua amb un front end professional, un motor per
+  configurar els filtres d'objectes i, en el futur, càmeres fixes. L'ordre és al
+  [full de ruta](full_de_ruta.md).
+- **2026-12-23, propietari:** les persones es tapen sempre a tot el que es desa. Front end amb
+  React, TypeScript, Vite i Tailwind; API amb FastAPI; SQLite; entrada des del telèfon per una
+  xarxa privada. Si cal, més endavant es passa a eines més potents.
 
 ## Fets (consultats a GBIF el 2026-12-23)
 
@@ -65,13 +71,28 @@ cranc blau, mamífers i insectes.
 - **RF-9** En un vídeo, seguir cada ocell i decidir-ne l'espècie amb tots els fotogrames.
   Regla provisional: mitjana de la confiança que rep cada espècie.
 - **RF-10** Ajustar els filtres en un panell gràfic, sense tocar el codi, i desar-los
-  amb un nom per a cada càmera. Filtres: seguretat del detector, mida mínima, zona,
+  amb un nom per a cada càmera. Filtres: una regla per tipus d'objecte (RF-12), zones amb nom,
   línia (només vídeo), seguretat de l'espècie, observacions per ser habitual, espècies
-  que avisen sempre i espècies ignorades. Un ocell és a la zona si hi té el centre.
+  que avisen sempre i espècies ignorades. Un objecte és a una zona si hi té el centre.
   Una espècie ignorada no avisa mai, ni que sigui del catàleg d'invasores.
 - **RF-11** Una persona repassa els avisos i la cua: confirma l'espècie, la corregeix, diu
   que no és cap ocell o que no ho sap. En corregir-la es torna a decidir si avisa. Pot
   escriure una espècie que no és a cap llista. Es compta quants avisos calien de debò.
+- **RF-12** Mirar altres objectes a més dels ocells: persona, bicicleta, cotxe, moto, camió,
+  barca, gat, gos, cavall, ovella i vaca. Per defecte només es miren els ocells.
+  - Cada tipus té una regla amb una acció: *avisa*, *registra* (surt a la taula i prou) o
+    *ignora*. Els ocells s'*identifiquen* o s'*ignoren*.
+  - La regla també diu la seguretat mínima, la mida mínima i màxima, en quines zones es mira i
+    en quines no, els mesos, les hores i quants segons s'ha de veure en un vídeo.
+  - Una zona exclosa guanya sempre. Les hores poden passar de mitjanit.
+  - Si el mes o l'hora no se saben, aquell filtre no descarta res (com RF-5: davant del dubte,
+    no es perd). D'un vídeo encara no se'n sap mai l'hora.
+  - Si dues etiquetes cauen a la mateixa caixa, val la més segura. Un ocell no es perd mai per
+    això: es manté encara que l'altra etiqueta sigui més segura.
+- **RF-13** Tapar les persones als retalls i al vídeo que es desen, encara que cap regla no les
+  miri. Una persona es pot registrar, però no avisa ni se'n desa cap retall. En un vídeo també
+  es tapa on era un instant abans i després, per si el detector falla en algun fotograma. No és
+  una garantia: una persona que el detector no vegi en cap moment no quedarà tapada.
 
 ## Com sabrem si funciona
 

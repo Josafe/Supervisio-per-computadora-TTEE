@@ -15,6 +15,8 @@
   svg rect { fill: none; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
   svg text { font-weight: 700; paint-order: stroke; stroke: #000; stroke-width: 3; fill: #fff; }
   .zona { fill: rgb(80 200 255 / .16); stroke: #50c8ff; stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .exclosa { fill: rgb(255 90 79 / .18); stroke: #ff5a4f; stroke-dasharray: 6 4; }
+  .altra { fill: none; stroke: #c9d3cf; stroke-dasharray: 2 4; }
   .linia { stroke: #ffd54a; stroke-width: 3; vector-effect: non-scaling-stroke; }
   .punt { fill: #fff; stroke: #000; vector-effect: non-scaling-stroke; }
   #eines { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
@@ -30,6 +32,11 @@
   .marca { font-weight: 700; }
   .xips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
   .xips button { font-size: 13px; padding: 3px 8px; border-radius: 99px; }
+  .xips button.petit { min-width: 44px; }
+  #zones li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 4px 0; }
+  #zones b { flex: 1; min-width: 80px; overflow-wrap: anywhere; }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { font-weight: 600; padding: 0; }
   .fila { display: flex; gap: 6px; } .fila > :first-child { flex: 1; min-width: 0; }
   #resum { display: flex; flex-wrap: wrap; gap: 4px 16px; font-variant-numeric: tabular-nums; }
   #missatge { min-height: 1.4em; font-size: 13px; }
@@ -47,20 +54,37 @@
     <section>
       <div id="marc"><div id="llenc"><img id="foto" alt=""><svg id="capa" preserveAspectRatio="none"></svg></div></div>
       <div id="eines">
-        <button id="fesZona" aria-pressed="false">Dibuixa la zona</button>
+        <button id="fesZona" aria-pressed="false">Dibuixa una zona</button>
+        <input id="nomZona" aria-label="Nom de la zona" maxlength="40" hidden>
         <button id="fesLinia" aria-pressed="false">Dibuixa la línia</button>
-        <button id="treuZona">Treu la zona</button>
         <button id="treuLinia">Treu la línia</button>
         <span id="ajuda" role="status"></span>
       </div>
     </section>
-    <section><h2>Ocells d'aquesta imatge</h2><ol id="ocells"></ol>
+    <section><h2>Què hi ha en aquesta imatge</h2><ol id="objectes"></ol>
       <details id="plec" hidden><summary></summary><ol id="descartats"></ol></details></section>
   </div>
   <div>
     <section><h2>Imatges vistes amb aquests filtres</h2><div id="resum" aria-live="polite"></div></section>
-    <section id="controls"><h2>Què es mira</h2></section>
-    <section id="controls2"><h2>Quan s'avisa</h2>
+    <section><h2>Què es mira</h2>
+      <div class="control"><label for="tipus">Tipus d'objecte</label><select id="tipus"></select></div>
+      <div class="control"><label for="accio">Què se'n fa</label><select id="accio"></select>
+        <div class="nota" id="notaAccio"></div></div>
+      <fieldset id="regla">
+        <div id="controls"></div>
+        <div class="control"><b>Zones</b><ol id="zones"></ol>
+          <div class="nota">Dibuixa-les a sobre de la imatge. Si un objecte és a dins d'una zona exclosa, no es mira.</div></div>
+        <fieldset class="control"><legend>Mesos</legend><div class="xips" id="mesos"></div>
+          <div class="nota">Cap de marcat vol dir tot l'any.</div></fieldset>
+        <fieldset class="control"><legend>Hores</legend>
+          <div class="fila"><select id="desDe" aria-label="Des de les"></select><select id="finsA" aria-label="Fins a les"></select></div>
+          <div class="nota" id="notaHores"></div></fieldset>
+        <div class="control"><label for="segons">Segons que s'ha de veure</label>
+          <input id="segons" type="number" min="0" max="3600" step="0.5">
+          <div class="nota">Només per als vídeos.</div></div>
+      </fieldset>
+    </section>
+    <section id="controls2"><h2>Quan avisa un ocell</h2>
       <div class="control"><label for="mes">Mes, si la foto no té data</label>
         <select id="mes"><option value="">No se sap</option></select></div>
     </section>
@@ -83,17 +107,21 @@
 const $ = id => document.getElementById(id);
 const NS = "http://www.w3.org/2000/svg";
 const MESOS = ["gener","febrer","març","abril","maig","juny","juliol","agost","setembre","octubre","novembre","desembre"];
-const COLORS = {avis: "#ff5a4f", cua: "#ffb52e", habitual: "#4fd37a", descartat: "#a7afac"};
+const COLORS = {avis: "#ff5a4f", cua: "#ffb52e", habitual: "#4fd37a", registrat: "#7fb4ff", descartat: "#a7afac"};
 const TEXTOS = {inesperada: "Avís: inesperada", vigilada: "Avís: vigilada", dubtosa: "Cua: dubtosa",
-  sense_data: "Cua: depèn del mes", habitual: "Habitual", descartat: "Descartat"};
+  sense_data: "Cua: depèn del mes", habitual: "Habitual", descartat: "Descartat", objecte: "Avís", registrat: "Es registra"};
+const ACCIONS = {identifica: ["Identifica'n l'espècie", "Avisa segons l'espècie."], avisa: ["Avisa'm", "Cada un que hi surti és un avís."],
+  registra: ["Només registra'l", "Surt a la taula de resultats, sense avís."], ignora: ["No el miris", ""]};
+const majuscula = t => t[0].toUpperCase() + t.slice(1);
 const pct = v => (v * 100).toLocaleString("ca", {maximumFractionDigits: 2}) + " %";
 const CONTROLS = [
-  ["controls", "confianca_detector", "Seguretat que és un ocell", 0.1, 0.95, 0.01, pct, "Més alt: menys branques i plomes, però es perden ocells llunyans."],
-  ["controls", "mida_minima", "Mida mínima de l'ocell", 0, 0.05, 0.0005, pct, "Part de la imatge. Els molt petits solen acabar a la cua."],
+  ["controls", "confianca", "Seguretat del detector", 0.1, 0.95, 0.01, pct, "Més alt: menys errors, però es perden els objectes llunyans."],
+  ["controls", "mida_minima", "Mida mínima", 0, 0.05, 0.0005, pct, "Part de la imatge que ocupa."],
+  ["controls", "mida_maxima", "Mida màxima", 0.05, 1, 0.01, pct, "Per descartar el que és massa gran per ser real."],
   ["controls2", "confianca_minima", "Seguretat de l'espècie", 0.05, 0.99, 0.01, pct, "Per sota d'això, l'ocell va a la cua."],
   ["controls2", "minim_recents", "Observacions per ser habitual", 0, 300, 1, String, "Observacions al Delta des del 2016."],
 ];
-let filtres, analisi, actual = 0, eina = null, punts = [], decidit = [], torn = 0, espera;
+let filtres, analisi, accions, reglaBuida, tipus = "ocell", actual = 0, eina = null, punts = [], decidit = [], torn = 0, espera;
 
 async function demana(url, dades) {
   const r = await fetch(url, dades && {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(dades)});
@@ -115,15 +143,106 @@ function pintaControls() {
     const barra = Object.assign(document.createElement("input"), {type: "range", min, max, step: pas, id: clau});
     etiqueta.htmlFor = clau;
     etiqueta.append(valor);
-    barra.oninput = () => { filtres[clau] = +barra.value; valor.textContent = format(+barra.value); aplica(); };
-    barra.posa = () => { barra.max = Math.max(max, filtres[clau]); barra.min = Math.min(min, filtres[clau]); barra.value = filtres[clau]; valor.textContent = format(filtres[clau]); };
+    const lloc = () => on === "controls" ? regla() : filtres;
+    barra.oninput = () => {
+      lloc()[clau] = +barra.value;
+      const r = regla();
+      if (clau === "mida_minima" && r.mida_maxima < r.mida_minima) { r.mida_maxima = r.mida_minima; $("mida_maxima").posa(); }
+      if (clau === "mida_maxima" && r.mida_minima > r.mida_maxima) { r.mida_minima = r.mida_maxima; $("mida_minima").posa(); }
+      valor.textContent = format(+barra.value);
+      aplica();
+    };
+    barra.posa = () => { const v = lloc()[clau]; barra.max = Math.max(max, v); barra.min = Math.min(min, v); barra.value = v; valor.textContent = format(v); };
     caixa.append(etiqueta, barra, crea("div", nota, "nota"));
     $(on).append(caixa);
   }
 }
+function regla() { return filtres.objectes[tipus] ??= structuredClone(reglaBuida); }
+function pintaRegla() {
+  const r = regla();
+  $("tipus").replaceChildren(...Object.keys(accions).map(t => {
+    const accio = filtres.objectes[t]?.accio ?? "ignora";
+    return new Option(majuscula(t) + (accio === "ignora" ? "" : " · " + ACCIONS[accio][0].toLowerCase()), t);
+  }));
+  $("tipus").value = tipus;
+  $("accio").replaceChildren(...accions[tipus].map(a => new Option(ACCIONS[a][0], a)));
+  $("accio").value = r.accio;
+  $("notaAccio").textContent = tipus === "persona" ? "Les persones es tapen sempre a tot el que es desa, també si no les mires." : ACCIONS[r.accio][1];
+  $("regla").hidden = r.accio === "ignora";
+  for (const c of CONTROLS) $(c[1]).posa();
+  $("mesos").replaceChildren(...MESOS.map((nom, i) => {
+    const b = crea("button", nom.slice(0, 3), "petit");
+    b.setAttribute("aria-label", nom);
+    b.setAttribute("aria-pressed", r.mesos.includes(i + 1));
+    b.onclick = () => {
+      r.mesos = r.mesos.includes(i + 1) ? r.mesos.filter(m => m !== i + 1) : [...r.mesos, i + 1].sort((a, b) => a - b);
+      b.setAttribute("aria-pressed", r.mesos.includes(i + 1));
+      aplica();
+    };
+    return b;
+  }));
+  $("desDe").value = r.hores[0] ?? "";
+  $("finsA").value = r.hores[1] ?? "";
+  notaHores();
+  $("segons").value = r.segons_minims;
+  pintaZones();
+}
+function notaHores() {
+  const [a, b] = [$("desDe").value, $("finsA").value];
+  $("notaHores").textContent = !a && !b ? "Tot el dia." : !a || !b ? "Tria les dues hores; mentrestant, tot el dia."
+    : a === b ? "Han de ser dues hores diferents; mentrestant, tot el dia."
+    : (+a > +b ? "Passa de mitjanit. " : "") + "Només descarta fotos que diuen l'hora.";
+}
+function canviaHores() {
+  const [a, b] = [$("desDe").value, $("finsA").value];
+  regla().hores = a && b && a !== b ? [+a, +b] : [];
+  notaHores();
+  aplica();
+}
+function pintaZones() {
+  const r = regla(), noms = Object.keys(filtres.zones);
+  $("zones").replaceChildren(...(noms.length ? noms.map(nom => {
+    const li = crea("li"), tria = crea("select"), treu = crea("button", "✕");
+    tria.append(new Option("No s'aplica", ""), new Option("Només a dins", "zones"), new Option("Exclosa", "zones_fora"));
+    tria.value = r.zones.includes(nom) ? "zones" : r.zones_fora.includes(nom) ? "zones_fora" : "";
+    tria.setAttribute("aria-label", `Zona ${nom} per a ${tipus}`);
+    tria.onchange = () => {
+      for (const clau of ["zones", "zones_fora"]) r[clau] = r[clau].filter(z => z !== nom);
+      if (tria.value) r[tria.value].push(nom);
+      pinta();
+      aplica();
+    };
+    treu.setAttribute("aria-label", "Esborra la zona " + nom);
+    treu.onclick = () => {
+      for (const altra of Object.values(filtres.objectes)) for (const clau of ["zones", "zones_fora"]) altra[clau] = altra[clau].filter(z => z !== nom);
+      delete filtres.zones[nom];
+      pintaZones();
+      pinta();
+      aplica();
+    };
+    li.append(crea("b", nom), tria, treu);
+    return li;
+  }) : [crea("li", "Cap.", "nota")]));
+}
+function nomLliure() {
+  let n = 1;
+  while (filtres.zones["zona " + n]) n++;
+  return "zona " + n;
+}
+function novaZona() {
+  const nom = $("nomZona").value.trim() || nomLliure();
+  if (filtres.zones[nom]) return avisaDibuix(`Ja hi ha una zona «${nom}»: posa-li un altre nom.`);
+  if (!/^[\p{L}\p{N}_ -]{1,40}$/u.test(nom)) return avisaDibuix("El nom només pot tenir lletres, números, espais, - i _.");
+  filtres.zones[nom] = punts;
+  regla().zones.push(nom);
+  acaba();
+  pintaZones();
+  aplica();
+}
+function avisaDibuix(text) { $("ajuda").textContent = text; }
 function posaFiltres(nous) {
   filtres = nous;
-  for (const c of CONTROLS) $(c[1]).posa();
+  pintaRegla();
   pintaEspecies();
   pinta();
   aplica();
@@ -161,29 +280,36 @@ function pinta() {
   if (!analisi || !filtres) return;
   const [w, h] = analisi.mida, r = Math.max(w, h) / 160;
   $("capa").setAttribute("viewBox", `0 0 ${w} ${h}`);
-  const zona = eina === "zona" ? punts : filtres.zona;
-  if (zona.length) forma("polygon", {class: "zona", points: zona.map(([x, y]) => `${x * w},${y * h}`).join(" ")});
+  const poligon = (zona, classe) => forma("polygon", {class: classe, points: zona.map(([x, y]) => `${x * w},${y * h}`).join(" ")});
+  for (const [nom, zona] of Object.entries(filtres.zones)) {
+    const {zones, zones_fora} = regla();
+    poligon(zona, "zona" + (zones.includes(nom) ? "" : zones_fora.includes(nom) ? " exclosa" : " altra"));
+    const [x, y] = zona.reduce((a, b) => b[1] < a[1] ? b : a);
+    forma("text", {x: x * w, y: Math.max(y * h - r, r * 3), "font-size": r * 3}).textContent = nom;
+  }
+  if (eina === "zona" && punts.length) poligon(punts, "zona");
   const l = eina === "linia" ? punts.flat() : filtres.linia;
   if (l.length === 4) forma("line", {class: "linia", x1: l[0] * w, y1: l[1] * h, x2: l[2] * w, y2: l[3] * h});
   if (eina) for (const [x, y] of punts) forma("circle", {class: "punt", cx: x * w, cy: y * h, r});
-  analisi.ocells.forEach((o, i) => {
-    if (!decidit[i]) return;
+  analisi.objectes.forEach((o, i) => {
+    if (!decidit[i]?.es_mira) return;
     const [x1, y1, x2, y2] = o.caixa, fora = decidit[i].grup === "descartat";
     const caixa = forma("rect", {x: x1, y: y1, width: x2 - x1, height: y2 - y1, stroke: COLORS[decidit[i].grup]});
     if (fora) caixa.setAttribute("stroke-dasharray", "4 4");
     else forma("text", {x: x1, y: Math.max(y1 - r, r * 3.4), "font-size": r * 3.4}).textContent = i + 1;
   });
 }
-function pintaOcells() {
-  const files = analisi.ocells.map((o, i) => {
+function pintaObjectes() {
+  const files = analisi.objectes.map((o, i) => {
     const li = crea("li", null, "ocell"), d = decidit[i], mig = crea("div");
-    const [nom, confianca] = o.propostes[0];
-    mig.append(crea("i", nom), crea("div", `Espècie ${pct(confianca)} · ocell ${pct(o.detector)}` + (d.motiu ? ` · ${d.motiu}` : ""), "nota"));
+    const [nom, confianca] = o.propostes[0] ?? [];
+    mig.append(nom ? crea("i", nom) : crea("span", majuscula(o.tipus)),
+      crea("div", (nom ? `Espècie ${pct(confianca)} · ` : "") + `${o.tipus} ${pct(o.confianca)}` + (d.motiu ? ` · ${d.motiu}` : ""), "nota"));
     li.append(crea("b", i + 1), mig, crea("span", TEXTOS[d.resultat] || d.resultat, "marca " + d.grup));
     return li;
   });
   const fora = files.filter((_, i) => decidit[i].grup === "descartat"), dins = files.filter(f => !fora.includes(f));
-  $("ocells").replaceChildren(...(dins.length ? dins : [crea("li", files.length ? "Tots els ocells queden descartats." : "El detector no hi ha trobat cap ocell.", "nota")]));
+  $("objectes").replaceChildren(...(dins.length ? dins : [crea("li", files.length ? "Tot queda descartat." : "El detector no hi ha trobat res.", "nota")]));
   $("descartats").replaceChildren(...fora);
   $("plec").hidden = !fora.length;
   $("plec").firstElementChild.textContent = `Descartats (${fora.length})`;
@@ -195,9 +321,9 @@ async function aplicaAra() {
   try {
     const r = await demana("/api/aplica", {i: actual, mes: $("mes").value ? +$("mes").value : null, filtres});
     if (meu !== torn) return;
-    decidit = r.ocells;
+    decidit = r.objectes;
     pinta();
-    pintaOcells();
+    pintaObjectes();
     const s = r.resum;
     $("resum").replaceChildren(crea("span", `${s.vistes} vistes`), crea("span", `${s.avis} amb avís`, "avis"),
       crea("span", `${s.cua} a la cua`, "cua"), crea("span", `${s.res} sense res`));
@@ -215,20 +341,21 @@ async function mostra(i) {
   acaba();
   $("foto").src = "/api/imatge?i=" + actual;
   $("foto").alt = "Imatge " + $("imatges").selectedOptions[0].textContent;
-  $("ocells").replaceChildren(crea("li", "Buscant ocells…", "nota"));
+  $("objectes").replaceChildren(crea("li", "Mirant la imatge…", "nota"));
   $("plec").hidden = true;
   try {
     const nova = await demana("/api/analisi?i=" + actual);
     if (meva !== actual) return;
     analisi = nova;
     aplicaAra();
-  } catch (e) { if (meva === actual) $("ocells").replaceChildren(crea("li", e.message, "avis")); }
+  } catch (e) { if (meva === actual) $("objectes").replaceChildren(crea("li", e.message, "avis")); }
 }
 
 function acaba() {
   eina = null;
   punts = [];
-  $("fesZona").textContent = "Dibuixa la zona";
+  $("fesZona").textContent = "Dibuixa una zona";
+  $("nomZona").hidden = true;
   for (const b of ["fesZona", "fesLinia"]) $(b).setAttribute("aria-pressed", false);
   $("capa").classList.remove("dibuixa");
   $("ajuda").textContent = "";
@@ -236,12 +363,16 @@ function acaba() {
 }
 function comenca(quina) {
   const mateixa = eina === quina;
-  if (mateixa && quina === "zona" && punts.length >= 3) { filtres.zona = punts; aplica(); }
+  if (mateixa && quina === "zona" && punts.length >= 3) return novaZona();
   acaba();
   if (mateixa) return;
   eina = quina;
   $(quina === "zona" ? "fesZona" : "fesLinia").setAttribute("aria-pressed", true);
-  if (quina === "zona") $("fesZona").textContent = "Tanca la zona";
+  if (quina === "zona") {
+    $("fesZona").textContent = "Tanca la zona";
+    $("nomZona").hidden = false;
+    $("nomZona").value = nomLliure();
+  }
   $("capa").classList.add("dibuixa");
   $("ajuda").textContent = quina === "zona" ? "Clica 3 punts o més i després «Tanca la zona». Esc per deixar-ho."
     : "Clica els dos extrems. Només compta en els vídeos. Esc per deixar-ho.";
@@ -261,7 +392,10 @@ addEventListener("keydown", e => {
 });
 $("fesZona").onclick = () => comenca("zona");
 $("fesLinia").onclick = () => comenca("linia");
-$("treuZona").onclick = () => { filtres.zona = []; acaba(); aplica(); };
+$("tipus").onchange = () => { tipus = $("tipus").value; pintaRegla(); pinta(); };
+$("accio").onchange = () => { regla().accio = $("accio").value; pintaRegla(); pinta(); aplica(); };
+$("desDe").onchange = $("finsA").onchange = canviaHores;
+$("segons").onchange = () => { regla().segons_minims = Math.min(3600, Math.max(0, +$("segons").value || 0)); $("segons").value = regla().segons_minims; };
 $("treuLinia").onclick = () => { filtres.linia = []; acaba(); aplica(); };
 $("anterior").onclick = () => mostra(actual - 1);
 $("seguent").onclick = () => mostra(actual + 1);
@@ -285,6 +419,9 @@ $("desa").onclick = async () => {
   try {
     const inici = await demana("/api/inici");
     inici.imatges.forEach((n, i) => $("imatges").add(new Option(n, i)));
+    ({accions, regla: reglaBuida} = inici);
+    for (const [id, text] of [["desDe", "Des de…"], ["finsA", "Fins a…"]])
+      $(id).append(new Option(text, ""), ...Array.from({length: 24}, (_, h) => new Option(`${h}:00`, h)));
     MESOS.forEach((m, i) => $("mes").add(new Option(m, i + 1)));
     $("especies").replaceChildren(...inici.especies.map(e => new Option(e, e)));
     posaDesats(inici.desats, "general");

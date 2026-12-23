@@ -1,4 +1,4 @@
-"""Motor de filtres: què es mira i quan s'avisa, ajustable sense tocar el codi (RF-10).
+"""Motor de filtres: què es mira i quan s'avisa, ajustable sense tocar el codi (RF-10 i RF-12).
 
 Un conjunt de filtres té nom, normalment un per càmera, i es desa a filtres/NOM.json.
 Les coordenades van de 0 a 1 perquè serveixin per a qualsevol mida d'imatge.
@@ -8,17 +8,60 @@ import re
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
-from fauna.revisio import resultat
+from fauna.detector import OCELL, PERSONA, TIPUS
+from fauna.persones import SEGURETAT as SEGURETAT_PERSONA
+from fauna.revisio import OBJECTE, resultat
 
 CARPETA = Path(__file__).resolve().parent.parent / "filtres"
-DESCARTAT = "descartat"
+DESCARTAT, REGISTRAT = "descartat", "registrat"
+IDENTIFICA, AVISA, REGISTRA, IGNORA = "identifica", "avisa", "registra", "ignora"
+
+
+def accions(tipus):
+    """Què es pot fer amb cada tipus. Una persona no avisa: només es compta (RF-13)."""
+    return {OCELL: (IDENTIFICA, IGNORA), PERSONA: (REGISTRA, IGNORA)}.get(tipus, (AVISA, REGISTRA, IGNORA))
+
+
+@dataclass
+class Regla:
+    """Què es fa amb un tipus d'objecte. Una llista buida vol dir que aquell filtre no s'aplica."""
+
+    accio: str = IGNORA
+    confianca: float = 0.5  # com de segur n'ha d'estar el detector
+    mida_minima: float = 0.0  # part de la imatge que ocupa, de 0 a 1
+    mida_maxima: float = 1.0
+    zones: list = field(default_factory=list)  # noms: només es mira a dins d'alguna
+    zones_fora: list = field(default_factory=list)  # noms: a dins no es mira mai
+    mesos: list = field(default_factory=list)  # d'1 a 12
+    hores: list = field(default_factory=list)  # [des de, fins a], de 0 a 23; [22, 6] passa de mitjanit
+    segons_minims: float = 0.0  # només per al vídeo
+
+    def __post_init__(self):
+        for nom in ("confianca", "mida_minima", "mida_maxima"):
+            _exigeix(_de_0_a_1(getattr(self, nom)), f"{nom} ha d'anar de 0 a 1")
+        _exigeix(self.mida_minima <= self.mida_maxima, "la mida mínima no pot passar de la màxima")
+        for nom in ("zones", "zones_fora"):
+            _exigeix(_son_textos(getattr(self, nom)), f"{nom} ha de ser una llista de noms")
+        repetides = set(self.zones) & set(self.zones_fora)
+        _exigeix(not repetides, f"zones de dins i de fora alhora: {', '.join(sorted(repetides))}")
+        _exigeix(isinstance(self.mesos, list) and all(type(m) is int and 1 <= m <= 12 for m in self.mesos),
+                 "mesos ha de ser una llista de números d'1 a 12")
+        _exigeix(isinstance(self.hores, list) and len(self.hores) in (0, 2)
+                 and all(type(h) is int and 0 <= h <= 23 for h in self.hores)
+                 and (not self.hores or self.hores[0] != self.hores[1]),
+                 "hores ha de tenir dues hores diferents de 0 a 23")
+        _exigeix(_es_numero(self.segons_minims) and 0 <= self.segons_minims <= 3600,
+                 "segons_minims ha d'anar de 0 a 3600")
+
+
+def _objectes_per_defecte():
+    return {OCELL: Regla(IDENTIFICA, confianca=0.3)}
 
 
 @dataclass
 class Filtres:
-    confianca_detector: float = 0.3  # com de segur ha d'estar el detector que és un ocell
-    mida_minima: float = 0.0  # part de la imatge que ha d'ocupar l'ocell, de 0 a 1
-    zona: list = field(default_factory=list)  # [[x, y], ...]; buida vol dir tota la imatge
+    objectes: dict = field(default_factory=_objectes_per_defecte)  # {tipus: Regla}; si no hi és, s'ignora
+    zones: dict = field(default_factory=dict)  # {nom: [[x, y], ...]}
     linia: list = field(default_factory=list)  # [x1, y1, x2, y2]; només per al vídeo
     confianca_minima: float = 0.6  # per sota, l'espècie és dubtosa
     minim_recents: int = 10  # observacions al Delta per ser habitual
@@ -26,28 +69,51 @@ class Filtres:
     ignorades: list = field(default_factory=list)  # espècies que no interessen
 
     def __post_init__(self):
-        for nom in ("confianca_detector", "mida_minima", "confianca_minima"):
-            _exigeix(_de_0_a_1(getattr(self, nom)), f"{nom} ha d'anar de 0 a 1")
+        _exigeix(isinstance(self.objectes, dict) and isinstance(self.zones, dict),
+                 "objectes i zones han de ser objectes JSON")
+        # Sense regla els ocells es perdrien sense dir res: si no es volen, cal dir «ignora».
+        self.objectes = {**_objectes_per_defecte(), **self.objectes}
+        for tipus, regla in self.objectes.items():
+            _exigeix(tipus in TIPUS, f"tipus d'objecte desconegut: {tipus}")
+            _exigeix(regla.accio in accions(tipus), f"acció no permesa per a {tipus}: {regla.accio}")
+            falten = {*regla.zones, *regla.zones_fora} - set(self.zones)
+            _exigeix(not falten, f"zones que no existeixen: {', '.join(sorted(falten))}")
+        _exigeix(all(re.fullmatch(r"[\w -]{1,40}", nom) for nom in self.zones),
+                 "el nom d'una zona només pot tenir lletres, números, espais, - i _")
+        _exigeix(all(isinstance(zona, list) and len(zona) >= 3 and all(
+            isinstance(p, list) and len(p) == 2 and all(map(_de_0_a_1, p)) for p in zona) for zona in self.zones.values()),
+            "una zona ha de tenir 3 punts o més, amb coordenades de 0 a 1")
+        _exigeix(_de_0_a_1(self.confianca_minima), "confianca_minima ha d'anar de 0 a 1")
         _exigeix(type(self.minim_recents) is int and self.minim_recents >= 0,
                  "minim_recents ha de ser un enter de 0 o més")
-        _exigeix(isinstance(self.zona, list) and len(self.zona) not in (1, 2) and all(
-            isinstance(p, list) and len(p) == 2 and all(map(_de_0_a_1, p)) for p in self.zona),
-            "zona ha de tenir 3 punts o més, amb coordenades de 0 a 1")
         _exigeix(isinstance(self.linia, list) and len(self.linia) in (0, 4) and all(map(_de_0_a_1, self.linia)),
                  "linia ha de tenir 4 coordenades de 0 a 1")
         for nom in ("vigilades", "ignorades"):
-            valor = getattr(self, nom)
-            _exigeix(isinstance(valor, list) and all(isinstance(e, str) for e in valor),
-                     f"{nom} ha de ser una llista d'espècies")
+            _exigeix(_son_textos(getattr(self, nom)), f"{nom} ha de ser una llista d'espècies")
         repetides = set(self.vigilades) & set(self.ignorades)
         _exigeix(not repetides, f"vigilades i ignorades alhora: {', '.join(sorted(repetides))}")
 
     @classmethod
     def de_dades(cls, dades):
-        _exigeix(isinstance(dades, dict), "els filtres han de ser un objecte JSON")
-        desconeguts = set(dades) - {f.name for f in fields(cls)}
-        _exigeix(not desconeguts, f"filtres desconeguts: {', '.join(sorted(desconeguts))}")
+        dades = _camps(cls, dades)
+        if isinstance(dades.get("objectes"), dict):
+            dades["objectes"] = {tipus: Regla(**_camps(Regla, regla)) for tipus, regla in dades["objectes"].items()}
         return cls(**dades)
+
+    def es_mira(self, tipus):
+        return tipus in self.objectes and self.objectes[tipus].accio != IGNORA
+
+    def llindar(self):
+        """El més baix que necessita el detector: el de les regles i el de tapar persones."""
+        return min([SEGURETAT_PERSONA, *(r.confianca for t, r in self.objectes.items() if self.es_mira(t))])
+
+
+def _camps(classe, dades):
+    """Una còpia de les dades, si tots els camps existeixen."""
+    _exigeix(isinstance(dades, dict), "els filtres han de ser un objecte JSON")
+    desconeguts = set(dades) - {f.name for f in fields(classe)}
+    _exigeix(not desconeguts, f"filtres desconeguts: {', '.join(sorted(desconeguts))}")
+    return dict(dades)
 
 
 def _exigeix(condicio, missatge):
@@ -55,8 +121,16 @@ def _exigeix(condicio, missatge):
         raise ValueError(missatge)
 
 
+def _es_numero(valor):
+    return isinstance(valor, (int, float)) and not isinstance(valor, bool)
+
+
 def _de_0_a_1(valor):
-    return isinstance(valor, (int, float)) and not isinstance(valor, bool) and 0 <= valor <= 1
+    return _es_numero(valor) and 0 <= valor <= 1
+
+
+def _son_textos(valor):
+    return isinstance(valor, list) and all(isinstance(v, str) for v in valor)
 
 
 def cami(nom):
@@ -98,20 +172,49 @@ def es_dins(punt, poligon):
     return dins
 
 
-def per_que_descarta(caixa, confianca, mida, filtres):
-    """Motiu per no mirar aquest ocell, o None si s'ha de mirar.
+def es_dins_de_l_horari(hora, hores):
+    """L'hora final no hi entra: [8, 20] va de les 8:00 a les 19:59."""
+    des_de, fins_a = hores
+    if des_de < fins_a:
+        return des_de <= hora < fins_a
+    return hora >= des_de or hora < fins_a  # passa de mitjanit
+
+
+def per_que_descarta(tipus, caixa, confianca, mida, filtres, mes=None, hora=None):
+    """Motiu per no mirar aquest objecte, o None si s'ha de mirar.
 
     Es fa abans d'identificar l'espècie: mira la caixa, no quin ocell és.
+    Si el mes o l'hora no se saben (None), aquell filtre no descarta res.
     """
+    if not filtres.es_mira(tipus):
+        return "aquest tipus no es mira"
+    regla = filtres.objectes[tipus]
     (x1, y1, x2, y2), (amplada, alcada) = caixa, mida
-    if confianca < filtres.confianca_detector:
+    if confianca < regla.confianca:
         return "el detector no n'està prou segur"
-    if (x2 - x1) * (y2 - y1) / (amplada * alcada) < filtres.mida_minima:
+    part = (x2 - x1) * (y2 - y1) / (amplada * alcada)
+    if part < regla.mida_minima:
         return "massa petit"
+    if part > regla.mida_maxima:
+        return "massa gran"
     centre = (x1 + x2) / 2 / amplada, (y1 + y2) / 2 / alcada
-    if filtres.zona and not es_dins(centre, filtres.zona):
+    for nom in regla.zones_fora:
+        if es_dins(centre, filtres.zones[nom]):
+            return f"dins de «{nom}», que no es mira"
+    if regla.zones and not any(es_dins(centre, filtres.zones[nom]) for nom in regla.zones):
         return "fora de la zona"
+    if regla.mesos and mes is not None and mes not in regla.mesos:
+        return "fora dels mesos triats"
+    if regla.hores and hora is not None and not es_dins_de_l_horari(hora, regla.hores):
+        return "fora de l'horari"
     return None
+
+
+def decideix_objecte(tipus, filtres):
+    """El resultat d'un objecte que no és un ocell i que no s'ha descartat."""
+    if not filtres.es_mira(tipus):
+        return DESCARTAT
+    return OBJECTE if filtres.objectes[tipus].accio == AVISA else REGISTRAT
 
 
 def decideix(especie, mes, confianca, filtres, llista, vigilats):

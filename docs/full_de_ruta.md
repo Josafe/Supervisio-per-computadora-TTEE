@@ -1,0 +1,155 @@
+# Full de ruta
+
+Estat: **aprovat pel propietari el 2026-12-23**. Fase 1 feta, amb una peça oberta; la següent és la 2.
+
+L'[especificació](especificacio.md) diu què ha de fer el sistema. Aquest document diu en quin
+ordre es construeix. En començar cada fase, els seus requisits s'escriuen primer allà.
+
+**(tu)** marca les peces petites i amb tests que són bones per escriure-les el propietari.
+
+## On som
+
+| Peça | Estat |
+|---|---|
+| Trobar ocells i dir-ne l'espècie en fotos | Fet i mesurat |
+| Seguir ocells en vídeo | Fet, provat només amb vídeos sintètics |
+| Filtres amb nom, amb una regla per tipus d'objecte | Fet |
+| Panell de filtres i pàgina de repàs | Fets, són dues eines soltes i només a l'ordinador |
+| Resultats | Una carpeta amb un CSV per execució, sense històric comú |
+
+## Ordre
+
+```text
+1. Motor de filtres d'objectes ──> 2. Dades i API ──> 3. Front end ──┐
+                                                                     ├──> 4. Càmeres fixes
+V. Vídeos reals (quan hi hagi temps, no atura 1, 2 ni 3) ────────────┘
+```
+
+El motor va primer perquè decideix què es desa (fase 2) i què s'ha de poder configurar a la
+pantalla (fase 3). Els vídeos reals han d'anar abans de les càmeres: si el detector no veu
+els ocells petits i llunyans, cal saber-ho abans de comprar res.
+
+## Fase V. Vídeos reals
+
+- [ ] Buscar vídeos amb llicència CC BY o CC0 i apuntar-ne l'origen, l'autor i la llicència.
+- [ ] Triar-ne de difícils: lluny, en grup, volant, amb vegetació que es mou, amb poca llum.
+- [ ] Apuntar a mà quins ocells hi surten **abans** de passar el sistema.
+- [ ] Mesurar: ocells que es perden, espècie correcta, avisos falsos per minut, i quantes
+      vegades un mateix ocell rep un número nou.
+- [ ] Si es perden ocells petits, provar de mirar la imatge per trossos
+      (`InferenceSlicer` de `supervision`) i mesurar quant alenteix.
+
+**Feta quan:** els resultats són a [resultats.md](resultats.md), també el que falla.
+
+## Fase 1. Motor de filtres d'objectes
+
+El detector reconeix 80 tipus d'objecte. Se'n fan servir els útils al Delta: ocell, persona,
+bicicleta, cotxe, moto, camió, barca, gat, gos, cavall, ovella i vaca.
+**No té** cap tipus per a senglar, guineu, cranc blau ni caragol poma: caldria un altre model.
+
+Cada tipus d'objecte té la seva regla (RF-12):
+
+| Què es configura | Exemple |
+|---|---|
+| Acció | `identifica` (espècie, només ocells), `avisa`, `registra` o `ignora` |
+| Seguretat mínima | ocell 0,3; barca 0,6 |
+| Mida mínima i màxima | descartar el que és massa petit o massa gran per ser real |
+| Zones | incloure la llacuna, excloure el camí |
+| Horari i mesos | gossos: avisar només en època de cria |
+| Durada mínima (vídeo) | descartar el que només es veu un instant |
+| Descans entre avisos (vídeo), **pendent** | no avisar cada segon del mateix ocell |
+
+Tasques:
+
+- [x] Escriure els requisits i els casos dubtosos a l'especificació.
+- [x] Fer que el detector retorni tots els tipus demanats, no només ocells.
+- [x] Ampliar el format dels filtres amb una regla per tipus d'objecte i zones amb nom, per
+      incloure o excloure. El format vell no s'obre: no n'hi havia cap de desat.
+- [x] Funció que, amb un objecte i la seva regla, diu què se'n fa i per quin motiu. L'ha escrit
+      Claude, perquè tota la resta de la fase en depenia.
+- [ ] **(tu)** Funció que diu si ja ha passat prou temps per tornar a avisar. No atura la fase 2.
+- [x] Ajuntar a `fauna/analisi.py` el que repetien les fotos, el vídeo i el panell. Queda a part
+      el bucle del vídeo, que es refà a la fase 4.
+- [x] Tapar les persones a tot el que es desa: retalls i vídeo.
+- [x] Afegir els tipus d'objecte al panell actual, per provar el motor abans del front end nou.
+
+**Feta quan:** amb els filtres per defecte, els mesuraments d'ocells donen exactament els mateixos
+números, i un filtre nou pot, per exemple, avisar de barques fora d'una zona. Comprovat el
+2026-12-23: [resultats.md](resultats.md), apartat 7.
+
+## Fase 2. Dades i API
+
+- [ ] Base de dades: càmeres, anàlisis, objectes trobats, avisos, repassos i filtres.
+- [ ] Desar amb cada resultat quins filtres i quins models s'han fet servir. Un filtre
+      canviat no ha de modificar els resultats antics.
+- [ ] Importar els CSV que ja hi ha.
+- [ ] API: llançar anàlisis, veure'n el progrés, consultar resultats, repassar i editar filtres.
+- [ ] Un sol procés que tingui els models carregats i faci les anàlisis d'una en una.
+- [ ] Tests de l'API, també amb peticions incorrectes.
+
+**Feta quan:** revisar, filtrar i repassar es pot fer tot per l'API, i els scripts continuen
+funcionant.
+
+## Fase 3. Front end professional
+
+Primer es dissenyen les pantalles i s'aproven; després es programen.
+
+- [ ] Disseny: colors, lletra, components i les pantalles principals, també al mòbil.
+- [ ] **Inici:** avisos nous, cua pendent i què s'ha vist últimament.
+- [ ] **Repàs:** la pàgina actual, amb teclat a l'ordinador i dit al mòbil.
+- [ ] **Filtres:** dibuixar zones i línies sobre la imatge, una regla per tipus d'objecte, i
+      veure què canviaria abans de desar.
+- [ ] **Anàlisis:** pujar fotos o vídeos i seguir-ne el progrés.
+- [ ] **Espècies:** quan i quantes vegades s'ha vist cadascuna, i exportar-ho a CSV.
+- [ ] **(tu)** Un component senzill de principi a fi, per exemple la targeta d'un avís.
+- [ ] Accessibilitat: contrast, teclat i no dependre només del color.
+- [ ] Estats buits, de càrrega i d'error a cada pantalla.
+- [ ] Entrada amb usuari **abans** d'obrir-ho fora de l'ordinador.
+- [ ] Tests dels camins principals al navegador, i retirar les dues pàgines antigues.
+
+**Feta quan:** una persona que no conegui el projecte pot analitzar un vídeo, repassar els
+avisos i canviar un filtre sense obrir la terminal.
+
+## Fase 4. Càmeres fixes
+
+- [ ] Triar un lloc de prova i demanar-ne els permisos: propietari del terreny i, si és espai
+      protegit, el Parc Natural.
+- [ ] Si hi poden sortir persones, mirar què exigeix la protecció de dades **abans** d'instal·lar.
+      Les matrícules i les cares dins d'un cotxe ara no es tapen.
+- [ ] Rebre vídeo en directe i tornar a connectar sol si es talla. El codi actual guarda tot el
+      vídeo a la memòria i el recorre dues vegades: en directe no serveix i s'ha de refer.
+- [ ] Analitzar només quan hi ha moviment, si es comprova que no es perden ocells quiets.
+- [ ] Desar només trossos curts al voltant de cada avís, i esborrar els vells sols.
+- [ ] Detectar que la càmera ha deixat de funcionar, s'ha mogut o té l'objectiu brut. Si no, una
+      càmera cega sembla un dia sense ocells.
+- [ ] Decidir on es calcula: un aparell petit al costat de la càmera o un ordinador central.
+- [ ] Enviar els avisos al telèfon.
+- [ ] Deixar-la una setmana seguida i comparar una mostra amb el que hi veu una persona.
+
+**Feta quan:** una càmera funciona una setmana sense tocar-la i sabem quants ocells s'ha perdut.
+
+## Més endavant
+
+- Entrenar amb els repassos: les correccions de les persones són bones dades per millorar el model.
+- Altres animals: mamífers, cranc blau i caragol poma, amb un altre model.
+- Un informe curt amb resultats de camp per presentar-lo a la Generalitat o al Parc Natural.
+
+## Decisions preses (2026-12-23)
+
+Si més endavant cal, es migra a eines més potents.
+
+| # | Pregunta | Decisió |
+|---|---|---|
+| 1 | Amb què es fa el front end? | React, TypeScript, Vite i Tailwind: ja se'n té experiència |
+| 2 | Amb què es fa l'API? | FastAPI, perquè els models ja són en Python |
+| 3 | Quina base de dades? | SQLite: un sol fitxer, sense servidor. PostgreSQL si algun dia hi ha moltes càmeres |
+| 4 | Què es fa amb les persones? | Tapar-les sempre i no desar-ne cap retall |
+| 5 | S'ha de poder obrir des del telèfon? | Sí, a la fase 3 i per una xarxa privada, no publicat a internet |
+
+Totes aquestes eines tenen llicència permissiva o són de domini públic (RF-7).
+
+## Regles que no canvien
+
+- Cap actuació sobre un animal no es decideix només amb el model: sempre hi ha una persona.
+- La ubicació de nius i d'espècies amenaçades no es publica.
+- Cada canvi del model o dels filtres es torna a mesurar abans de donar-lo per bo.

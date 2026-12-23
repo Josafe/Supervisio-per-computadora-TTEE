@@ -33,11 +33,11 @@
     <div id="cap"><i id="proposada"></i><span id="marca"></span><span id="dades" class="nota"></span></div>
     <div class="botons" id="veredictes">
       <button data-v="confirmada">Sí, ho és</button>
-      <button data-v="no_ocell">No és cap ocell</button>
+      <button data-v="no_ocell" id="noOcell"></button>
       <button data-v="no_se">No ho sé</button>
       <button id="esborra">Esborra la resposta</button>
     </div>
-    <div class="nota">O bé és una altra espècie:</div>
+    <div class="nota">O bé és una altra espècie o un altre objecte:</div>
     <div class="botons" id="altres"></div>
     <div id="fila"><input id="especie" list="especies" placeholder="Nom científic" aria-label="Una altra espècie"><datalist id="especies"></datalist><button id="corregeix">Corregeix</button></div>
     <div id="missatge" role="status"></div>
@@ -54,7 +54,8 @@
 <script>
 const $ = id => document.getElementById(id);
 const TEXTOS = {inesperada: "Avís: inesperada", vigilada: "Avís: vigilada", dubtosa: "Cua: dubtosa", sense_data: "Cua: depèn del mes",
-  habitual: "habitual, no avisa", descartat: "espècie ignorada", no_ocell: "no és cap ocell", no_se: "no se sap"};
+  objecte: "Avís: objecte", habitual: "habitual, no avisa", registrat: "només es registra", descartat: "s'ignora",
+  no_ocell: "no hi és", no_se: "no se sap"};
 let casos, fets, especies, actual = 0, desant = false, perConfirmar = "";
 
 async function demana(url, dades) {
@@ -71,6 +72,7 @@ function mostra(i) {
   const c = casos[actual], fet = fets[c.retall];
   $("retall").src = "/api/retall?i=" + actual;
   $("proposada").textContent = c.proposada;
+  $("noOcell").textContent = `No és cap ${c.objecte || "ocell"}`;
   $("marca").textContent = TEXTOS[c.resultat];
   $("marca").className = c.retall.startsWith("avisos/") ? "avis" : "cua";
   $("dades").textContent = `${(c.confianca * 100).toLocaleString("ca", {maximumFractionDigits: 1})} % · ` +
@@ -91,7 +93,7 @@ function mostra(i) {
 function pintaResum(r) {
   $("barra").max = r.total;
   $("barra").value = r.repassats;
-  $("resum").replaceChildren(...[["Repassats", `${r.repassats} de ${r.total}`], ["Espècie encertada", `${r.encerts} de ${r.identificats}`],
+  $("resum").replaceChildren(...[["Repassats", `${r.repassats} de ${r.total}`], ["Identificació encertada", `${r.encerts} de ${r.identificats}`],
     ["Avisos que calien", `${r.avisos_certs} de ${r.avisos}`],
     ["Avisos trobats a la cua", r.de_la_cua]].flatMap(([a, b]) => [crea("dt", a), crea("dd", b)]));
   $("llista").replaceChildren(...(r.especies.length ? r.especies.map(([nom, n]) => {

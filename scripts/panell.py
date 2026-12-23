@@ -21,10 +21,9 @@ from PIL import Image
 ARREL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ARREL))
 from fauna import filtres as motor  # noqa: E402
-from fauna.avisos import carrega_llista  # noqa: E402
-from fauna.detector import Detector, quadrat  # noqa: E402
+from fauna.analisi import Analitzador, motiu  # noqa: E402
+from fauna.detector import TIPUS  # noqa: E402
 from fauna.fotos import EXTENSIONS, obre_foto  # noqa: E402
-from fauna.identificador import Identificador, carrega_vigilats, noms_possibles  # noqa: E402
 from fauna.revisio import A_LA_CUA, AVISEN  # noqa: E402
 from fauna.servidor import Gestor, numero, serveix  # noqa: E402
 
@@ -38,49 +37,43 @@ class Analisi:
     def __init__(self, carpeta):
         self.fitxers = sorted(f for f in carpeta.rglob("*") if f.suffix.lower() in EXTENSIONS | VIDEOS)
         self.noms = [f.relative_to(carpeta).as_posix() for f in self.fitxers]
-        self.llista, self.vigilats = carrega_llista(), carrega_vigilats()
-        self.especies = noms_possibles(self.llista, self.vigilats)
-        self.detector, self.identificador = Detector(LLINDAR_MINIM), Identificador(self.especies)
+        self.analitzador = Analitzador(LLINDAR_MINIM)
         self.fetes = {}
         self.pany = Lock()  # els models, d'un en un
 
     @lru_cache(maxsize=16)
     def imatge(self, i):
-        """Retorna (imatge, mes)."""
+        """Retorna (imatge, mes, hora)."""
         fitxer = self.fitxers[i]
         if fitxer.suffix.lower() in VIDEOS:
             mig = sv.VideoInfo.from_video_path(str(fitxer)).total_frames // 2
             fotograma = next(sv.get_video_frames_generator(str(fitxer), start=mig))
-            return Image.fromarray(fotograma[:, :, ::-1].copy()), None
+            return Image.fromarray(fotograma[:, :, ::-1].copy()), None, None
         return obre_foto(fitxer)
 
     def analitza(self, i):
         with self.pany:
             if i not in self.fetes:
-                imatge, mes = self.imatge(i)
-                ocells = self.detector.ocells(imatge)
-                propostes = self.identificador.identifica(
-                    [imatge.crop(quadrat(caixa, *imatge.size)) for caixa, _ in ocells])
-                self.fetes[i] = {"mida": imatge.size, "mes": mes, "ocells": [
-                    {"caixa": caixa, "detector": confianca, "propostes": proposta}
-                    for (caixa, confianca), proposta in zip(ocells, propostes)]}
+                imatge, mes, hora = self.imatge(i)
+                objectes, _ = self.analitzador.mira(imatge)
+                self.fetes[i] = {"mida": imatge.size, "mes": mes, "hora": hora, "objectes": objectes}
             return self.fetes[i]
 
     def aplica(self, i, mes, filtres):
-        """Decideix cada ocell d'una imatge ja analitzada. Aquí no es fa servir cap model."""
+        """Decideix cada objecte d'una imatge ja analitzada. Aquí no es fa servir cap model."""
         feta = self.fetes[i]
+        mes = feta["mes"] or mes
         resultats = []
-        for ocell in feta["ocells"]:
-            especie, confianca = ocell["propostes"][0]
-            motiu = motor.per_que_descarta(ocell["caixa"], ocell["detector"], feta["mida"], filtres)
-            if motiu:
+        for objecte in feta["objectes"]:
+            tipus, per_que = objecte["tipus"], motiu(objecte, feta["mida"], mes, feta["hora"], filtres)
+            if per_que:
                 que = motor.DESCARTAT
             else:
-                que = motor.decideix(especie, feta["mes"] or mes, confianca, filtres, self.llista, self.vigilats)
+                que = self.analitzador.decideix(tipus, next(iter(objecte["propostes"]), None), mes, filtres)
                 if que == motor.DESCARTAT:
-                    motiu = "espècie ignorada"
+                    per_que = "espècie ignorada"
             grup = "avis" if que in AVISEN else "cua" if que in A_LA_CUA else que
-            resultats.append({"resultat": que, "grup": grup, "motiu": motiu})
+            resultats.append({"resultat": que, "grup": grup, "motiu": per_que, "es_mira": filtres.es_mira(tipus)})
         return resultats
 
     def resum(self, mes, filtres):
@@ -98,7 +91,8 @@ def crea_gestor(analisi):
 
         def llegeix(self, ruta, consulta):
             if ruta == "/api/inici":
-                self.respon({"imatges": analisi.noms, "especies": analisi.especies, "desats": motor.desats()})
+                self.respon({"imatges": analisi.noms, "especies": analisi.analitzador.especies, "desats": motor.desats(),
+                             "accions": {tipus: motor.accions(tipus) for tipus in TIPUS}, "regla": asdict(motor.Regla())})
             elif ruta == "/api/imatge":
                 sortida = io.BytesIO()
                 analisi.imatge(numero(consulta["i"], len(analisi.fitxers)))[0].save(sortida, "JPEG", quality=88)
@@ -117,7 +111,7 @@ def crea_gestor(analisi):
                 if mes is not None and mes not in range(1, 13):
                     raise ValueError("el mes ha d'anar d'1 a 12")
                 i = numero(dades["i"], len(analisi.fitxers))
-                self.respon({"ocells": analisi.aplica(i, mes, filtres), "resum": analisi.resum(mes, filtres)})
+                self.respon({"objectes": analisi.aplica(i, mes, filtres), "resum": analisi.resum(mes, filtres)})
             elif ruta == "/api/filtres":
                 motor.desa(dades["nom"], filtres)
                 self.respon({"desats": motor.desats()})

@@ -4,9 +4,10 @@ from importlib.metadata import version
 
 from fauna.avisos import LLISTA, carrega_llista
 from fauna.detector import OCELL, Detector, de_gran_a_petit, quadrat
-from fauna.filtres import decideix, decideix_objecte, per_que_descarta
+from fauna.filtres import DESCARTAT, decideix, decideix_objecte, per_que_descarta
 from fauna.identificador import VIGILATS, Identificador, carrega_vigilats, noms_possibles
 from fauna.persones import persones
+from fauna.revisio import A_LA_CUA, AVISEN
 
 
 def empremta():
@@ -41,12 +42,35 @@ class Analitzador:
         return objectes, persones(trobats)
 
     def decideix(self, tipus, proposta, mes, filtres):
-        """El resultat d'un objecte que no s'ha descartat. proposta: (espècie, confiança), si és un ocell."""
-        if tipus != OCELL:
-            return decideix_objecte(tipus, filtres)
-        return decideix(proposta[0], mes, proposta[1], filtres, self.llista, self.vigilats)
+        return que_se_n_fa(tipus, proposta, mes, filtres, self.llista, self.vigilats)
+
+
+def que_se_n_fa(tipus, proposta, mes, filtres, llista, vigilats):
+    """El resultat d'un objecte que no s'ha descartat. proposta: (espècie, confiança), si és un ocell."""
+    if tipus != OCELL:
+        return decideix_objecte(tipus, filtres)
+    return decideix(proposta[0], mes, proposta[1], filtres, llista, vigilats)
 
 
 def motiu(objecte, mida, mes, hora, filtres):
     """Per què es descarta un objecte de mira(), o None."""
     return per_que_descarta(objecte["tipus"], objecte["caixa"], objecte["confianca"], mida, filtres, mes, hora)
+
+
+def prova(objectes, mida, mes, hora, filtres, llista, vigilats):
+    """Què en farien uns filtres, d'uns objectes que ja s'han trobat. No fa servir cap model.
+
+    Retorna, per a cada objecte, {"resultat", "grup", "motiu"}. El grup és avis, cua o el resultat.
+    """
+    resultats = []
+    for objecte in objectes:
+        per_que = motiu(objecte, mida, mes, hora, filtres)
+        if per_que:
+            que = DESCARTAT
+        else:
+            que = que_se_n_fa(objecte["tipus"], next(iter(objecte["propostes"]), None), mes, filtres, llista, vigilats)
+            if que == DESCARTAT:
+                per_que = "espècie ignorada"
+        grup = "avis" if que in AVISEN else "cua" if que in A_LA_CUA else que
+        resultats.append({"resultat": que, "grup": grup, "motiu": per_que})
+    return resultats

@@ -1,6 +1,7 @@
 # Full de ruta
 
-Estat: **aprovat pel propietari el 2026-12-23**. Fases 1 i 2 fetes, amb una peça oberta a la 1; la següent és la 3.
+Estat: **aprovat pel propietari el 2026-12-23**. Fases 1 i 2 fetes, amb una peça oberta a la 1. La 3 és en marxa: les
+pantalles ja funcionen i falta el que hi ha sense marcar.
 
 L'[especificació](especificacio.md) diu què ha de fer el sistema. Aquest document diu en quin
 ordre es construeix. En començar cada fase, els seus requisits s'escriuen primer allà.
@@ -14,7 +15,8 @@ ordre es construeix. En començar cada fase, els seus requisits s'escriuen prime
 | Trobar ocells i dir-ne l'espècie en fotos | Fet i mesurat |
 | Seguir ocells en vídeo | Fet, provat només amb vídeos sintètics |
 | Filtres amb nom, amb una regla per tipus d'objecte | Fet |
-| Panell de filtres i pàgina de repàs | Fets, són dues eines soltes i només a l'ordinador |
+| Aplicació web: inici, repàs, càmeres, anàlisis i espècies | Feta, només en aquest ordinador |
+| Panell de filtres i pàgina de repàs antics | Encara hi són, per als scripts |
 | Resultats | Base de dades comuna i API; els scripts encara fan carpetes amb un CSV |
 
 ## Ordre
@@ -81,7 +83,7 @@ números, i un filtre nou pot, per exemple, avisar de barques fora d'una zona. C
 
 - [x] Base de dades (`fauna/basedades.py`): anàlisis, fitxers i objectes, amb el seu repàs. Un avís
       és un objecte amb un resultat que avisa. Els filtres continuen en fitxers, perquè també els
-      fan servir els scripts. Les càmeres hi entraran a la fase 4; ara, un filtre per càmera.
+      fan servir els scripts. Les càmeres hi han entrat a la fase 3.
 - [x] Desar amb cada anàlisi quins filtres, models i llistes s'han fet servir. Un filtre
       canviat no modifica els resultats antics.
 - [x] Importar el que fan els scripts, amb el seu repàs (`scripts/importa.py`).
@@ -97,20 +99,28 @@ funcionant. Comprovat el 2026-12-23: [resultats.md](resultats.md), apartat 8.
 
 Primer es dissenyen les pantalles i s'aproven; després es programen.
 
-- [ ] Disseny: colors, lletra, components i les pantalles principals, també al mòbil.
-- [ ] **Inici:** avisos nous, cua pendent i què s'ha vist últimament.
-- [ ] **Repàs:** la pàgina actual, amb teclat a l'ordinador i dit al mòbil.
-- [ ] **Filtres:** dibuixar zones i línies sobre la imatge, una regla per tipus d'objecte, i
-      veure què canviaria abans de desar.
-- [ ] **Anàlisis:** pujar fotos o vídeos i seguir-ne el progrés.
-- [ ] El vídeo amb les caixes es desa en un format (MPEG-4 Part 2) que els navegadors no solen
-      reproduir: cal passar-lo a H.264 i mirar-ne la llicència.
-- [ ] **Espècies:** quan i quantes vegades s'ha vist cadascuna, i exportar-ho a CSV.
-- [ ] **(tu)** Un component senzill de principi a fi, per exemple la targeta d'un avís.
-- [ ] Accessibilitat: contrast, teclat i no dependre només del color.
-- [ ] Estats buits, de càrrega i d'error a cada pantalla.
-- [ ] Entrada amb usuari **abans** d'obrir-ho fora de l'ordinador.
-- [ ] Tests dels camins principals al navegador, i retirar les dues pàgines antigues.
+- [x] Disseny: colors, lletra, components i les pantalles principals, també al mòbil.
+- [x] **Inici:** avisos nous, cua pendent i què s'ha vist últimament.
+- [x] **Repàs:** la pàgina actual, amb teclat a l'ordinador i dit al mòbil.
+- [x] **Càmeres** (abans «Filtres»): afegir-ne una en tres passos, dibuixar zones i línies sobre
+      la imatge, una regla per tipus d'objecte, i veure què canviaria abans de desar.
+- [x] **Anàlisis:** pujar fotos o vídeos i seguir-ne el progrés.
+- [x] El vídeo amb les caixes es desa en H.264, que els navegadors reprodueixen. El fa el
+      codificador de Windows, sense instal·lar res. En un altre sistema, o si el vídeo és molt
+      petit, es desa en el format d'abans i el navegador potser no el reprodueix.
+- [x] **Espècies:** quan i quantes vegades s'ha vist cadascuna, i exportar-ho a CSV.
+- [ ] Les espècies que només han sortit com a habituals no tenen foto a la llista: d'aquestes no
+      se'n desa cap retall. Decidir si se'n desa un.
+- [ ] **(tu)** Triar la càmera a la pantalla de Repàs. La pantalla ja entén l'adreça
+      `/repas?camera=1`: falta el desplegable que la canvia (`web/src/pantalles/Repas.tsx`).
+- [x] Accessibilitat: contrast, teclat i no dependre només del color.
+- [x] Estats buits, de càrrega i d'error a cada pantalla.
+- [x] Entrada amb usuari i contrasenya (`scripts/usuaris.py`, `fauna/usuaris.py`).
+- [ ] Obrir-ho al telèfon per una xarxa privada: triar-la, fer que el servidor n'accepti el nom, que
+      vagi per HTTPS i treure `/docs`, que carrega codi d'una altra web.
+- [ ] Tests automàtics dels camins principals al navegador. Ara s'han provat a mà.
+- [ ] Repassar els noms en català: gairebé tots venen de Wikidata.
+- [ ] Retirar les dues pàgines antigues.
 
 **Feta quan:** una persona que no conegui el projecte pot analitzar un vídeo, repassar els
 avisos i canviar un filtre sense obrir la terminal.

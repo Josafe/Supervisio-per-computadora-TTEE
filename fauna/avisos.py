@@ -3,6 +3,7 @@ import csv
 from pathlib import Path
 
 LLISTA = Path(__file__).resolve().parent.parent / "dades" / "ocells_delta.csv"
+NOMS_CATALANS = LLISTA.with_name("noms_catalans.csv")
 
 HABITUAL = "habitual"
 INESPERADA = "inesperada"
@@ -19,6 +20,12 @@ def carrega_llista(cami=LLISTA):
             }
             for fila in csv.DictReader(fitxer)
         }
+
+
+def carrega_noms(cami=NOMS_CATALANS):
+    """{espècie: nom en català}. Només és per llegir-ho: el sistema treballa amb el nom científic."""
+    with open(cami, encoding="utf-8", newline="") as fitxer:
+        return {fila["especie"]: fila["nom"] for fila in csv.DictReader(fitxer) if fila["nom"]}
 
 
 def classifica(especie, mes, confianca, llista, confianca_minima=0.6, minim_recents=10):

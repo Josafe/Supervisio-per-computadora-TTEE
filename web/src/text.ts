@@ -1,0 +1,87 @@
+// Textos i dates. Sense React, perquè es pugui provar.
+import type { Especie, Objecte, Tipus } from './api.ts'
+
+export const MESOS = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre',
+  'novembre', 'desembre']
+
+export const NOMS_TIPUS: Record<Tipus, { un: string; molts: string }> = {
+  ocell: { un: 'Ocell', molts: 'Ocells' }, persona: { un: 'Persona', molts: 'Persones' },
+  bicicleta: { un: 'Bicicleta', molts: 'Bicicletes' }, cotxe: { un: 'Cotxe', molts: 'Cotxes' },
+  moto: { un: 'Moto', molts: 'Motos' }, camió: { un: 'Camió', molts: 'Camions' }, barca: { un: 'Barca', molts: 'Barques' },
+  gat: { un: 'Gat', molts: 'Gats' }, gos: { un: 'Gos', molts: 'Gossos' }, cavall: { un: 'Cavall', molts: 'Cavalls' },
+  ovella: { un: 'Ovella', molts: 'Ovelles' }, vaca: { un: 'Vaca', molts: 'Vaques' },
+}
+
+export const esTipus = (nom: string): nom is Tipus => Object.hasOwn(NOMS_TIPUS, nom)
+
+/** «de maig» o «d'abril». */
+export const deMes = (mes: number) => {
+  const nom = MESOS[mes - 1] ?? ''
+  return /^[aeiou]/.test(nom) ? `d'${nom}` : `de ${nom}`
+}
+
+export const quants = (n: number, un: string, molts: string) => `${n.toLocaleString('ca')} ${n === 1 ? un : molts}`
+
+export const percentatge = (v: number) => `${(100 * v).toLocaleString('ca', { maximumFractionDigits: 1 })} %`
+
+/** «2026-05-14» o una data amb hora → «14 de maig de 2026». */
+export function dia(data: string | null): string {
+  const parts = data?.match(/^(\d{4})-(\d{2})-(\d{2})/)
+  return parts ? `${Number(parts[3])} ${deMes(Number(parts[2]))} de ${parts[1]}` : ''
+}
+
+export const mesDe = (data: string | null) => (data ? Number(data.slice(5, 7)) : null)
+
+/** Avui, com el vol un camp de data. */
+export function avui(ara = new Date()): string {
+  return `${ara.getFullYear()}-${String(ara.getMonth() + 1).padStart(2, '0')}-${String(ara.getDate()).padStart(2, '0')}`
+}
+
+/** Per què aquest ocell és aquí, amb paraules. */
+export function perQue(o: Pick<Objecte, 'resultat' | 'tipus' | 'mes'>, info: Especie | undefined): string {
+  const alMes = o.mes && info ? info.mesos[o.mes - 1] ?? 0 : null
+  const observacions = alMes === null || !o.mes ? ''
+    : alMes === 0 ? ` Al Delta no consta cap observació ${alMesDe(o.mes)}.`
+      : ` Al Delta hi consten ${quants(alMes, 'observació', 'observacions')} ${alMesDe(o.mes)}.`
+  switch (o.resultat) {
+    case 'vigilada': return `Avisa sempre, perquè és a la llista d'espècies vigilades.${observacions}`
+    case 'inesperada':
+      return `El model n'està prou segur, i ${!info?.recents ? 'al Delta no hi ha observacions recents d\'aquesta espècie.'
+        : alMes ? 'al Delta s\'hi ha vist molt poc.' : 'no és habitual al Delta en aquesta època.'}${observacions}`
+    case 'dubtosa': return 'El model no n\'està prou segur. No avisa fins que algú ho miri.'
+    case 'sense_data': return 'No se sap de quin mes és la imatge, i segons el mes seria habitual o no.'
+    case 'objecte': return `La càmera està configurada per avisar quan surt: ${NOMS_TIPUS[o.tipus].un.toLowerCase()}.`
+    default: return ''
+  }
+}
+
+const alMesDe = (mes: number) => (/^[aeiou]/.test(MESOS[mes - 1] ?? '') ? `a l'${MESOS[mes - 1]}` : `al ${MESOS[mes - 1]}`)
+
+export const ETIQUETES: Record<string, { to: 'avis' | 'cua'; curta: string; llarga: string }> = {
+  vigilada: { to: 'avis', curta: 'Vigilada', llarga: 'Avís: espècie vigilada' },
+  inesperada: { to: 'avis', curta: 'Inesperada', llarga: 'Avís: inesperada' },
+  objecte: { to: 'avis', curta: 'Avís', llarga: 'Avís de la càmera' },
+  dubtosa: { to: 'cua', curta: 'Dubtosa', llarga: 'Per confirmar: dubtosa' },
+  sense_data: { to: 'cua', curta: 'Sense data', llarga: 'Per confirmar: sense data' },
+}
+
+/** Un nom de fitxer que no és a la llista: «a.jpg» → «a (2).jpg». */
+export function nomLliure(nom: string, fets: ReadonlySet<string>): string {
+  const punt = nom.lastIndexOf('.')
+  let lliure = nom
+  for (let n = 2; fets.has(lliure); n++) lliure = `${nom.slice(0, punt)} (${n})${nom.slice(punt)}`
+  return lliure
+}
+
+/** Files a CSV. Una cel·la que un full de càlcul prendria per una fórmula s'escapa. */
+export function csv(files: (string | number | null)[][]): string {
+  const cella = (v: string | number | null) => {
+    let text = String(v ?? '')
+    if (typeof v === 'string' && /^[=+\-@\t\r]/.test(text)) text = `'${text}`
+    return /[",\n;]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
+  }
+  return files.map((f) => f.map(cella).join(',')).join('\r\n')
+}
+
+/** Sense accents ni majúscules, per comparar el que algú escriu. */
+export const pla = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()

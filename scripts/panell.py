@@ -21,11 +21,10 @@ from PIL import Image
 ARREL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ARREL))
 from fauna import filtres as motor  # noqa: E402
-from fauna.analisi import Analitzador, motiu  # noqa: E402
+from fauna.analisi import Analitzador, prova  # noqa: E402
 from fauna.detector import TIPUS  # noqa: E402
 from fauna.fotos import EXTENSIONS, obre_foto  # noqa: E402
 from fauna.passada import VIDEOS  # noqa: E402
-from fauna.revisio import A_LA_CUA, AVISEN  # noqa: E402
 from fauna.servidor import Gestor, numero, serveix  # noqa: E402
 
 LLINDAR_MINIM = 0.1  # el panell no pot baixar el detector per sota d'això
@@ -64,18 +63,9 @@ class Analisi:
         """Decideix cada objecte d'una imatge ja analitzada. Aquí no es fa servir cap model."""
         feta = self.fetes[i]
         mes = feta["mes"] or mes
-        resultats = []
-        for objecte in feta["objectes"]:
-            tipus, per_que = objecte["tipus"], motiu(objecte, feta["mida"], mes, feta["hora"], filtres)
-            if per_que:
-                que = motor.DESCARTAT
-            else:
-                que = self.analitzador.decideix(tipus, next(iter(objecte["propostes"]), None), mes, filtres)
-                if que == motor.DESCARTAT:
-                    per_que = "espècie ignorada"
-            grup = "avis" if que in AVISEN else "cua" if que in A_LA_CUA else que
-            resultats.append({"resultat": que, "grup": grup, "motiu": per_que, "es_mira": filtres.es_mira(tipus)})
-        return resultats
+        resultats = prova(feta["objectes"], feta["mida"], mes, feta["hora"], filtres,
+                          self.analitzador.llista, self.analitzador.vigilats)
+        return [{**r, "es_mira": filtres.es_mira(o["tipus"])} for o, r in zip(feta["objectes"], resultats)]
 
     def resum(self, mes, filtres):
         """Què passaria amb totes les imatges vistes fins ara."""

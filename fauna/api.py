@@ -1,8 +1,9 @@
-"""L'API (RF-15): pujar fitxers, seguir les anàlisis, repassar i editar filtres.
+"""L'API (RF-15): pujar fitxers, seguir les anàlisis, repassar i configurar càmeres i filtres.
 
-Encara no hi ha usuaris: només ha de respondre a aquest ordinador (RF-17).
+Cal entrar amb usuari i contrasenya (RF-20) i només respon a aquest ordinador (RF-17).
 La documentació, per provar-la al navegador, és a /docs.
 """
+import shutil
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import date
@@ -12,18 +13,24 @@ from typing import Annotated, Literal
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from fauna import filtres as motor
+from fauna.analisi import prova
 from fauna.basedades import CANCELLADA, EN_MARXA, PENDENT, PREPARANT, Conflicte, NoExisteix
 from fauna.cua import cami_entrada
 from fauna.detector import TIPUS
 from fauna.fotos import EXTENSIONS
 from fauna.passada import VIDEOS
 from fauna.repas import ALTRES_TIPUS, VEREDICTES, jutja
+from fauna.usuaris import DIES, MassaErrors, Porter, resum_sessio
 
 MIDA_MAXIMA = 4 * 1024 ** 3  # 4 GB per fitxer
+MIDA_FOTO = 50 * 1024 ** 2  # la foto d'una càmera
+GALETA = "fauna_sessio"
+# Tota la resta demana haver entrat: una adreça nova queda tancada encara que ningú hi pensi.
+SENSE_ENTRAR = {"/api/entrada", "/{cami:path}"}
 Limit = Annotated[int, Query(ge=1, le=200)]
 Salta = Annotated[int, Query(ge=0)]
 
@@ -31,9 +38,16 @@ Salta = Annotated[int, Query(ge=0)]
 class NovaAnalisi(BaseModel):
     model_config = ConfigDict(extra="forbid")
     nom: str = Field(min_length=1, max_length=100)
-    filtres: str = "general"
+    filtres: str = Field("general", description="Un filtre amb nom. Si es diu la càmera, valen els seus.")
+    camera: int | None = None
     data: date | None = Field(None, description="Quan es va gravar. Una foto que digui la seva data fa servir la seva.")
     mes: int | None = Field(None, ge=1, le=12, description="Si no se'n sap el dia. Amb data no fa falta.")
+
+
+class Entrada(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    usuari: str = Field(min_length=1, max_length=100)
+    clau: str = Field(min_length=1, max_length=1000)
 
 
 class Resposta(BaseModel):
@@ -42,21 +56,76 @@ class Resposta(BaseModel):
     especie: str = Field("", max_length=100, description="Només per a «corregida».")
 
 
+NomCamera = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
+
+
+class NovaCamera(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    nom: NomCamera
+    filtres: dict = {}
+
+
+class CanviCamera(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    nom: NomCamera | None = None
+    filtres: dict | None = None
+
+
+def llegeix_filtres(dades):
+    try:
+        return motor.Filtres.de_dades(dades)
+    except (ValueError, TypeError) as error:
+        raise HTTPException(422, str(error)) from None
+
+
+async def desa_cos(request, cami, maxim):
+    """Desa el cos de la petició en un fitxer nou i en retorna la mida. Si falla, no en queda res."""
+    if int(request.headers.get("content-length") or 0) > maxim:
+        raise HTTPException(413, "el fitxer és massa gran")
+    mida = 0
+    try:
+        cami.parent.mkdir(parents=True, exist_ok=True)
+        with cami.open("xb") as fitxer:
+            async for tros in request.stream():
+                mida += len(tros)
+                if mida > maxim:
+                    raise HTTPException(413, "el fitxer és massa gran")
+                await run_in_threadpool(fitxer.write, tros)
+        if not mida:
+            raise HTTPException(422, "el fitxer és buit")
+    except BaseException:  # també si qui puja talla la connexió: no pot quedar mig fitxer
+        cami.unlink(missing_ok=True)
+        raise
+    return mida
+
+
 def mateix_origen(request: Request):
     """Una altra web oberta al mateix navegador no ha de poder fer canvis aquí."""
     origen = request.headers.get("origin")
-    if request.method not in ("GET", "HEAD") and origen not in (None, f"http://{request.headers.get('host')}"):
+    if request.method not in ("GET", "HEAD") and origen not in (None, f"{request.url.scheme}://{request.headers.get('host')}"):
         raise HTTPException(403, "origen no permès")
 
 
-def crea_app(bd, treballador, llista, vigilats, especies):
+def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None):
+    """noms: {espècie: nom en català}. web: la carpeta amb les pantalles ja construïdes, si n'hi ha."""
+    noms = noms or {}
+    porter = Porter(bd)
+
+    def cal_entrar(request: Request):
+        if request.scope["route"].path in SENSE_ENTRAR:
+            return
+        sessio = request.cookies.get(GALETA)
+        request.state.usuari = bd.qui_es(resum_sessio(sessio)) if sessio else None
+        if request.state.usuari is None:
+            raise HTTPException(401, "cal entrar amb usuari i contrasenya")
+
     @asynccontextmanager
     async def vida(_app):
         treballador.engega()
         yield
         await run_in_threadpool(treballador.atura)
 
-    app = FastAPI(title="Fauna del delta de l'Ebre", lifespan=vida, dependencies=[Depends(mateix_origen)])
+    app = FastAPI(title="Fauna del delta de l'Ebre", lifespan=vida, dependencies=[Depends(mateix_origen), Depends(cal_entrar)])
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
     @app.exception_handler(NoExisteix)
@@ -67,13 +136,45 @@ def crea_app(bd, treballador, llista, vigilats, especies):
     async def conflicte(_request, error):
         return JSONResponse({"detail": str(error)}, 409)
 
+    # --- entrar i sortir (RF-20)
+
+    @app.post("/api/entrada")
+    def entra(entrada: Entrada, request: Request, resposta: Response):
+        if not bd.usuaris():
+            raise Conflicte("encara no hi ha cap usuari: a l'ordinador, crea'l amb scripts/usuaris.py")
+        try:
+            obert = porter.entra(entrada.usuari.strip(), entrada.clau)
+        except MassaErrors as error:
+            raise HTTPException(429, str(error), {"Retry-After": str(error.segons)}) from None
+        if obert is None:
+            raise HTTPException(401, "l'usuari o la contrasenya no són correctes")
+        sessio, nom = obert
+        # httponly: cap codi de la pàgina la pot llegir. strict: una altra web no la pot fer servir.
+        resposta.set_cookie(GALETA, sessio, max_age=DIES * 24 * 3600, httponly=True, samesite="strict",
+                            secure=request.url.scheme == "https")
+        return {"nom": nom}
+
+    @app.get("/api/sessio")
+    def qui_soc(request: Request):
+        return {"nom": request.state.usuari}
+
+    @app.post("/api/sortida", status_code=204)
+    def surt(request: Request):
+        bd.tanca_sessio(resum_sessio(request.cookies[GALETA]))
+        resposta = Response(status_code=204)
+        resposta.delete_cookie(GALETA, httponly=True, samesite="strict", secure=request.url.scheme == "https")
+        return resposta
+
     # --- catàleg i filtres
 
     @app.get("/api/cataleg")
     def cataleg():
         """El que cal per omplir formularis: tipus d'objecte, accions, espècies i veredictes."""
         return {"accions": {tipus: motor.accions(tipus) for tipus in TIPUS}, "regla": asdict(motor.Regla()),
-                "especies": especies, "altres_tipus": ALTRES_TIPUS, "veredictes": VEREDICTES,
+                "especies": [{"especie": e, "nom": noms.get(e, ""), "vigilada": e in vigilats,
+                              "recents": llista.get(e, {}).get("recents", 0),
+                              "mesos": llista.get(e, {}).get("mesos", [0] * 12)} for e in especies],
+                "altres_tipus": ALTRES_TIPUS, "veredictes": VEREDICTES,
                 "extensions": sorted(EXTENSIONS | VIDEOS)}
 
     def filtres_desats(nom):
@@ -94,12 +195,74 @@ def crea_app(bd, treballador, llista, vigilats, especies):
 
     @app.put("/api/filtres/{nom}")
     def desa_filtres(nom: str, dades: dict):
+        filtres = llegeix_filtres(dades)
         try:
-            filtres = motor.Filtres.de_dades(dades)
             motor.desa(nom, filtres)
         except (ValueError, TypeError) as error:
             raise HTTPException(422, str(error)) from None
         return asdict(filtres)
+
+    # --- càmeres (RF-18)
+
+    @app.get("/api/cameres")
+    def totes_les_cameres():
+        return bd.cameres()
+
+    @app.post("/api/cameres", status_code=201)
+    def nova_camera(nova: NovaCamera):
+        return bd.camera(bd.crea_camera(nova.nom, llegeix_filtres(nova.filtres)))
+
+    @app.get("/api/cameres/{id_camera}")
+    def una_camera(id_camera: int):
+        return bd.camera(id_camera)
+
+    @app.patch("/api/cameres/{id_camera}")
+    def canvia_camera(id_camera: int, canvi: CanviCamera):
+        """Les anàlisis ja fetes no canvien (RF-14)."""
+        bd.canvia_camera(id_camera, canvi.nom, None if canvi.filtres is None else llegeix_filtres(canvi.filtres))
+        return bd.camera(id_camera)
+
+    @app.delete("/api/cameres/{id_camera}", status_code=204)
+    def esborra_camera(id_camera: int):
+        """Les seves anàlisis es conserven."""
+        bd.esborra_camera(id_camera)
+        shutil.rmtree(treballador.carpeta_camera(id_camera), ignore_errors=True)
+        return Response(status_code=204)
+
+    @app.put("/api/cameres/{id_camera}/foto", status_code=202)
+    async def puja_foto(id_camera: int, request: Request):
+        """La foto del lloc, per dibuixar-hi zones i provar-hi regles. S'analitza a part: cal anar mirant la càmera."""
+        numero = await run_in_threadpool(bd.espera_foto, id_camera)
+        try:
+            await desa_cos(request, treballador.cami_foto(id_camera, numero), MIDA_FOTO)
+        except BaseException:
+            bd.foto_fallada(id_camera, numero, "no s'ha rebut bé: torna-la a pujar")
+            raise
+        treballador.mira_camera(id_camera, numero)
+        return bd.camera(id_camera)
+
+    @app.get("/api/cameres/{id_camera}/foto")
+    def foto_camera(id_camera: int):
+        """L'última foto bona, amb les persones tapades."""
+        nom = bd.camera(id_camera)["foto"]["versio"]
+        if nom is None:
+            raise NoExisteix("aquesta càmera encara no té foto")
+        return fitxer_de(f"cameres/{id_camera}", nom)
+
+    @app.post("/api/cameres/{id_camera}/prova")
+    def prova_filtres(id_camera: int, dades: dict):
+        """Què faria la càmera amb la seva foto: ara, i amb aquests filtres, que no es desen."""
+        nous, mostra, camera = llegeix_filtres(dades), bd.mostra(id_camera), bd.camera(id_camera)
+        if mostra is None:
+            raise Conflicte("aquesta càmera encara no té cap foto per provar")
+        abans, ara = (prova(mostra["objectes"], mostra["mida"], mostra["mes"], mostra["hora"], f, llista, vigilats)
+                      for f in (motor.Filtres.de_dades(camera["filtres"]), nous))
+        w, h = mostra["mida"]
+        return {"objectes": [
+            {"tipus": o["tipus"], "confianca": o["confianca"],
+             "especie": o["propostes"][0][0] if o["propostes"] else None,
+             "caixa": [o["caixa"][0] / w, o["caixa"][1] / h, o["caixa"][2] / w, o["caixa"][3] / h],
+             "abans": a, "ara": b} for o, a, b in zip(mostra["objectes"], abans, ara)]}
 
     # --- anàlisis
 
@@ -111,7 +274,12 @@ def crea_app(bd, treballador, llista, vigilats, especies):
     @app.post("/api/analisis", status_code=201)
     def nova_analisi(nova: NovaAnalisi):
         """Primer es crea, després s'hi pugen els fitxers i al final es comença."""
-        return bd.analisi(bd.crea(nova.nom, nova.filtres, filtres_desats(nova.filtres), nova.data, nova.mes))
+        if nova.camera is None:
+            nom_filtres, filtres = nova.filtres, filtres_desats(nova.filtres)
+        else:
+            camera = bd.camera(nova.camera)
+            nom_filtres, filtres = camera["nom"], motor.Filtres.de_dades(camera["filtres"])
+        return bd.analisi(bd.crea(nova.nom, nom_filtres, filtres, nova.data, nova.mes, nova.camera))
 
     @app.get("/api/analisis/{id_analisi}")
     def una_analisi(id_analisi: int):
@@ -122,22 +290,12 @@ def crea_app(bd, treballador, llista, vigilats, especies):
         """El cos de la petició és el fitxer, tal com és."""
         if len(nom) > 200 or not nom.isprintable() or Path(nom).suffix.lower() not in EXTENSIONS | VIDEOS:
             raise HTTPException(415, "només s'admeten fotos (jpg, png) i vídeos (mp4, avi, mov, mkv)")
-        if int(request.headers.get("content-length") or 0) > MIDA_MAXIMA:
-            raise HTTPException(413, "el fitxer és massa gran")
         numero = await run_in_threadpool(bd.afegeix_fitxer, id_analisi, nom)
-        cami, mida = cami_entrada(treballador.entrades, id_analisi, numero, nom), 0
+        cami = cami_entrada(treballador.entrades, id_analisi, numero, nom)
         try:
-            cami.parent.mkdir(parents=True, exist_ok=True)
-            with cami.open("xb") as fitxer:
-                async for tros in request.stream():
-                    mida += len(tros)
-                    if mida > MIDA_MAXIMA:
-                        raise HTTPException(413, "el fitxer és massa gran")
-                    await run_in_threadpool(fitxer.write, tros)
-            if not mida:
-                raise HTTPException(422, "el fitxer és buit")
+            mida = await desa_cos(request, cami, MIDA_MAXIMA)
             await run_in_threadpool(bd.fitxer_rebut, id_analisi, numero)
-        except BaseException:  # també si qui puja talla la connexió: no pot quedar mig fitxer
+        except BaseException:
             cami.unlink(missing_ok=True)
             bd.treu_fitxer(id_analisi, numero)
             raise
@@ -175,11 +333,11 @@ def crea_app(bd, treballador, llista, vigilats, especies):
     # --- objectes i repàs
 
     @app.get("/api/objectes")
-    def objectes(analisi: int | None = None, grup: Literal["avis", "cua", "repas"] | None = None,
-                 tipus: Literal[tuple(TIPUS)] | None = None, especie: str | None = None,
+    def objectes(analisi: int | None = None, camera: int | None = None, 
+                 grup: Literal["avis", "cua", "repas"] | None = None, tipus: Literal[tuple(TIPUS)] | None = None, especie: str | None = None,
                  repassat: bool | None = None, limit: Limit = 50, salta: Salta = 0):
         """Per repassar: grup=repas i repassat=false."""
-        total, files = bd.objectes(analisi, grup, tipus, especie, repassat, limit, salta)
+        total, files = bd.objectes(analisi, grup, tipus, especie, repassat, limit, salta, camera)
         return {"total": total, "objectes": files}
 
     @app.get("/api/objectes/{id_objecte}")
@@ -212,8 +370,22 @@ def crea_app(bd, treballador, llista, vigilats, especies):
         return Response(status_code=204)
 
     @app.get("/api/especies")
-    def especies_vistes():
+    def especies_vistes(des_de: date | None = None, fins_a: date | None = None):
         """Quines espècies s'han vist, quantes vegades i entre quines dates."""
-        return bd.especies()
+        return bd.especies(des_de and str(des_de), fins_a and str(fins_a))
+
+    # --- les pantalles
+
+    @app.get("/{cami:path}", include_in_schema=False)
+    def pantalla(cami: str):
+        if cami == "api" or cami.startswith("api/"):
+            raise HTTPException(404, "aquesta adreça no existeix")
+        if web is None or not (web / "index.html").is_file():
+            raise HTTPException(404, "les pantalles no estan construïdes: npm run build a la carpeta web")
+        fitxer = (web / cami).resolve()
+        if cami and fitxer.is_file() and fitxer.is_relative_to(web.resolve()):
+            return FileResponse(fitxer)
+        # Qualsevol altra adreça és una pantalla. Sense memòria cau: en actualitzar, s'ha de veure la nova.
+        return FileResponse(web / "index.html", headers={"Cache-Control": "no-cache"})
 
     return app

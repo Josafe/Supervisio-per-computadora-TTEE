@@ -2,6 +2,9 @@
 
 Cada objecte és una fila: un diccionari amb les claus de COLUMNES_FOTO o COLUMNES_VIDEO.
 """
+from contextlib import contextmanager
+
+import cv2
 import numpy as np
 import supervision as sv
 from PIL import Image
@@ -32,9 +35,7 @@ def prepara(desti):
 
 
 def mira_foto(foto, nom, numero_foto, analitzador, filtres, desti, mes=None):
-    """Retorna (files, quants se n'han descartat). mes: per si la foto no té data.
-
-    """
+    """Retorna (files, quants se n'han descartat). mes: per si la foto no té data."""
     try:
         imatge, data, hora = obre_foto(foto)
     except ERRORS as error:
@@ -174,13 +175,29 @@ def per_dibuixar(caixes):
                          class_id=np.array([TIPUS[t] for t in tipus]), tracker_id=np.array(numeros))
 
 
+@contextmanager
+def obre_sortida(desti, info):
+    """Un vídeo per escriure, en H.264 si es pot: és el que saben reproduir els navegadors.
+
+    El codificador és el de Windows. Si no hi és, o no admet la mida, es desa en MPEG-4 Part 2,
+    que s'ha de mirar amb un reproductor.
+    """
+    sortida = cv2.VideoWriter(str(desti), cv2.CAP_MSMF, cv2.VideoWriter_fourcc(*"H264"), info.fps, info.resolution_wh)
+    if not sortida.isOpened():
+        sortida = cv2.VideoWriter(str(desti), cv2.VideoWriter_fourcc(*"mp4v"), info.fps, info.resolution_wh)
+    try:
+        yield sortida
+    finally:
+        sortida.release()
+
+
 def dibuixa(video, desti, fotogrames, noms, persones_vistes, linia=None):
     """Segona passada: ara que ja se sap l'espècie de cada ocell, la dibuixa a tot el vídeo."""
     info = sv.VideoInfo.from_video_path(str(video))
     per_objecte = {"color_lookup": sv.ColorLookup.TRACK}
     caixes, cami = sv.BoxAnnotator(**per_objecte), sv.TraceAnnotator(trace_length=60, **per_objecte)
     etiquetes, dibuix_linia = sv.LabelAnnotator(**per_objecte), sv.LineZoneAnnotator()
-    with sv.VideoSink(str(desti), info) as sortida:
+    with obre_sortida(desti, info) as sortida:
         for i, (fotograma, seguits) in enumerate(zip(sv.get_video_frames_generator(str(video)), fotogrames)):
             fotograma = fotograma.copy()
             tapades = a_prop(persones_vistes, i, marge_persones(info.fps))
@@ -191,7 +208,7 @@ def dibuixa(video, desti, fotogrames, noms, persones_vistes, linia=None):
                 fotograma = etiquetes.annotate(fotograma, seguits, [noms[int(n)] for n in seguits.tracker_id])
             if linia is not None:
                 fotograma = dibuix_linia.annotate(fotograma, linia)
-            sortida.write_frame(fotograma)
+            sortida.write(fotograma)
 
 
 def marge_persones(fps):

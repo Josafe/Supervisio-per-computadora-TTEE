@@ -52,13 +52,34 @@ Repassar al navegador els avisos i la cua (sense carpeta, els últims resultats)
 
 Les respostes es desen a `repas.csv`, dins de la carpeta de resultats.
 
-Engegar l'API, amb la base de dades i la cua d'anàlisis:
+## L'aplicació
+
+Repassar avisos, configurar càmeres i analitzar fotos i vídeos des del navegador. La primera
+vegada, i cada cop que canviï `web/`, cal preparar les pantalles (Node 24):
+
+```powershell
+cd web
+npm install
+npm run build
+```
+
+Per entrar cal un usuari. Es crea des de la carpeta del projecte, i la contrasenya es demana allà
+mateix:
+
+```powershell
+.venv/Scripts/python scripts/usuaris.py crea NOM
+```
+
+Amb `clau NOM` es canvia la contrasenya i amb `treu NOM` es treu l'usuari. Després:
 
 ```powershell
 .venv/Scripts/python scripts/serveix.py
 ```
 
-Es pot provar al navegador a http://localhost:8770/docs (la pàgina de proves necessita internet).
+S'obre a http://localhost:8770, només des d'aquest ordinador. La documentació de l'API és a
+http://localhost:8770/docs (necessita internet). Per programar les pantalles, amb el servidor
+engegat, `npm run dev` dins de `web`.
+
 La base de dades és `resultats/fauna.db`. Per posar-hi el que ja han fet els scripts:
 
 ```powershell
@@ -70,6 +91,7 @@ Tornar a crear les llistes (Python 3, sense instal·lar res):
 ```powershell
 python scripts/llista_especies.py
 python scripts/llista_vigilades.py
+python scripts/noms_catalans.py
 ```
 
 Passar els tests:
@@ -78,6 +100,10 @@ Passar els tests:
 .venv/Scripts/python -m unittest discover tests -t .
 ```
 
+I els de les pantalles, dins de `web`: `npm test`.
+
 Dades d'observacions: [GBIF.org](https://www.gbif.org), consultades el 2026-12-23.
+Noms en català: [Wikidata](https://www.wikidata.org) (CC0), amb alguns corregits a mà.
+Foto de l'entrada: [Dario Taraborelli](https://www.inaturalist.org/photos/712053840) (CC0).
 
 Codi amb llicència [Apache 2.0](LICENSE). Les dades i les fotos conserven la seva.

@@ -1,0 +1,40 @@
+@import "tailwindcss";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/instrument-sans/wght-italic.css";
+
+@theme {
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --color-fons: #f5f7f9;
+  --color-tinta: #0b1a22;
+  --color-gris: #51626c;
+  --color-linia: #e1e7eb;
+  --color-vora: #c3ced6;
+  --color-camp: #8496a1;
+  --color-accent: #0b58c2;
+  --color-accent-clar: #eaf1fc;
+  --color-avis: #bd1e4b;
+  --color-avis-clar: #fde9ef;
+  --color-cua: #8a4f00;
+  --color-cua-clar: #fdf1da;
+  --color-be: #00695c;
+  --color-be-clar: #e0f3ef;
+}
+
+@layer base {
+  body { @apply bg-fons text-tinta font-sans text-[15px] leading-[1.45]; }
+  h1, h2, h3 { @apply font-semibold tracking-[-0.02em]; }
+  button, [type="checkbox"], [type="radio"], [type="range"], select, summary { @apply cursor-pointer; }
+  :disabled { @apply cursor-not-allowed; }
+  :focus-visible { @apply outline-3 outline-offset-2 outline-[#7fb0f7]; }
+  /* A partir de 16 px el mòbil no amplia la pantalla quan s'hi escriu. */
+  input, select { font-size: 16px; }
+}
+
+@layer components {
+  .caixa { @apply rounded-xl border border-linia bg-white shadow-[0_1px_2px_rgba(11,26,34,0.05)]; }
+  .camp { @apply block min-h-11 w-full rounded-lg border border-camp bg-white px-3 text-tinta; }
+  .etiqueta-camp { @apply block text-sm text-gris; }
+  .segment { @apply flex gap-0.5 rounded-[9px] bg-[#e7ecef] p-[3px]; }
+  .segment > button { @apply min-h-10 flex-1 rounded-md px-2 text-sm font-semibold text-gris; }
+  .segment > button[aria-pressed="true"] { @apply bg-white text-tinta shadow-[0_1px_3px_rgba(11,26,34,0.22)]; }
+}

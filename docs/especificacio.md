@@ -22,6 +22,9 @@ espècie no és habitual en aquell lloc i època. Una persona revisa cada avís.
 - **2026-12-23, propietari:** les persones es tapen sempre a tot el que es desa. Front end amb
   React, TypeScript, Vite i Tailwind; API amb FastAPI; SQLite; entrada des del telèfon per una
   xarxa privada. Si cal, més endavant es passa a eines més potents.
+- **2026-12-23, propietari:** el disseny ha de ser modern i professional, sobretot on es defineixen
+  els filtres, perquè cadascú pugui configurar les seves càmeres.
+- **2026-12-24, propietari:** aprovat el disseny de les pantalles. Es programa.
 
 ## Fets (consultats a GBIF el 2026-12-23)
 
@@ -71,7 +74,7 @@ cranc blau, mamífers i insectes.
 - **RF-9** En un vídeo, seguir cada ocell i decidir-ne l'espècie amb tots els fotogrames.
   Regla provisional: mitjana de la confiança que rep cada espècie.
 - **RF-10** Ajustar els filtres en un panell gràfic, sense tocar el codi, i desar-los
-  amb un nom per a cada càmera. Filtres: una regla per tipus d'objecte (RF-12), zones amb nom,
+  a cada càmera (RF-18) o, per als scripts, amb un nom. Filtres: una regla per tipus d'objecte (RF-12), zones amb nom,
   línia (només vídeo), seguretat de l'espècie, observacions per ser habitual, espècies
   que avisen sempre i espècies ignorades. Un objecte és a una zona si hi té el centre.
   Una espècie ignorada no avisa mai, ni que sigui del catàleg d'invasores.
@@ -101,8 +104,28 @@ cranc blau, mamífers i insectes.
   cancel·la, no en queda cap resultat a mitges. Un fitxer que no es pot obrir no atura la resta.
 - **RF-16** Els fitxers pujats s'esborren quan l'anàlisi acaba, bé o malament: hi pot sortir gent
   sense tapar (RF-13). L'original el conserva qui l'ha pujat.
-- **RF-17** L'API només respon a aquest ordinador fins que hi hagi entrada amb usuari, i rebutja
+- **RF-17** L'API només respon a aquest ordinador fins que s'obri per una xarxa privada, i rebutja
   les peticions que vinguin d'una altra web.
+- **RF-18** Una càmera és un lloc que es vigila. Té un nom, els seus filtres i una foto del lloc.
+  - La foto serveix per dibuixar-hi les zones i provar les regles. Es desa amb les persones tapades.
+  - Abans de desar es veu què canviaria en aquella foto i per què. Ho diu el mateix motor que fa
+    les anàlisis, no una còpia al navegador.
+  - Canviar o esborrar una càmera no modifica les anàlisis que ja té fetes.
+  - De moment les imatges es pugen a mà. El vídeo en directe és la fase 4.
+- **RF-19** Les pantalles són Inici, Repàs, Càmeres, Anàlisis i Espècies. Han de servir a
+  l'ordinador i al mòbil, amb teclat i sense dependre només del color. Els noms de les espècies
+  surten en català, amb el nom científic al costat (`dades/noms_catalans.csv`).
+- **RF-20** Per veure o canviar qualsevol dada cal entrar amb usuari i contrasenya, també des
+  d'aquest ordinador.
+  - Els usuaris es creen, es treuen i canvien de contrasenya des de la terminal
+    (`scripts/usuaris.py`). No hi ha registre obert ni recuperació per correu.
+  - Tots els usuaris poden fer el mateix.
+  - Les contrasenyes tenen 12 caràcters o més i no es desen: se'n desa un resum (scrypt) del qual no
+    es poden tornar a treure.
+  - L'entrada dura 30 dies o fins que se surt. Canviar la contrasenya o treure l'usuari tanca
+    totes les seves entrades.
+  - Després de 5 errors amb un mateix nom, aquell nom ha d'esperar 15 minuts. El missatge no diu si
+    l'usuari existeix.
 
 ## Com sabrem si funciona
 

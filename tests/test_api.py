@@ -1,9 +1,11 @@
 import csv
 import io
+import sqlite3
 import tempfile
 import time
 import unittest
 from pathlib import Path
+from queue import SimpleQueue
 from threading import Event
 from unittest import mock
 
@@ -19,9 +21,20 @@ from fauna.cua import Treballador
 from fauna.filtres import Filtres, Regla, escriu
 from fauna.importa import JaHiEs, importa
 from fauna.passada import COLUMNES_FOTO
+from fauna.usuaris import resum_sessio
 
 LLISTA = {"Egretta garzetta": {"recents": 500, "mesos": [9] * 12}}
 VIGILATS = {"Threskiornis aethiopicus"}
+# Com era la base de dades abans de tenir càmeres.
+ESQUEMA_1 = """
+CREATE TABLE analisis (id INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT NOT NULL, creada TEXT NOT NULL, acabada TEXT,
+    estat TEXT NOT NULL, fet INTEGER NOT NULL DEFAULT 0, total INTEGER NOT NULL DEFAULT 0, error TEXT, data TEXT,
+    mes INTEGER, filtres_nom TEXT NOT NULL, filtres TEXT NOT NULL, models TEXT, carpeta TEXT UNIQUE);
+CREATE TABLE fitxers (analisi INTEGER NOT NULL REFERENCES analisis(id) ON DELETE CASCADE, numero INTEGER NOT NULL,
+    nom TEXT NOT NULL, rebut INTEGER NOT NULL DEFAULT 0, error TEXT, PRIMARY KEY (analisi, numero), UNIQUE (analisi, nom));
+CREATE TABLE objectes (id INTEGER PRIMARY KEY AUTOINCREMENT, analisi INTEGER NOT NULL REFERENCES analisis(id),
+    resultat TEXT, retall TEXT, veredicte TEXT);
+"""
 IBIS = [("Threskiornis aethiopicus", 0.9), ("Egretta garzetta", 0.05)]
 
 
@@ -78,8 +91,16 @@ class ProvaAPI(unittest.TestCase):
         app = api.crea_app(self.bd, self.treballador, LLISTA, VIGILATS, list(LLISTA))
         client = TestClient(app, base_url="http://localhost")
         self.client = client.__enter__()
+        self.entra(self.client)
         self.addCleanup(client.__exit__, None, None, None)
         self.addCleanup(self.detector.porta.set)
+
+    def entra(self, client, nom="Prova"):
+        """Obre una sessió sense passar per la contrasenya, que és lenta expressament."""
+        if not self.bd.usuari(nom):
+            self.bd.crea_usuari(nom, "scrypt$2$8$1$00$00")
+        self.bd.obre_sessio(resum_sessio("sessio-de-prova"), self.bd.usuari(nom)["id"], 1)
+        client.cookies.set(api.GALETA, "sessio-de-prova")
 
     def demana(self, metode, cami, codi=200, **opcions):
         resposta = self.client.request(metode, cami, **opcions)
@@ -201,7 +222,7 @@ class TestPujades(ProvaAPI):
         self.demana("PUT", cami + "buit.jpg", 422, content=b"")
         self.demana("PUT", cami + "x" * 200 + ".jpg", 415, content=b"x")
         self.demana("PUT", cami + "a%0A.jpg", 415, content=b"x")
-        self.demana("PUT", cami + "..%2F..%2Ffora.jpg", 404, content=b"x")
+        self.demana("PUT", cami + "..%2F..%2Ffora.jpg", 405, content=b"x")
         self.demana("PUT", "/api/analisis/99/fitxers/a.jpg", 404, content=b"x")
         with mock.patch.object(api, "MIDA_MAXIMA", 10):
             self.demana("PUT", cami + "gran.jpg", 413, content=b"x" * 11)
@@ -249,11 +270,154 @@ class TestRepas(ProvaAPI):
 
     def test_especies(self):
         self.assertEqual(self.demana("GET", "/api/especies"), [
-            {"especie": "Threskiornis aethiopicus", "vegades": 2, "confirmades": 0,
+            {"especie": "Threskiornis aethiopicus", "vegades": 2, "confirmades": 0, "avisen": 2, "objecte": self.ids[0],
              "primera": "2025-05-03", "ultima": "2026-05-03"}])
+        for dates, vegades in (("des_de=2026-01-01", 1), ("fins_a=2025-05-03", 1), ("des_de=2027-01-01", 0)):
+            self.assertEqual(sum(e["vegades"] for e in self.demana("GET", f"/api/especies?{dates}")), vegades, dates)
         self.demana("PUT", f"/api/objectes/{self.ids[0]}/repas", json={"veredicte": "no_ocell"})
         self.demana("PUT", f"/api/objectes/{self.ids[1]}/repas", json={"veredicte": "corregida", "especie": "gos"})
         self.assertEqual(self.demana("GET", "/api/especies"), [])
+
+
+class TestCameres(ProvaAPI):
+    PERSONA = {"persona": {"accio": "registra"}}
+
+    def camera(self, nom="Llacuna", **filtres):
+        return self.demana("POST", "/api/cameres", 201, json={"nom": nom, "filtres": filtres})["id"]
+
+    def puja_foto(self, id_camera, cos, codi=202):
+        self.demana("PUT", f"/api/cameres/{id_camera}/foto", codi, content=cos)
+
+    def espera_foto(self, id_camera):
+        for _ in range(500):
+            foto = self.demana("GET", f"/api/cameres/{id_camera}")["foto"]
+            if foto["estat"] != "pendent":
+                return foto
+            time.sleep(0.01)
+        self.fail("la foto no acaba")
+
+    def test_crear_canviar_i_esborrar(self):
+        una = self.camera(" Llacuna ")
+        self.assertEqual([(c["nom"], c["foto"]["estat"], c["avisos"]) for c in self.demana("GET", "/api/cameres")],
+                         [("Llacuna", "cap", 0)])
+        self.demana("POST", "/api/cameres", 409, json={"nom": "Llacuna"})
+        for dades in ({}, {"nom": "  "}, {"nom": "x", "filtres": {"inventat": 1}}):
+            self.demana("POST", "/api/cameres", 422, json=dades)
+        zona = {"zones": {"Vora l'illa": [[0, 0], [1, 0], [1, 1]]}}
+        feta = self.demana("PATCH", f"/api/cameres/{una}", json={"filtres": zona})
+        self.assertEqual((feta["nom"], feta["filtres"]["zones"]), ("Llacuna", zona["zones"]))
+        self.demana("PATCH", f"/api/cameres/{una}", 422, json={"filtres": {"zones": {"a/b": zona["zones"]["Vora l'illa"]}}})
+        self.demana("PATCH", f"/api/cameres/{self.camera('Badia')}", 409, json={"nom": "Llacuna"})
+        self.demana("DELETE", f"/api/cameres/{una}", 204)
+        for metode, cami in (("GET", ""), ("DELETE", ""), ("PATCH", ""), ("GET", "/foto"), ("PUT", "/foto"), ("POST", "/prova")):
+            self.demana(metode, f"/api/cameres/{una}{cami}", 404, **({} if metode in ("GET", "DELETE") else {"json": {}}))
+
+    def test_la_foto_es_tapa_i_serveix_per_provar(self):
+        una = self.camera(objectes=self.PERSONA)
+        self.demana("GET", f"/api/cameres/{una}/foto", 404)
+        self.demana("POST", f"/api/cameres/{una}/prova", 409, json={})
+        self.puja_foto(una, foto("2026:05:03 07:45:00"))
+        estat = self.espera_foto(una)
+        self.assertEqual((estat["estat"], estat["mida"], estat["mes"], estat["hora"]), ("feta", [200, 100], 5, 7))
+        imatge = Image.open(io.BytesIO(self.demana("GET", f"/api/cameres/{una}/foto")))
+        self.assertLess(abs(imatge.getpixel((150, 45))[0] - 128), 8)  # persona tapada
+        self.assertGreater(imatge.getpixel((40, 25))[0], 240)
+        self.assertFalse(imatge.getexif())
+        self.assertEqual(self.entrades(), [])  # RF-16
+        self.assertEqual(self.detector.llindar, 0.2)  # el d'abans
+
+        fora = {"objectes": {"ocell": {"accio": "identifica", "zones_fora": ["aigua"]}},
+                "zones": {"aigua": [[0, 0], [0.5, 0], [0.5, 0.5], [0, 0.5]]}}
+        objectes = {o["tipus"]: o for o in self.demana("POST", f"/api/cameres/{una}/prova", json=fora)["objectes"]}
+        ocell = objectes["ocell"]
+        self.assertEqual((ocell["especie"], ocell["abans"]["grup"], ocell["ara"]["grup"], ocell["ara"]["motiu"]),
+                         ("Threskiornis aethiopicus", "avis", "descartat", "dins de «aigua», que no es mira"))
+        self.assertEqual([round(v, 3) for v in ocell["caixa"]], [0.1, 0.1, 0.4, 0.4])
+        self.assertEqual(objectes["persona"]["abans"]["grup"], "registrat")
+        self.assertEqual(self.demana("GET", f"/api/cameres/{una}")["filtres"]["zones"], {})  # provar no desa
+
+    def test_una_foto_dolenta_no_treu_la_bona(self):
+        una = self.camera()
+        self.puja_foto(una, foto())
+        bona = self.espera_foto(una)["versio"]
+        self.puja_foto(una, b"hola")
+        estat = self.espera_foto(una)
+        self.assertEqual((estat["estat"], estat["error"], estat["versio"]), ("fallada", "no es pot obrir la foto", bona))
+        self.demana("GET", f"/api/cameres/{una}/foto")
+        self.puja_foto(una, b"", 422)
+        with mock.patch.object(api, "MIDA_FOTO", 3):
+            self.puja_foto(una, foto(), 413)
+        self.assertEqual(self.entrades(), [])
+        self.puja_foto(una, foto())
+        self.espera_foto(una)
+        self.assertEqual(len(list(self.arrel.glob("resultats/cameres/*/*"))), 1)
+
+    def test_la_foto_no_espera_que_acabi_l_analisi(self):
+        una = self.camera()
+        self.detector.porta.clear()
+        analisi = self.nova({f"{i}.jpg": foto() for i in range(3)})
+        self.assertTrue(self.detector.ha_entrat.wait(5))
+        fets, original = [], self.treballador._mira_foto_camera
+
+        def apunta(*arguments):
+            fets.append(self.bd.analisi(analisi)["estat"])
+            original(*arguments)
+
+        with mock.patch.object(self.treballador, "_mira_foto_camera", apunta):
+            self.puja_foto(una, foto())
+            self.detector.porta.set()
+            self.assertEqual(self.espera_foto(una)["estat"], "feta")
+        self.assertEqual(fets, ["en_marxa"])
+        self.assertEqual(self.espera(analisi)["estat"], "feta")
+
+    def test_una_analisi_amb_els_filtres_de_la_camera(self):
+        una = self.camera(objectes=self.PERSONA)
+        analisi = self.espera(self.nova({"a.jpg": foto()}, camera=una))
+        self.assertEqual((analisi["objectes"], analisi["camera_nom"], analisi["filtres_nom"], analisi["fitxers_total"],
+                          analisi["videos"]), (2, "Llacuna", "Llacuna", 1, 0))
+        self.assertEqual(self.demana("GET", f"/api/objectes?camera={una}&grup=avis")["objectes"][0]["camera_nom"], "Llacuna")
+        self.assertEqual(self.demana("GET", "/api/objectes?camera=99")["total"], 0)
+        camera = self.demana("GET", f"/api/cameres/{una}")
+        self.assertEqual((camera["avisos"], camera["ultima"]["id"]), (1, analisi["id"]))
+        self.demana("POST", "/api/analisis", 404, json={"nom": "a", "camera": 99})
+        self.demana("DELETE", f"/api/cameres/{una}", 204)
+        despres = self.demana("GET", f"/api/analisis/{analisi['id']}")
+        self.assertEqual((despres["camera"], despres["objectes"], despres["filtres_nom"]), (None, 2, "Llacuna"))
+
+    def test_en_tancar_a_mitges(self):
+        una = self.camera()
+        self.treballador.atura()
+        self.puja_foto(una, foto())
+        self.assertEqual(len(self.entrades()), 1)
+        self.treballador.fotos = SimpleQueue()  # en tornar a engegar el programa no hi és
+        self.treballador.engega()
+        self.assertEqual(self.espera_foto(una)["estat"], "fallada")
+        self.assertEqual(self.entrades(), [])
+
+
+class TestPantalles(ProvaAPI):
+    def test_les_pantalles_i_el_que_no_hi_es(self):
+        self.demana("GET", "/cameres", 404)  # encara no estan construïdes
+        web = self.arrel / "dist"
+        (web / "assets").mkdir(parents=True)
+        (web / "index.html").write_text("inici", encoding="utf-8")
+        (web / "assets" / "a.js").write_text("codi", encoding="utf-8")
+        (self.arrel / "secret.txt").write_text("secret", encoding="utf-8")
+        app = api.crea_app(self.bd, self.treballador, LLISTA, VIGILATS, list(LLISTA), web=web)
+        client = TestClient(app, base_url="http://localhost")
+        for cami, text in (("/", "inici"), ("/cameres/3", "inici"), ("/assets/a.js", "codi"),
+                           ("/..%2Fsecret.txt", "inici"), ("/%2e%2e/secret.txt", "inici")):
+            self.assertEqual(client.get(cami).text, text, cami)
+        self.assertEqual(client.get("/api/no-hi-es").status_code, 404)
+        self.assertEqual(client.get("/api/cameres").status_code, 401)  # les pantalles s'obren; les dades, no
+
+    def test_el_cataleg_porta_noms_i_mesos(self):
+        app = api.crea_app(self.bd, self.treballador, LLISTA, VIGILATS, [*LLISTA, *VIGILATS], {"Egretta garzetta": "Martinet blanc"})
+        client = TestClient(app, base_url="http://localhost")
+        client.cookies.set(api.GALETA, "sessio-de-prova")
+        especies = client.get("/api/cataleg").json()["especies"]
+        self.assertEqual([(e["nom"], e["vigilada"], e["recents"], sum(e["mesos"])) for e in especies],
+                         [("Martinet blanc", False, 500, 108), ("", True, 0, 0)])
 
 
 class TestSeguretat(ProvaAPI):
@@ -319,6 +483,17 @@ class TestBaseDades(ProvaAPI):
             con.execute("PRAGMA user_version = 99")
         with self.assertRaises(RuntimeError):
             BaseDades(self.bd.cami)
+
+    def test_actualitza_la_versio_1(self):
+        cami = self.arrel / "vella.db"
+        with sqlite3.connect(cami) as con:
+            con.executescript(ESQUEMA_1 + "INSERT INTO analisis (nom, creada, estat, filtres_nom, filtres) "
+                                          "VALUES ('vella', '', 'feta', 'general', '{}'); PRAGMA user_version = 1;")
+        con.close()
+        bd = BaseDades(cami)
+        self.assertEqual((bd.analisi(1)["nom"], bd.analisi(1)["camera"], bd.cameres()), ("vella", None, []))
+        self.assertTrue(cami.with_name("vella.db.versio1").exists())
+        BaseDades(cami)  # el segon cop ja no hi ha res a fer
 
     def test_no_es_pot_rebre_despres_de_cancellar(self):
         id_analisi = self.nova({}, comenca=False)

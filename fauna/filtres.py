@@ -78,8 +78,8 @@ class Filtres:
             _exigeix(regla.accio in accions(tipus), f"acció no permesa per a {tipus}: {regla.accio}")
             falten = {*regla.zones, *regla.zones_fora} - set(self.zones)
             _exigeix(not falten, f"zones que no existeixen: {', '.join(sorted(falten))}")
-        _exigeix(all(re.fullmatch(r"[\w -]{1,40}", nom) for nom in self.zones),
-                 "el nom d'una zona només pot tenir lletres, números, espais, - i _")
+        _exigeix(all(re.fullmatch(r"[\w '’·-]{1,40}", nom) for nom in self.zones),
+                 "el nom d'una zona només pot tenir lletres, números, espais, apòstrofs, · - i _")
         _exigeix(all(isinstance(zona, list) and len(zona) >= 3 and all(
             isinstance(p, list) and len(p) == 2 and all(map(_de_0_a_1, p)) for p in zona) for zona in self.zones.values()),
             "una zona ha de tenir 3 punts o més, amb coordenades de 0 a 1")

@@ -1,8 +1,11 @@
 """La base de dades de les anàlisis (RF-14): un sol fitxer SQLite.
 
+  cameres    un lloc que es vigila, amb els seus filtres i una foto per provar-los (RF-18)
   analisis   una per encàrrec, amb una còpia dels filtres i dels models amb què s'ha fet
   fitxers    les fotos i els vídeos de cada anàlisi
   objectes   el que s'hi ha trobat i, si ja s'ha repassat, què n'ha dit la persona
+  usuaris    qui pot entrar, amb el resum de la contrasenya (RF-20)
+  sessions   les entrades obertes de cada usuari
 
 Un avís no té taula pròpia: és un objecte amb un resultat que avisa.
 Els filtres amb nom continuen a filtres/NOM.json, que també fan servir els scripts.
@@ -11,7 +14,7 @@ import json
 import sqlite3
 from contextlib import contextmanager
 from dataclasses import asdict
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fauna.filtres import DESCARTAT, REGISTRAT
@@ -20,8 +23,40 @@ from fauna.revisio import A_LA_CUA, AVISEN
 
 PREPARANT, PENDENT, EN_MARXA, FETA, FALLADA, CANCELLADA = (
     "preparant", "pendent", "en_marxa", "feta", "fallada", "cancellada")
-VERSIO = 1
-ESQUEMA = """
+VERSIO = 3
+# foto_num: quina és l'última foto pujada. foto: la que es veu, ja tapada, que pot ser una d'anterior.
+CAMERES = """
+CREATE TABLE cameres (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL UNIQUE,
+    creada TEXT NOT NULL,
+    filtres TEXT NOT NULL,
+    foto_num INTEGER NOT NULL DEFAULT 0,
+    foto_estat TEXT NOT NULL DEFAULT 'cap',
+    foto_error TEXT,
+    foto TEXT,
+    mostra TEXT
+);
+"""
+# El nom no distingeix majúscules. caduca: segons des de 1970.
+USUARIS = """
+CREATE TABLE usuaris (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL UNIQUE,
+    pla TEXT NOT NULL UNIQUE,
+    clau TEXT NOT NULL,
+    creat TEXT NOT NULL
+);
+CREATE TABLE sessions (
+    resum TEXT PRIMARY KEY,
+    usuari INTEGER NOT NULL REFERENCES usuaris(id) ON DELETE CASCADE,
+    caduca INTEGER NOT NULL
+);
+"""
+# De cada versió a la següent.
+MIGRACIONS = {1: CAMERES + "ALTER TABLE analisis ADD COLUMN camera INTEGER REFERENCES cameres(id) ON DELETE SET NULL;",
+              2: USUARIS}
+ESQUEMA = CAMERES + USUARIS + """
 CREATE TABLE analisis (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,
@@ -36,7 +71,8 @@ CREATE TABLE analisis (
     filtres_nom TEXT NOT NULL,
     filtres TEXT NOT NULL,
     models TEXT,
-    carpeta TEXT UNIQUE
+    carpeta TEXT UNIQUE,
+    camera INTEGER REFERENCES cameres(id) ON DELETE SET NULL
 );
 CREATE TABLE fitxers (
     analisi INTEGER NOT NULL REFERENCES analisis(id) ON DELETE CASCADE,
@@ -72,6 +108,9 @@ CREATE TABLE objectes (
 CREATE INDEX objectes_analisi ON objectes(analisi);
 CREATE INDEX objectes_resultat ON objectes(resultat, veredicte);
 """
+# Un objecte amb el que cal saber de la seva anàlisi.
+OBJECTES = """(SELECT o.*, a.nom analisi_nom, a.camera, c.nom camera_nom FROM objectes o
+    JOIN analisis a ON a.id = o.analisi LEFT JOIN cameres c ON c.id = a.camera)"""
 
 
 class NoExisteix(LookupError):
@@ -98,6 +137,11 @@ class BaseDades:
             versio = con.execute("PRAGMA user_version").fetchone()[0]
             if versio == 0:
                 con.executescript(f"BEGIN; {ESQUEMA} PRAGMA user_version = {VERSIO}; COMMIT;")
+            elif versio in MIGRACIONS:
+                con.execute("VACUUM INTO ?", (f"{self.cami}.versio{versio}",))  # una còpia, per si de cas
+                while versio in MIGRACIONS:
+                    con.executescript(f"BEGIN; {MIGRACIONS[versio]} PRAGMA user_version = {versio + 1}; COMMIT;")
+                    versio += 1
             elif versio != VERSIO:
                 raise RuntimeError(f"la base de dades és de la versió {versio} i el programa espera la {VERSIO}")
 
@@ -113,14 +157,67 @@ class BaseDades:
         finally:
             con.close()
 
+    # --- usuaris i sessions
+
+    def usuaris(self):
+        with self._obre() as con:
+            return [dict(f) for f in con.execute("SELECT nom, creat FROM usuaris ORDER BY pla")]
+
+    def usuari(self, nom):
+        """Amb el resum de la contrasenya. None si no existeix."""
+        with self._obre() as con:
+            fila = con.execute("SELECT id, nom, clau FROM usuaris WHERE pla = ?", (nom.casefold(),)).fetchone()
+            return fila and dict(fila)
+
+    def crea_usuari(self, nom, clau):
+        with self._obre() as con:
+            try:
+                con.execute("INSERT INTO usuaris (nom, pla, clau, creat) VALUES (?, ?, ?, ?)",
+                            (nom, nom.casefold(), clau, ara()))
+            except sqlite3.IntegrityError:
+                raise Conflicte(f"ja hi ha un usuari que es diu {nom}") from None
+
+    def canvia_clau(self, nom, clau):
+        """Tanca també totes les seves sessions."""
+        with self._obre() as con:
+            fila = con.execute("UPDATE usuaris SET clau = ? WHERE pla = ? RETURNING id", (clau, nom.casefold())).fetchone()
+            if fila is None:
+                raise NoExisteix(f"no hi ha cap usuari que es digui {nom}")
+            con.execute("DELETE FROM sessions WHERE usuari = ?", (fila["id"],))
+
+    def esborra_usuari(self, nom):
+        with self._obre() as con:
+            if not con.execute("DELETE FROM usuaris WHERE pla = ?", (nom.casefold(),)).rowcount:
+                raise NoExisteix(f"no hi ha cap usuari que es digui {nom}")
+
+    def obre_sessio(self, resum, id_usuari, dies):
+        ara_mateix = datetime.now(timezone.utc)
+        with self._obre() as con:
+            con.execute("DELETE FROM sessions WHERE caduca <= ?", (int(ara_mateix.timestamp()),))
+            con.execute("INSERT INTO sessions (resum, usuari, caduca) VALUES (?, ?, ?)",
+                        (resum, id_usuari, int((ara_mateix + timedelta(days=dies)).timestamp())))
+
+    def qui_es(self, resum):
+        """El nom de l'usuari d'una sessió oberta, o None."""
+        with self._obre() as con:
+            fila = con.execute("SELECT u.nom FROM sessions s JOIN usuaris u ON u.id = s.usuari "
+                               "WHERE s.resum = ? AND s.caduca > ?",
+                               (resum, int(datetime.now(timezone.utc).timestamp()))).fetchone()
+            return fila and fila["nom"]
+
+    def tanca_sessio(self, resum):
+        with self._obre() as con:
+            con.execute("DELETE FROM sessions WHERE resum = ?", (resum,))
+
     # --- anàlisis
 
-    def crea(self, nom, filtres_nom, filtres, data=None, mes=None):
+    def crea(self, nom, filtres_nom, filtres, data=None, mes=None, camera=None):
         with self._obre() as con:
             return con.execute(
-                "INSERT INTO analisis (nom, creada, estat, data, mes, filtres_nom, filtres) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                """INSERT INTO analisis (nom, creada, estat, data, mes, filtres_nom, filtres, camera)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                 (nom, ara(), PREPARANT, data and str(data), data.month if data else mes, filtres_nom,
-                 json.dumps(asdict(filtres), ensure_ascii=False))).lastrowid
+                 _text(filtres), camera)).lastrowid
 
     def analisi(self, id_analisi):
         with self._obre() as con:
@@ -147,8 +244,12 @@ class BaseDades:
                    coalesce(sum(resultat IN ({_marques(A_LA_CUA)})), 0) cua,
                    coalesce(sum(retall != '' AND veredicte IS NULL), 0) per_repassar
             FROM objectes WHERE analisi = ?""", (*AVISEN, *A_LA_CUA, fila["id"])).fetchone()
-        camps = ("id", "nom", "creada", "acabada", "estat", "fet", "total", "error", "data", "mes", "filtres_nom")
-        return {**{c: fila[c] for c in camps}, **dict(comptes)}
+        fitxers = con.execute("""
+            SELECT count(*) fitxers_total, coalesce(sum(lower(substr(nom, -4)) NOT IN ('.jpg', 'jpeg', '.png')), 0) videos
+            FROM fitxers WHERE analisi = ?""", (fila["id"],)).fetchone()
+        camera = con.execute("SELECT nom FROM cameres WHERE id = ?", (fila["camera"],)).fetchone()
+        camps = ("id", "nom", "creada", "acabada", "estat", "fet", "total", "error", "data", "mes", "filtres_nom", "camera")
+        return {**{c: fila[c] for c in camps}, "camera_nom": camera and camera["nom"], **dict(fitxers), **dict(comptes)}
 
     def carpeta(self, id_analisi):
         """El nom de la carpeta de resultats, o None si no en té."""
@@ -223,6 +324,8 @@ class BaseDades:
             tallades = [f["id"] for f in con.execute("SELECT id FROM analisis WHERE estat = ?", (EN_MARXA,))]
             con.execute("UPDATE analisis SET estat = ?, acabada = ?, error = ? WHERE estat IN (?, ?)",
                         (FALLADA, ara(), "el programa es va tancar abans d'acabar", PREPARANT, EN_MARXA))
+            con.execute("UPDATE cameres SET foto_estat = ?, foto_error = ? WHERE foto_estat = ?",
+                        (FALLADA, "el programa es va tancar abans de mirar-la: torna-la a pujar", PENDENT))
             return [f["id"] for f in con.execute("SELECT id FROM analisis WHERE estat = ?", (PENDENT,))], tallades
 
     def seguent(self):
@@ -266,8 +369,7 @@ class BaseDades:
             id_analisi = con.execute(
                 """INSERT INTO analisis (nom, creada, acabada, estat, fet, total, filtres_nom, filtres, carpeta)
                    VALUES (?, ?, ?, ?, ?, ?, '', ?, ?)""",
-                (carpeta, ara(), ara(), FETA, len(noms), len(noms), json.dumps(asdict(filtres), ensure_ascii=False),
-                 carpeta)).lastrowid
+                (carpeta, ara(), ara(), FETA, len(noms), len(noms), _text(filtres), carpeta)).lastrowid
             con.executemany("INSERT INTO fitxers (analisi, numero, nom, rebut) VALUES (?, ?, ?, 1)",
                             [(id_analisi, i, nom) for i, nom in enumerate(noms, 1)])
             self._desa_objectes(con, id_analisi, files, None)
@@ -286,7 +388,7 @@ class BaseDades:
 
     # --- objectes i repàs
 
-    def objectes(self, analisi=None, grup=None, tipus=None, especie=None, repassat=None, limit=50, salta=0):
+    def objectes(self, analisi=None, grup=None, tipus=None, especie=None, repassat=None, limit=50, salta=0, camera=None):
         """Retorna (quants n'hi ha, els demanats): primer els avisos i, dins de cada grup, els més segurs."""
         on, valors = [], []
 
@@ -296,6 +398,8 @@ class BaseDades:
 
         if analisi is not None:
             filtra("analisi = ?", analisi)
+        if camera is not None:
+            filtra("camera = ?", camera)
         if grup is not None:
             resultats = {"avis": AVISEN, "cua": A_LA_CUA, "repas": AVISEN | A_LA_CUA}[grup]
             filtra(f"resultat IN ({_marques(resultats)})", *resultats)
@@ -307,16 +411,16 @@ class BaseDades:
             filtra("veredicte IS NOT NULL" if repassat else "veredicte IS NULL")
         condicio = " WHERE " + " AND ".join(on) if on else ""
         with self._obre() as con:
-            total = con.execute("SELECT count(*) FROM objectes" + condicio, valors).fetchone()[0]
+            total = con.execute(f"SELECT count(*) FROM {OBJECTES}{condicio}", valors).fetchone()[0]
             files = con.execute(
-                f"""SELECT * FROM objectes{condicio}
+                f"""SELECT * FROM {OBJECTES}{condicio}
                     ORDER BY resultat IN ({_marques(AVISEN)}) DESC, confianca DESC, id LIMIT ? OFFSET ?""",
                 (*valors, *AVISEN, limit, salta)).fetchall()
         return total, [_llegible(f) for f in files]
 
     def objecte(self, id_objecte):
         with self._obre() as con:
-            fila = con.execute("SELECT * FROM objectes WHERE id = ?", (id_objecte,)).fetchone()
+            fila = con.execute(f"SELECT * FROM {OBJECTES} WHERE id = ?", (id_objecte,)).fetchone()
         if fila is None:
             raise NoExisteix("aquest objecte no existeix")
         return _llegible(fila)
@@ -336,23 +440,113 @@ class BaseDades:
             con.execute("UPDATE objectes SET veredicte = ?, especie = ?, resultat_repas = ?, repassat = ? WHERE id = ?",
                         (veredicte, especie, resultat, veredicte and ara(), id_objecte))
 
-    def especies(self):
+    def especies(self, des_de=None, fins_a=None):
         """Les espècies d'ocell vistes. No hi compten les dubtoses que ningú no ha repassat.
 
         «vegades» són ocells trobats, no individus: el mateix ocell pot sortir en moltes fotos.
+        «objecte» és el que es pot ensenyar: el que té el retall més segur, o None.
+        Amb dates, no hi surt el que no se sap de quin dia és.
         """
         fora = (NO_OCELL, NO_SE)
         with self._obre() as con:
             return [dict(f) for f in con.execute(f"""
                 SELECT nom especie, count(*) vegades, sum(veredicte IS NOT NULL) confirmades,
-                       min(data) primera, max(data) ultima
-                FROM (SELECT veredicte, data, CASE WHEN veredicte IS NULL THEN proposada ELSE especie END nom
+                       coalesce(sum(que IN ({_marques(AVISEN)})), 0) avisen, min(data) primera, max(data) ultima,
+                       (SELECT id FROM objectes f WHERE f.retall != '' AND coalesce(f.especie, f.proposada) = nom
+                        ORDER BY f.confianca DESC LIMIT 1) objecte
+                FROM (SELECT veredicte, data, coalesce(resultat_repas, resultat) que, CASE WHEN veredicte IS NULL THEN proposada ELSE especie END nom
                       FROM objectes
                       WHERE CASE WHEN veredicte IS NULL
                                  THEN tipus = 'ocell' AND resultat NOT IN (?, ?, 'dubtosa')
                                  ELSE veredicte NOT IN (?, ?) END)
-                WHERE nom NOT IN ({_marques(ALTRES_TIPUS)})
-                GROUP BY nom ORDER BY vegades DESC, nom""", (DESCARTAT, REGISTRAT, *fora, *ALTRES_TIPUS))]
+                WHERE nom NOT IN ({_marques(ALTRES_TIPUS)}) AND (? IS NULL OR data >= ?) AND (? IS NULL OR data <= ?)
+                GROUP BY nom ORDER BY vegades DESC, nom""", (
+                    *AVISEN, DESCARTAT, REGISTRAT, *fora, *ALTRES_TIPUS, des_de, des_de, fins_a, fins_a))]
+
+    # --- càmeres (RF-18)
+
+    def crea_camera(self, nom, filtres):
+        with self._obre() as con, _nom_unic(nom):
+            return con.execute("INSERT INTO cameres (nom, creada, filtres) VALUES (?, ?, ?)",
+                               (nom, ara(), _text(filtres))).lastrowid
+
+    def camera(self, id_camera):
+        with self._obre() as con:
+            fila = con.execute("SELECT * FROM cameres WHERE id = ?", (id_camera,)).fetchone()
+            if fila is None:
+                raise NoExisteix("aquesta càmera no existeix")
+            return self._camera(con, fila)
+
+    def cameres(self):
+        with self._obre() as con:
+            return [self._camera(con, f) for f in con.execute("SELECT * FROM cameres ORDER BY id").fetchall()]
+
+    @staticmethod
+    def _camera(con, fila):
+        """Una càmera amb els avisos que té per repassar i la seva última anàlisi acabada."""
+        per_repassar = con.execute(f"""
+            SELECT coalesce(sum(o.resultat IN ({_marques(AVISEN)})), 0) avisos, count(*) per_repassar
+            FROM objectes o JOIN analisis a ON a.id = o.analisi
+            WHERE a.camera = ? AND o.retall != '' AND o.veredicte IS NULL""", (*AVISEN, fila["id"])).fetchone()
+        ultima = con.execute("SELECT id, nom, data, acabada FROM analisis WHERE camera = ? AND estat = ? "
+                             "ORDER BY id DESC LIMIT 1", (fila["id"], FETA)).fetchone()
+        mostra = json.loads(fila["mostra"] or "null")
+        return {"id": fila["id"], "nom": fila["nom"], "creada": fila["creada"], "filtres": json.loads(fila["filtres"]),
+                "foto": {"estat": fila["foto_estat"], "error": fila["foto_error"], "versio": fila["foto"],
+                         **({k: mostra[k] for k in ("mida", "mes", "hora")} if mostra else {})},
+                **dict(per_repassar), "ultima": ultima and dict(ultima)}
+
+    def canvia_camera(self, id_camera, nom=None, filtres=None):
+        with self._obre() as con, _nom_unic(nom):
+            if not con.execute("UPDATE cameres SET nom = coalesce(?, nom), filtres = coalesce(?, filtres) WHERE id = ?",
+                               (nom, filtres and _text(filtres), id_camera)).rowcount:
+                raise NoExisteix("aquesta càmera no existeix")
+
+    def esborra_camera(self, id_camera):
+        """Les seves anàlisis es queden, sense càmera."""
+        with self._obre() as con:
+            if not con.execute("DELETE FROM cameres WHERE id = ?", (id_camera,)).rowcount:
+                raise NoExisteix("aquesta càmera no existeix")
+
+    def espera_foto(self, id_camera):
+        """N'ha arribat una de nova. Retorna quin número té."""
+        with self._obre() as con:
+            fila = con.execute("UPDATE cameres SET foto_num = foto_num + 1, foto_estat = ?, foto_error = NULL WHERE id = ? "
+                               "RETURNING foto_num", (PENDENT, id_camera)).fetchone()
+            if fila is None:
+                raise NoExisteix("aquesta càmera no existeix")
+            return fila["foto_num"]
+
+    def desa_foto(self, id_camera, numero, foto, mostra):
+        """Retorna False si mentrestant n'ha arribat una altra o han esborrat la càmera."""
+        with self._obre() as con:
+            return con.execute("UPDATE cameres SET foto_estat = ?, foto = ?, mostra = ? WHERE id = ? AND foto_num = ?",
+                               (FETA, foto, json.dumps(mostra), id_camera, numero)).rowcount == 1
+
+    def foto_fallada(self, id_camera, numero, error):
+        with self._obre() as con:
+            con.execute("UPDATE cameres SET foto_estat = ?, foto_error = ? WHERE id = ? AND foto_num = ?",
+                        (FALLADA, error, id_camera, numero))
+
+    def mostra(self, id_camera):
+        """El que s'ha trobat a la foto de la càmera, o None si encara no en té."""
+        with self._obre() as con:
+            fila = con.execute("SELECT mostra FROM cameres WHERE id = ?", (id_camera,)).fetchone()
+        if fila is None:
+            raise NoExisteix("aquesta càmera no existeix")
+        return json.loads(fila["mostra"] or "null")
+
+
+@contextmanager
+def _nom_unic(nom):
+    try:
+        yield
+    except sqlite3.IntegrityError:
+        raise Conflicte(f"ja hi ha una càmera que es diu {nom}") from None
+
+
+def _text(filtres):
+    return json.dumps(asdict(filtres), ensure_ascii=False)
 
 
 def _nom(fila):

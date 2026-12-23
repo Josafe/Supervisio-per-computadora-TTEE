@@ -4,3 +4,5 @@ models/
 imatges/
 resultats/
 entrades/
+web/node_modules/
+web/dist/

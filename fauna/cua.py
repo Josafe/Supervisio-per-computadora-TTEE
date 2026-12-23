@@ -6,14 +6,20 @@ primera anàlisi, no en engegar.
 import logging
 import shutil
 from pathlib import Path
+from queue import Empty, SimpleQueue
 from threading import Event, Thread
 from time import monotonic
 
 from fauna.basedades import EN_MARXA, FALLADA
 from fauna.filtres import Filtres, escriu
+from fauna.fotos import ERRORS, obre_foto
 from fauna.passada import VIDEOS, Illegible, info_video, mira_foto, mira_video, prepara
+from fauna.persones import tapa
 
 registre = logging.getLogger("fauna")
+
+LLINDAR_FOTO = 0.05  # a la foto d'una càmera es guarda tot, per veure què passaria amb cada regla
+COSTAT_FOTO = 1920  # més gran no es veuria millor a la pantalla
 
 
 class Aturada(Exception):
@@ -35,6 +41,7 @@ class Treballador:
         self.crea_analitzador, self.analitzador = crea_analitzador, None
         self.plega, self.hi_ha_feina = Event(), Event()
         self.fil = None
+        self.fotos = SimpleQueue()  # (càmera, número, camí de l'original)
 
     def engega(self):
         esperen, tallades = self.bd.recupera()
@@ -62,12 +69,70 @@ class Treballador:
         """Esborra els fitxers pujats d'una anàlisi que ja no es farà."""
         _esborra(self.entrades / str(id_analisi))
 
+    # --- la foto d'una càmera
+
+    def cami_foto(self, id_camera, numero):
+        """On es desa l'original que s'ha pujat, sense tapar."""
+        return self.entrades / f"camera_{id_camera}" / str(numero)
+
+    def carpeta_camera(self, id_camera):
+        return self.resultats / "cameres" / str(id_camera)
+
+    def mira_camera(self, id_camera, numero):
+        self.fotos.put((id_camera, numero))
+        self.desperta()
+
+    def _mira_fotos(self):
+        """Les fotos de les càmeres passen al davant: són ràpides i algú les espera a la pantalla."""
+        while True:
+            try:
+                id_camera, numero = self.fotos.get_nowait()
+            except Empty:
+                return
+            original, error = self.cami_foto(id_camera, numero), None
+            try:
+                self._mira_foto_camera(id_camera, numero, original)
+            except ERRORS:
+                error = "no es pot obrir la foto"
+            except Exception as motiu:
+                registre.exception("la foto de la càmera %s ha fallat", id_camera)
+                error = str(motiu) or type(motiu).__name__
+            original.unlink(missing_ok=True)  # abans de dir res: hi pot sortir gent sense tapar (RF-16)
+            if error:
+                self.bd.foto_fallada(id_camera, numero, error)
+
+    def _mira_foto_camera(self, id_camera, numero, original):
+        imatge, data, hora = obre_foto(original)
+        detector = self._models().detector
+        abans, detector.llindar = detector.llindar, LLINDAR_FOTO
+        try:
+            objectes, gent = self.analitzador.mira(imatge)
+        finally:
+            detector.llindar = abans  # pot haver-hi una anàlisi a mig fer
+        carpeta, nom = self.carpeta_camera(id_camera), f"{numero}.jpg"
+        carpeta.mkdir(parents=True, exist_ok=True)
+        tapada = tapa(imatge, gent)
+        tapada.thumbnail((COSTAT_FOTO, COSTAT_FOTO))
+        tapada.save(carpeta / nom, quality=88)
+        original.unlink(missing_ok=True)
+        mostra = {"mida": imatge.size, "mes": data and data.month, "hora": hora, "objectes": objectes}
+        bona = self.bd.desa_foto(id_camera, numero, nom, mostra)
+        for vella in carpeta.iterdir():
+            if bona != (vella.name == nom):
+                vella.unlink(missing_ok=True)
+
+    def _models(self):
+        if self.analitzador is None:
+            self.analitzador = self.crea_analitzador()
+        return self.analitzador
+
     def _bucle(self):
         while True:
             self.hi_ha_feina.clear()  # abans de mirar res: si algú avisa mentrestant, l'avís no es perd
             if self.plega.is_set():
                 return
             try:
+                self._mira_fotos()
                 id_analisi = self.bd.seguent()
                 if id_analisi is not None:
                     self.fes(id_analisi)
@@ -122,9 +187,7 @@ class Treballador:
                 errors[numero] = str(error)
         avanca = self._comptador(id_analisi, sum(passos.values()))
 
-        if self.analitzador is None:
-            self.analitzador = self.crea_analitzador()
-        self.analitzador.detector.llindar = filtres.llindar()
+        self._models().detector.llindar = filtres.llindar()
         _esborra(desti)  # d'un intent anterior que es va tallar de cop
         prepara(desti)
         escriu(desti / "filtres.json", filtres)
@@ -154,6 +217,7 @@ class Treballador:
             fet += 1
             if self.plega.is_set():
                 raise Aturada
+            self._mira_fotos()
             if monotonic() - ultim >= 0.5:
                 ultim = monotonic()
                 if not self.bd.progres(id_analisi, min(fet, total), total):

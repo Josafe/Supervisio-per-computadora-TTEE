@@ -214,3 +214,30 @@ Amb els models de veritat i un servidor local:
 - **Importació:** 27 carpetes fetes pels scripts, 51 objectes. Una carpeta no entra dues vegades.
 
 Límit: s'ha provat amb una sola persona fent-lo servir i sense cap vídeo llarg.
+
+## 9. Aplicació web (2026-12-24)
+
+Provada a mà al navegador, amb els models de veritat i una carpeta de dades a part:
+
+- **Càmera nova:** foto de cinc flamencs, amb els cinc trobats. En dibuixar una zona que en deixa
+  un fora, diu «Abans 5, Ara 4: 1 fora de la zona».
+- **Anàlisis:** dues, amb 8 fotos i 2 vídeos sintètics. Una foto trencada posada expressament surt a la
+  llista de fitxers que no s'han pogut mirar i no atura la resta. El vídeo es reprodueix.
+- **Repàs, espècies i CSV:** funcionen. Cap error a la consola del navegador.
+- **Mòbil (390 píxels d'ample):** cap pantalla es desborda. Provat amb la mida emulada, no amb un telèfon.
+- **La primera foto va trigar més d'un minut**, amb un altre programa ocupant gairebé tota la
+  targeta gràfica. Amb els models ja carregats, les dues anàlisis van trigar menys de 15 s.
+
+Límit: no s'ha provat amb cap vídeo llarg ni amb ningú que no conegui el projecte.
+
+## 10. Entrada amb usuari (2026-12-24)
+
+- **Sense entrar no surt cap dada:** un test recorre totes les adreces de l'API i totes responen que
+  cal entrar. Una adreça nova queda tancada encara que ningú hi pensi.
+- **Provat al navegador**, a l'ordinador i amb la mida d'un mòbil: contrasenya dolenta, entrar, sortir i
+  cinc errors seguits.
+- **Si l'entrada caduca a mitja feina**, en tornar a entrar el que s'havia escrit continua allà.
+- Una base de dades de la versió anterior s'actualitza sola i en queda una còpia.
+
+Límits: el recompte d'errors es perd si es tanca el servidor. Encara no s'ha provat per HTTPS ni des
+d'un altre aparell.

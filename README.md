@@ -1,10 +1,12 @@
 # Fauna del delta de l'Ebre
 
-Identificar ocells en fotos del Delta i avisar quan n'apareix un que no és habitual.
+Identificar ocells i altres animals en fotos del Delta i avisar quan n'apareix un que no és habitual.
 
 - [Especificació](docs/especificacio.md): què ha de fer i com es mesura.
 - `dades/ocells_delta.csv`: 454 espècies, amb observacions totals, recents i per mes.
 - `dades/ocells_vigilats.csv`: 135 espècies del catàleg espanyol d'exòtiques invasores.
+- `dades/altres_delta.csv` i `dades/altres_vigilats.csv`: el mateix per als animals que no són ocells, 584 i
+  128 espècies. De les vigilades, el cranc blau no és al catàleg: s'hi ha afegit a part.
 
 - [Full de ruta](docs/full_de_ruta.md): què ve després i en quin ordre.
 - [Resultats](docs/resultats.md): què s'ha mesurat i què falla.
@@ -21,6 +23,14 @@ python scripts/baixa_fotos.py --invasores
 .venv/Scripts/python scripts/mesura_especies.py
 .venv/Scripts/python scripts/mesura_especies.py --detector
 .venv/Scripts/python scripts/mesura_especies.py --detector --invasores
+```
+
+Per mirar tots els animals, i no només els ocells, cal un altre detector (690 MB, Apache 2.0):
+
+```powershell
+.venv/Scripts/hf download IDEA-Research/grounding-dino-tiny --revision a2bb814dd30d776dcf7e30523b00659f4f141c71 --include "*.json" "*.txt" "model.safetensors" --local-dir models/grounding-dino-tiny
+python scripts/baixa_fotos.py --altres
+.venv/Scripts/python scripts/mesura_altres.py
 ```
 
 Revisar una carpeta de fotos o un vídeo:

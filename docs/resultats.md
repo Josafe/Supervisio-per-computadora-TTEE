@@ -400,3 +400,87 @@ els 107 corbs marins en un, 5 ocells de la platja en un altre i 6 deteccions de 
 - Un ocell rar i dubtós dins d'un grup es veu menys que sol. Per això les imatges es poden mirar totes, i
   treure'n les que no hi toquin.
 - El número del grup són deteccions, no ocells: un mateix ocell hi pot sortir més d'un cop.
+
+## 17. Altres animals: què en sap el sistema d'ara (2026-12-24)
+
+160 fotos lliures de 16 espècies (amfibis, rèptils, peixos, crancs, caragol poma, senglar i guineu), fetes a
+Europa. Cada foto es compara amb els 1158 noms possibles: els ocells d'abans i 584 espècies més, de
+`dades/altres_delta.csv`. No s'ha entrenat res. Ho repeteix `scripts/mesura_altres.py`.
+
+| Què es mira | Resultat |
+|---|---|
+| L'espècie és la correcta | **141 de 160 (88 %)** |
+| És entre les cinc primeres | 153 de 160 |
+| El grup és el correcte | 155 de 160 |
+| Encerta i n'està segur (0,6 o més) | 135 de 160 |
+| Falla i n'està segur | 5 de 160 |
+| **El detector hi troba alguna cosa** | **85 de 160** |
+
+- **Afegir noms no fa mal als ocells:** 234 de 263 fotos encertades abans, i 234 després.
+- **Els errors són sobretot fotos difícils:** ous de serp, un ull de granota, animals diminuts. L'error que sí que
+  importa és entre tortugues: dues de rierol, que és autòctona, es diuen de Florida, que és invasora, amb un
+  85 % i un 98 % de seguretat.
+- **El detector és el que falta.** No té cap tipus per a aquests animals: a 58 fotos en diu «ocell». El programa
+  d'avui els posa llavors un nom d'ocell: de 88 caixes, 78 van a la cua, 9 surten com a ocell habitual i 1 avisa.
+  Amb tots els noms, 84 de les 88 caixes reben el grup correcte i 78 l'espècie correcta.
+
+### Límits
+
+- Són fotos triades per persones, de prop i amb l'animal al mig. En una càmera fixa anirà pitjor.
+- Només 10 fotos de cada espècie, i BioCLIP 2 pot haver vist fotos d'iNaturalist quan es va entrenar.
+- No mesura res sota l'aigua tèrbola. L'única foto així, una carpa, falla.
+
+## 18. Un detector que busca el que li escrius (2026-12-24)
+
+Grounding DINO tiny (IDEA-Research, Apache 2.0, 690 MB), sense entrenar-lo, amb les mateixes 160 fotos. Se li
+demana «animal.» i cada caixa es retalla i s'identifica amb els 1158 noms. Caixes amb seguretat de 0,3 o més.
+
+| | RF-DETR, el d'ara | Grounding DINO |
+|---|---|---|
+| Fotos on troba alguna cosa | 85 de 160 | **159 de 160** |
+| Fotos amb alguna caixa que rep l'espècie correcta | 79 de 160 | **146 de 160** |
+| Temps per imatge | uns 0,07 s (1080p) | 0,14 s |
+
+- **S'inventa animals:** en 40 trossos buits dels vídeos reals (aigua, sorra, cel), posa alguna caixa en 33.
+- **L'identificador els frena:** només 1 dels 40 trossos rep un nom amb 0,6 o més de seguretat. Els altres
+  serien dubtosos, i omplirien la cua si no es filtren.
+- **Demanar-li una llista** («bird. frog. toad...») en lloc d'«animal» s'inventa menys, 7 de 40, però troba
+  menys: 144 fotos, i 131 amb l'espècie correcta.
+- En 13 fotos, alguna de les caixes rep un nom equivocat amb seguretat.
+- Fa unes 7 imatges per segon: serveix per a fotos cada cert temps, no per seguir animals en vídeo.
+
+### Límits
+
+- Els mateixos de la secció 17: fotos de prop i triades. Els llindars s'han mirat amb aquestes mateixes fotos.
+- Els 40 trossos buits són fàcils i s'assemblen entre ells. No n'hi ha cap de canyís, fang o de nit.
+- És una prova a part. Com queda dins del programa és a la secció 19.
+
+## 19. Una càmera que mira tots els animals (2026-12-24)
+
+L'opció de RF-23 tal com la fa el programa: els dos detectors junts, sense caixes repetides, i cada caixa
+comparada amb els noms d'ocells i d'altres animals. Ho repeteix `scripts/mesura_altres.py` amb les 160 fotos.
+
+| 160 fotos d'altres animals | Només ocells | Tots els animals |
+|---|---|---|
+| Hi troba alguna cosa | 85 | **158** |
+| Alguna caixa rep l'espècie correcta | cap: només sap noms d'ocells | **144** |
+
+- **Els ocells no hi perden:** 235 de 263 fotos senceres encertades, amb els noms d'ocells o amb tots.
+- **Temps:** uns 0,9 s per foto amb la targeta gràfica ocupada per un altre programa.
+- **Trossos buits:** el detector posa caixes en 29 de 40. Es descarten les que no s'assemblen a cap animal (cap nom
+  arriba al 15 %): en queden 24, en 10 trossos. A les fotos amb animals, això només en perd 8 de 302.
+- **A la cua:** 6 fotos amb animals i els 40 trossos buits, analitzats junts, donen 3 casos per repassar: un avís,
+  una espècie poc vista (falsa, un tros buit amb nom de mostela) i un grup de 27 dubtosos.
+- **Avisos equivocats en espècies d'aquí:** 2 fotos de 90. Un gripau corredor surt com a gripau asiàtic i una tortuga
+  de rierol, com a tortuga de Florida.
+- **Caragol poma:** de les espècies vigilades del gènere, només es fa servir *Pomacea maculata*, la que consta al
+  Delta. Amb *P. canaliculata* a la llista, 8 de les 10 fotos rebien el nom equivocat.
+- **Cranc blau:** no és al catàleg oficial d'invasores i sortia com a habitual. El propietari ha decidit que avisi
+  sempre, i ara és a la llista de vigilades: avisa en 8 de les 10 fotos. De les altres dues, una queda dubtosa i
+  l'altra rep el nom d'un cranc d'aquí amb un 85 % de seguretat. Carpa, gambúsia, cranc de riu americà i tortuga de Florida sí que hi són.
+
+### Límits
+
+- Els de les seccions 17 i 18. El 15 % s'ha triat amb aquestes mateixes fotos.
+- La llista d'espècies invasores s'ha ajustat després de veure els errors del caragol poma.
+- No s'ha provat amb cap càmera fixa, ni de nit.

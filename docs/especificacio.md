@@ -48,8 +48,8 @@ Zona: rectangle aproximat del Delta, amb una mica de mar i de terra endins.
 
 **Hi entra:** ocells, fotos fixes i vídeos ja gravats, execució a l'ordinador.
 
-**No hi entra, de moment:** càmeres en directe, web pública, caragol poma,
-cranc blau, mamífers i insectes.
+**No hi entra, de moment:** càmeres en directe, web pública i insectes. Els animals que no són ocells
+només es miren a les fotos (RF-23).
 
 ## Requisits
 
@@ -136,6 +136,19 @@ cranc blau, mamífers i insectes.
   mateix tram de 10 segons d'un vídeo, tinguin l'espècie proposada que tinguin. La resposta val per a tots
   els que no es treuen del grup, i sempre es poden repassar un per un. Un avís no entra mai en un grup, ni
   tampoc un ocell amb una espècie prou segura que és dubtós perquè s'ha vist poc (RF-9).
+- **RF-23** Triar a cada càmera què mira: *ocells*, com fins ara, o *tots els animals* (ocells, amfibis,
+  rèptils, mamífers, peixos, crustacis i cargols). Demanat pel propietari el 2026-12-24.
+  - Tots els animals només es miren a les fotos: el detector que els troba és massa lent per al vídeo. Una
+    càmera així no accepta vídeos.
+  - Els ocells es decideixen igual que sempre (RF-3).
+  - Els altres animals (proposat): avisen només si són al catàleg d'invasores, a les vigilades de la càmera
+    o si són cranc blau, que no és al catàleg i el propietari vol que avisi (2026-12-24).
+    Amb 10 observacions recents o més són *habituals*. Amb menys són *poc vistes* i van a la cua, no avisen:
+    d'aquests animals se'n publiquen tan poques que no diuen si una espècie és rara. El mes no hi compta.
+  - Tots els dubtosos d'una anàlisi es repassen com un sol cas si són 5 o més (RF-22), encara que siguin de
+    fotos diferents: el detector veu animals a moltes fotos buides.
+  - Una caixa que no s'assembla a cap animal conegut (cap nom arriba al 15 %) queda apuntada com a descartada.
+  - Una caixa que ja és una persona, o un objecte amb la seva pròpia regla, no surt també com a animal.
 
 ## Com sabrem si funciona
 

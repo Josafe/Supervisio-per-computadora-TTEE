@@ -154,6 +154,50 @@ avisos i canviar un filtre sense obrir la terminal.
 
 **Feta quan:** una càmera funciona una setmana sense tocar-la i sabem quants ocells s'ha perdut.
 
+## Fase 5. Altres animals
+
+Demanada pel propietari el 2026-12-24: amfibis, peixos i animals terrestres. L'aigua del Delta és tèrbola:
+cada grup s'ha de mirar d'una manera diferent, i una càmera submergida no en serveix per a la majoria.
+
+Què hi ha a GBIF dins la zona del projecte (consultat el 2026-12-24; només diu què s'ha apuntat, no quants n'hi ha):
+
+| Grup | Espècies | Observacions | Amb foto | Més apuntades |
+|---|---|---|---|---|
+| Amfibis | 13 | 974 | 163 | granota verda, ofegabous, gripau corredor |
+| Serps i llangardaixos | 18 | 1405 | 384 | serp d'aigua, dragó comú |
+| Tortugues | 12 | 389 | 67 | tortuga babaua, tortuga de Florida, tortuga de rierol |
+| Mamífers | 51 | 2383 | 83 | senglar, guineu |
+| Peixos | 178 | 2064 | 169 | fartet, gambúsia, anguila |
+| Crancs i altres crustacis | 84 | 908 | 372 | cranc blau, cranc de riu americà |
+| Cargols marins i terrestres | 228 | 1696 | 920 | caragol poma |
+
+Com es pot mirar cada grup:
+
+| Animals | Manera | Per què |
+|---|---|---|
+| Granotes i gripaus | Pel so, de nit, i càmera molt a prop | Canten, i cada espècie té el seu cant |
+| Ofegabous, serps, tortugues | Càmera a prop amb una foto cada cert temps | Són de sang freda: el sensor de calor no salta |
+| Senglar, guineu, eriçó | Càmera de fototrampeig | Ja hi ha models fets |
+| Cranc blau, cranc americà, caragol poma | Des de la vora, a prop, o en captures | Surten o es pesquen; són invasors |
+| Anguila i altres peixos | Sonar d'imatge, o un pas estret amb llum | A l'aigua tèrbola una càmera no hi veu |
+
+- [x] Primera prova amb 160 fotos de 16 espècies: l'identificador n'encerta el 88 % sense entrenar-lo, però el
+      detector només hi troba alguna cosa a la meitat ([resultats.md](resultats.md), 17).
+- [x] Provar un detector d'animals: Grounding DINO en troba 159 de 160, però també s'inventa caixes
+      ([resultats.md](resultats.md), 18). Per a senglars i guineus es pot provar MegaDetector 6 en variant MIT o
+      Apache; les altres són AGPL (RF-7).
+- [x] Una manera de mirar per càmera: «ocells» com ara, o «tots els animals», només per a fotos (RF-23).
+- [ ] Mesurar les caixes inventades amb fotos buides de debò: canyís, fang, nit.
+- [x] Una llista d'espècies per grup: `dades/altres_delta.csv`, 584 espècies.
+- [x] Les invasores vigilades que no són ocells (`dades/altres_vigilats.csv`) i els noms en català, que cal repassar.
+- [x] El cranc blau avisa sempre, encara que no sigui al catàleg oficial (decidit pel propietari, 2026-12-24).
+- [x] Que una caixa d'«ocell» pugui acabar sent un altre animal: a les càmeres que miren tots els animals. A les
+      altres, i als vídeos, una tortuga encara rep un nom d'ocell.
+- [ ] Provar cants de granotes i gripaus. No s'ha trobat cap estudi amb BirdNET o Perch i les nostres espècies.
+- [ ] Peixos: començar amb gravacions de sonar públiques, sense comprar res.
+- [ ] Abans d'instal·lar tanques, passos o aparells a l'aigua: permisos. I no publicar mai la posició exacta
+      d'una espècie amenaçada.
+
 ## Més endavant
 
 - **Reconeixement pel so**, per als ocells que no surten al pla. Idea del propietari (2026-12-24).
@@ -163,7 +207,6 @@ avisos i canviar un filtre sense obrir la terminal.
     cua fins que se sàpiga quant s'equivoca. El so no diu quants ocells hi ha ni on són.
   - Un micròfon també grava converses: resoldre-ho abans d'instal·lar-lo, com amb les persones a la imatge.
 - Entrenar amb els repassos: les correccions de les persones són bones dades per millorar el model.
-- Altres animals: mamífers, cranc blau i caragol poma, amb un altre model.
 - Un informe curt amb resultats de camp per presentar-lo a la Generalitat o al Parc Natural.
 
 ## Decisions preses (2026-12-23)

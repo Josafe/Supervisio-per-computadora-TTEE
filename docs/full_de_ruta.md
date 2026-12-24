@@ -36,12 +36,18 @@ els ocells petits i llunyans, cal saber-ho abans de comprar res.
 - [x] Buscar vídeos amb llicència CC BY o CC0 i apuntar-ne l'origen, l'autor i la llicència: cinc,
       a `dades/videos_reals.csv`. Encara no n'hi ha cap de flamencs ni d'ardeids.
 - [ ] Triar-ne de difícils: lluny, en grup, volant, amb vegetació que es mou, amb poca llum.
-- [ ] **(tu)** Apuntar a mà quants ocells es veuen a cada imatge de `dades/recompte_videos.csv`,
-      **abans** de passar el sistema. N'hi ha tres per vídeo, a 1/6, 1/2 i 5/6 de la durada.
-- [ ] Mesurar: ocells que es perden, espècie correcta, avisos falsos per minut, i quantes
-      vegades un mateix ocell rep un número nou.
-- [ ] Si es perden ocells petits, provar de mirar la imatge per trossos
-      (`InferenceSlicer` de `supervision`) i mesurar quant alenteix.
+- [x] Comptar els ocells de 15 imatges **abans** de passar el sistema (`dades/recompte_videos.csv`).
+      Tres per vídeo, a 1/6, 1/2 i 5/6 de la durada. Ho ha fet Claude: falta que ho repassi una persona.
+- [x] Programar la comparació amb el recompte (`scripts/mesura_videos.py`). No comença si falta
+      comptar alguna imatge.
+- [x] Mesurar en imatges fixes els ocells que es perden i si l'espècie és correcta.
+- [x] Mesurar en vídeos sencers els avisos falsos i quantes vegades un mateix ocell rep un número nou.
+- [x] Provar de mirar la imatge per trossos: amb 1280 píxels, els corbs marins passen de 3 a 39.
+- [x] Posar els trossos al detector i tornar-ho a mesurar, també amb les fotos d'abans.
+- [x] Arreglar el seguiment: l'arpella passa de 10 números a 2 i la platja en té els 7 justos.
+- [x] Un ocell vist menys de mig segon no avisa: va a la cua.
+- [x] Que un grup gran no ompli la cua: els dubtosos que surten junts són un sol cas per repassar (RF-22).
+- [ ] Tornar a mesurar el seguiment amb vídeos que no s'hagin fet servir per ajustar-lo.
 
 **Feta quan:** els resultats són a [resultats.md](resultats.md), també el que falla.
 
@@ -133,6 +139,9 @@ avisos i canviar un filtre sense obrir la terminal.
       protegit, el Parc Natural.
 - [ ] Si hi poden sortir persones, mirar què exigeix la protecció de dades **abans** d'instal·lar.
       Les matrícules i les cares dins d'un cotxe ara no es tapen.
+- [ ] Triar càmera i objectiu amb el càlcul de [resultats.md](resultats.md), 15: uns 70 píxels per ocell.
+      Un teleobjectiu fix només cobreix una franja estreta. Per a grans superfícies, valorar una càmera
+      que gira i fa zoom per punts fixats, o una de panoràmica que li digui on mirar.
 - [ ] Rebre vídeo en directe i tornar a connectar sol si es talla. El codi actual guarda tot el
       vídeo a la memòria i el recorre dues vegades: en directe no serveix i s'ha de refer.
 - [ ] Analitzar només quan hi ha moviment, si es comprova que no es perden ocells quiets.
@@ -147,6 +156,12 @@ avisos i canviar un filtre sense obrir la terminal.
 
 ## Més endavant
 
+- **Reconeixement pel so**, per als ocells que no surten al pla. Idea del propietari (2026-12-24).
+  - Models: BirdNET (llicència no comercial, xoca amb RF-7) i Perch 2 (consta com a Apache 2.0; cal
+    confirmar-ho a la font oficial abans de fer-lo servir).
+  - So i imatge es guarden com dues proves separades. Si coincideixen, més seguretat; un cant sol va a la
+    cua fins que se sàpiga quant s'equivoca. El so no diu quants ocells hi ha ni on són.
+  - Un micròfon també grava converses: resoldre-ho abans d'instal·lar-lo, com amb les persones a la imatge.
 - Entrenar amb els repassos: les correccions de les persones són bones dades per millorar el model.
 - Altres animals: mamífers, cranc blau i caragol poma, amb un altre model.
 - Un informe curt amb resultats de camp per presentar-lo a la Generalitat o al Parc Natural.

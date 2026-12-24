@@ -72,7 +72,8 @@ cranc blau, mamífers i insectes.
 - **RF-8** (proposat) Poder repetir qualsevol mesurament o entrenament només amb fotos
   CC BY i CC0.
 - **RF-9** En un vídeo, seguir cada ocell i decidir-ne l'espècie amb tots els fotogrames.
-  Regla provisional: mitjana de la confiança que rep cada espècie.
+  Regla provisional: mitjana de la confiança que rep cada espècie. Un ocell que es veu menys de
+  mig segon no avisa: va a la cua com a *dubtosa*, encara que l'espècie sigui vigilada.
 - **RF-10** Ajustar els filtres en un panell gràfic, sense tocar el codi, i desar-los
   a cada càmera (RF-18) o, per als scripts, amb un nom. Filtres: una regla per tipus d'objecte (RF-12), zones amb nom,
   línia (només vídeo), seguretat de l'espècie, observacions per ser habitual, espècies
@@ -128,6 +129,13 @@ cranc blau, mamífers i insectes.
     totes les seves entrades.
   - Després de 5 errors amb un mateix nom, aquell nom ha d'esperar 15 minuts. El missatge no diu si
     l'usuari existeix.
+- **RF-21** Una imatge de més de 1280 píxels es mira sencera i també per trossos, perquè no es perdin
+  els ocells petits. Un ocell que surt en més d'un tros compta un sol cop, i una persona que queda
+  tallada entre dos es tapa sencera.
+- **RF-22** Repassar com un sol cas els ocells dubtosos que surten alhora: 5 o més a la mateixa foto o al
+  mateix tram de 10 segons d'un vídeo, tinguin l'espècie proposada que tinguin. La resposta val per a tots
+  els que no es treuen del grup, i sempre es poden repassar un per un. Un avís no entra mai en un grup, ni
+  tampoc un ocell amb una espècie prou segura que és dubtós perquè s'ha vist poc (RF-9).
 
 ## Com sabrem si funciona
 

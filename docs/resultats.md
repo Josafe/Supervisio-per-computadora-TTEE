@@ -254,3 +254,149 @@ Amb Tailscale instal·lat, l'adreça privada respon amb un certificat vàlid, pe
 l'aplicació s'havia engegat amb l'adreça d'exemple de la guia. Ara amb `--telefon` la demana ella mateixa.
 
 **Falta** entrar-hi per l'adreça de veritat i des d'un telèfon.
+
+## 12. Primers vídeos reals (2026-12-24)
+
+Cinc vídeos de Wikimedia Commons (`dades/videos_reals.csv`), tres imatges fixes de cadascun, triades
+per una regla fixa. Els ocells s'han comptat abans de passar el sistema (`dades/recompte_videos.csv`)
+i després s'han mirat les caixes una per una. Filtres per defecte.
+
+| Vídeo | Ocells | Ben trobats | Caixes de més |
+|---|---|---|---|
+| Cigonyes volant | 15 | 14 | 0 |
+| Gavià, de prop | 3 | 3 | 1: l'ocell mort que es menja |
+| Arpella, lluny | 3 | 3 | 0 |
+| Platja, per un telescopi | 21 | 19 | 1: un ocell trobat dues vegades |
+| **Corbs marins, petits i entre onades** | **uns 75** | **3** | 0 |
+
+- **Els ocells petits d'una imatge gran es perden gairebé tots, i ningú no ho sabria:** no hi ha ni
+  avís ni cua. La imatge és de 3840 × 2160 i el detector la redueix molt abans de mirar-la.
+- **Quan el sistema està segur de l'espècie (0,6 o més), l'encerta:** 24 de 24. Tots els noms
+  equivocats queden per sota i van a la cua. Els tres corbs marins trobats tenien nom equivocat.
+- Dues cigonyes que s'encreuen compten com una de sola.
+
+### Prova: mirar la imatge per trossos
+
+El mateix detector, amb trossos que se solapen un 20 %. És un experiment: no és al programa.
+
+| | Imatge sencera | Trossos de 1280 | Trossos de 640 |
+|---|---|---|---|
+| Caixes als corbs marins (uns 75) | 3 | **40** | 40 |
+| Caixes a la resta (42 ocells) | 40 | 41 | 45 |
+| Segons per imatge de 1920 × 1080 | 0,06–0,11 | 0,10–0,19 | 0,36–0,54 |
+| Segons per imatge de 3840 × 2160 | 0,13–0,17 | 0,56–0,62 | 1,8–2,0 |
+
+- **Amb 1280 es troba més de la meitat dels corbs marins:** de les 40 caixes, 39 són ocells diferents.
+  A la resta de vídeos no se'n perd cap de nou.
+- **Amb 640 no se'n troben més**, és més lent i trenca els ocells grans: 6 caixes per a un sol gavià.
+
+### Límits
+
+- El recompte l'ha fet Claude, no una persona, i el dels corbs marins és aproximat. L'espècie de cada
+  vídeo és la que en diu l'autor.
+- Són 15 imatges de 5 vídeos, i les de cada vídeo s'assemblen: serveix per trobar problemes, no per
+  donar un percentatge d'encert.
+- Falta mesurar els vídeos sencers: quantes vegades un ocell canvia de número i quants avisos falsos
+  hi ha per minut.
+
+## 13. Mirar per trossos, ja al programa (2026-12-24)
+
+Una imatge de més de 1280 píxels es mira sencera i per trossos (RF-21). Mateixes 15 imatges:
+
+| | Abans | Ara |
+|---|---|---|
+| Corbs marins trobats (uns 75) | 3 | **unes 40 caixes** |
+| La resta (42 ocells): ben trobats | 39 | 40 |
+| La resta: caixes de més | 2 | 1 |
+| Segons per imatge de 1920 × 1080 | 0,07 | 0,12 |
+| Segons per imatge de 3840 × 2160 | 0,11–0,14 | 0,4 |
+
+- **Trobar-los no és reconèixer-los.** De les 40 caixes, només 2 tenen el nom correcte. A les imatges
+  fixes tots els noms són dubtosos i cap no avisa.
+- **Les fotos antigues no canvien:** cap de les 406 no passa de 1280 píxels. En 60 triades a l'atzar, el
+  resultat és idèntic.
+
+### Vídeos sencers
+
+| Vídeo | Objectes amb número, abans | Ara | Avisos falsos, abans | Ara |
+|---|---|---|---|---|
+| Arpella: **un sol ocell** | 14 | **10** | 0 | 0 |
+| Cigonyes (18 s) | 58 | 55 | 2 | 1 |
+| Platja: 7 ocells | 10 | 9 | 0 | 0 |
+| Corbs marins (tall de 6 s) | 25 | **147** | 0 | 2 |
+| Gavià: un ocell viu i un de mort | no mesurat | **22** | – | 0 |
+
+- **El seguiment no aguanta amb vídeo real.** Un mateix ocell rep molts números. Als vídeos sintètics no
+  es veia, perquè l'ocell no es movia. Comptar ocells amb aquests números no serveix.
+- **La cua s'ompliria:** 145 dubtosos en 6 segons de corbs marins.
+- **Els 5 avisos falsos, d'abans i d'ara, surten d'ocells vistos 5 fotogrames o menys, amb un sol
+  vot.** Exigir un temps mínim (`segons_minims`, que ja existeix) els trauria. No s'ha provat encara.
+- Causa probable dels canvis de número: les deteccions per sota de 0,3 es treuen abans d'arribar al
+  seguidor, que les necessita per no perdre un ocell quan es veu pitjor. S'ha de comprovar.
+
+## 14. Seguiment arreglat (2026-12-24)
+
+- **Causa principal:** dues caixes només eren el mateix ocell si se solapaven, i quan un ocell bat les
+  ales la caixa canvia de forma de cop. Ara es fa servir DIoU, que també mira a quina distància són.
+- **Causa secundària:** les deteccions fluixes es treien abans d'arribar al seguidor. Ara les que passen
+  de 0,2 poden continuar un ocell, però no començar-ne cap. Soles baixaven l'arpella de 10 a 8.
+- **Un ocell vist menys de mig segon no avisa:** va a la cua (RF-9).
+
+| Vídeo | Números, secció 13 | Ara | Avisos falsos, secció 13 | Ara |
+|---|---|---|---|---|
+| Arpella: un ocell | 10 | **2** | 0 | 0 |
+| Platja: 7 ocells | 9 | **7** | 0 | 0 |
+| Cigonyes (18 s) | 55 | 43 | 1 | 0 |
+| Corbs marins (tall de 6 s) | 147 | 107 | 2 | 0 |
+| Gavià: un de viu i un de mort | 22 | 18 | 0 | 0 |
+
+El llindar de DIoU (-0,3) s'ha triat mirant dues coses: quants números surten i quants salts bruscos fa
+cada número. Amb -0,4 els corbs marins passen de 36 a 77 salts: comença a confondre ocells.
+
+- **Els avisos falsos els ha tret el seguiment, no la regla del mig segon:** cap dels ocells vistos menys
+  de mig segon hauria avisat. La regla queda per protecció, amb tests, però aquí no s'ha posat a prova.
+
+### Límits
+
+- **S'ha triat i mesurat amb els mateixos cinc vídeos.** Amb vídeos nous pot anar pitjor.
+- **En un grup dens encara no serveix per comptar**, i la cua s'omple: 107 dubtosos en 6 segons.
+- El gavià s'ha mesurat amb les deteccions desades abans, no amb una passada sencera.
+- El número d'ocells de debò dels vídeos de cigonyes i corbs marins no se sap.
+- **De vegades es tapa un ocell com si fos una persona.** Mirar per trossos ho empitjorava: de 7 a 54
+  fotogrames, d'uns 3100 (platja, gavià i arpella). Amb una correcció en queden 24. No s'ha estret més
+  per no deixar cap persona sense tapar. L'espècie es decideix abans de tapar i no hi perd res, però el
+  retall i el vídeo desats poden sortir amb l'ocell tapat.
+- Els números de la taula són d'abans d'aquesta correcció, que només treu caixes de persona.
+
+## 15. Quants píxels ha de fer un ocell (2026-12-24)
+
+Retalls de tres vídeos, encongits a poc a poc i identificats un per un, sense votar entre fotogrames.
+La mida és la del costat llarg de l'ocell. Percentatge amb l'espècie correcta:
+
+| Mida | Arpella | Cigonyes | Gavià |
+|---|---|---|---|
+| Original | 76 % | 52 % | 50 % |
+| 100 px | 71 % | 46 % | 40 % |
+| 70 px | 71 % | 42 % | 46 % |
+| 50 px | 74 % | 37 % | 38 % |
+| 35 px | 68 % | 24 % | 31 % |
+| 25 px | 35 % | 8 % | 15 % |
+
+- Per sota d'uns 50 píxels es perd molt; per sobre de 70 gairebé no es guanya res. **Objectiu
+  provisional: 70 píxels.**
+- La mida no ho és tot: els corbs marins del vídeo fan 86 píxels i gairebé cap no surt bé.
+- Límits: tres espècies, entre 17 i 79 retalls, molts del mateix ocell. Un ocell encongit es veu més net
+  que un de llunyà de debò (aire, boira, vibració del teleobjectiu), i aquí el detector ja l'havia trobat.
+- Amb una càmera 4K (3840 píxels d'ample), 70 píxels per ocell vol dir una franja d'uns 65 m d'ample per a
+  un ocell d'1,2 m, uns 50 m per a un de 0,9 m i uns 9 m per a un de 17 cm. La distància no canvia aquests
+  metres: canvia el teleobjectiu que cal.
+
+## 16. Grups a la cua (2026-12-24)
+
+Amb els vídeos de cigonyes, corbs marins, platja i gavià, els 139 dubtosos queden en **24 casos** (RF-22):
+els 107 corbs marins en un, 5 ocells de la platja en un altre i 6 deteccions de les cigonyes en un altre.
+
+- Els 10 segons i el mínim de 5 són una tria raonada, provada amb aquests vídeos i prou.
+- Un ocell rar i dubtós dins d'un grup es veu menys que sol. Per això les imatges es poden mirar totes, i
+  treure'n les que no hi toquin.
+- El número del grup són deteccions, no ocells: un mateix ocell hi pot sortir més d'un cop.

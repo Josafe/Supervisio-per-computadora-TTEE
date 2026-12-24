@@ -1,13 +1,14 @@
 """Baixa les fotos de prova: ocells habituals del Delta i ibis sagrats d'arreu.
 
-Amb --invasores, baixa en canvi cinc ocells invasors fotografiats a Europa.
+Amb --invasores, baixa en canvi cinc ocells invasors fotografiats a Europa. Amb --altres,
+setze espècies que no són ocells, també d'Europa.
 
 Només agafa fotos CC BY o CC0. Mira la llicència de la foto, no la de
 l'observació, perquè a GBIF poden ser diferents. Escriu imatges/fotos.csv (o
-invasores.csv) amb
+invasores.csv, o altres.csv) amb
 l'origen, l'autor i la llicència de cada una (RF-6). Només biblioteca estàndard.
 
-Ús: python scripts/baixa_fotos.py [--invasores]
+Ús: python scripts/baixa_fotos.py [--invasores | --altres]
 """
 import argparse
 import csv
@@ -27,6 +28,11 @@ EUROPA = "POLYGON((-10 36,20 36,20 55,-10 55,-10 36))"  # aproximat
 FOTOS_PER_INVASORA = 30
 INVASORES = ["Myiopsitta monachus", "Psittacula krameri", "Estrilda astrild",
              "Alopochen aegyptiaca", "Oxyura jamaicensis"]
+FOTOS_PER_ALTRA = 10
+ALTRES = ["Pelophylax perezi", "Epidalea calamita", "Hyla meridionalis", "Pleurodeles waltl", "Lithobates catesbeianus",
+          "Natrix maura", "Mauremys leprosa", "Trachemys scripta", "Anguilla anguilla", "Cyprinus carpio",
+          "Gambusia holbrooki", "Callinectes sapidus", "Procambarus clarkii", "Pomacea maculata", "Sus scrofa",
+          "Vulpes vulpes"]
 MAX_PER_AUTOR = 3  # perquè una sola persona no pesi massa en el resultat
 MIDA_MAXIMA = 15_000_000
 SERVIDOR = "https://inaturalist-open-data.s3.amazonaws.com/photos/"
@@ -106,16 +112,25 @@ def tria_invasores(fils):
     return [f for grup in grups for f in grup]
 
 
+def tria_altres(fils):
+    grups = fils.map(lambda nom: tria(demana("/species/match", name=nom)["usageKey"], nom, FOTOS_PER_ALTRA,
+                                      geometry=EUROPA), ALTRES)
+    return [f for grup in grups for f in grup]
+
+
 def main():
     opcions = argparse.ArgumentParser()
-    opcions.add_argument("--invasores", action="store_true")
-    invasores = opcions.parse_args().invasores
+    quines = opcions.add_mutually_exclusive_group()
+    for nom, tria_les in (("invasores", tria_invasores), ("altres", tria_altres)):
+        quines.add_argument(f"--{nom}", dest="quines", action="store_const", const=(nom, tria_les),
+                            default=("fotos", tria_habituals_i_ibis))
+    nom_csv, tria_les = opcions.parse_args().quines
     with ThreadPoolExecutor(max_workers=6) as fils:
-        fotos = tria_invasores(fils) if invasores else tria_habituals_i_ibis(fils)
+        fotos = tria_les(fils)
         correctes = list(fils.map(baixa, fotos))
 
     bones = [f for f, ok in zip(fotos, correctes) if ok]
-    with (IMATGES / ("invasores.csv" if invasores else "fotos.csv")).open("w", newline="", encoding="utf-8") as fitxer:
+    with (IMATGES / f"{nom_csv}.csv").open("w", newline="", encoding="utf-8") as fitxer:
         sortida = csv.DictWriter(fitxer, fieldnames=list(fotos[0]))
         sortida.writeheader()
         sortida.writerows(bones)

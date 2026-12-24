@@ -14,6 +14,7 @@ from pathlib import Path
 
 DADES = Path(__file__).resolve().parent.parent / "dades"
 SORTIDA = DADES / "noms_catalans.csv"
+LLISTES = ("ocells_delta.csv", "ocells_vigilats.csv", "altres_delta.csv", "altres_vigilats.csv")
 LOT = 150
 # P225 és el nom científic i P1843 el nom comú; el títol en català serveix si no n'hi ha cap.
 CONSULTA = """SELECT ?especie ?comu ?titol WHERE {
@@ -45,7 +46,7 @@ def llegeix(nom):
 
 
 def main():
-    especies = sorted({f["especie"] for nom in ("ocells_delta.csv", "ocells_vigilats.csv") for f in llegeix(nom)})
+    especies = sorted({f["especie"] for nom in LLISTES for f in llegeix(nom)})
     noms = {f["especie"]: f["nom"] for f in llegeix(SORTIDA.name)} if SORTIDA.exists() else {}
     falten = [e for e in especies if e not in noms]
     for i in range(0, len(falten), LOT):

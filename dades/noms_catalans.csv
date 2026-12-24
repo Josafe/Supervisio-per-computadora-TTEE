@@ -1,6 +1,10 @@
 especie,nom
+Abida polyodon,
+Acanthodactylus erythrurus,Sargantana cua-roja
 Accipiter gentilis,Astor comú
 Accipiter nisus,Esparver vulgar
+Acipenser baerii,Esturió siberià
+Acipenser sturio,Esturió comú
 Acridotheres albocinctus,Mainà de collar
 Acridotheres burmannicus,Mainà de Myanmar
 Acridotheres cinereus,Mainà cendrós
@@ -21,23 +25,43 @@ Acrocephalus paludicola,Boscarla d'aigua
 Acrocephalus palustris,Boscarla menjamosquits
 Acrocephalus schoenobaenus,Boscarla dels joncs
 Acrocephalus scirpaceus,Boscarla de canyar
+Acteon tornatilis,
+Actinocyclus octonarius,
 Actitis hypoleucos,Xivitona vulgar
 Actitis macularius,Xivitona maculada
+Aegaeon cataphractus,
+Aegaeon lacazei,
 Aegithalos caudatus,Mallerenga cuallarga eurasiàtica
 Aegypius monachus,Voltor negre
 Agapornis roseicollis,Agapornis de Namíbia
 Aix galericulata,Ànec mandarí
 Aix sponsa,Ànec carolí
 Alauda arvensis,Alosa vulgar
+Albunea carabus,
+Alburnus alburnus,Alburn
 Alca torda,Gavot
 Alcedo atthis,Blauet
 Alectoris rufa,Perdiu roja
 Alopochen aegyptiaca,Oca egípcia
+Alosa alosa,
+Alosa fallax,
+Alpheus glaber,
+Alvania geryonia,
+Alvania mamillata,
+Alytes obstetricans,Tòtil
 Amandava amandava,Múnia roig
+Ambigolimax valentianus,
+Ameiurus melas,Peix gat negre
+Ammotragus lervia,Arruí
+Ampullaceana balthica,
 Anas acuta,Ànec cuallarg
 Anas bahamensis,Ànec de les Bahames
 Anas crecca,Xarxet comú
 Anas platyrhynchos,Ànec collverd
+Ancylus fluviatilis,
+Ancylus striatus,
+Anguilla anguilla,Anguila
+Anguis fragilis,Vidriol
 Anser albifrons,Oca riallera grossa
 Anser anser,Oca vulgar
 Anser brachyrhynchus,Oca de bec curt
@@ -46,6 +70,7 @@ Anser cygnoides,Oca cigne
 Anser fabalis,Oca pradenca
 Anser indicus,Oca índia
 Anser serrirostris,
+Anteaeolidiella lurana,
 Anthropoides virgo,Grua damisel·la
 Anthus campestris,Trobat
 Anthus cervinus,Piula gola-roja
@@ -55,6 +80,15 @@ Anthus pratensis,Titella
 Anthus richardi,Piula grossa
 Anthus spinoletta,Grasset de muntanya
 Anthus trivialis,Piula dels arbres
+Aphanius fasciatus,
+Aphanius iberus,Fartet
+Aplysia depilans,
+Aplysia fasciata,Llebre de mar negre
+Apodemus sylvaticus,Ratolí de bosc
+Aporrhais pespelecani,
+Aporrhais serresiana,
+Apricaphanius iberus,
+Aptyxis syracusana,
 Apus apus,Falciot negre
 Apus pallidus,Falciot pàl·lid
 Aquila adalberti,Àguila imperial ibèrica
@@ -68,28 +102,79 @@ Ardea cinerea,Bernat pescaire
 Ardea purpurea,Agró roig
 Ardeola ralloides,Martinet ros
 Arenaria interpres,Picaplatges
+Ariosoma balearicum,Congre de les Balears
+Armadillidium vulgare,
+Armadillo officinalis,
+Armadilloniscus ellipticus,
+Arnoglossus imperialis,Peluda imperial
+Arnoglossus kessleri,Peluda de Kessler
+Arnoglossus laterna,Peluda vera
+Arnoglossus thori,Peluda pigallada
+Arvicola amphibius,Rata d'aigua eurasiàtica
+Arvicola sapidus,Rata d'aigua
 Asio flammeus,Mussol emigrant
 Asio otus,Mussol banyut
+Astacilla depressa,
+Astacilla laevis,
+Atelecyclus rotundatus,
+Atelerix albiventris,Eriçó de panxa blanca
+Atelerix algirus,Eriçó clar
+Athanas nitescens,
 Athene noctua,Mussol comú
+Atherina boyeri,Joell
+Australoheros facetus,
 Aythya ferina,Morell cap-roig
 Aythya fuligula,Morell de plomall
 Aythya marila,Morell buixot
 Aythya nyroca,Morell xocolater
+Barbus barbus,
+Bela cycladensis,
+Bela nebula,
+Belgrandia boscae,
+Belgrandia marginata,
+Belone belone,Agulla
+Berthella perforata,
+Berthella plumula,
+Bithynia leachii,
+Bithynia tentaculata,
+Bittium latreillii,
+Bittium reticulatum,
+Bivetiella cancellata,
+Bivetiella similis,
+Blennius ocellaris,Ase mossegaire
+Blicca bjoerkna,
+Bolinus brandaris,Corn amb pues
+Bolma rugosa,
+Boops boops,Boga
+Bos taurus,Vaca
 Botaurus stellaris,Bitó comú
+Bothus podas,Tacó
+Brachynotus gemmellari,
+Brachynotus sexdentatus,
 Branta bernicla,Oca de collar
 Branta canadensis,Oca del Canadà
 Branta leucopsis,Oca de galta blanca
 Bubo bubo,Duc eurasiàtic
 Bubulcus ibis,Esplugabous
 Bucanetes githagineus,Pinsà trompeter
+Buccinum humphreysianum,
+Buccinum undatum,
 Bucephala clangula,Morell d'ulls grocs
+Bufo bufo,Gripau comú
+Bufo spinosus,
+Buglossidium luteum,
+Bulla striata,
 Burhinus oedicnemus,Torlit
+Bursatella leachii,
 Buteo buteo,Aligot comú
 Buteo lagopus,Aligot calçat
 Buteo rufinus,Aligot rogenc
+Bythinella batalleri,
+Caecum clarkii,
 Cairina moschata,Ànec mut
 Calandrella brachydactyla,Terrerola vulgar
 Calandrella rufescens,Terrerola rogenca
+Calappa granulata,Cranc reial
 Calidris acuminata,Territ acuminat
 Calidris alba,Territ de tres dits
 Calidris alpina,Territ variant
@@ -107,50 +192,166 @@ Calidris pusilla,Territ semipalmat
 Calidris subruficollis,Territ rogenc
 Calidris temminckii,Territ de Temminck
 Calidris tenuirostris,Territ gros siberià
+Callinectes sapidus,Cranc blau
+Callionymus maculatus,Aferrapedres
+Callionymus pusillus,Dragó de cua negra
+Calliostoma granulatum,
 Calonectris diomedea,Baldriga cendrosa
+Calyptraea chinensis,
+Canis lupus,Llop
+Capra pyrenaica,Cabra salvatge ibèrica
+Capreolus capreolus,Cabirol
 Caprimulgus europaeus,Enganyapastors
 Caprimulgus ruficollis,Siboc
+Capros aper,Xavo
+Caracollina lenticula,
+Caranx crysos,
+Caranx rhonchus,
+Carapus acus,Pixota de llanguet
+Carassius auratus,Carpí daurat
+Carassius carassius,Carpí
+Carcinus aestuarii,Cranc verd
+Carcinus maenas,
 Carduelis carduelis,Cadernera europea
+Caretta caretta,Tortuga careta
 Carpodacus erythrinus,Pinsà carminat
 Cecropis daurica,Oreneta cua-rogenca
+Cepaea nemoralis,Caragol llistat de bosc
+Cepola macrophthalma,Codornera
+Ceratia proxima,
+Cerithium vulgatum,
+Cernuella virgata,
 Certhia brachydactyla,Raspinell comú
 Certhia familiaris,Raspinell pirinenc
+Cervus elaphus,Cérvol comú
 Cettia cetti,Rossinyol bord comú
+Chaetophiloscia elongata,
+Chalcides bedriagai,Bívia ibèrica
+Channa amphibeus,
+Channa andrao,
+Channa ara,
+Channa argus,
+Channa aristonei,
+Channa asiatica,
+Channa aurantimaculata,
+Channa aurantipectoralis,
+Channa auroflammea,
+Channa bankanensis,
+Channa baramensis,
+Channa barca,
+Channa bipuli,
+Channa bleheri,
+Channa brahmacharyi,
+Channa brunnea,
+Channa burmanica,
+Channa cocnhayia,
+Channa cyanospilos,
+Channa diplogramma,
+Channa elliptica,
+Channa gachua,
+Channa harcourtbutleri,
+Channa hoaluensis,
+Channa kelaartii,
+Channa lipor,
+Channa longistomata,
+Channa lucius,
+Channa maculata,
+Channa marulioides,
+Channa marulius,
+Channa melanoptera,
+Channa melanostigma,
+Channa melasoma,
+Channa micropeltes,
+Channa ninhbinhensis,
+Channa nox,
+Channa orientalis,
+Channa ornatipinnis,
+Channa panaw,
+Channa pardalis,
+Channa pleurophthalma,
+Channa pomanensis,
+Channa pulchra,
+Channa punctata,
+Channa quinquefasciata,
+Channa rara,
+Channa shingon,
+Channa stewartii,
+Channa stiktos,
+Channa striata,
+Channa torsaensis,
 Charadrius alexandrinus,Corriol camanegre
 Charadrius dubius,Corriolet
 Charadrius hiaticula,Corriol gros
 Charadrius leschenaultii,Corriol de Leschenault
 Charadrius morinellus,Corriol pit-roig
+Charonia lampas,
+Cheilopogon heterurus,
+Chelidonichthys cuculus,Lluerna roja
+Chelidonichthys lastoviza,
+Chelidonichthys lucerna,Lluerna rossa
+Chelidonichthys obscurus,Lluerna fosca
+Chelon auratus,
+Chelon labrosus,Llissa vera
+Chelon ramada,
+Chelon saliens,
+Chelonia mydas,Tortuga verda marina
+Cherax destructor,
 Chersophilus duponti,Alosa becuda
 Chlidonias hybrida,Fumarell carablanc
 Chlidonias leucopterus,Fumarell alablanc
 Chlidonias niger,Fumarell negre
 Chloris chloris,Verdum europeu
+Chlorotocus crassicornis,
+Chondrina farinesii,
 Chroicocephalus genei,Gavina capblanca
 Chroicocephalus ridibundus,Gavina vulgar
+Chrysemys picta,Tortuga pintada
 Ciconia ciconia,Cigonya blanca
 Ciconia nigra,Cigonya negra
 Circaetus gallicus,Àguila marcenca
+Circulus striatus,
 Circus aeruginosus,Arpella comuna
 Circus cyaneus,Arpella pàl·lida comuna
 Circus macrourus,Arpella pàl·lida russa
 Circus pygargus,Arpella cendrosa
 Cisticola juncidis,Trist
+Citharus linguatula,Palaia-guarda-la-vida
 Clamator glandarius,Cucut reial
 Clangula hyemalis,Ànec glacial
+Clelandella miliaris,
+Clibanarius erythropus,
+Cobitis paludica,
 Coccothraustes coccothraustes,Durbec
+Cochlicella acuta,
+Cochlicella barbara,
+Cochlicella conoidea,
+Cochlostoma septemspirale,
+Coelorinchus caelorhincus,
 Coloeus monedula,Gralla occidental
 Columba livia,Colom
 Columba oenas,Xixella
 Columba palumbus,Tudó
+Columbella rustica,
+Colus jeffreysianus,
+Conger conger,Congre
+Conus ventricosus,
 Coracias garrulus,Gaig blau
+Cornu aspersum,Caragol babus
+Coronella girondica,Colobra bordelesa
 Corvus corax,Corb
 Corvus cornix,Cornella emmantellada
 Corvus corone,Cornella
 Corvus splendens,Cornella índia
+Corystes cassivelaunus,
 Coturnix coturnix,Guatlla comuna
 Coturnix japonica,Guatlla del Japó
+Crangon crangon,
+Cratena peregrina,
+Crepidula fornicata,
+Crepidula unguiformis,
 Crex crex,Guatlla maresa
+Crocidura russula,Musaranya comuna
+Crystallogobius linearis,Llengüeta blanca
 Cuculus canorus,Cucut
 Curruca iberiae,
 Curruca melanocephala,Tallarol capnegre
@@ -162,11 +363,42 @@ Cygnus atratus,Cigne negre
 Cygnus columbianus,Cigne petit
 Cygnus cygnus,Cigne cantaire
 Cygnus olor,Cigne mut
+Cymbulia peronii,
+Cyprinus carpio,Carpa
+Dactylopterus volitans,Verat volador
+Dalophis imberbis,
+Dardanus arrosor,
+Dardanus calidus,
 Delichon urbicum,Oreneta cuablanca
+Delphinus delphis,Dofí comú de musell curt
+Deltentosteus quadrimaculatus,Gobi de quatre taques
 Dendrocopos major,Picot garser gros
 Dendrocygna bicolor,Ànec arbori bicolor
 Dendrocygna viduata,Ànec arbori de cara blanca
+Dendrodoris temarana,
+Dentex dentex,Déntol
+Dermochelys coriacea,Tortuga llaüt
+Deroceras reticulatum,
+Dicentrarchus labrax,Llobarro
+Dikerogammarus villosus,
+Diodora gibberula,
+Diodora graeca,
+Diogenes armatus,
+Diogenes pugilator,
+Diplodus annularis,Esparrall
+Diplodus puntazzo,Morruda
+Diplodus sargus,Sarg
+Diplodus vulgaris,Variada
+Discoglossus pictus,Granota pintada
+Discus rotundatus,
 Dryobates minor,Picot garser petit
+Duttaphrynus melanostictus,
+Dyspanopeus sayi,
+Echelus myrus,
+Echiichthys vipera,Aranyó
+Echinolittorina punctata,
+Ecrobia ventrosa,
+Ecrobia vitrea,
 Egretta garzetta,Martinet blanc
 Egretta gularis,Martinet dels esculls
 Elanus caeruleus,Elani comú
@@ -178,9 +410,27 @@ Emberiza hortulana,Hortolà
 Emberiza melanocephala,Sit capnegre
 Emberiza pusilla,Repicatalons petit
 Emberiza schoeniclus,Repicatalons eurasiàtic
+Emys orbicularis,
+Enginella leucozona,
+Engraulis encrasicolus,Aladroc
+Eobania vermiculata,
+Epidalea calamita,Gripau corredor
+Episcomitra cornicula,
+Episcomitra zonata,
+Epitonium clathrus,
+Epitonium turtonis,
+Eptesicus serotinus,
+Equus asinus,
+Equus caballus,
+Ercolania viridis,
 Eremophila alpestris,Alosa banyuda
+Ericthonius brasiliensis,
+Erinaceus europaeus,Eriçó comú
+Eriocheir sinensis,Cranc pelut de Shangai
+Eriphia verrucosa,
 Erithacus rubecula,Pit-roig
 Erythropygia galactotes,Cuaenlairat
+Esox lucius,Lluç de riu
 Estrilda astrild,Bec de corall senegalès
 Estrilda atricapilla,Estrilda de casquet
 Estrilda caerulescens,Bec de corall blau
@@ -203,6 +453,10 @@ Estrilda rhodopyga,Bec de corall carpó-roig
 Estrilda rufibarba,Estrilda aràbiga
 Estrilda thomensis,Estrilda cendrosa
 Estrilda troglodytes,Bec de corall cuanegre
+Ethusa mascarone,
+Euconulus fulvus,
+Eulimella acicula,
+Eupaludestrina aponensis,
 Euplectes afer,Teixidor daurat
 Euplectes albonotatus,Bisbe alablanc
 Euplectes ardens,Bisbe de collar
@@ -220,6 +474,13 @@ Euplectes nigroventris,Teixidor de Zanzíbar
 Euplectes orix,Teixidor vermell
 Euplectes progne,Viuda cuallarga
 Euplectes psammacromius,Bisbe de muntanya
+Euspira fusca,
+Euspira guilleminii,
+Euspira macilenta,
+Euspira nitida,
+Euthria cornea,
+Euthynnus alletteratus,
+Eutrigla gurnardus,Lluerna verda
 Falco biarmicus,Falcó llaner
 Falco columbarius,Esmirla
 Falco eleonorae,Falcó d'Elionor
@@ -228,48 +489,104 @@ Falco peregrinus,Falcó pelegrí
 Falco subbuteo,Falcó mostatxut europeu
 Falco tinnunculus,Xoriguer comú
 Falco vespertinus,Falcó cama-roig
+Faxonius limosus,
+Felis catus,Gat domèstic
+Ferussacia folliculum,
 Ficedula albicollis,Papamosques de collar
 Ficedula hypoleuca,Mastegatatxes
 Ficedula parva,Papamosques menut
 Ficedula semitorquata,Papamosques de mig collar
+Fissurella nubecula,
 Francolinus francolinus,Francolí pitnegre
 Fratercula arctica,Fraret atlàntic
 Fringilla coelebs,Pinsà
 Fringilla montifringilla,Pinsà mec
 Fulica atra,Fotja
 Fulica cristata,Fotja banyuda
+Fundulus heteroclitus,Fúndul
+Galathea intermedia,
+Galba truncatula,
+Galeodea echinophora,
+Galeodea rugosa,
 Galerida cristata,Cogullada
 Galerida theklae,Cogullada fosca
 Gallinago gallinago,Becadell comú
 Gallinago media,Becadell gros
 Gallinula chloropus,Polla d'aigua
 Gallus gallus,Gall de Bankiva
+Gambusia holbrooki,Gambúsia
+Gammarus aequicauda,
 Garrulus glandarius,Gaig
+Gasterosteus aculeatus,Jonqueter
 Gavia arctica,Calàbria agulla
 Gavia immer,Calàbria grossa
 Gavia stellata,Calàbria petita
 Gelochelidon nilotica,Curroc
+Genetta genetta,Geneta comuna
+Gibbula ardens,
+Gibbula magus,
 Glareola pratincola,Perdiu de mar
+Gobio gobio,Gobi
+Gobio lozanoi,
+Gobius niger,Cabot de fang
+Gobius paganellus,
+Goneplax rhomboides,
+Granopupa granum,
+Graptemys ouachitensis,
+Graptemys pseudogeographica,
 Grus grus,Grua europea
+Gymnura altavela,Mantellina
 Gypaetus barbatus,Trencalòs
 Gyps fulvus,Voltor comú
+Gyraulus chinensis,
 Haematopus ostralegus,Garsa de mar
 Haliaeetus albicilla,Pigarg cuablanc
+Halichoerus grypus,Foca grisa
+Haliotis tuberculata,
+Haminoea exigua,
+Haminoea hydatis,
+Haminoea navicula,
+Haminoea orbignyana,
+Helicolenus dactylopterus,Serrà imperial
+Hemidactylus turcicus,Dragó rosat
+Hemiechinus auritus,Eriçó orellut
+Hemimysis lamornae,
+Hemorrhois hippocrepis,Colobra de ferradura
+Herpestes javanicus,
+Hexaplex trunculus,Corn blanc
 Hieraaetus pennatus,Àguila calçada comuna
 Himantopus himantopus,Camallarga
+Hippocampus hippocampus,Cavall de mar xato
 Hippolais icterina,Bosqueta icterina
 Hippolais polyglotta,Bosqueta vulgar
+Hippolyte leptocerus,
 Hirundo rustica,Oreneta comuna
+Homalopoma sanguineum,
+Hyala vitrea,
 Hydrobates pelagicus,Escateret
+Hydrobia acuta,
 Hydrocoloeus minutus,Gavina menuda
 Hydroprogne caspia,Xatrac gros
+Hyla meridionalis,Reineta meridional
+Hypleurochilus bananensis,
+Hyporhamphus picarti,
+Hypostomus plecostomus,
 Ichthyaetus audouinii,Gavina corsa
 Ichthyaetus melanocephalus,Gavina capnegra
+Ictalurus punctatus,Peix gat americà
+Idotea balthica,
 Iduna aedon,Boscarla de bec gros
 Iduna opaca,Bosqueta pàl·lida occidental
 Iduna pallida,Busqueta pàl·lida
+Ilia nucleus,
+Inachus communissimus,
+Inachus dorsettensis,
 Ixobrychus minutus,Martinet menut
+Jaminia quadridens,
+Jujubinus gravinae,
+Jujubinus striatus,
 Jynx torquilla,Colltort
+Lampanyctus crocodilus,Mare d'amploia
 Lanius collurio,Capsot d'esquena roja
 Lanius cristatus,Capsigrany bru
 Lanius excubitor,Botxí septentrional
@@ -285,42 +602,104 @@ Larus fuscus,Gavià fosc
 Larus glaucoides,Gavinot polar
 Larus marinus,Gavinot
 Larus michahellis,Gavià argentat
+Laticorophium baconi,
+Lauria cylindracea,
+Lehmannia marginata,
 Leiothrix lutea,Leiòtrix bec-roig
+Lepidopus caudatus,
+Lepidorhombus boscii,Palaia bruixa
+Lepidotrigla cavillone,Capet
+Lepidotrigla dieuzeidei,
+Lepomis gibbosus,Peix sol
 Leptoptilos crumeniferus,
+Lepus europaeus,Llebre comuna
+Lepus granatensis,Llebre ibèrica
+Lesueurigobius friesii,Gobi d'escates
+Lesueurigobius suerii,
 Leucophaeus atricilla,Gavina capnegra americana
 Leucophaeus pipixcan,Gavina de Franklin
+Leucophytia bidentata,
+Ligia italica,
 Limnodromus scolopaceus,Tetolet becllarg
 Limosa lapponica,Tètol cuabarrat
 Limosa limosa,Tètol cuanegre
 Linaria cannabina,Passerell eurasiàtic
+Liocarcinus depurator,
+Liocarcinus maculatus,
+Liocarcinus vernalis,
+Lissachatina fulica,
+Lissotriton helveticus,Tritó palmat
+Lithobates catesbeianus,Granota toro
+Lithognathus mormyrus,Mabre
 Locustella fluviatilis,Boscaler fluvial
 Locustella luscinioides,Boscaler comú
 Locustella naevia,Boscaler pintat gros
+Lophius budegassa,Rap vermell
+Lophius piscatorius,Rap
 Lophophanes cristatus,Mallerenga emplomallada europea
 Loxia curvirostra,Trencapinyes
+Luciobarbus graellsii,
 Lullula arborea,Cotoliu
 Luscinia cyane,
 Luscinia megarhynchos,Rossinyol
 Luscinia svecica,Cotxa blava
+Lutra lutra,Llúdria comuna
 Lymnocryptes minimus,Becadell sord
+Lysmata seticaudata,
+Macropodia longirostris,
+Macropodia rostrata,
+Macropodia tenuirostris,
+Malpolon monspessulanus,Serp verda
+Mangelia costulata,
+Manzonia crassa,
 Mareca falcata,Xarxet falçat
 Mareca penelope,Ànec xiulador eurasiàtic
 Mareca strepera,Ànec griset
 Marmaronetta angustirostris,Xarxet marbrenc
+Martes foina,Fagina
+Mauremys annamensis,
+Mauremys caspica,
+Mauremys japonica,
+Mauremys leprosa,Tortuga de rierol
+Mauremys mutica,
+Mauremys nigricans,
+Mauremys reevesii,
+Mauremys rivulata,
+Mauremys sinensis,
+Medorippe lanata,
 Melanitta fusca,Ànec fosc
 Melanitta nigra,Ànec negre
 Melanitta perspicillata,Ànec negre americà
 Melanocorypha calandra,Calàndria
+Melanoides tuberculata,
+Melanopsis dufourii,
+Melanopsis tricarinata,
+Melarhaphe neritoides,
 Meleagris gallopavo,Gall dindi salvatge
+Meles meles,Toixó
 Melopsittacus undulatus,Periquito
+Mercuria similis,
 Mergellus albellus,Bec de serra petit
 Mergus merganser,Bec de serra gros
 Mergus serrator,Bec de serra mitjà
+Merluccius merluccius,Lluç europeu
 Merops apiaster,Abellerol
 Merops persicus,Abellerol persa
 Microcarbo pygmaeus,Corb marí pigmeu
+Microchirus variegatus,Llenguado pelut
+Microlipophrys dalmatinus,Lipophrys dalmatinus
+Micropterus salmoides,Perca americana
+Microtus duodecimcostatus,Talpó comú
+Microxeromagna lowei,
+Milax gagates,
 Milvus migrans,Milà negre
 Milvus milvus,Milà reial
+Miniopterus schreibersii,Ratpenat de cova de Schreibers
+Misgurnus anguillicaudatus,
+Monacha cartusiana,
+Monacha cemenelea,
+Monochirus atlanticus,
+Monochirus hispidus,
 Monticola saxatilis,Merla roquera comuna
 Monticola solitarius,Merla blava
 Morus bassanus,Mascarell comú
@@ -330,57 +709,152 @@ Motacilla cinerea,Cuereta torrentera
 Motacilla citreola,Cuereta citrina
 Motacilla flava,Cuereta groga
 Motacilla tschutschensis,Cuereta de Txukotka
+Mugil cephalus,Llissa llobarrera
+Mullus barbatus,Moll de fang
+Mullus surmuletus,Moll de roca
+Mus musculus,Ratolí comú
+Mus spretus,Ratolí mediterrani
+Muscardinus vireti,
 Muscicapa striata,Papamosques gris
 Muscicapa tyrrhenica,
+Mustela lutreola,Visó europeu
+Mustela nivalis,Mostela
+Mustela putorius,Turó comú
+Mustela vison,Visó americà
 Mycteria ibis,Tàntal africà
 Myiopsitta monachus,Cotorreta de pit gris
+Myliobatis aquila,Milana
+Myocastor coypus,Coipú
+Myosotella myosotis,
+Myotis daubentonii,Rater d'aigua
+Myotis escalerai,Rater gris ibèric
+Myotis myotis,Rater gros
+Myotis nattereri,Rater de Natterer
 Nandayus nenday,
+Nasua narica,Coatí de nas blanc
+Nasua nasua,Coatí sud-americà
+Nasua olivacea,
+Naticarius hebraeus,
+Naticarius stercusmuscarum,
+Natrix astreptophora,
+Natrix maura,Colobra escurçonera
+Natrix natrix,Serp de collaret
+Necora puber,
 Neophron percnopterus,Aufrany comú
+Neptunea contraria,
 Netta rufina,Xibec
+Neverita josephinia,
+Nodulus contortus,
+Notoscopelus elongatus,Faró
 Numenius arquata,Becut
 Numenius phaeopus,Polit cantaire
 Numenius tenuirostris,Polit becfí
 Numida meleagris,Pintada
+Nyctereutes procyonoides,Gos viverrí
 Nycticorax nycticorax,Martinet de nit
 Nymphicus hollandicus,Cacatua de les nimfes
 Oceanites oceanicus,Petrell oceànic
+Ocenebra edwardsii,
+Ocenebra erinaceus,
+Ocinebrina aciculata,
+Oedalechilus labeo,Llissa morruda
 Oenanthe deserti,Còlit del desert
 Oenanthe hispanica,Còlit ros
 Oenanthe isabellina,Còlit isabelí
 Oenanthe leucura,Còlit negre
 Oenanthe oenanthe,Còlit gris
+Oncorhynchus mykiss,Truita arc de Sant Martí
+Ondatra zibethicus,Rata mesquera
 Onychoprion anaethetus,Xatrac embridat
 Onychoprion fuscatus,Xatrac fosc
+Ophichthus rufus,
+Ophidion barbatum,
+Ophisurus serpens,
+Orientogalba viridis,
 Oriolus oriolus,Oriol
+Oryctolagus cuniculus,Conill de bosc
+Otala punctata,Caragol cristià
 Otis tarda,Pioc salvatge
 Otus scops,Xot
+Oxychilus cellarius,
+Oxychilus courquini,
+Oxychilus draparnaudi,
+Oxyloma elegans,
+Oxyloma sarsii,
+Oxynoe antillarum,
+Oxynoe olivacea,
 Oxyura jamaicensis,Ànec de Jamaica
 Oxyura leucocephala,Ànec capblanc
+Pachygrapsus marmoratus,Cranc roquer
+Pacifastacus leniusculus,
+Pagellus acarne,Besuc blanc
+Pagellus bogaraveo,Goràs
+Pagellus erythrinus,Pagell
+Pagrus pagrus,Pagre
+Pagurus cuanensis,
+Pagurus excavatus,
+Pagurus prideaux,
+Palaemon adspersus,
+Palaemon elegans,
+Palaemon serratus,
+Palaemon varians,
+Palaemon zariquieyi,
 Pandion haliaetus,Àguila peixatera
 Panurus biarmicus,Mallerenga de bigotis
+Parablennius gattorugine,Gall faver
+Parablennius pilicornis,Bavosa de plomall
+Parablennius sanguinolentus,Llepissós
+Parachondrostoma miegii,
+Paralepis speciosa,
+Paramisgurnus dabryanus,
+Parapenaeus longirostris,
+Parthenina juliae,
+Parthenina terebellum,
 Parus major,Mallerenga carbonera
 Parus montanus,
 Passer domesticus,Pardal
 Passer hispaniolensis,Pardal de passa
 Passer montanus,Pardal xarrec
 Pastor roseus,Estornell rosat
+Patella caerulea,
+Patella ulyssiponensis,
+Patella vulgata,Pagellida
 Pavo cristatus,Paó
+Pegusa lascaris,Llenguado nassut
 Pelecanus onocrotalus,Pelicà blanc comú
+Pelobates cultripes,Gripau d'esperons
+Pelodytes punctatus,
+Pelophylax perezi,Granota verda
+Penaeus aztecus,
+Penaeus kerathurus,
+Perca fluviatilis,Perca de riu
+Percnon gibbesi,
+Peregriana peregra,
+Peringia ulvae,
 Periparus ater,Mallerenga petita
 Pernis apivorus,Aligot vesper europeu
+Petromyzon marinus,Llampresa de mar
 Petronia petronia,Pardal roquer
+Pettancylus clessinianus,
 Phalacrocorax aristotelis,Corb marí emplomallat
 Phalacrocorax carbo,Corb marí gros
 Phalaropus fulicarius,Escuraflascons becgròs
 Phalaropus lobatus,Escuraflascons becfí
 Phalaropus tricolor,Escuraflascons de Wilson
 Phasianus colchicus,Faisà vulgar
+Philine aperta,
+Philine quadripartita,
+Philocheras fasciatus,
 Phoeniconaias minor,Flamenc menut
 Phoenicopterus roseus,Flamenc rosat
 Phoenicopterus ruber,Flamenc del Carib
 Phoenicurus moussieri,Cotxa diademada
 Phoenicurus ochruros,Cotxa fumada
 Phoenicurus phoenicurus,Cotxa cua-roja
+Phorcus articulatus,
+Phorcus mutabilis,
+Phorcus richardi,
+Phorcus turbinatus,
 Phylloscopus bonelli,Mosquiter pàl·lid
 Phylloscopus borealis,Mosquiter boreal
 Phylloscopus collybita,Mosquiter comú
@@ -392,13 +866,31 @@ Phylloscopus proregulus,Mosquiter reietó
 Phylloscopus sibillatrix,Mosquiter xiulaire
 Phylloscopus tristis,
 Phylloscopus trochilus,Mosquiter de passa
+Physella acuta,
 Pica pica,Garsa
 Picus sharpei,Picot verd ibèric
 Picus viridis,Picot verd
+Pilumnus hirtellus,
+Pilumnus spinifer,
+Pilumnus villosissimus,
+Pinnotheres pisum,
+Pipistrellus kuhlii,Ratpenat de vores clares
+Pipistrellus nathusii,Ratpenat fals
+Pipistrellus pipistrellus,Pipistrel·la
+Pipistrellus pygmaeus,Ratpenat soprano
+Pisania striata,
+Pisidia longicornis,
+Pisidia longimana,
+Planorbis carinatus,
+Planorbis planorbis,
 Platalea alba,Becplaner africà
 Platalea leucorodia,Becplaner
+Platichthys flesus,Plana
 Plectrophenax nivalis,Sit blanc
 Plegadis falcinellus,Capó reial
+Pleurodeles waltl,Gandària
+Pleurotomoides gracilis,
+Pliophoca etrusca,
 Ploceus albinucha,Teixidor de Maxwell
 Ploceus alienus,Teixidor de dors verdós
 Ploceus angolensis,Teixidor alabarrat
@@ -475,48 +967,157 @@ Pluvialis apricaria,Daurada grossa
 Pluvialis dominica,Daurada petita americana
 Pluvialis fulva,Daurada petita del Pacífic
 Pluvialis squatarola,Pigre gris
+Podarcis hispanicus,Sargantana ibèrica
+Podarcis liolepis,
+Podarcis siculus,Podarcis Sicula
 Podiceps auritus,Cabussó orellut
 Podiceps cristatus,Cabussó emplomallat
 Podiceps grisegena,Cabussó gris
 Podiceps nigricollis,Cabussó collnegre
+Pomacea maculata,Caragol poma tacat
+Pomadasys incisus,Roncador
+Pomatias elegans,
+Pomatomus saltatrix,Tallahams
+Pomatoschistus marmoratus,
+Pomatoschistus microps,
+Porcellana platycheles,
+Porcellio expansus,
+Porcellio haasi,
+Porcellio laevis,
+Porcellio silvestrii,
+Porcellionides sexfasciatus,
 Porphyrio porphyrio,Polla blava
+Portumnus latipes,
 Porzana parva,Rascletó
 Porzana porzana,Polla pintada
 Porzana pusilla,Rasclet
+Potamopyrgus antipodarum,
+Procambarus clarkii,Cranc de riu americà
+Procyon lotor,Os rentador
 Prunella collaris,Cercavores alpí
 Prunella modularis,Pardal de bardissa europeu
+Psammodromus algirus,Sargantana cuallarga
+Psammodromus hispanicus,Sargantana corredora
+Pseudamnicola emilianus,
+Pseudamnicola spiratus,
+Pseudemys alabamensis,
+Pseudemys concinna,
+Pseudemys gorzugi,
+Pseudemys idahoensis,
+Pseudemys nelsoni,
+Pseudemys peninsularis,
+Pseudemys rubriventris,
+Pseudemys taylori,
+Pseudemys texana,
+Pseudofusus rostratus,
+Pseudorasbora parva,
+Pseudosimnia adriatica,
+Pseudotachea splendida,
 Psittacula krameri,Cotorra de Kramer
 Pterocles alchata,Ganga
+Pterois volitans,Peix escorpí
+Pteroplatytrygon violacea,Escurçana violeta
 Ptyonoprogne rupestris,Roquerol eurasiàtic
 Puffinus gravis,
 Puffinus griseus,
 Puffinus mauretanicus,Baldriga pufí baleàrica
 Puffinus yelkouan,Baldriga mediterrània
+Pusillina ehrenbergii,
+Pusillina inconspicua,
+Pusillina lineolata,
+Pusillina radiata,
 Pycnonotus cafer,Bulbul cul-roig
 Pycnonotus jocosus,Bulbul orfeu
+Pyrgiscus rufus,
 Pyrrhocorax pyrrhocorax,Gralla de bec vermell
+Python regius,Mamon
 Quelea quelea,Quelea de bec vermell
+Raja asterias,Rajada estrellada
+Raja clavata,Clavellada
 Rallus aquaticus,Rascló
+Raphitoma cordieri,
+Rattus norvegicus,Rata comuna
+Rattus rattus,Rata negra
 Recurvirostra avosetta,Bec d'alena
 Regulus ignicapilla,Bruel eurasiàtic
 Regulus regulus,Reietó eurasiàtic
 Remiz pendulinus,Teixidor
+Retusa minutissima,
+Retusa truncatula,
+Retusa umbilicata,
+Rhinella marina,Gripau gegant
+Rhinolophus ferrumequinum,Ferradura grossa
+Rhinolophus mehelyi,Ratpenat de ferradura mitjà
+Rhithropanopeus harrisii,
+Ringicula auriculata,
 Riparia riparia,Oreneta de ribera
 Rissa tridactyla,Gavineta
+Rissoa lia,
+Rissoa membranacea,
+Rissoa paradoxa,
+Rissoa parva,
+Rissoa violacea,
+Rousettus aegyptiacus,Ratpenat frugívor d'Egipte
+Rumina decollata,
+Rutilus rutilus,Madrilleta vera
+Salaria fluviatilis,Bavosa de riu
+Salaria pavo,Bavosa de bassa
+Salmo trutta,Truita comuna
+Salvelinus fontinalis,Truita de rierol
+Sander lucioperca,
+Sarda sarda,Bonítol
+Sardina pilchardus,Sardina
+Sardinella aurita,Alatxa
+Sarpa salpa,Salpa
 Saxicola maurus,Bitxac comú siberià
 Saxicola rubetra,Bitxac rogenc
 Saxicola rubicola,Bitxac comú
 Saxicola torquatus,Bitxac africà
+Scaphander lignarius,
+Scardinius erythrophthalmus,Gardí
+Sciaena umbra,Corball de roca
+Sciaena umbrina,
+Sciurus vulgaris,Esquirol
 Scolopax rusticola,Becada
+Scomber colias,Verat d'ull gros
+Scomber scombrus,Verat
+Scophthalmus maximus,Rèmol empetxinat
+Scophthalmus rhombus,Rèmol
+Scorpaena elongata,
+Scorpaena notata,Captinyós
+Scyliorhinus canicula,Gat
+Semicassis granulata,
+Semicassis undulata,
 Serinus serinus,Gafarró
+Seriola dumerili,Círvia
+Serranus cabrilla,Serrà
+Serranus hepatus,Músic
+Serranus scriba,Vaca
+Silurus glanis,Silur
 Sitta europaea,Pica-soques blau
+Smaragdia viridis,
+Solatopupa similis,
+Solea senegalensis,
+Solea solea,Llenguado
+Solenocera membranacea,
 Somateria mollissima,Èider
 Somateria spectabilis,Èider reial
+Sorgenfreispira brachystoma,
+Sparus aurata,Orada
 Spatula clypeata,Ànec cullerot comú
 Spatula cyanoptera,Xarxet canyella
 Spatula discors,Xarxet alablau
 Spatula querquedula,Xarrasclet
+Sphincterochila candidissima,
+Sphyradium doliolum,
+Sphyraena sphyraena,Espet
+Spicara maena,Xucla
+Spicara smaris,Gerret
 Spinus spinus,Lluer eurasiàtic
+Spondyliosoma cantharus,Càntera
+Squalius cephalus,
+Squilla mantis,Galera
+Stagnicola palustris,
 Stercorarius parasiticus,Paràsit cuapunxegut
 Stercorarius pomarinus,Paràsit cuaample
 Stercorarius skua,Paràsit gros
@@ -524,13 +1125,24 @@ Sterna dougallii,Xatrac rosat
 Sterna hirundo,Xatrac comú
 Sterna paradisaea,Xatrac àrtic
 Sternula albifrons,Xatrac menut comú
+Steromphala adansonii,
+Steromphala adriatica,
+Steromphala albida,
+Steromphala divaricata,
+Steromphala racketti,
+Steromphala umbilicaris,
+Steromphala varia,
+Stramonita haemastoma,
 Streptopelia decaocto,Tórtora turca
 Streptopelia roseogrisea,Tórtora rosa i grisa
 Streptopelia turtur,Tórtora
 Strix aluco,Gamarús euroasiàtic
 Sturnus unicolor,Estornell negre
 Sturnus vulgaris,Estornell comú
+Succinea putris,
 Sula leucogaster,Mascarell bru
+Suncus etruscus,Musaranya etrusca
+Sus scrofa,Senglar
 Sylvia atricapilla,Tallarol de casquet
 Sylvia borin,Tallarol gros
 Sylvia cantillans,Tallarol de garriga oriental
@@ -540,16 +1152,49 @@ Sylvia curruca,Tallarol xerraire
 Sylvia hortensis,Tallarol emmascarat
 Sylvia melanocephala,Tallarol capnegre
 Sylvia undata,Tallareta cuallarga
+Symphurus nigrescens,Llengua de gat
+Synapturichthys kleinii,
+Syngnathus abaster,Agulleta de riu
+Syngnathus typhle,Peix bada
+Synodus saurus,Capsempe
 Tachybaptus ruficollis,Cabusset
 Tachymarptis melba,Ballester
+Tadarida teniotis,Ratpenat cuallarg europeu
 Tadorna ferruginea,Ànec canyella
 Tadorna tadorna,Ànec blanc
 Taeniopygia guttata,Diamant clapat
+Talitrus saltator,Puça de platja
+Tandonia sowerbyi,
+Tarentola mauritanica,Dragó comú
+Tarraconia rolani,
+Tectonatica sagraiana,
+Testudo graeca,Tortuga grega
+Testudo hermanni,Tortuga mediterrània
+Testudo horsfieldii,Tortuga de Horsfield
+Tethys fimbria,
 Tetrax tetrax,Sisó
 Thalasseus bengalensis,Xatrac bengalí
 Thalasseus elegans,Xatrac elegant
 Thalasseus sandvicensis,Xatrac becllarg
+Theba pisana,
+Theodoxus baeticus,
+Theodoxus fluviatilis,
+Thorogobius ephippiatus,
 Threskiornis aethiopicus,Ibis sagrat
+Timon lepidus,Llangardaix ocel·lat
+Tinca tinca,
+Torpedo marmorata,Vaca tremolosa
+Torpedo torpedo,Vaca comuna
+Trachemys scripta,Tortuga de Florida
+Trachinotus ovatus,Palomida blanca
+Trachinus araneus,Aranya fragata
+Trachinus draco,Aranya blanca
+Trachurus mediterraneus,Sorell blancal
+Trachurus trachurus,Sorell
+Tragula fenestrata,
+Tricolia pullus,
+Tricolia tenuis,
+Trimusculus mammillaris,
 Tringa erythropus,Gamba roja pintada
 Tringa flavipes,Gamba groga petita
 Tringa glareola,Valona
@@ -557,7 +1202,25 @@ Tringa nebularia,Gamba verda
 Tringa ochropus,Xivita
 Tringa stagnatilis,Siseta
 Tringa totanus,Gamba roja vulgar
+Triops longicaudatus,
+Trisopterus capelanus,
+Tritia corniculum,
+Tritia cuvierii,
+Tritia incrassata,
+Tritia mutabilis,
+Tritia neritea,
+Tritia nitida,
+Tritia reticulata,
+Tritia unifasciata,
+Tritia varicosa,
+Triturus marmoratus,Tritó verd
+Trochoidea elegans,
+Trochoidea pyramidata,
+Trochoidea trochoides,
 Troglodytes troglodytes,Cargolet eurasiàtic
+Trophonopsis muricata,
+Truncatella subcylindrica,
+Truncatellina cylindrica,
 Turdus atrogularis,Tord gorjanegre
 Turdus iliacus,Tord ala-roig
 Turdus merula,Merla comuna
@@ -567,10 +1230,33 @@ Turdus pilaris,Griva cerdana
 Turdus torquatus,Merla de pit blanc
 Turdus viscivorus,Griva
 Turnix sylvaticus,Guatlla andalusa
+Turritellinella tricarinata,
+Tursiops truncatus,Dofí mular
 Tyto alba,Òliba comuna
+Umbrina canariensis,Corball de fang
+Umbrina cirrosa,Corball de sorra
 Upupa epops,Puput
+Uranoscopus scaber,Rata
 Uria aalge,Somorgollaire
+Valencia hispanica,Samaruc
 Vanellus gregarius,Fredeluga gregària
 Vanellus leucurus,Fredeluga cuablanca
 Vanellus vanellus,Fredeluga
+Varanus exanthematicus,Varà de sabana
+Volvulella acuminata,
+Vulpes vulpes,Guineu roja
+Xantho hydrophilus,
+Xantho pilipes,
+Xantho poressa,
+Xenophora crispa,
+Xenopus laevis,Granota amb ungles africana
+Xenoskenea pellucida,
 Xenus cinereus,Siseta cendrosa
+Xerocrassa penchinati,
+Xerosecta arigonis,
+Xerosecta cespitum,
+Xerotricha apicina,
+Xerotricha conspurcata,
+Xiphias gladius,Peix espasa
+Zamenis scalaris,
+Zebrus zebrus,

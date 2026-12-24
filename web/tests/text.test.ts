@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { avui, csv, deMes, dia, nomLliure, percentatge, perQue, pla, quants } from '../src/text.ts'
+import { avui, csv, deMes, dia, nomLliure, percentatge, perQue, pla, propostes, quants } from '../src/text.ts'
 
 test('dates en català', () => {
   assert.equal(dia('2026-05-14'), '14 de maig de 2026')
@@ -33,4 +33,10 @@ test('per què avisa', () => {
   assert.match(perQue({ resultat: 'vigilada', tipus: 'ocell', mes: 6 }, info), /1 observació al juny/)
   assert.match(perQue({ resultat: 'inesperada', tipus: 'ocell', mes: 4 }, undefined), /no hi ha observacions recents/)
   assert.match(perQue({ resultat: 'objecte', tipus: 'gos', mes: null }, undefined), /gos\.$/)
+})
+
+test('les espècies que més es repeteixen en un grup', () => {
+  const grup = ['Bubo bubo', 'Gavia immer', 'Bubo bubo'].map((proposada) => ({ proposada }))
+  assert.deepEqual(propostes(grup), [['Bubo bubo', 2], ['Gavia immer', 1]])
+  assert.deepEqual(propostes(grup, 1), [['Bubo bubo', 2]])
 })

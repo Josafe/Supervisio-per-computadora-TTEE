@@ -1,6 +1,6 @@
 import { createContext, use, useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
-import type { Objecte } from './api.ts'
+import type { PerRepassar } from './api.ts'
 import { useDades } from './dades.ts'
 import { Icona, Logo, type NomIcona } from './icones.tsx'
 import { usePujada } from './pujades.ts'
@@ -17,7 +17,7 @@ export const useRefrescaPendents = () => use(Pendents)
 
 /** El menú: al costat a l'ordinador i a baix al mòbil. */
 export function Marc() {
-  const { dades, refresca } = useDades<{ total: number; objectes: Objecte[] }>('/objectes?grup=repas&repassat=false&limit=1', () => 10_000)
+  const { dades, refresca } = useDades<PerRepassar>('/repas?limit=0', () => 10_000)
   const pujada = usePujada(), sessio = useSessio(), { pathname } = useLocation()
   useEffect(() => { scrollTo(0, 0) }, [pathname])
   const n = dades?.total ?? 0

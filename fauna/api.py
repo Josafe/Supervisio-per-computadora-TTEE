@@ -23,7 +23,7 @@ from fauna.cua import cami_entrada
 from fauna.detector import TIPUS
 from fauna.fotos import EXTENSIONS
 from fauna.passada import VIDEOS
-from fauna.repas import ALTRES_TIPUS, VEREDICTES, jutja
+from fauna.repas import ALTRES_TIPUS, CONFIRMADA, CORREGIDA, VEREDICTES, jutja
 from fauna.usuaris import DIES, MassaErrors, Porter, resum_sessio
 
 MIDA_MAXIMA = 4 * 1024 ** 3  # 4 GB per fitxer
@@ -54,6 +54,11 @@ class Resposta(BaseModel):
     model_config = ConfigDict(extra="forbid")
     veredicte: Literal[VEREDICTES]
     especie: str = Field("", max_length=100, description="Només per a «corregida».")
+
+
+class RespostaDeMolts(Resposta):
+    objectes: list[int] = Field(min_length=1, max_length=5000)
+    veredicte: Literal[VEREDICTES] | None = Field(description="null esborra la resposta que hi hagi.")
 
 
 NomCamera = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
@@ -356,25 +361,50 @@ def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None, n
     def retall(id_objecte: int):
         return fitxer_de(*bd.retall(id_objecte))
 
+    def judica(ids, resposta):
+        """El que s'ha de desar de cada objecte amb una mateixa resposta. Si una no és vàlida, cap."""
+        filtres, respostes, especie = {}, [], resposta.especie.strip()
+        for objecte in map(bd.objecte, dict.fromkeys(ids)):
+            if not objecte["te_retall"]:
+                raise Conflicte("aquest objecte no s'ha de repassar")
+            # Amb els filtres que es van fer servir, no amb els d'ara (RF-14).
+            if objecte["analisi"] not in filtres:
+                filtres[objecte["analisi"]] = motor.Filtres.de_dades(bd.analisi(objecte["analisi"])["filtres"])
+            # En un grup, a qui ja tenia aquesta espècie no se'l corregeix: s'havia encertat.
+            encert = resposta.veredicte == CORREGIDA and especie == objecte["proposada"]
+            veredicte = CONFIRMADA if encert else resposta.veredicte
+            try:
+                respostes.append((objecte["id"], veredicte, *jutja(
+                    objecte["proposada"], objecte["mes"], veredicte, especie, filtres[objecte["analisi"]], llista, vigilats)))
+            except ValueError as error:
+                raise HTTPException(422, str(error)) from None
+        return respostes
+
     @app.put("/api/objectes/{id_objecte}/repas")
     def repassa(id_objecte: int, resposta: Resposta):
-        objecte = bd.objecte(id_objecte)
-        if not objecte["te_retall"]:
-            raise Conflicte("aquest objecte no s'ha de repassar")
-        # Amb els filtres que es van fer servir, no amb els d'ara (RF-14).
-        filtres = motor.Filtres.de_dades(bd.analisi(objecte["analisi"])["filtres"])
-        try:
-            especie, resultat = jutja(objecte["proposada"], objecte["mes"], resposta.veredicte, resposta.especie.strip(),
-                                      filtres, llista, vigilats)
-        except ValueError as error:
-            raise HTTPException(422, str(error)) from None
-        bd.apunta(id_objecte, resposta.veredicte, especie, resultat)
+        bd.apunta(judica([id_objecte], resposta))
         return bd.objecte(id_objecte)
 
     @app.delete("/api/objectes/{id_objecte}/repas", status_code=204)
     def esborra_repas(id_objecte: int):
         bd.objecte(id_objecte)
-        bd.apunta(id_objecte, None)
+        bd.apunta([(id_objecte, None, None, None)])
+        return Response(status_code=204)
+
+    @app.get("/api/repas")
+    def per_repassar(analisi: int | None = None, camera: int | None = None,
+                     limit: Annotated[int, Query(ge=0, le=200)] = 50, salta: Salta = 0):
+        """El que falta per repassar, en casos: cada un és un objecte sol o un grup (RF-22). limit=0 només compta."""
+        total, objectes, casos = bd.casos(analisi, camera, limit, salta)
+        return {"total": total, "objectes": objectes, "casos": casos}
+
+    @app.put("/api/repas", status_code=204)
+    def repassa_molts(resposta: RespostaDeMolts):
+        """La mateixa resposta per a tots aquests objectes, tot o res."""
+        if resposta.veredicte is None:
+            bd.apunta([(bd.objecte(i)["id"], None, None, None) for i in resposta.objectes])
+        else:
+            bd.apunta(judica(resposta.objectes, resposta))
         return Response(status_code=204)
 
     @app.get("/api/especies")

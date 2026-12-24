@@ -17,6 +17,8 @@ from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from fauna.avisos import DUBTOSA
+from fauna.detector import OCELL
 from fauna.filtres import DESCARTAT, REGISTRAT
 from fauna.repas import ALTRES_TIPUS, NO_OCELL, NO_SE
 from fauna.revisio import A_LA_CUA, AVISEN
@@ -111,6 +113,24 @@ CREATE INDEX objectes_resultat ON objectes(resultat, veredicte);
 # Un objecte amb el que cal saber de la seva anàlisi.
 OBJECTES = """(SELECT o.*, a.nom analisi_nom, a.camera, c.nom camera_nom FROM objectes o
     JOIN analisis a ON a.id = o.analisi LEFT JOIN cameres c ON c.id = a.camera)"""
+# Un grup es repassa com un sol cas (RF-22): dubtosos que surten a la mateixa foto o al mateix tram de vídeo.
+GRUP_MINIM, SEGONS_GRUP = 5, 10
+
+
+def _casos(condicio="1"):
+    """El que falta per repassar, amb la columna «cas»: l'id més petit del seu grup, o el seu si va sol.
+
+    S'agrupa pel moment i no per l'espècie: en els dubtosos, la proposada no és fiable. Els
+    pocs que es treuen d'un grup ja no en fan cap. Un ocell que sí que té una espècie prou segura, i és
+    dubtós perquè s'ha vist només un moment (RF-9), va sempre sol.
+    """
+    return f"""(
+        SELECT *, CASE WHEN fluix AND count(*) OVER grup >= {GRUP_MINIM} THEN min(id) OVER grup ELSE id END cas
+        FROM (SELECT o.*, a.nom analisi_nom, a.camera, c.nom camera_nom, o.tipus = '{OCELL}' AND o.resultat = '{DUBTOSA}'
+                     AND o.confianca < json_extract(a.filtres, '$.confianca_minima') fluix
+              FROM objectes o JOIN analisis a ON a.id = o.analisi LEFT JOIN cameres c ON c.id = a.camera
+              WHERE o.retall != '' AND o.veredicte IS NULL AND {condicio})
+        WINDOW grup AS (PARTITION BY analisi, fitxer, fluix, CAST(coalesce(primer_segon, 0) / {SEGONS_GRUP} AS INTEGER)))"""
 
 
 class NoExisteix(LookupError):
@@ -242,8 +262,8 @@ class BaseDades:
             SELECT count(*) objectes,
                    coalesce(sum(resultat IN ({_marques(AVISEN)})), 0) avisos,
                    coalesce(sum(resultat IN ({_marques(A_LA_CUA)})), 0) cua,
-                   coalesce(sum(retall != '' AND veredicte IS NULL), 0) per_repassar
-            FROM objectes WHERE analisi = ?""", (*AVISEN, *A_LA_CUA, fila["id"])).fetchone()
+                   (SELECT count(DISTINCT cas) FROM {_casos("o.analisi = ?")}) per_repassar
+            FROM objectes WHERE analisi = ?""", (*AVISEN, *A_LA_CUA, fila["id"], fila["id"])).fetchone()
         fitxers = con.execute("""
             SELECT count(*) fitxers_total, coalesce(sum(lower(substr(nom, -4)) NOT IN ('.jpg', 'jpeg', '.png')), 0) videos
             FROM fitxers WHERE analisi = ?""", (fila["id"],)).fetchone()
@@ -418,6 +438,26 @@ class BaseDades:
                 (*valors, *AVISEN, limit, salta)).fetchall()
         return total, [_llegible(f) for f in files]
 
+    def casos(self, analisi=None, camera=None, limit=50, salta=0):
+        """El que falta per repassar, en casos. Retorna (quants casos, quants objectes, els casos demanats).
+
+        Cada cas és una llista d'objectes, els més segurs primer: un de sol o els d'un grup.
+        """
+        demanats = [("o.analisi = ?", analisi), ("a.camera = ?", camera)]
+        demanats = [(condicio, valor) for condicio, valor in demanats if valor is not None]
+        taula, valors = _casos(" AND ".join(["1", *(c for c, _ in demanats)])), [v for _, v in demanats]
+        with self._obre() as con:
+            total, objectes = con.execute(
+                f"SELECT count(DISTINCT cas), count(*) FROM {taula}", valors).fetchone()
+            casos = {f["cas"]: [] for f in con.execute(f"""
+                SELECT cas FROM {taula} GROUP BY cas
+                ORDER BY max(resultat IN ({_marques(AVISEN)})) DESC, max(confianca) DESC, cas LIMIT ? OFFSET ?""",
+                (*valors, *AVISEN, limit, salta))}
+            for fila in con.execute(f"""SELECT * FROM {taula} WHERE cas IN ({_marques(casos)})
+                                        ORDER BY confianca DESC, id""", (*valors, *casos)):
+                casos[fila["cas"]].append(_llegible(fila))
+        return total, objectes, list(casos.values())
+
     def objecte(self, id_objecte):
         with self._obre() as con:
             fila = con.execute(f"SELECT * FROM {OBJECTES} WHERE id = ?", (id_objecte,)).fetchone()
@@ -434,11 +474,13 @@ class BaseDades:
             raise NoExisteix("aquest objecte no té retall")
         return fila["carpeta"], fila["retall"]
 
-    def apunta(self, id_objecte, veredicte, especie=None, resultat=None):
-        """Desa el repàs d'una persona. Sense veredicte (None), l'esborra."""
+    def apunta(self, respostes):
+        """Desa el repàs d'una persona, tot o res: [(id, veredicte, espècie, resultat)]. Sense veredicte, l'esborra."""
         with self._obre() as con:
-            con.execute("UPDATE objectes SET veredicte = ?, especie = ?, resultat_repas = ?, repassat = ? WHERE id = ?",
-                        (veredicte, especie, resultat, veredicte and ara(), id_objecte))
+            con.executemany(
+                "UPDATE objectes SET veredicte = ?, especie = ?, resultat_repas = ?, repassat = ? WHERE id = ?",
+                [(veredicte, especie, resultat, veredicte and ara(), id_objecte)
+                 for id_objecte, veredicte, especie, resultat in respostes])
 
     def especies(self, des_de=None, fins_a=None):
         """Les espècies d'ocell vistes. No hi compten les dubtoses que ningú no ha repassat.
@@ -485,9 +527,8 @@ class BaseDades:
     def _camera(con, fila):
         """Una càmera amb els avisos que té per repassar i la seva última anàlisi acabada."""
         per_repassar = con.execute(f"""
-            SELECT coalesce(sum(o.resultat IN ({_marques(AVISEN)})), 0) avisos, count(*) per_repassar
-            FROM objectes o JOIN analisis a ON a.id = o.analisi
-            WHERE a.camera = ? AND o.retall != '' AND o.veredicte IS NULL""", (*AVISEN, fila["id"])).fetchone()
+            SELECT coalesce(sum(resultat IN ({_marques(AVISEN)})), 0) avisos, count(DISTINCT cas) per_repassar
+            FROM {_casos("a.camera = ?")}""", (*AVISEN, fila["id"])).fetchone()
         ultima = con.execute("SELECT id, nom, data, acabada FROM analisis WHERE camera = ? AND estat = ? "
                              "ORDER BY id DESC LIMIT 1", (fila["id"], FETA)).fetchone()
         mostra = json.loads(fila["mostra"] or "null")
@@ -569,7 +610,7 @@ def _objecte(fila, data_analisi):
 
 def _llegible(fila):
     """La fila d'un objecte com la veu l'API: sense camins del disc."""
-    objecte = dict(fila)
+    objecte = {clau: valor for clau, valor in dict(fila).items() if clau not in ("fluix", "cas")}
     objecte["altres"] = json.loads(objecte["altres"])
     objecte["caixa"] = json.loads(objecte["caixa"] or "null")
     objecte["te_retall"] = bool(objecte.pop("retall"))

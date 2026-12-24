@@ -33,7 +33,7 @@ CREATE TABLE analisis (id INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT NOT NULL, 
 CREATE TABLE fitxers (analisi INTEGER NOT NULL REFERENCES analisis(id) ON DELETE CASCADE, numero INTEGER NOT NULL,
     nom TEXT NOT NULL, rebut INTEGER NOT NULL DEFAULT 0, error TEXT, PRIMARY KEY (analisi, numero), UNIQUE (analisi, nom));
 CREATE TABLE objectes (id INTEGER PRIMARY KEY AUTOINCREMENT, analisi INTEGER NOT NULL REFERENCES analisis(id),
-    resultat TEXT, retall TEXT, veredicte TEXT);
+    fitxer TEXT, tipus TEXT, confianca REAL, primer_segon REAL, resultat TEXT, retall TEXT, veredicte TEXT);
 """
 IBIS = [("Threskiornis aethiopicus", 0.9), ("Egretta garzetta", 0.05)]
 
@@ -144,12 +144,20 @@ class TestAnalisi(ProvaAPI):
         retall = self.demana("GET", f"/api/objectes/{objecte['id']}/retall")
         self.assertEqual(Image.open(io.BytesIO(retall)).size, (84, 84))
 
-    def test_un_video(self):
+    def video(self, fotogrames):
         cami = self.arrel / "prova.mp4"
         sortida = cv2.VideoWriter(str(cami), cv2.VideoWriter_fourcc(*"mp4v"), 10, (200, 100))
-        for _ in range(12):
+        for _ in range(fotogrames):
             sortida.write(np.full((100, 200, 3), 255, np.uint8))
         sortida.release()
+        return cami
+
+    def test_un_ocell_vist_un_moment_no_avisa_i_va_a_la_cua(self):
+        analisi = self.espera(self.nova({"v.mp4": self.video(6).read_bytes()}, data="2026-05-03"))
+        self.assertEqual((analisi["estat"], analisi["avisos"], analisi["cua"]), ("feta", 0, 1), analisi)
+
+    def test_un_video(self):
+        cami = self.video(12)
         analisi = self.espera(self.nova({"v.mp4": cami.read_bytes(), "f.jpg": foto()}, data="2026-05-03"))
         self.assertEqual((analisi["estat"], analisi["total"], analisi["avisos"], analisi["mes"]), ("feta", 13, 2, 5), analisi)
         objectes = {o["fitxer"]: o for o in self.demana("GET", f"/api/objectes?analisi={analisi['id']}")["objectes"]}
@@ -277,6 +285,77 @@ class TestRepas(ProvaAPI):
         self.demana("PUT", f"/api/objectes/{self.ids[0]}/repas", json={"veredicte": "no_ocell"})
         self.demana("PUT", f"/api/objectes/{self.ids[1]}/repas", json={"veredicte": "corregida", "especie": "gos"})
         self.assertEqual(self.demana("GET", "/api/especies"), [])
+
+
+class TestGrups(ProvaAPI):
+    """RF-22: els dubtosos que surten alhora es repassen com un sol cas."""
+
+    def desa(self, *objectes, video="v.mp4", camera=None):
+        """Una anàlisi ja feta. objectes: (segon, espècie, confiança, resultat). Retorna els ids."""
+        una = self.bd.crea("prova", "general", filtres.Filtres(), mes=5, camera=camera)
+        self.bd.fitxer_rebut(una, self.bd.afegeix_fitxer(una, video))
+        self.bd.encua(una)
+        self.assertEqual(self.bd.seguent(), una)
+        self.bd.acaba(una, [{
+            "video": video, "numero": i, "objecte": "ocell", "mes": 5, "proposada": especie, "confianca": confianca,
+            "resultat": resultat, "primer_segon": segon, "retall": f"cua/{i}.jpg"}
+            for i, (segon, especie, confianca, resultat) in enumerate(objectes)], {}, {}, f"prova{una}")
+        return [o["id"] for o in sorted(self.demana("GET", f"/api/objectes?analisi={una}&limit=200")["objectes"],
+                                        key=lambda o: o["numero"])]
+
+    def casos(self, **on):
+        repas = self.demana("GET", "/api/repas", params=on)
+        self.assertEqual(repas["total"], len(repas["casos"]))
+        self.assertEqual(repas["objectes"], sum(map(len, repas["casos"])))
+        return [[o["id"] for o in cas] for cas in repas["casos"]]
+
+    def test_quins_s_ajunten(self):
+        ids = self.desa(*[(1 + i, "Bubo bubo", 0.1 + i / 100, "dubtosa") for i in range(5)],
+                        (2, "Threskiornis aethiopicus", 0.9, "vigilada"),
+                        (3, "Threskiornis aethiopicus", 0.8, "dubtosa"),  # segura, però vista un moment
+                        (45, "Bubo bubo", 0.3, "dubtosa"))
+        self.assertEqual(self.casos(), [[ids[5]], [ids[6]], [ids[7]], ids[4::-1]])
+        self.assertEqual(self.demana("GET", "/api/repas?limit=0"), {"total": 4, "objectes": 8, "casos": []})
+        self.assertEqual(self.demana("GET", "/api/analisis")["analisis"][0]["per_repassar"], 4)
+
+    def test_quatre_van_sols_i_dos_videos_no_es_barregen(self):
+        quatre = [(1, "Bubo bubo", 0.1, "dubtosa")] * 4
+        self.desa(*quatre)
+        self.desa(*quatre, video="w.mp4")
+        self.assertEqual([len(c) for c in self.casos()], [1] * 8)
+
+    def test_una_foto_tambe_i_nomes_la_seva_camera(self):
+        camera = self.demana("POST", "/api/cameres", 201, json={"nom": "Llacuna"})["id"]
+        ids = self.desa(*[(None, "Bubo bubo", 0.1, "dubtosa")] * 6, video="a.jpg", camera=camera)
+        self.desa((1, "Bubo bubo", 0.1, "dubtosa"))
+        self.assertEqual(self.casos(camera=camera), [ids])
+        self.assertEqual(self.demana("GET", f"/api/cameres/{camera}")["per_repassar"], 1)
+
+    def test_una_resposta_per_a_tots_menys_un(self):
+        ids = self.desa(*[(1, "Bubo bubo", 0.1, "dubtosa")] * 5, (1, "Egretta garzetta", 0.2, "dubtosa"))
+        fora, resta = ids[:1], ids[1:]
+        self.demana("PUT", "/api/repas", 204,
+                    json={"objectes": resta, "veredicte": "corregida", "especie": "Egretta garzetta"})
+        self.assertEqual(self.casos(), [fora])
+        fets = {o["id"]: o for o in self.demana("GET", "/api/objectes?repassat=true")["objectes"]}
+        self.assertEqual([fets[i]["veredicte"] for i in resta], ["corregida"] * 4 + ["confirmada"])
+        self.assertEqual({o["resultat_repas"] for o in fets.values()}, {"habitual"})
+        self.demana("PUT", "/api/repas", 204, json={"objectes": resta, "veredicte": None})
+        self.assertEqual(self.casos(), [[ids[5], *ids[:5]]])
+
+    def test_els_que_es_treuen_ja_no_fan_grup(self):
+        ids = self.desa(*[(1, "Bubo bubo", 0.1, "dubtosa")] * 7)
+        self.demana("PUT", "/api/repas", 204, json={"objectes": ids[2:], "veredicte": "no_se"})
+        self.assertEqual(self.casos(), [[ids[0]], [ids[1]]])
+
+    def test_tot_o_res(self):
+        ids = self.desa(*[(1, "Bubo bubo", 0.1, "dubtosa")] * 5)
+        for codi, dades in ((404, {"objectes": [*ids, 999], "veredicte": "no_se"}), (422, {"objectes": [], "veredicte": "no_se"}),
+                            (422, {"objectes": ids}), (404, {"objectes": [*ids, 999], "veredicte": None}),
+                            (422, {"objectes": ids, "veredicte": "corregida", "especie": "=1+1"})):
+            with self.subTest(dades=dades):
+                self.demana("PUT", "/api/repas", codi, json=dades)
+        self.assertEqual(self.casos(), [ids])
 
 
 class TestCameres(ProvaAPI):

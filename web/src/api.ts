@@ -110,6 +110,13 @@ export interface Objecte {
   resultat_repas: string | null
 }
 
+/** El que falta per repassar. Un cas és un objecte sol o, si en surten molts de dubtosos alhora, un grup. */
+export interface PerRepassar {
+  total: number
+  objectes: number
+  casos: Objecte[][]
+}
+
 export interface EspecieVista {
   especie: string
   vegades: number

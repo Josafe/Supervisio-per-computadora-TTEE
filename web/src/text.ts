@@ -55,6 +55,13 @@ export function perQue(o: Pick<Objecte, 'resultat' | 'tipus' | 'mes'>, info: Esp
   }
 }
 
+/** Les espècies que el model proposa més vegades en un grup, amb quantes. */
+export function propostes(grup: Pick<Objecte, 'proposada'>[], quantes = 4): [string, number][] {
+  const compte = new Map<string, number>()
+  for (const { proposada } of grup) compte.set(proposada, (compte.get(proposada) ?? 0) + 1)
+  return [...compte].sort((a, b) => b[1] - a[1]).slice(0, quantes)
+}
+
 const alMesDe = (mes: number) => (/^[aeiou]/.test(MESOS[mes - 1] ?? '') ? `a l'${MESOS[mes - 1]}` : `al ${MESOS[mes - 1]}`)
 
 export const ETIQUETES: Record<string, { to: 'avis' | 'cua'; curta: string; llarga: string }> = {

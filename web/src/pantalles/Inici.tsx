@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { fotoCamera, retall, type Analisi, type Camera, type EspecieVista, type Objecte } from '../api.ts'
+import { fotoCamera, retall, type Analisi, type Camera, type EspecieVista, type Objecte, type PerRepassar } from '../api.ts'
 import { useCataleg } from '../cataleg.tsx'
 import { useDades } from '../dades.ts'
 import { PAGINA } from '../marc.tsx'
@@ -9,7 +9,7 @@ import { Barra, Capcalera, Carregant, Enllac, ErrorServidor, Etiqueta, Miniatura
 const CADA = () => 10_000
 
 export function Inici() {
-  const pendents = useDades<{ total: number; objectes: Objecte[] }>('/objectes?grup=repas&repassat=false&limit=6', CADA)
+  const pendents = useDades<PerRepassar>('/repas?limit=6', CADA)
   const cameres = useDades<Camera[]>('/cameres', CADA)
   const { dades } = pendents
   return (
@@ -17,14 +17,14 @@ export function Inici() {
       <title>Inici · Fauna del Delta</title>
       {!dades ? (pendents.error ? <ErrorServidor error={pendents.error} torna={pendents.refresca} /> : <Carregant que="els avisos" />) : <>
         <Capcalera titol={dades.total ? `${quants(dades.total, 'cas', 'casos')} per repassar` : 'Tot repassat'}
-          sota={dades.total ? resum(dades.total, dades.objectes, cameres.dades) : 'No queda cap avís ni cap dubte pendent.'}>
+          sota={dades.total ? resum(dades.total, dades.casos.map((cas) => cas[0]!), cameres.dades) : 'No queda cap avís ni cap dubte pendent.'}>
           {dades.total ? <Enllac a="/repas" estil="ple" icona="fletxa">Comença el repàs</Enllac>
             : cameres.dades?.length === 0 ? <Enllac a="/cameres/nova" estil="ple" icona="mes">Afegeix la primera càmera</Enllac>
               : <Enllac a="/analisis" estil="ple">Analitza més fotos</Enllac>}
         </Capcalera>
         {dades.total > 0 && (
           <section aria-label="Pendents" className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4.5">
-            {dades.objectes.map((o) => <Targeta key={o.id} objecte={o} />)}
+            {dades.casos.map((cas) => <Targeta key={cas[0]!.id} objecte={cas[0]!} grup={cas.length} />)}
           </section>
         )}
       </>}
@@ -47,11 +47,21 @@ function resum(total: number, primers: Objecte[], cameres: Camera[] | null): str
   return amb.length === 1 && amb[0]!.per_repassar === total ? `${parts}, tots de la càmera ${amb[0]!.nom}.` : `${parts}.`
 }
 
-/** La targeta d'un avís o d'un dubte. */
-function Targeta({ objecte: o }: { objecte: Objecte }) {
+/** La targeta d'un avís, d'un dubte o d'un grup de dubtes, amb la imatge del més clar. */
+function Targeta({ objecte: o, grup }: { objecte: Objecte; grup: number }) {
   const { nom, info } = useCataleg()
   const etiqueta = ETIQUETES[o.resultat], especie = info(o.proposada), to = etiqueta?.to ?? 'cua'
   const alMes = o.mes && especie ? especie.mesos[o.mes - 1] : undefined
+  if (grup > 1) return (
+    <Link to={`/repas?objecte=${o.id}`} className="caixa flex flex-col overflow-hidden hover:border-camp">
+      <img src={retall(o.id)} alt="" className="aspect-3/2 w-full bg-tinta object-cover" />
+      <div className="flex flex-1 flex-col gap-2.5 px-4 pt-3.5 pb-4">
+        <Etiqueta to="cua">Grup dubtós</Etiqueta>
+        <b className="block text-[17px] leading-tight font-semibold tracking-[-0.02em]">{grup} deteccions alhora</b>
+        <span className="text-sm text-gris wrap-anywhere">Es repassen juntes. {o.camera_nom ? `Càmera ${o.camera_nom}` : o.analisi_nom}</span>
+      </div>
+    </Link>
+  )
   return (
     <Link to={`/repas?objecte=${o.id}`} className="caixa flex flex-col overflow-hidden hover:border-camp">
       <img src={retall(o.id)} alt="" className="aspect-3/2 w-full bg-tinta object-cover" />

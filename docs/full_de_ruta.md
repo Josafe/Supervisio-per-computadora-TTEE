@@ -33,9 +33,11 @@ els ocells petits i llunyans, cal saber-ho abans de comprar res.
 
 ## Fase V. Vídeos reals
 
-- [ ] Buscar vídeos amb llicència CC BY o CC0 i apuntar-ne l'origen, l'autor i la llicència.
+- [x] Buscar vídeos amb llicència CC BY o CC0 i apuntar-ne l'origen, l'autor i la llicència: cinc,
+      a `dades/videos_reals.csv`. Encara no n'hi ha cap de flamencs ni d'ardeids.
 - [ ] Triar-ne de difícils: lluny, en grup, volant, amb vegetació que es mou, amb poca llum.
-- [ ] Apuntar a mà quins ocells hi surten **abans** de passar el sistema.
+- [ ] **(tu)** Apuntar a mà quants ocells es veuen a cada imatge de `dades/recompte_videos.csv`,
+      **abans** de passar el sistema. N'hi ha tres per vídeo, a 1/6, 1/2 i 5/6 de la durada.
 - [ ] Mesurar: ocells que es perden, espècie correcta, avisos falsos per minut, i quantes
       vegades un mateix ocell rep un número nou.
 - [ ] Si es perden ocells petits, provar de mirar la imatge per trossos
@@ -116,8 +118,8 @@ Primer es dissenyen les pantalles i s'aproven; després es programen.
 - [x] Accessibilitat: contrast, teclat i no dependre només del color.
 - [x] Estats buits, de càrrega i d'error a cada pantalla.
 - [x] Entrada amb usuari i contrasenya (`scripts/usuaris.py`, `fauna/usuaris.py`).
-- [ ] Obrir-ho al telèfon per una xarxa privada: triar-la, fer que el servidor n'accepti el nom, que
-      vagi per HTTPS i treure `/docs`, que carrega codi d'una altra web.
+- [x] Preparar el servidor per obrir-lo per una xarxa privada amb HTTPS (`--telefon`).
+- [ ] **(tu)** Instal·lar Tailscale a l'ordinador i al telèfon, i provar-ho: [telefon.md](telefon.md).
 - [ ] Tests automàtics dels camins principals al navegador. Ara s'han provat a mà.
 - [ ] Repassar els noms en català: gairebé tots venen de Wikidata.
 - [ ] Retirar les dues pàgines antigues.

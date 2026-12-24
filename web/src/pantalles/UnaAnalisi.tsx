@@ -1,10 +1,10 @@
 import { useParams } from 'react-router'
-import { retall, type AnalisiSencera, type Objecte } from '../api.ts'
+import { retall, so, type AnalisiSencera, type Objecte } from '../api.ts'
 import { useCataleg } from '../cataleg.tsx'
 import { useDades } from '../dades.ts'
 import { PAGINA } from '../marc.tsx'
-import { dia, ETIQUETES, noHoEs, percentatge, quants } from '../text.ts'
-import { Barra, Capcalera, Carregant, Enllac, ErrorServidor, Etiqueta, Miniatura } from '../ui.tsx'
+import { dia, esVideo, ETIQUETES, noHoEs, percentatge, quants, queHiFaElSo } from '../text.ts'
+import { Barra, Capcalera, Carregant, Enllac, ErrorServidor, Etiqueta, Miniatura, Reproductor } from '../ui.tsx'
 import { ESTATS, queHiHa, trobat } from './Analisis.tsx'
 import { progres } from './Inici.tsx'
 
@@ -19,7 +19,7 @@ export function UnaAnalisi() {
   const objectes = useDades<{ total: number; objectes: Objecte[] }>(a?.estat === 'feta' ? `/objectes?analisi=${id}&limit=${VISTOS}` : null)
   if (!a) return <div className={PAGINA}>{error ? <ErrorServidor error={error} torna={refresca} /> : <Carregant que="l'anàlisi" />}</div>
 
-  const videos = a.estat === 'feta' ? a.fitxers.filter((f) => !f.error && !/\.(jpe?g|png)$/i.test(f.nom)) : []
+  const videos = a.estat === 'feta' ? a.fitxers.filter((f) => !f.error && esVideo(f.nom)) : []
   const dolents = a.fitxers.filter((f) => f.error)
   return (
     <div className={PAGINA}>
@@ -41,7 +41,7 @@ export function UnaAnalisi() {
           {videos.map((f) => (
             <figure key={f.numero} className="m-0">
               <video controls preload="metadata" src={`/api/analisis/${a.id}/videos/${f.numero}`} className="max-h-[70vh] w-full rounded-xl bg-tinta" />
-              <figcaption className="mt-1.5 text-sm text-gris wrap-anywhere">{f.nom}. Les persones hi surten tapades.</figcaption>
+              <figcaption className="mt-1.5 text-sm text-gris wrap-anywhere">{f.nom}. Les persones hi surten tapades, i no hi ha so.</figcaption>
             </figure>
           ))}
         </section>
@@ -59,11 +59,15 @@ export function UnaAnalisi() {
                     <th scope="row" className="font-normal"><div className="flex items-center gap-3">
                       <Miniatura src={o.te_retall ? retall(o.id) : null} className="h-10.5 w-14" />
                       <span><b className="font-semibold">{nom(corregit || o.proposada)}</b>
+                        {o.tipus === 'cant' && <span className="block text-sm text-gris">Només s'ha sentit</span>}
+                        {o.ajuda && <span className="block text-sm text-gris">{queHiFaElSo(o, nom)}</span>}
                         {o.veredicte && <span className="block text-sm text-gris">{resposta(o) ?? (corregit ? `Corregit: el model deia ${nom(o.proposada)}` : 'Confirmat')}</span>}</span>
                     </div></th>
                     <td>{e ? <Etiqueta to={e.to}>{e.curta}</Etiqueta> : { habitual: 'Habitual', registrat: 'Comptat', descartat: 'Descartat' }[o.resultat] ?? o.resultat}</td>
                     <td>{percentatge(o.confianca)}</td>
-                    <td className="text-sm wrap-anywhere">{o.fitxer}{o.primer_segon !== null && `, segon ${o.primer_segon.toLocaleString('ca')}`}</td>
+                    <td className="text-sm wrap-anywhere">{o.fitxer}{o.primer_segon !== null && `, segon ${o.primer_segon.toLocaleString('ca')}`}
+                      {o.te_so && <Reproductor src={so(o.id)} nom={nom(o.proposada)} className="mt-1 w-60" />}
+                      {o.tipus === 'cant' && !o.te_so && e && <span className="block text-gris">No se n'ha desat el so, perquè s'hi sentia gent.</span>}</td>
                   </tr>
                 )
               })}</tbody>

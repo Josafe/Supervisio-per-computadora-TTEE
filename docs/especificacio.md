@@ -46,10 +46,10 @@ Zona: rectangle aproximat del Delta, amb una mica de mar i de terra endins.
 
 ## Abast de la primera versió
 
-**Hi entra:** ocells, fotos fixes i vídeos ja gravats, execució a l'ordinador.
+**Hi entra:** ocells, fotos fixes, vídeos i gravacions de so ja fets, execució a l'ordinador.
 
 **No hi entra, de moment:** càmeres en directe, web pública i insectes. Els animals que no són ocells
-només es miren a les fotos (RF-23).
+només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
 
 ## Requisits
 
@@ -149,6 +149,22 @@ només es miren a les fotos (RF-23).
     fotos diferents: el detector veu animals a moltes fotos buides.
   - Una caixa que no s'assembla a cap animal conegut (cap nom arriba al 15 %) queda apuntada com a descartada.
   - Una caixa que ja és una persona, o un objecte amb la seva pròpia regla, no surt també com a animal.
+- **RF-24** Reconèixer els animals pel so, a les gravacions i als vídeos. Demanat pel propietari el 2026-12-24:
+  «si una au no sap segur si és aquell exemplar, que en fer el soroll l'ajudi a identificar-lo».
+  Els detalls de sota són una proposta, per confirmar.
+  - S'escolten ocells, amfibis i mamífers de la llista del Delta i les espècies vigilades, també a les càmeres
+    que només miren ocells. Cada càmera ho pot apagar. Si la regla dels animals està apagada, no escolta.
+  - De cada fitxer surt un resultat per espècie, amb el moment en què se sent més clar. Per sota del 25 % de
+    seguretat no s'apunta. No diu quants animals hi ha ni on són.
+  - Una espècie vigilada avisa encara que només se senti. Una d'inesperada que ningú no ha vist és *només
+    sentida*: va a la cua, i no avisa fins que una persona ho confirma.
+  - En un vídeo, el cant ajuda els ocells que amb la imatge sola serien dubtosos. Compta el que se sent des de 3
+    segons abans de veure'l fins a 3 segons després. Només tria entre les espècies que la imatge ja proposa. El
+    resultat diu sempre què deia la imatge sola.
+  - Una espècie que el mateix vídeo ja ensenya prou bé no surt també com a sentida.
+  - Per repassar-ho es desen 3 segons de so i el seu dibuix. No es desa cap tros on el model sent una persona, ni
+    els del costat. **No és cap garantia:** una veu tapada per un cant fort li pot passar
+    ([resultats.md](resultats.md), 21). Els vídeos amb les caixes dibuixades es desen sense so.
 
 ## Com sabrem si funciona
 

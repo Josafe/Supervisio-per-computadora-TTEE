@@ -9,6 +9,7 @@ from queue import SimpleQueue
 from threading import Event
 from unittest import mock
 
+import av
 import cv2
 import numpy as np
 from fastapi.testclient import TestClient
@@ -21,7 +22,9 @@ from fauna.cua import Treballador
 from fauna.filtres import Filtres, Regla, escriu
 from fauna.importa import JaHiEs, importa
 from fauna.passada import COLUMNES_FOTO
+from fauna.so import CANT, Escolta, trossos
 from fauna.usuaris import resum_sessio
+from tests.test_so import gravacio
 
 LLISTA = {"Egretta garzetta": {"recents": 500, "mesos": [9] * 12},
           "Pelophylax perezi": {"recents": 100, "mesos": [9] * 12, "grup": "amfibi"},
@@ -88,6 +91,23 @@ def foto(data=None, format="JPEG"):
         exif[0x0132] = data
     imatge.save(sortida, format, exif=exif)
     return sortida.getvalue()
+
+
+def afegeix_so(video, desti):
+    """Una còpia del vídeo amb 12 segons d'un to."""
+    with av.open(str(video)) as entrada, av.open(str(desti), "w") as sortida:
+        origen = entrada.streams.video[0]
+        imatge, so = sortida.add_stream_from_template(origen), sortida.add_stream("aac", rate=32_000)
+        for paquet in entrada.demux(origen):
+            if paquet.dts is not None:
+                paquet.stream = imatge
+                sortida.mux(paquet)
+        to = (np.sin(np.arange(12 * 32_000) / 10) * 0.3).astype(np.float32)[None]
+        quadre = av.AudioFrame.from_ndarray(np.repeat(to, 2, 0), "fltp", "stereo")
+        quadre.sample_rate = 32_000
+        for paquet in (*so.encode(quadre), *so.encode(None)):
+            sortida.mux(paquet)
+    return desti
 
 
 class ProvaAPI(unittest.TestCase):
@@ -276,6 +296,127 @@ class TestTotsElsAnimals(ProvaAPI):
         self.assertIn("ja es compta com a persona", [o["abans"]["motiu"] for o in prova])
 
 
+class TestSo(ProvaAPI):
+    """RF-24. El model de so és fals: sent el que diu «canten» a cada tros de 3 segons."""
+
+    def setUp(self):
+        super().setUp()
+        self.noms, self.canten, self.veus = [*LLISTA, "Threskiornis aethiopicus", "Ardea alba"], {}, [0] * 4
+
+        def escolta(_, cami, avanca=lambda: None):
+            notes = np.zeros((4, len(self.noms)))
+            for especie, valors in self.canten.items():
+                notes[:, self.noms.index(especie)] = valors
+            avanca()
+            return Escolta(self.noms, notes, np.array(self.veus))
+
+        for canvi in (mock.patch.object(Analitzador, "escolta", escolta), mock.patch("fauna.so.hi_es", lambda: True)):
+            canvi.start()
+            self.addCleanup(canvi.stop)
+
+    def objectes(self, analisi):
+        return {o["proposada"]: o for o in self.demana("GET", f"/api/objectes?analisi={analisi['id']}")["objectes"]}
+
+    def test_una_gravacio_de_punta_a_punta(self):
+        self.canten = {"Lithobates catesbeianus": [0, 0.3, 0.9, 0.7], "Egretta garzetta": [0.8, 0, 0, 0],
+                       "Ardea alba": [0, 0, 0, 0.95], "Pelophylax perezi": [0.4, 0, 0, 0]}
+        analisi = self.espera(self.nova({"nit.WAV": gravacio(12)}, data="2026-05-03"))
+        self.assertEqual((analisi["estat"], analisi["fet"], analisi["total"], analisi["avisos"], analisi["cua"], analisi["sons"],
+                          analisi["videos"]), ("feta", 1, 1, 1, 2, 1, 0), analisi)
+        objectes = self.objectes(analisi)
+        self.assertEqual({nom: o["resultat"] for nom, o in objectes.items()},
+                         {"Lithobates catesbeianus": "vigilada", "Egretta garzetta": "habitual",
+                          "Ardea alba": "nomes_sentida", "Pelophylax perezi": "dubtosa"})
+        granota = objectes["Lithobates catesbeianus"]
+        self.assertEqual((granota["tipus"], granota["primer_segon"], granota["vots"], granota["te_retall"], granota["te_so"],
+                          granota["ajuda"], granota["data"]), (CANT, 6, 3, True, True, None, "2026-05-03"))
+        self.assertNotIn("so", granota)
+        self.assertEqual(Image.open(io.BytesIO(self.demana("GET", f"/api/objectes/{granota['id']}/retall"))).size, (640, 480))
+        resposta = self.client.get(f"/api/objectes/{granota['id']}/so", headers={"Range": "bytes=0-1"})  # així ho demana l'iPhone
+        self.assertEqual((resposta.status_code, len(resposta.content)), (206, 2))
+        cami = self.arrel / "tros.wav"
+        cami.write_bytes(self.demana("GET", f"/api/objectes/{granota['id']}/so"))
+        self.assertEqual(len(list(trossos(cami))), 1)
+        self.demana("GET", f"/api/objectes/{objectes['Egretta garzetta']['id']}/so", 404)  # és habitual: no es desa
+        self.assertEqual(self.entrades(), [])
+
+        # Si una persona diu que sí que hi era, llavors sí que és inesperada. A «Espècies» hi consta que s'ha sentit.
+        self.demana("PUT", "/api/repas", 204, json={"objectes": [objectes["Ardea alba"]["id"]], "veredicte": "confirmada"})
+        self.assertEqual(self.objectes(analisi)["Ardea alba"]["resultat_repas"], "inesperada")
+        vistes = {e["especie"]: (e["vegades"], e["sentides"]) for e in self.demana("GET", "/api/especies")}
+        self.assertEqual(vistes, {"Lithobates catesbeianus": (1, 1), "Egretta garzetta": (1, 1), "Ardea alba": (1, 1)})
+        self.assertEqual(len(self.demana("GET", f"/api/objectes?tipus={CANT}")["objectes"]), 4)
+
+    def test_no_es_desa_cap_tros_amb_veus(self):
+        self.canten, self.veus = {"Lithobates catesbeianus": [0.3, 0.1, 0.9, 0]}, [0, 0, 0.5, 0]
+        granota = self.objectes(self.espera(self.nova({"a.mp3": gravacio(12)})))["Lithobates catesbeianus"]
+        self.assertEqual((granota["resultat"], granota["primer_segon"], granota["te_so"]), ("vigilada", 0, True))
+        self.veus = [0.5] * 4
+        analisi = self.espera(self.nova({"a.wav": gravacio(12)}))
+        granota = self.objectes(analisi)["Lithobates catesbeianus"]
+        self.assertEqual((granota["resultat"], granota["primer_segon"], granota["te_so"], granota["te_retall"]),
+                         ("vigilada", 6, False, False))
+        self.assertEqual(list(self.arrel.glob(f"resultats/analisi_{analisi['id']:06d}/*/*")), [])
+
+    def mira_video(self, propostes, so=True):
+        cami = self.arrel / "v.mp4"
+        sortida = cv2.VideoWriter(str(cami), cv2.VideoWriter_fourcc(*"mp4v"), 10, (200, 100))
+        for _ in range(12):
+            sortida.write(np.full((100, 200, 3), 255, np.uint8))
+        sortida.release()
+        if so:
+            cami = afegeix_so(cami, self.arrel / "amb_so.mp4")
+        with mock.patch.object(IdentificadorFals, "identifica", lambda _, imatges: [propostes for _ in imatges]):
+            analisi = self.espera(self.nova({"v.mp4": cami.read_bytes()}, data="2026-05-03"))
+        self.assertEqual(analisi["estat"], "feta", analisi)
+        return self.demana("GET", f"/api/objectes?analisi={analisi['id']}")["objectes"]
+
+    def test_el_cant_ajuda_un_ocell_dubtos(self):
+        propostes = [("Egretta garzetta", 0.45), ("Ardea alba", 0.4)]
+        self.canten = {"Ardea alba": [0.9, 0, 0, 0]}
+        ocell, = self.mira_video(propostes)  # el cant no surt a part: és del mateix ocell que ja es veu
+        self.assertEqual((ocell["tipus"], ocell["proposada"], ocell["resultat"], ocell["te_so"], ocell["ajuda"]),
+                         ("ocell", "Ardea alba", "inesperada", True, {"abans": ["Egretta garzetta", 0.45], "sentides": [["Ardea alba", 0.9]]}))
+        self.assertGreater(ocell["confianca"], 0.7)
+        self.demana("GET", f"/api/objectes/{ocell['id']}/so")
+
+        self.canten = {"Ardea alba": [0, 0, 0, 0.9]}  # molt després de veure'l
+        ocell, cant = sorted(self.mira_video(propostes), key=lambda o: o["tipus"], reverse=True)
+        self.assertEqual((ocell["proposada"], ocell["resultat"], ocell["te_so"], ocell["ajuda"]), ("Egretta garzetta", "dubtosa", False, None))
+        self.assertEqual((cant["tipus"], cant["resultat"], cant["primer_segon"]), (CANT, "nomes_sentida", 9))
+
+        ocell, = self.mira_video(propostes, so=False)
+        self.assertEqual((ocell["resultat"], ocell["ajuda"]), ("dubtosa", None))
+
+    def test_el_cant_no_canvia_un_ocell_segur(self):
+        self.canten = {"Ardea alba": [0.9, 0, 0, 0]}
+        cant, ocell = sorted(self.mira_video([("Egretta garzetta", 0.7), ("Ardea alba", 0.3)]), key=lambda o: o["tipus"])
+        self.assertEqual((ocell["proposada"], ocell["resultat"], ocell["ajuda"]), ("Egretta garzetta", "habitual", None))
+        self.assertEqual(cant["proposada"], "Ardea alba")
+
+    def test_una_camera_que_no_escolta(self):
+        camera = self.demana("POST", "/api/cameres", 201, json={"nom": "Muda", "filtres": {"so": False}})["id"]
+        id_analisi = self.nova({}, comenca=False, camera=camera)
+        self.demana("PUT", f"/api/analisis/{id_analisi}/fitxers/a.wav", 415, content=b"x")
+        self.demana("PUT", f"/api/analisis/{id_analisi}/fitxers/a.exe", 415, content=b"x")
+        self.demana("PUT", "/api/filtres/x", 422, json={"so": "sí"})
+        animals = self.demana("POST", "/api/cameres", 201, json={"nom": "Tots", "filtres": {"mira": "animals"}})["id"]
+        id_analisi = self.nova({}, comenca=False, camera=animals)
+        self.demana("PUT", f"/api/analisis/{id_analisi}/fitxers/a.wav", 201, content=gravacio(3))
+
+    def test_sense_el_model_ho_diu(self):
+        with mock.patch("fauna.so.hi_es", lambda: False):
+            analisi = self.espera(self.nova({"a.wav": gravacio(3), "b.jpg": foto()}))
+        errors = {f["nom"]: f["error"] for f in analisi["fitxers"]}
+        self.assertIn("README", errors["a.wav"])
+        self.assertEqual((analisi["estat"], errors["b.jpg"]), ("feta", None))
+
+    def test_una_gravacio_dolenta_no_atura_la_resta(self):
+        analisi = self.espera(self.nova({"mal.mp3": b"hola", "b.jpg": foto()}))
+        self.assertEqual((analisi["estat"], {f["nom"]: bool(f["error"]) for f in analisi["fitxers"]}),
+                         ("feta", {"mal.mp3": True, "b.jpg": False}))
+
+
 class TestPujades(ProvaAPI):
     def test_no_es_pot_comencar_sense_fitxers_ni_tocar_despres(self):
         id_analisi = self.nova({}, comenca=False)
@@ -340,7 +481,7 @@ class TestRepas(ProvaAPI):
 
     def test_especies(self):
         self.assertEqual(self.demana("GET", "/api/especies"), [
-            {"especie": "Threskiornis aethiopicus", "vegades": 2, "confirmades": 0, "avisen": 2, "objecte": self.ids[0],
+            {"especie": "Threskiornis aethiopicus", "vegades": 2, "sentides": 0, "confirmades": 0, "avisen": 2, "objecte": self.ids[0],
              "primera": "2025-05-03", "ultima": "2026-05-03"}])
         for dates, vegades in (("des_de=2026-01-01", 1), ("fins_a=2025-05-03", 1), ("des_de=2027-01-01", 0)):
             self.assertEqual(sum(e["vegades"] for e in self.demana("GET", f"/api/especies?{dates}")), vegades, dates)
@@ -636,6 +777,8 @@ class TestBaseDades(ProvaAPI):
         bd = BaseDades(cami)
         self.assertEqual((bd.analisi(1)["nom"], bd.analisi(1)["camera"], bd.cameres()), ("vella", None, []))
         self.assertTrue(cami.with_name("vella.db.versio1").exists())
+        with bd._obre() as con:
+            self.assertIn("so", [c["name"] for c in con.execute("PRAGMA table_info(objectes)")])
         BaseDades(cami)  # el segon cop ja no hi ha res a fer
 
     def test_no_es_pot_rebre_despres_de_cancellar(self):

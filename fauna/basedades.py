@@ -2,8 +2,8 @@
 
   cameres    un lloc que es vigila, amb els seus filtres i una foto per provar-los (RF-18)
   analisis   una per encàrrec, amb una còpia dels filtres i dels models amb què s'ha fet
-  fitxers    les fotos i els vídeos de cada anàlisi
-  objectes   el que s'hi ha trobat i, si ja s'ha repassat, què n'ha dit la persona
+  fitxers    les fotos, els vídeos i les gravacions de cada anàlisi
+  objectes   el que s'hi ha vist o sentit i, si ja s'ha repassat, què n'ha dit la persona
   usuaris    qui pot entrar, amb el resum de la contrasenya (RF-20)
   sessions   les entrades obertes de cada usuari
 
@@ -20,12 +20,15 @@ from pathlib import Path
 from fauna.avisos import DUBTOSA
 from fauna.detector import ANIMAL, IDENTIFICABLES
 from fauna.filtres import DESCARTAT, REGISTRAT
+from fauna.fotos import AUDIOS, VIDEOS
 from fauna.repas import ALTRES_TIPUS, NO_OCELL, NO_SE
 from fauna.revisio import A_LA_CUA, AVISEN
+from fauna.so import CANT
 
 PREPARANT, PENDENT, EN_MARXA, FETA, FALLADA, CANCELLADA = (
     "preparant", "pendent", "en_marxa", "feta", "fallada", "cancellada")
-VERSIO = 3
+VERSIO = 4
+AMB_ESPECIE = (*IDENTIFICABLES, CANT)
 # foto_num: quina és l'última foto pujada. foto: la que es veu, ja tapada, que pot ser una d'anterior.
 CAMERES = """
 CREATE TABLE cameres (
@@ -57,7 +60,7 @@ CREATE TABLE sessions (
 """
 # De cada versió a la següent.
 MIGRACIONS = {1: CAMERES + "ALTER TABLE analisis ADD COLUMN camera INTEGER REFERENCES cameres(id) ON DELETE SET NULL;",
-              2: USUARIS}
+              2: USUARIS, 3: "ALTER TABLE objectes ADD COLUMN so TEXT;"}
 ESQUEMA = CAMERES + USUARIS + """
 CREATE TABLE analisis (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -105,7 +108,8 @@ CREATE TABLE objectes (
     veredicte TEXT,
     especie TEXT,
     resultat_repas TEXT,
-    repassat TEXT
+    repassat TEXT,
+    so TEXT
 );
 CREATE INDEX objectes_analisi ON objectes(analisi);
 CREATE INDEX objectes_resultat ON objectes(resultat, veredicte);
@@ -123,7 +127,8 @@ def _casos(condicio="1"):
     S'agrupa pel moment i no per l'espècie: en els dubtosos, la proposada no és fiable. Els
     pocs que es treuen d'un grup ja no en fan cap. Un ocell que sí que té una espècie prou segura, i és
     dubtós perquè s'ha vist només un moment (RF-9), va sempre sol. Els de tipus «animal» s'ajunten
-    encara que siguin de fotos diferents: el seu detector en veu a moltes fotos buides (RF-23).
+    encara que siguin de fotos diferents: el seu detector en veu a moltes fotos buides (RF-23). Els cants
+    no s'agrupen: de cada gravació n'hi ha un per espècie, i una sola resposta no pot valer per a totes.
     """
     return f"""(
         SELECT *, CASE WHEN fluix AND count(*) OVER grup >= {GRUP_MINIM} THEN min(id) OVER grup ELSE id END cas
@@ -144,6 +149,10 @@ class Conflicte(Exception):
 
 def ara():
     return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def _acaba_en(extensions):
+    return "(" + " OR ".join(f"nom LIKE '%{e}'" for e in sorted(extensions)) + ")"
 
 
 def _marques(valors):
@@ -265,8 +274,8 @@ class BaseDades:
                    coalesce(sum(resultat IN ({_marques(A_LA_CUA)})), 0) cua,
                    (SELECT count(DISTINCT cas) FROM {_casos("o.analisi = ?")}) per_repassar
             FROM objectes WHERE analisi = ?""", (*AVISEN, *A_LA_CUA, fila["id"], fila["id"])).fetchone()
-        fitxers = con.execute("""
-            SELECT count(*) fitxers_total, coalesce(sum(lower(substr(nom, -4)) NOT IN ('.jpg', 'jpeg', '.png')), 0) videos
+        fitxers = con.execute(f"""
+            SELECT count(*) fitxers_total, coalesce(sum({_acaba_en(VIDEOS)}), 0) videos, coalesce(sum({_acaba_en(AUDIOS)}), 0) sons
             FROM fitxers WHERE analisi = ?""", (fila["id"],)).fetchone()
         camera = con.execute("SELECT nom FROM cameres WHERE id = ?", (fila["camera"],)).fetchone()
         camps = ("id", "nom", "creada", "acabada", "estat", "fet", "total", "error", "data", "mes", "filtres_nom", "camera")
@@ -403,7 +412,7 @@ class BaseDades:
     @staticmethod
     def _desa_objectes(con, id_analisi, files, data):
         camps = ("fitxer", "numero", "tipus", "data", "mes", "proposada", "confianca", "resultat", "altres", "caixa",
-                 "primer_segon", "fotogrames", "vots", "retall")
+                 "primer_segon", "fotogrames", "vots", "retall", "so")
         con.executemany(f"INSERT INTO objectes (analisi, {', '.join(camps)}) VALUES (?, {_marques(camps)})",
                         [(id_analisi, *(f[c] for c in camps)) for f in (_objecte(f, data) for f in files)])
 
@@ -475,6 +484,15 @@ class BaseDades:
             raise NoExisteix("aquest objecte no té retall")
         return fila["carpeta"], fila["retall"]
 
+    def so(self, id_objecte):
+        """(carpeta de resultats, camí de la gravació a dins), o NoExisteix si no en té."""
+        with self._obre() as con:
+            fila = con.execute("SELECT a.carpeta, json_extract(o.so, '$.audio') audio FROM objectes o "
+                               "JOIN analisis a ON a.id = o.analisi WHERE o.id = ?", (id_objecte,)).fetchone()
+        if fila is None or fila["audio"] is None:
+            raise NoExisteix("aquest objecte no té so")
+        return fila["carpeta"], fila["audio"]
+
     def apunta(self, respostes):
         """Desa el repàs d'una persona, tot o res: [(id, veredicte, espècie, resultat)]. Sense veredicte, l'esborra."""
         with self._obre() as con:
@@ -486,21 +504,22 @@ class BaseDades:
     def especies(self, des_de=None, fins_a=None):
         """Les espècies vistes. No hi compten les dubtoses que ningú no ha repassat.
 
-        «vegades» són animals trobats, no individus: el mateix animal pot sortir en moltes fotos.
+        «vegades» són animals trobats, no individus: el mateix animal pot sortir en moltes fotos. «sentides»
+        són les que només és el seu cant.
         «objecte» és el que es pot ensenyar: el que té el retall més segur, o None.
         Amb dates, no hi surt el que no se sap de quin dia és.
         """
         fora = (NO_OCELL, NO_SE)
         with self._obre() as con:
             return [dict(f) for f in con.execute(f"""
-                SELECT nom especie, count(*) vegades, sum(veredicte IS NOT NULL) confirmades,
+                SELECT nom especie, count(*) vegades, sum(tipus = '{CANT}') sentides, sum(veredicte IS NOT NULL) confirmades,
                        coalesce(sum(que IN ({_marques(AVISEN)})), 0) avisen, min(data) primera, max(data) ultima,
                        (SELECT id FROM objectes f WHERE f.retall != '' AND coalesce(f.especie, f.proposada) = nom
-                        ORDER BY f.confianca DESC LIMIT 1) objecte
-                FROM (SELECT veredicte, data, coalesce(resultat_repas, resultat) que, CASE WHEN veredicte IS NULL THEN proposada ELSE especie END nom
+                        ORDER BY f.tipus = '{CANT}', f.confianca DESC LIMIT 1) objecte
+                FROM (SELECT tipus, veredicte, data, coalesce(resultat_repas, resultat) que, CASE WHEN veredicte IS NULL THEN proposada ELSE especie END nom
                       FROM objectes
                       WHERE CASE WHEN veredicte IS NULL
-                                 THEN tipus IN {IDENTIFICABLES} AND resultat NOT IN (?, ?, 'dubtosa')
+                                 THEN tipus IN {AMB_ESPECIE} AND resultat NOT IN (?, ?, 'dubtosa')
                                  ELSE veredicte NOT IN (?, ?) END)
                 WHERE nom NOT IN ({_marques(ALTRES_TIPUS)}) AND (? IS NULL OR data >= ?) AND (? IS NULL OR data <= ?)
                 GROUP BY nom ORDER BY vegades DESC, nom""", (
@@ -606,7 +625,8 @@ def _objecte(fila, data_analisi):
             "confianca": numero("confianca", float), "resultat": fila["resultat"],
             "altres": json.dumps([a for a in (fila.get("altres") or "").split("; ") if a]),
             "caixa": None if None in caixa else json.dumps(caixa), "primer_segon": numero("primer_segon", float),
-            "fotogrames": numero("fotogrames"), "vots": numero("vots"), "retall": fila["retall"]}
+            "fotogrames": numero("fotogrames"), "vots": numero("vots"), "retall": fila["retall"],
+            "so": fila.get("so") or None}
 
 
 def _llegible(fila):
@@ -614,5 +634,8 @@ def _llegible(fila):
     objecte = {clau: valor for clau, valor in dict(fila).items() if clau not in ("fluix", "cas")}
     objecte["altres"] = json.loads(objecte["altres"])
     objecte["caixa"] = json.loads(objecte["caixa"] or "null")
+    so = json.loads(objecte.pop("so") or "{}")
+    objecte["te_so"] = "audio" in so
+    objecte["ajuda"] = {k: so[k] for k in ("abans", "sentides")} if "abans" in so else None
     objecte["te_retall"] = bool(objecte.pop("retall"))
     return objecte

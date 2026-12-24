@@ -1,7 +1,8 @@
-"""Passa una foto o un vídeo pel sistema i en desa els retalls. Ho fan servir els scripts i l'API.
+"""Passa una foto, un vídeo o una gravació pel sistema i en desa els retalls. Ho fan servir els scripts i l'API.
 
 Cada objecte és una fila: un diccionari amb les claus de COLUMNES_FOTO o COLUMNES_VIDEO.
 """
+import json
 from contextlib import contextmanager
 
 import cv2
@@ -9,19 +10,20 @@ import numpy as np
 import supervision as sv
 from PIL import Image
 
+from fauna import so
 from fauna.analisi import motius
 from fauna.detector import COCO, NOMS, OCELL, quadrat
 from fauna.filtres import ANIMALS, DESCARTAT, per_que_descarta
 from fauna.fotos import ERRORS, obre_foto
 from fauna.persones import a_prop, persones, tapa
 from fauna.revisio import AVISEN, CARPETES, DUBTOSA
-from fauna.seguiment import SEGONS_PER_AVISAR, crea_seguidor, es_pot_seguir, vota
+from fauna.seguiment import SEGONS_PER_AVISAR, crea_seguidor, es_pot_seguir, reparteix, vota
 
-VIDEOS = {".mp4", ".avi", ".mov", ".mkv"}
+MARGE_SO = 3  # segons abans i després de veure un ocell en què el seu cant l'ajuda
 COLUMNES_FOTO = ["foto", "numero", "objecte", "data", "mes", "proposada", "confianca", "resultat", "vigilada",
                  "x1", "y1", "x2", "y2", "altres", "retall"]
 COLUMNES_VIDEO = ["video", "numero", "objecte", "primer_segon", "fotogrames", "vots", "proposada", "confianca",
-                  "resultat", "data", "mes", "retall"]
+                  "resultat", "data", "mes", "retall", "so"]
 
 
 class Illegible(Exception):
@@ -70,6 +72,40 @@ def mira_foto(foto, nom, numero_foto, analitzador, filtres, desti, mes=None):
     return files, len(trobats) - len(files)
 
 
+def mira_so(cami, nom, prefix, analitzador, escolta, filtres, desti, mes=None, vistes=()):
+    """Una fila per cada espècie que se sent en una gravació o en un vídeo.
+
+    escolta: el que n'ha tret analitzador.escolta. vistes: les espècies que el mateix vídeo ja ensenya prou bé.
+    """
+    files, a_desar = [], {}
+    for numero, (especie, confianca) in enumerate(escolta.sentides(), 1):
+        if especie in vistes:
+            continue
+        que = analitzador.decideix(so.CANT, (especie, confianca), mes, filtres)
+        tros, retall = escolta.per_desar(especie), ""
+        if que in CARPETES and tros is not None:
+            retall = f"{CARPETES[que]}/{prefix}so_{especie.replace(' ', '_')}_{confianca:.2f}.jpg"
+            a_desar[retall] = tros
+        files.append({"video": nom, "numero": numero, "objecte": so.CANT,
+                      "primer_segon": so.SEGONS * (escolta.millor(especie) if tros is None else tros), "fotogrames": "",
+                      "vots": escolta.vegades(especie), "proposada": especie, "confianca": round(confianca, 4),
+                      "resultat": que, "data": "", "mes": mes or "", "retall": retall,
+                      "so": json.dumps({"audio": so_de(retall)}) if retall else ""})
+    desa_trossos(cami, a_desar, desti)
+    return files
+
+
+def so_de(retall):
+    return retall.removesuffix(".jpg") + ".wav"
+
+
+def desa_trossos(cami, a_desar, desti, dibuix=True):
+    """a_desar: {retall: número de tros}. Es tallen tots alhora: llegir el fitxer és lent."""
+    trossos = so.talla(cami, a_desar.values())
+    for retall, tros in a_desar.items():
+        so.desa(trossos[tros], desti / so_de(retall), dibuix)
+
+
 def info_video(video):
     try:
         info = sv.VideoInfo.from_video_path(str(video))
@@ -80,11 +116,12 @@ def info_video(video):
     return info
 
 
-def mira_video(video, nom, prefix, analitzador, filtres, desti, mes=None, cada=5, avanca=lambda: None):
+def mira_video(video, nom, prefix, analitzador, filtres, desti, mes=None, cada=5, avanca=lambda: None, escolta=None):
     """Retorna (files, fotogrames, {tipus: (creuen en un sentit, en l'altre)}).
 
     prefix: comença el nom dels fitxers que es desen, per si n'hi ha més d'un a la carpeta.
     avanca: es crida un cop per fotograma analitzat.
+    escolta: què s'hi sent (so.Escolta). Ajuda a decidir els ocells que amb la imatge sola serien dubtosos.
     """
     if filtres.mira == ANIMALS:
         raise Illegible("per mirar tots els animals només valen fotos")
@@ -95,10 +132,19 @@ def mira_video(video, nom, prefix, analitzador, filtres, desti, mes=None, cada=5
         linia = sv.LineZone(sv.Point(x1 * amplada, y1 * alcada), sv.Point(x2 * amplada, y2 * alcada),
                             triggering_anchors=(sv.Position.CENTER,))
     objectes, fotogrames, gent = segueix(video, analitzador, cada, filtres, mes, linia, avanca)
-    files, etiquetes = [], {}
+    files, etiquetes, a_desar = [], {}, {}
     for numero, objecte in objectes.items():
         tipus, (seguretat, net, lloc, i) = objecte["tipus"], objecte["millor"]
         especie, confianca = vota(objecte["propostes"]) if tipus == OCELL else (tipus, seguretat)
+        ajuda, moment = "", (objecte["primer_segon"] - MARGE_SO, objecte["ultim_segon"] + MARGE_SO)
+        sentida = None
+        if escolta is not None and tipus == OCELL and confianca < filtres.confianca_minima:
+            vots = reparteix(objecte["propostes"])
+            sentides = [(nom_sentit, nota) for nom_sentit, nota in escolta.sentides(*moment) if nom_sentit in vots]
+            if sentides:
+                ajuda = {"abans": [especie, round(confianca, 4)], "sentides": [[e, round(n, 4)] for e, n in sentides[:3]]}
+                especie, confianca = so.ajuda(vots, dict(sentides))
+                sentida = especie if especie in dict(sentides) else sentides[0][0]
         que = analitzador.decideix(tipus, (especie, confianca), mes, filtres)
         segons = objecte["fotogrames"] / info.fps
         if tipus == OCELL and que in AVISEN and segons < SEGONS_PER_AVISAR:
@@ -110,9 +156,14 @@ def mira_video(video, nom, prefix, analitzador, filtres, desti, mes=None, cada=5
         if que in CARPETES:
             retall = f"{CARPETES[que]}/{prefix}{numero:04d}_{especie.replace(' ', '_')}_{confianca:.2f}.jpg"
             tapa(net, a_prop(gent, i, marge_persones(info.fps)), lloc[:2]).save(desti / retall)
+            tros = escolta.per_desar(sentida, *moment) if sentida else None
+            if tros is not None:
+                a_desar[retall], ajuda["audio"] = tros, so_de(retall)
         files.append({"video": nom, "numero": numero, "objecte": tipus, "primer_segon": objecte["primer_segon"],
                       "fotogrames": objecte["fotogrames"], "vots": len(objecte["propostes"]), "proposada": especie,
-                      "confianca": round(confianca, 4), "resultat": que, "data": "", "mes": mes or "", "retall": retall})
+                      "confianca": round(confianca, 4), "resultat": que, "data": "", "mes": mes or "", "retall": retall,
+                      "so": ajuda and json.dumps(ajuda)})
+    desa_trossos(video, a_desar, desti, dibuix=False)
     dibuixa(video, desti / f"{prefix}video.mp4", fotogrames, etiquetes, gent, linia)
     creuen = {} if linia is None else {
         NOMS[int(t)]: (linia.in_count_per_class.get(t, 0), linia.out_count_per_class.get(t, 0))
@@ -165,6 +216,7 @@ def segueix(video, analitzador, cada, filtres, mes=None, linia=None, avanca=lamb
                     if confianca > objecte["millor"][0]:
                         objecte["millor"] = (confianca, retall, lloc, i)
                 objecte["fotogrames"] += 1
+                objecte["ultim_segon"] = i / info.fps
         for (objecte, _), proposta in zip(a_mirar, analitzador.identificador.identifica([r for _, r in a_mirar])):
             objecte["propostes"].append(proposta)
         fotogrames.append(per_dibuixar(caixes))

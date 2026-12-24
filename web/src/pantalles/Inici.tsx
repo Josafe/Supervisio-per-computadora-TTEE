@@ -73,6 +73,7 @@ function Targeta({ objecte: o, grup }: { objecte: Objecte; grup: number }) {
           {o.resultat === 'dubtosa' ? `El model no n'està prou segur: ${percentatge(o.confianca)}`
             : o.resultat === 'sense_data' ? 'No se sap de quin mes és'
               : o.resultat === 'poc_vista' ? 'Poques observacions al Delta per saber si és rar'
+                : o.resultat === 'nomes_sentida' ? "Ningú no l'ha vist: només s'ha sentit"
               : !sIdentifica(o.tipus) ? `Càmera ${o.camera_nom ?? o.analisi_nom}`
                 : alMes === 0 ? `Cap observació al Delta el mes ${deMes(o.mes!)}`
                   : alMes ? `${quants(alMes, 'observació', 'observacions')} al Delta, mes ${deMes(o.mes!)}` : 'Fora de la llista del Delta'}
@@ -140,6 +141,6 @@ function EnMarxa() {
   )
 }
 
-/** Els vídeos es compten per fotogrames: llavors un tant per cent s'entén millor. */
+/** Els vídeos es compten per fotogrames i el so per trossos: llavors un tant per cent s'entén millor. */
 export const progres = (a: Analisi) =>
-  !a.total ? 'Preparant els models' : a.videos ? `${Math.floor((100 * a.fet) / a.total)} %` : `${a.fet} de ${quants(a.total, 'foto', 'fotos')}`
+  !a.total ? 'Preparant els models' : a.videos || a.sons ? `${Math.floor((100 * a.fet) / a.total)} %` : `${a.fet} de ${quants(a.total, 'foto', 'fotos')}`

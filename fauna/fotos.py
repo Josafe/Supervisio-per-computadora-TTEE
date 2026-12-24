@@ -4,6 +4,8 @@ from datetime import datetime
 from PIL import Image, ImageOps
 
 EXTENSIONS = {".jpg", ".jpeg", ".png"}
+VIDEOS = {".mp4", ".avi", ".mov", ".mkv"}
+AUDIOS = {".wav", ".mp3", ".m4a", ".aac", ".ogg", ".opus", ".flac"}
 # El que pot passar en obrir un fitxer que no és una foto, està tallat o és massa gran.
 ERRORS = (OSError, SyntaxError, ValueError, Image.DecompressionBombError)
 

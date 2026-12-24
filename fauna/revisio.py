@@ -9,9 +9,10 @@ from fauna.avisos import DUBTOSA, HABITUAL, INESPERADA, classifica
 VIGILADA = "vigilada"
 SENSE_DATA = "sense_data"
 POC_VISTA = "poc_vista"  # no és un ocell i hi ha poques observacions per saber si és rara
+NOMES_SENTIDA = "nomes_sentida"  # seria inesperada, però ningú no l'ha vist (RF-24)
 OBJECTE = "objecte"  # no és un ocell i la seva regla diu que avisi (RF-12)
 AVISEN = {INESPERADA, VIGILADA, OBJECTE}
-A_LA_CUA = {DUBTOSA, SENSE_DATA, POC_VISTA}
+A_LA_CUA = {DUBTOSA, SENSE_DATA, POC_VISTA, NOMES_SENTIDA}
 CARPETES = {**dict.fromkeys(AVISEN, "avisos"), **dict.fromkeys(A_LA_CUA, "cua")}
 
 

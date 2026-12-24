@@ -19,6 +19,7 @@ export interface Edicio extends Omit<Filtres, 'objectes' | 'zones'> {
   zones: Zona[]
   regles: Partial<Record<Tipus, ReglaEdicio>>
   mira: Mira
+  so: boolean
 }
 
 const accioInicial = (tipus: Tipus): Accio => (sIdentifica(tipus) ? 'identifica' : 'registra')
@@ -39,11 +40,17 @@ export function edicioDe(filtres: Filtres): Edicio {
       fins: hores[1] ?? null,
     }
   }
-  return { ...resta, mira: filtres.mira ?? 'ocells', zones: llista, regles }
+  return { ...resta, mira: filtres.mira ?? 'ocells', so: filtres.so ?? true, zones: llista, regles }
 }
 
 /** El tipus del qual es diu l'espècie. Un ocell també és un animal: no es miren mai alhora. */
 export const principal = (mira: Mira): Tipus => (mira === 'animals' ? 'animal' : 'ocell')
+
+/** Si la càmera escolta: ho ha de tenir posat, i ha de mirar ocells o animals. Com Filtres.escolta del motor. */
+export const escolta = ({ so = true, mira = 'ocells', objectes }: Filtres) => {
+  const regla = objectes[principal(mira)]
+  return so && !!regla && regla.accio !== 'ignora'
+}
 
 /** Els tipus que hi pinten alguna cosa: l'altre dels dos principals no es mira. */
 export const esTria = (tipus: Tipus, mira: Mira) => !sIdentifica(tipus) || tipus === principal(mira)

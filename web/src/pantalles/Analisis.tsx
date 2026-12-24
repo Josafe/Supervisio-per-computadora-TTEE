@@ -5,7 +5,8 @@ import { useCataleg } from '../cataleg.tsx'
 import { useDades } from '../dades.ts'
 import { PAGINA } from '../marc.tsx'
 import { cancellaPujada, oblidaPujada, puja, usePujada } from '../pujades.ts'
-import { avui, dia, quants } from '../text.ts'
+import { escolta } from '../configurador/model.ts'
+import { avui, dia, esSo, esVideo, quants } from '../text.ts'
 import { Avis, Barra, Boto, Capcalera, Carregant, ErrorServidor, Etiqueta, type To } from '../ui.tsx'
 import { progres } from './Inici.tsx'
 
@@ -15,10 +16,12 @@ export const ESTATS: Record<EstatAnalisi, [string, To]> = {
 }
 const VIVES: EstatAnalisi[] = ['preparant', 'pendent', 'en_marxa']
 
-/** «10 fotos i 1 vídeo» */
-export const queHiHa = (a: Analisi) => [
-  a.fitxers_total - a.videos > 0 && quants(a.fitxers_total - a.videos, 'foto', 'fotos'), a.videos > 0 && quants(a.videos, 'vídeo', 'vídeos'),
-].filter(Boolean).join(' i ') || 'Cap fitxer'
+/** «10 fotos, 1 vídeo i 2 gravacions» */
+export const queHiHa = (a: Analisi) => {
+  const fotos = a.fitxers_total - a.videos - a.sons
+  return new Intl.ListFormat('ca').format([fotos && quants(fotos, 'foto', 'fotos'), a.videos && quants(a.videos, 'vídeo', 'vídeos'),
+    a.sons && quants(a.sons, 'gravació', 'gravacions')].filter((t) => !!t) as string[]) || 'Cap fitxer'
+}
 
 export function Analisis() {
   const [limit, setLimit] = useState(50)
@@ -137,18 +140,19 @@ function Formulari({ torna, fet }: { torna: Analisi | null; fet: () => void }) {
     if (await promesa) { setFitxers([]); setNom(''); setRebutjats(0) }
     fet()
   }
-  // El detector de tots els animals és massa lent per al vídeo. Ho rebutjaria el servidor, a mitja pujada.
-  const videos = quina?.filtres.mira === 'animals' ? fitxers.filter((f) => /\.(mp4|avi|mov|mkv)$/i.test(f.name)).length : 0
+  // El que el servidor rebutjaria a mitja pujada: el detector de tots els animals és massa lent per al vídeo.
+  const noVal = (nomFitxer: string) => !!quina && ((quina.filtres.mira === 'animals' && esVideo(nomFitxer)) || (esSo(nomFitxer) && !escolta(quina.filtres)))
+  const videos = fitxers.filter((f) => noVal(f.name) && esVideo(f.name)).length, sons = fitxers.filter((f) => noVal(f.name) && esSo(f.name)).length
   const pujant = pujada?.estat === 'pujant', mida = fitxers.reduce((t, f) => t + f.size, 0)
 
   return (
     <form onSubmit={envia} className="caixa flex min-w-0 flex-col gap-4.5 p-5 md:p-6">
-      <h2 className="text-[17px]">{torna ? `Torna a pujar els fitxers de ${torna.nom}` : 'Analitza fotos o vídeos'}</h2>
+      <h2 className="text-[17px]">{torna ? `Torna a pujar els fitxers de ${torna.nom}` : 'Analitza fotos, vídeos o gravacions'}</h2>
       <div onDragOver={(e) => { e.preventDefault(); setSobre(true) }} onDragLeave={() => setSobre(false)} onDrop={deixa}
         className={`flex min-h-38 flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed p-5 text-center ${sobre ? 'border-accent bg-accent-clar' : 'border-camp'}`}>
         {fitxers.length ? (
           <span role="status"><b className="font-semibold">{quants(fitxers.length, 'fitxer triat', 'fitxers triats')}</b> · {(mida / 1e6).toLocaleString('ca', { maximumFractionDigits: mida < 1e7 ? 1 : 0 })} MB</span>
-        ) : <span className="text-gris">Arrossega aquí els fitxers. Fotos JPG o PNG, i vídeos MP4, MOV, AVI o MKV, de 4 GB com a màxim.</span>}
+        ) : <span className="text-gris">Arrossega aquí els fitxers. Fotos JPG o PNG, vídeos MP4, MOV, AVI o MKV, i gravacions de so WAV, MP3, M4A, AAC, OGG, OPUS o FLAC. De 4 GB com a màxim.</span>}
         {rebutjats > 0 && <span className="text-sm text-avis">{quants(rebutjats, "fitxer no s'ha pogut afegir", "fitxers no s'han pogut afegir")}: són buits o d'un altre tipus.</span>}
         <div className="flex flex-wrap justify-center gap-2">
           <Boto icona="puja" onClick={() => tria.current?.click()}>{fitxers.length ? "Afegeix-n'hi més" : 'Tria fitxers'}</Boto>
@@ -161,15 +165,17 @@ function Formulari({ torna, fet }: { torna: Analisi | null; fet: () => void }) {
         <label className="etiqueta-camp">Càmera
           <select value={camera} onChange={(e) => setCamera(e.target.value)} className="camp mt-1">
             {cameres?.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
-            <option value="">Cap: només ocells</option>
+            <option value="">Cap</option>
           </select></label>
         <label className="etiqueta-camp">Quan es va gravar<input type="date" max={avui()} value={data} onChange={(e) => setData(e.target.value)} className="camp mt-1" /></label>
       </div>
-      <p className="text-sm text-gris">Si la foto porta la seva data, es fa servir aquella. Sense cap data no es pot saber si l'espècie toca en aquella època.</p>
-      {videos > 0 && <div className="flex flex-wrap items-center gap-2"><div className="flex-1"><Avis>{quina!.nom} mira tots els animals, i això només es pot fer amb fotos. Hi ha {quants(videos, 'vídeo triat', 'vídeos triats')}.</Avis></div>
-        <Boto onClick={() => setFitxers(fitxers.filter((f) => !/\.(mp4|avi|mov|mkv)$/i.test(f.name)))}>Treu els vídeos</Boto></div>}
+      <p className="text-sm text-gris">Si una foto porta la seva data, es fa servir aquella. Sense cap data no es pot saber si l'espècie toca en aquella època.</p>
+      {videos + sons > 0 && <div className="flex flex-wrap items-center gap-2"><div className="flex-1"><Avis>
+        {videos > 0 && `${quina!.nom} mira tots els animals, i això no es pot fer amb vídeos. Hi ha ${quants(videos, 'vídeo triat', 'vídeos triats')}. `}
+        {sons > 0 && `${quina!.nom} no escolta el so. Hi ha ${quants(sons, 'gravació triada', 'gravacions triades')}.`}</Avis></div>
+        <Boto onClick={() => setFitxers(fitxers.filter((f) => !noVal(f.name)))}>Treu-los</Boto></div>}
       {pujada?.estat === 'fallada' && <div className="flex flex-wrap items-center gap-2"><div className="flex-1"><Avis>No s'ha pogut pujar {pujada.nom}. {pujada.error}.</Avis></div><Boto onClick={oblidaPujada}>D'acord</Boto></div>}
-      <div><Boto type="submit" estil="ple" disabled={!fitxers.length || pujant || videos > 0}>{pujant ? "S'està pujant…" : "Comença l'anàlisi"}</Boto></div>
+      <div><Boto type="submit" estil="ple" disabled={!fitxers.length || pujant || videos + sons > 0}>{pujant ? "S'està pujant…" : "Comença l'anàlisi"}</Boto></div>
     </form>
   )
 }

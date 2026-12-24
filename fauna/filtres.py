@@ -69,6 +69,7 @@ class Filtres:
     vigilades: list = field(default_factory=list)  # espècies que avisen, a més del catàleg
     ignorades: list = field(default_factory=list)  # espècies que no interessen
     mira: str = OCELLS  # o ANIMALS: tots, també els ocells, però només a les fotos
+    so: bool = True  # escolta les gravacions i el so dels vídeos (RF-24)
 
     def __post_init__(self):
         _exigeix(isinstance(self.objectes, dict) and isinstance(self.zones, dict),
@@ -76,6 +77,7 @@ class Filtres:
         # Sense regla els ocells es perdrien sense dir res: si no es volen, cal dir «ignora».
         self.objectes = {**_objectes_per_defecte(), **self.objectes}
         _exigeix(self.mira in (OCELLS, ANIMALS), "mira ha de ser ocells o animals")
+        _exigeix(isinstance(self.so, bool), "so ha de ser cert o fals")
         if self.mira == ANIMALS:
             self.objectes.setdefault(ANIMAL, Regla(IDENTIFICA, confianca=0.3))
         for tipus, regla in self.objectes.items():
@@ -110,6 +112,12 @@ class Filtres:
         if tipus == (OCELL if self.mira == ANIMALS else ANIMAL):
             return False
         return tipus in self.objectes and self.objectes[tipus].accio != IGNORA
+
+    def escolta(self, mes=None):
+        """Si s'ha d'escoltar. Val la regla dels ocells, o la de tots els animals: si no es miren, tampoc s'escolten."""
+        tipus = ANIMAL if self.mira == ANIMALS else OCELL
+        mesos = self.objectes[tipus].mesos
+        return self.so and self.es_mira(tipus) and (not mesos or mes is None or mes in mesos)
 
     def llindar(self):
         """El més baix que necessita el detector: el de les regles i el de tapar persones."""

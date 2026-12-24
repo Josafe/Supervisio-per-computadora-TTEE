@@ -2,12 +2,12 @@
 import hashlib
 from importlib.metadata import version
 
-from fauna import animals
+from fauna import animals, so
 from fauna.detector import ANIMAL, IDENTIFICABLES, OCELL, PERSONA, TROS, Detector, de_gran_a_petit, quadrat, solapament
 from fauna.filtres import DESCARTAT, decideix, decideix_objecte, per_que_descarta
 from fauna.identificador import FITXERS, Identificador, carrega_llistes
 from fauna.persones import persones
-from fauna.revisio import A_LA_CUA, AVISEN
+from fauna.revisio import A_LA_CUA, AVISEN, INESPERADA, NOMES_SENTIDA
 
 SEGUR_QUE_NO = 0.5  # seguretat de RF-DETR per creure que una caixa d'«animal» és una persona
 MATEIX = 0.7  # solapament perquè siguin la mateixa cosa
@@ -18,7 +18,7 @@ def empremta():
     """Amb què s'analitza: serveix per saber d'on surt un resultat antic (RF-14)."""
     return {"detector": f"RF-DETR Medium, COCO, trossos de {TROS}", "rfdetr": version("rfdetr"),
             "animals": f"Grounding DINO tiny, «{animals.FRASE}»" if animals.hi_es() else "no hi és",
-            "especies": "BioCLIP 2", "open_clip": version("open-clip-torch"),
+            "so": so.NOM if so.hi_es() else "no hi és", "especies": "BioCLIP 2", "open_clip": version("open-clip-torch"),
             "llistes": {f.name: hashlib.sha256(f.read_bytes()).hexdigest()[:12] for f in FITXERS}}
 
 
@@ -28,7 +28,7 @@ class Analitzador:
     def __init__(self, llindar):
         self.llista, self.vigilats, self.especies, altres = carrega_llistes()
         self.detector, self.identificador = Detector(llindar), Identificador(self.especies, altres)
-        self.detector_animals = None  # només es carrega si es fa servir
+        self.detector_animals = self.oient = None  # només es carreguen si es fan servir
         self.models = empremta()
 
     def mira(self, imatge, per_que_no=lambda objectes: [None] * len(objectes), tots=False):
@@ -55,12 +55,22 @@ class Analitzador:
                 objecte["propostes"] = proposades
         return objectes, persones(trobats)
 
+    def escolta(self, cami, avanca=lambda: None):
+        """Què se sent en un fitxer. Un so.SenseSo si no en té."""
+        if self.oient is None:
+            self.oient = so.Oient(list(dict.fromkeys([*self.llista, *self.vigilats])))
+        return self.oient.escolta(cami, avanca)
+
     def decideix(self, tipus, proposta, mes, filtres):
         return que_se_n_fa(tipus, proposta, mes, filtres, self.llista, self.vigilats)
 
 
 def que_se_n_fa(tipus, proposta, mes, filtres, llista, vigilats):
     """El resultat d'un objecte que no s'ha descartat. proposta: (espècie, confiança), si s'identifica."""
+    if tipus == so.CANT:
+        # Encara no se sap quant s'equivoca escoltant de lluny: si ningú no l'ha vist, abans ho mira una persona.
+        que = decideix(proposta[0], mes, proposta[1], filtres, llista, vigilats)
+        return NOMES_SENTIDA if que == INESPERADA else que
     if tipus not in IDENTIFICABLES:
         return decideix_objecte(tipus, filtres)
     if tipus == ANIMAL and proposta[1] < RES:

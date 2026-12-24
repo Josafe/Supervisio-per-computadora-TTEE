@@ -193,7 +193,17 @@ Com es pot mirar cada grup:
 - [x] El cranc blau avisa sempre, encara que no sigui al catàleg oficial (decidit pel propietari, 2026-12-24).
 - [x] Que una caixa d'«ocell» pugui acabar sent un altre animal: a les càmeres que miren tots els animals. A les
       altres, i als vídeos, una tortuga encara rep un nom d'ocell.
-- [ ] Provar cants de granotes i gripaus. No s'ha trobat cap estudi amb BirdNET o Perch i les nostres espècies.
+- [x] Provar cants de granotes i gripaus amb BirdNET+ 3.0.1: encerta 59 de 67 gravacions, sense cap amfibi
+      fals ([resultats.md](resultats.md), 20). Coneix les nostres espècies menys el gripau d'esperons.
+      Només valen gravacions posteriors al 17 de març de 2026: fins llavors n'ha pogut aprendre. No s'ha trobat
+      cap estudi que el mesuri amb aquestes espècies.
+- [x] Poder pujar gravacions a l'aplicació i repassar-ne els cants, com ara les fotos (RF-24).
+- [x] Que el cant ajudi a decidir un ocell dubtós d'un vídeo (RF-24). Provat amb una simulació
+      ([resultats.md](resultats.md), 21).
+- [x] Mesurar-ho amb gravacions dels ocells que la imatge confon ([resultats.md](resultats.md), 22).
+- [ ] Mesurar-ho amb vídeos reals d'ocells dubtosos que cantin.
+- [ ] Una detecció de veus millor que la de BirdNET, que no en sent moltes sota un cant fort.
+- [ ] Provar el so amb gravacions llargues de nit d'un micròfon fix, amb vent i sense ningú a prop.
 - [ ] Peixos: començar amb gravacions de sonar públiques, sense comprar res.
 - [ ] Abans d'instal·lar tanques, passos o aparells a l'aigua: permisos. I no publicar mai la posició exacta
       d'una espècie amenaçada.
@@ -201,11 +211,13 @@ Com es pot mirar cada grup:
 ## Més endavant
 
 - **Reconeixement pel so**, per als ocells que no surten al pla. Idea del propietari (2026-12-24).
-  - Models: BirdNET (llicència no comercial, xoca amb RF-7) i Perch 2 (consta com a Apache 2.0; cal
-    confirmar-ho a la font oficial abans de fer-lo servir).
-  - So i imatge es guarden com dues proves separades. Si coincideixen, més seguretat; un cant sol va a la
-    cua fins que se sàpiga quant s'equivoca. El so no diu quants ocells hi ha ni on són.
-  - Un micròfon també grava converses: resoldre-ho abans d'instal·lar-lo, com amb les persones a la imatge.
+  - Models: [BirdNET+ 3.0.1](https://zenodo.org/records/24362980) (novembre de 2026) és Apache 2.0, i coneix 9.788
+    ocells i 649 amfibis. Les versions 2.4 i anteriors no serveixen: la llicència és no comercial (RF-7).
+    Perch 2 consta com a Apache 2.0 en còpies, però no s'ha pogut confirmar a la font oficial.
+  - Ja funciona amb gravacions i vídeos pujats (RF-24). Falta escoltar en directe un micròfon fix.
+  - Un cant sol d'una espècie inesperada va a la cua fins que se sàpiga quant s'equivoca. El so no diu quants
+    ocells hi ha ni on són.
+  - Un micròfon també grava converses. El filtre d'ara no és prou bo per deixar-ne un de fix en un lloc on passi gent.
 - Entrenar amb els repassos: les correccions de les persones són bones dades per millorar el model.
 - Un informe curt amb resultats de camp per presentar-lo a la Generalitat o al Parc Natural.
 

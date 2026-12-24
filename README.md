@@ -1,6 +1,6 @@
 # Fauna del delta de l'Ebre
 
-Identificar ocells i altres animals en fotos del Delta i avisar quan n'apareix un que no és habitual.
+Identificar ocells i altres animals en fotos, vídeos i gravacions de so del Delta i avisar quan n'apareix un que no és habitual.
 
 - [Especificació](docs/especificacio.md): què ha de fer i com es mesura.
 - `dades/ocells_delta.csv`: 454 espècies, amb observacions totals, recents i per mes.
@@ -31,6 +31,19 @@ Per mirar tots els animals, i no només els ocells, cal un altre detector (690 M
 .venv/Scripts/hf download IDEA-Research/grounding-dino-tiny --revision a2bb814dd30d776dcf7e30523b00659f4f141c71 --include "*.json" "*.txt" "model.safetensors" --local-dir models/grounding-dino-tiny
 python scripts/baixa_fotos.py --altres
 .venv/Scripts/python scripts/mesura_altres.py
+```
+
+Reconèixer els animals pel so, amb BirdNET+ 3.0.1 (353 MB, Apache 2.0). Sense aquest model l'aplicació funciona
+igual, però no escolta. De
+[Zenodo](https://zenodo.org/records/24362980) calen `BirdNET+_V3.0_Global_12K_FP32.onnx`, desat com a
+`models/birdnet/model.onnx`, i `BirdNET+_V3.0_Global_12K_Labels.csv`, com a `models/birdnet/noms.csv`:
+
+```powershell
+python scripts/baixa_cants.py
+.venv/Scripts/python scripts/mesura_cants.py
+.venv/Scripts/python scripts/mesura_cants.py cants_ocells
+.venv/Scripts/python scripts/mesura_ajuda.py
+.venv/Scripts/python scripts/mesura_ajuda_real.py
 ```
 
 Revisar una carpeta de fotos o un vídeo:
@@ -64,7 +77,7 @@ Les respostes es desen a `repas.csv`, dins de la carpeta de resultats.
 
 ## L'aplicació
 
-Repassar avisos, configurar càmeres i analitzar fotos i vídeos des del navegador. La primera
+Repassar avisos, configurar càmeres i analitzar fotos, vídeos i gravacions des del navegador. La primera
 vegada, i cada cop que canviï `web/`, cal preparar les pantalles (Node 24):
 
 ```powershell

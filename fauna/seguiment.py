@@ -34,9 +34,15 @@ def vota(propostes):
     fotogrames. Així, un vot segur pesa més que un de dubtós, i si el model canvia
     d'opinió la confiança final baixa i l'ocell acaba a la cua.
     """
+    vots = reparteix(propostes)
+    especie = max(vots, key=vots.get)
+    return especie, vots[especie]
+
+
+def reparteix(propostes):
+    """{espècie: la seva confiança mitjana en tots els fotogrames}."""
     suma = Counter()
     for fotograma in propostes:
         for especie, confianca in fotograma:
             suma[especie] += confianca
-    especie, total = suma.most_common(1)[0]
-    return especie, total / len(propostes)
+    return {especie: total / len(propostes) for especie, total in suma.items()}

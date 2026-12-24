@@ -10,12 +10,13 @@ from queue import Empty, SimpleQueue
 from threading import Event, Thread
 from time import monotonic
 
-from fauna import animals
+from fauna import animals, so
 from fauna.basedades import EN_MARXA, FALLADA
 from fauna.filtres import Filtres, escriu
-from fauna.fotos import ERRORS, obre_foto
-from fauna.passada import VIDEOS, Illegible, info_video, mira_foto, mira_video, prepara
+from fauna.fotos import AUDIOS, ERRORS, VIDEOS, obre_foto
+from fauna.passada import Illegible, info_video, mira_foto, mira_so, mira_video, prepara
 from fauna.persones import tapa
+from fauna.revisio import DUBTOSA
 
 registre = logging.getLogger("fauna")
 
@@ -182,12 +183,18 @@ class Treballador:
         filtres = Filtres.de_dades(analisi["filtres"])
         fitxers = [(f["numero"], f["nom"], cami_entrada(self.entrades, id_analisi, f["numero"], f["nom"]))
                    for f in analisi["fitxers"]]
-        errors, passos = {}, {}
-        for numero, _, cami in fitxers:  # una foto és un pas; un vídeo, un per fotograma
+        errors, passos, amb_so = {}, {}, set()
+        for numero, _, cami in fitxers:  # una foto és un pas; un vídeo, un per fotograma; el so, un per lot
             try:
-                passos[numero] = max(1, info_video(cami).total_frames or 1) if cami.suffix in VIDEOS else 1
+                passos[numero] = max(1, info_video(cami).total_frames or 1) if cami.suffix in VIDEOS else cami.suffix not in AUDIOS
+                if cami.suffix in AUDIOS | VIDEOS and self._s_escolta(cami, filtres, analisi["mes"]):
+                    passos[numero] += so.quants_lots(cami)
+                    amb_so.add(numero)
             except Illegible as error:
                 errors[numero] = str(error)
+            except so.SenseSo as error:
+                if cami.suffix in AUDIOS:  # un vídeo mut es mira igualment
+                    errors[numero] = str(error)
         avanca = self._comptador(id_analisi, sum(passos.values()))
 
         self._models().detector.llindar = filtres.llindar()
@@ -199,10 +206,17 @@ class Treballador:
             if numero in errors:
                 continue
             try:
+                prefix, escolta, vistes = f"{numero:05d}_", None, set()
+                if numero in amb_so:
+                    escolta = self._escolta(cami, avanca)
                 if cami.suffix in VIDEOS:
-                    files += mira_video(cami, nom, f"{numero:05d}_", self.analitzador, filtres, desti, analisi["mes"],
-                                        avanca=avanca)[0]
-                else:
+                    vistos = mira_video(cami, nom, prefix, self.analitzador, filtres, desti, analisi["mes"],
+                                        avanca=avanca, escolta=escolta)[0]
+                    vistes = {f["proposada"] for f in vistos if f["resultat"] != DUBTOSA}
+                    files += vistos
+                if escolta:
+                    files += mira_so(cami, nom, prefix, self.analitzador, escolta, filtres, desti, analisi["mes"], vistes)
+                elif cami.suffix not in AUDIOS | VIDEOS:
                     files += mira_foto(cami, nom, numero, self.analitzador, filtres, desti, analisi["mes"])[0]
                     avanca()
             except Illegible as error:
@@ -210,6 +224,20 @@ class Treballador:
         if len(errors) == len(fitxers):
             raise Illegible("no s'ha pogut obrir cap fitxer")
         return files, errors
+
+    @staticmethod
+    def _s_escolta(cami, filtres, mes):
+        if cami.suffix in AUDIOS and not so.hi_es():
+            raise Illegible("falta el model per escoltar: el README diu com baixar-lo")
+        return so.hi_es() and filtres.escolta(mes)
+
+    def _escolta(self, cami, avanca):
+        try:
+            return self.analitzador.escolta(cami, avanca)
+        except so.SenseSo as error:
+            if cami.suffix in AUDIOS:
+                raise Illegible(str(error)) from error
+            return None  # el vídeo es pot mirar igualment
 
     def _comptador(self, id_analisi, total):
         """Una funció per cridar a cada pas. Com a molt cada mig segon ho apunta i mira si s'ha d'aturar."""

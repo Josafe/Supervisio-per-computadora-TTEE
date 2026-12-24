@@ -23,8 +23,7 @@ sys.path.insert(0, str(ARREL))
 from fauna import filtres as motor  # noqa: E402
 from fauna.analisi import Analitzador, prova  # noqa: E402
 from fauna.detector import COCO  # noqa: E402
-from fauna.fotos import EXTENSIONS, obre_foto  # noqa: E402
-from fauna.passada import VIDEOS  # noqa: E402
+from fauna.fotos import EXTENSIONS, VIDEOS, obre_foto  # noqa: E402
 from fauna.servidor import Gestor, numero, serveix  # noqa: E402
 
 LLINDAR_MINIM = 0.1  # el panell no pot baixar el detector per sota d'això

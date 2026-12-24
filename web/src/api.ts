@@ -3,6 +3,8 @@ import { haCaducat } from './sessio.ts'
 
 export type Tipus =
   | 'ocell' | 'animal' | 'persona' | 'bicicleta' | 'cotxe' | 'moto' | 'camió' | 'barca' | 'gat' | 'gos' | 'cavall' | 'ovella' | 'vaca'
+/** El que es troba: un objecte que es veu o un animal que només se sent. */
+export type TipusTrobat = Tipus | 'cant'
 export type Accio = 'identifica' | 'avisa' | 'registra' | 'ignora'
 /** Què mira una càmera: només ocells, o tots els animals (només a les fotos). */
 export type Mira = 'ocells' | 'animals'
@@ -30,6 +32,7 @@ export interface Filtres {
   vigilades: string[]
   ignorades: string[]
   mira?: Mira // les càmeres d'abans no ho diuen: ocells
+  so?: boolean // ni això: escolten
 }
 
 export interface Especie {
@@ -84,6 +87,7 @@ export interface Analisi {
   camera_nom: string | null
   fitxers_total: number
   videos: number
+  sons: number
   objectes: number
   avisos: number
   cua: number
@@ -101,7 +105,7 @@ export interface Objecte {
   camera: number | null
   camera_nom: string | null
   fitxer: string
-  tipus: Tipus
+  tipus: TipusTrobat
   data: string | null
   mes: number | null
   proposada: string
@@ -110,6 +114,9 @@ export interface Objecte {
   altres: string[]
   primer_segon: number | null
   te_retall: boolean
+  te_so: boolean
+  /** En un ocell dubtós d'un vídeo: què deia la imatge sola i què s'hi sentia. */
+  ajuda: { abans: [string, number]; sentides: [string, number][] } | null
   veredicte: Veredicte | null
   especie: string | null
   resultat_repas: string | null
@@ -125,6 +132,7 @@ export interface PerRepassar {
 export interface EspecieVista {
   especie: string
   vegades: number
+  sentides: number
   confirmades: number
   avisen: number
   primera: string | null
@@ -195,4 +203,5 @@ export async function demana<T>(
 }
 
 export const retall = (id: number) => `/api/objectes/${id}/retall`
+export const so = (id: number) => `/api/objectes/${id}/so`
 export const fotoCamera = (c: Camera) => (c.foto.versio ? `/api/cameres/${c.id}/foto?v=${c.foto.versio}` : null)

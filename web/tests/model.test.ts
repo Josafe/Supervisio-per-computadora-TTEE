@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Filtres, Regla } from '../src/api.ts'
-import { afegeixZona, dinsHorari, edicioDe, errorNom, esTria, filtresDe, frase, mouPunt, posaMira, punt, reglaNova, treuZona } from '../src/configurador/model.ts'
+import { afegeixZona, dinsHorari, edicioDe, escolta, errorNom, esTria, filtresDe, frase, mouPunt, posaMira, punt, reglaNova, treuZona } from '../src/configurador/model.ts'
 
 const BASE: Regla = { accio: 'ignora', confianca: 0.5, mida_minima: 0, mida_maxima: 1, zones: [], zones_fora: [], mesos: [], hores: [], segons_minims: 0 }
 const quadrat = (x: number): [number, number][] => [[x, 0], [x + 0.1, 0], [x + 0.1, 0.1]]
@@ -11,7 +11,7 @@ const FILTRES: Filtres = {
     gos: { ...BASE, accio: 'avisa', mesos: [4, 5] }, cotxe: BASE,
   },
   zones: { aigua: quadrat(0), "vora l'illa": quadrat(0.5) }, linia: [0, 0, 1, 1], confianca_minima: 0.7, minim_recents: 3,
-  vigilades: ['Ardea alba'], ignorades: ['Pica pica'], mira: 'ocells',
+  vigilades: ['Ardea alba'], ignorades: ['Pica pica'], mira: 'ocells', so: true,
 }
 
 test('obrir i desar sense tocar res no canvia cap filtre', () => {
@@ -27,6 +27,12 @@ test('mirar tots els animals comença amb la regla dels ocells, i es pot tornar 
   // La que ja hi era no es torna a copiar.
   const canviada = { ...tots, regles: { ...tots.regles, animal: { ...tots.regles.animal!, confianca: 0.4 } } }
   assert.equal(posaMira(posaMira(canviada, 'ocells', BASE), 'animals', BASE).regles.animal?.confianca, 0.4)
+})
+
+test('una càmera escolta si ho té posat i mira ocells o animals', () => {
+  const { so: _treta, ...vella } = FILTRES
+  assert.equal(edicioDe(vella).so, true)
+  assert.deepEqual([escolta(FILTRES), escolta(vella), escolta({ ...FILTRES, so: false }), escolta({ ...FILTRES, objectes: {} })], [true, true, false, false])
 })
 
 test('una càmera d\'abans, que no diu què mira, mira ocells', () => {

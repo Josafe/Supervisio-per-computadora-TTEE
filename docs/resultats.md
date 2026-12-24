@@ -484,3 +484,116 @@ comparada amb els noms d'ocells i d'altres animals. Ho repeteix `scripts/mesura_
 - Els de les seccions 17 i 18. El 15 % s'ha triat amb aquestes mateixes fotos.
 - La llista d'espècies invasores s'ha ajustat després de veure els errors del caragol poma.
 - No s'ha provat amb cap càmera fixa, ni de nit.
+
+## 20. Reconèixer-los pel so (2026-12-24)
+
+BirdNET+ 3.0.1, sense entrenar-lo, amb 67 gravacions lliures d'iNaturalist (`dades/cants.csv`) de 6 amfibis i 4
+ocells que se senten sobretot de nit. Totes són de l'abril de 2026 o posteriors: el model es va entrenar amb
+gravacions de fins al 17 de març de 2026. De cada una es miren tots els trossos de 3 segons i val la seguretat més
+alta. Ho repeteix `scripts/mesura_cants.py`.
+
+| Espècie | És la primera, amb els noms del Delta | Seguretat de 0,5 o més |
+|---|---|---|
+| Granota verda | 7 de 8 | 7 |
+| Gripau corredor | 5 de 5 | 5 |
+| Reineta meridional | 4 de 5 | 4 |
+| Tòtil | 4 de 4 | 4 |
+| Granoteta de punts | 1 d'1 | 1 |
+| Granota toro (invasora) | 9 de 9 | 8 |
+| Bitó | 4 de 7 | 5 |
+| Mussol comú | 10 de 10 | 10 |
+| Torlit | 9 de 9 | 7 |
+| Rascló | 6 de 9 | 7 |
+| **Totes** | **59 de 67** | **58 de 67** |
+
+- **La llista del Delta ajuda:** amb els 11.725 noms del model, la primera només és bona en 54 de 67.
+- **Cap amfibi de més:** cap gravació no rep, ni amb 0,1, el nom d'un amfibi que no hi toqui. Tampoc els tres vídeos reals
+  que tenen so.
+- **Cap avís de més:** cap espècie vigilada no surt amb 0,5 o més on no toca.
+- **Altres ocells:** a 0,5 o més surten 25 noms que la fitxa no diu, com el siboc, la boscarla de canyar o
+  l'oreneta. Poden ser-hi de debò, cantant al fons: la fitxa només en diu un. No s'ha comprovat escoltant-les.
+- **Sense targeta gràfica:** 16 minuts de so en 16 segons.
+
+### Límits
+
+- Són gravacions curtes, fetes a prop i triades per persones. Un micròfon fix, amb vent i de lluny, anirà pitjor.
+- D'algunes espècies n'hi ha molt poques: de granoteta de punts, una.
+- El gripau d'esperons no és al model. Dels tritons i l'ofegabous tampoc, i gairebé no canten.
+- És una prova a part. Dins del programa, a la secció 21.
+
+## 21. El cant ajuda la imatge (2026-12-24)
+
+El programa ja escolta gravacions i vídeos (RF-24). Quan un ocell d'un vídeo és dubtós, cada espècie que proposa la
+imatge pesa pel que es veu i pel que se sent: `imatge × (so + 0,2)`. El 0,2 és el que val no sentir-la, perquè un ocell
+pot callar i el que canta pot no sortir al pla.
+
+**Simulació, no vídeos reals** (`scripts/mesura_ajuda.py`): 54 de les 401 fotos d'ocells queden dubtoses, i en 44 la
+imatge proposa la bona entre les cinc primeres. D'aquests ocells no hi ha gravacions: la seguretat del cant és una de les
+que ha tret el model quan sentia l'espècie bona a les gravacions de la secció 20.
+
+| Què se sent | Ben resoltes | Mal resoltes |
+|---|---|---|
+| L'ocell que es veu | 31 de 54 | 0 |
+| Qualsevol altre animal | 0 | 0 |
+
+- **El cas dolent:** si canta fort una altra de les espècies que proposa la imatge, s'equivoca en 43 de 226 proves (19 %).
+  Pot passar amb ocells semblants que van junts, com gavines o xatracs.
+- **Per què 0,2:** amb 0,1 en resol 37, però s'equivoca en 80. Amb 0,3 en resol 27, i s'equivoca en 27.
+- **Granotes:** no s'ha pogut mesurar, només n'hi ha 5 fotos de dubtoses. I al programa el so només ajuda ocells.
+
+**De punta a punta**, amb els models de debò: 7 gravacions en 16 segons, i 43 segons de vídeo amb so en menys de dos
+minuts. Dues gravacions de granota toro avisen. En una tercera només arriba al 12 % i no s'apunta. Als dos vídeos reals
+amb so se senten pardals i caderneres, però cap de les espècies que la imatge proposava: el cant no hi ha canviat res. Una hora de so
+es llegeix amb poc més d'1 MB de memòria.
+
+**Veus de persones.** El model té una classe per a la veu humana. No es desa cap tros on arriba al 2 %.
+
+- Una veu sola la sent sempre, entre el 62 i el 87 %. Totes les proves són amb una sola veu, i sintètica.
+- Barrejada amb un cant igual de fort, només la troba en 8 de 17 proves. Deu decibels més fluixa, en 5.
+- De les 67 gravacions reals, una té una veu clara. Cap es queda sense tros per desar.
+
+### Límits
+
+- Falta el més important: vídeos reals d'ocells dubtosos que cantin.
+- El 25 % i el 0,2 s'han triat amb aquestes mateixes dades.
+- A les 67 gravacions, amb un 25 % o més surten 46 noms a més del que diu la fitxa. Poden ser animals del fons o errors:
+  no s'ha comprovat escoltant-les.
+
+## 22. El cant amb gravacions dels mateixos ocells (2026-12-24)
+
+57 gravacions lliures més d'iNaturalist (`dades/cants_ocells.csv`, 57 MB), totes de l'abril de 2026 o posteriors: gavines,
+xatracs i gambes, que la imatge confon sovint. De la gavina capblanca, la capnegra i la corsa no n'hi havia cap.
+
+**Reconèixer-los pel so** (`scripts/mesura_cants.py cants_ocells`):
+
+| Grup | És la primera, amb els noms del Delta | Seguretat de 0,5 o més |
+|---|---|---|
+| Gavines (3 espècies) | 8 d'11 | 8 |
+| Xatracs i fumarells (6 espècies) | 16 de 18 | 16 |
+| Gambes i xivitones (6 espècies) | 23 de 28 | 27 |
+| **Totes** | **47 de 57** | **51 de 57** |
+
+**Ajudar la imatge** (`scripts/mesura_ajuda_real.py`): 52 fotos de 6 d'aquestes espècies, senceres i encongides perquè
+l'ocell quedi com si fos lluny. Cada foto dubtosa s'ajunta amb totes les gravacions de la seva espècie, i amb totes les de
+les altres 14, com si cantés un veí semblant.
+
+| Costat llarg de la foto | Dubtoses | La imatge proposa la bona | Canta ella: ben resoltes | Canta un veí: mal resoltes |
+|---|---|---|---|---|
+| Sencera | 13 | 13 | 49 % | 1,7 % |
+| 64 píxels | 28 | 17 | 25 % | 1,6 % |
+| 40 píxels | 36 | 11 | 18 % | 0,5 % |
+| 28 píxels | 43 | 10 | 4 % | 0,7 % |
+
+- **Quan canta l'ocell que es veu**, amb el pes d'ara (0,2) les mal resoltes són el 0,0 %.
+- **El cas dolent de la secció 21 és rar:** el 19 % era si el veí que canta és just una de les altres espècies que proposa la
+  imatge. Amb qualsevol d'aquests veïns s'equivoca en el 0,9 %.
+- **El límit és la imatge:** com més petit l'ocell, menys vegades l'espècie bona és entre les cinc que proposa, i el so
+  només tria entre aquestes. Llavors el cant surt igualment, però a part, com a «només s'ha sentit».
+- **El pes es queda a 0,2:** amb 0,1 en resol el 20 % en lloc del 18 %, i els errors pugen del 0,9 a l'1,5 %.
+
+### Límits
+
+- La foto i el so són de l'espècie bona, però no del mateix moment ni del mateix ocell.
+- Són 52 fotos i 57 gravacions. D'alguna espècie només n'hi ha una o dues.
+- Encongir una foto no és el mateix que gravar de lluny: hi falta la calitja, el moviment i el vent al micròfon.
+- Encara no s'ha provat amb cap vídeo real en què un ocell dubtós canti.

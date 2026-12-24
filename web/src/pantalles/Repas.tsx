@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
-import { demana, missatge, retall, type Objecte, type PerRepassar, type Veredicte } from '../api.ts'
+import { demana, missatge, retall, so, type Objecte, type PerRepassar, type Veredicte } from '../api.ts'
 import { LlistaNoms, useCataleg } from '../cataleg.tsx'
 import { useDades } from '../dades.ts'
 import { Icona } from '../icones.tsx'
 import { PAGINA, useRefrescaPendents } from '../marc.tsx'
-import { dia, ETIQUETES, MESOS, noHoEs, percentatge, perQue, propostes, sIdentifica } from '../text.ts'
-import { Avis, Barra, Boto, Capcalera, Carregant, Enllac, ErrorServidor, Etiqueta, TiraMesos } from '../ui.tsx'
+import { dia, ETIQUETES, MESOS, noHoEs, percentatge, perQue, propostes, queHiFaElSo, sIdentifica } from '../text.ts'
+import { Avis, Barra, Boto, Capcalera, Carregant, Enllac, ErrorServidor, Etiqueta, Reproductor, TiraMesos } from '../ui.tsx'
 
 const LIMIT = 200
 const POQUES = 12 // imatges d'un grup que es veuen d'entrada
@@ -95,7 +95,7 @@ function Casos({ inicials, primer, mes, torna }: { inicials: Objecte[][]; primer
 
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || (e.target instanceof HTMLElement && e.target.closest('input, select'))) return
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || (e.target instanceof HTMLElement && e.target.closest('input, select, audio'))) return
       const mou = { arrowleft: () => ves(i - 1), arrowright: () => ves(i + 1) }
       // En un grup, una lletra premuda sense voler respondria per a tots alhora.
       const accio = (grup ? mou : { s: si, n: no, x: noSe, ...mou } as Record<string, () => void>)[e.key.toLowerCase() as keyof typeof mou]
@@ -125,7 +125,9 @@ function Casos({ inicials, primer, mes, torna }: { inicials: Objecte[][]; primer
     )}
     <div className="grid gap-4 md:gap-7 lg:grid-cols-[3fr_2fr]">
       <div className="flex min-w-0 flex-col gap-3.5">
-        <img key={o.id} src={retall(o.id)} alt={`Retall per repassar: ${nom(o.proposada)}`} className={`${fora.has(o.id) ? 'opacity-50 ' : ''}-mx-4 aspect-square w-[calc(100%+32px)] max-w-none bg-tinta object-contain md:mx-0 md:aspect-4/3 md:w-full md:rounded-xl`} />
+        <img key={o.id} src={retall(o.id)} alt={`${o.tipus === 'cant' ? 'Dibuix del so' : 'Retall'} per repassar: ${nom(o.proposada)}`} className={`${fora.has(o.id) ? 'opacity-50 ' : ''}-mx-4 aspect-square w-[calc(100%+32px)] max-w-none bg-tinta object-contain md:mx-0 md:aspect-4/3 md:w-full md:rounded-xl`} />
+        {o.te_so && <Reproductor key={`so ${o.id}`} src={so(o.id)} nom={nom(o.proposada)} className="w-full" prepara />}
+        {o.tipus === 'cant' && <p className="text-sm text-gris">El dibuix és el so: el temps va d'esquerra a dreta, i els sons aguts són a dalt.</p>}
         <div className="hidden flex-wrap justify-between gap-x-5 gap-y-1 text-gris md:flex">
           <span className="wrap-anywhere">{origen}</span>
           <span>Seguretat del model: <b className="text-tinta">{percentatge(o.confianca)}</b></span>
@@ -153,6 +155,7 @@ function Casos({ inicials, primer, mes, torna }: { inicials: Objecte[][]; primer
           <div><h2 className="text-[28px] leading-tight">{nom(o.proposada)}</h2>{sIdentifica(o.tipus) && <i className="text-[17px] text-gris">{o.proposada}</i>}
             <span className="text-gris md:hidden"> · {percentatge(o.confianca)}</span></div>
           <p className="hidden md:block">{perQue(o, especie)}</p>
+          {o.ajuda && <p>{queHiFaElSo(o, nom)}</p>}
           </>}
         </div>
         {!grup && especie && <div className="max-md:order-2"><TiraMesos mesos={especie.mesos} ara={o.mes} to={etiqueta?.to ?? 'cua'} alt={48} /><p className="mt-[3px] text-[13px] text-gris">Observacions al Delta per mes</p></div>}

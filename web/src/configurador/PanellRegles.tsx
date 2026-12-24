@@ -41,6 +41,11 @@ export function PanellRegles({ edicio, canvia, tipus, obre, tria }: Props) {
         <p className="mt-1.5 text-sm text-gris">{edicio.mira === 'ocells' ? 'A les fotos i als vídeos. Una granota o una tortuga pot sortir amb un nom d\'ocell.'
           : 'Ocells, amfibis, rèptils, mamífers, peixos, crancs i cargols. Només a les fotos, i amb més casos per confirmar.'}</p>
       </div>
+      <label className="caixa flex cursor-pointer items-start gap-3 px-4 py-3">
+        <input type="checkbox" checked={edicio.so} onChange={(e) => { const so = e.target.checked; canvia((x) => ({ ...x, so })) }} className="mt-0.5 size-5 flex-none accent-accent" />
+        <span><b className="block font-semibold">Escolta el so</b><span className="block text-[13px] leading-snug text-gris">A les gravacions i als vídeos. Reconeix ocells, granotes i altres animals, i ajuda quan un ocell es veu malament.
+          {!edicio.regles[principal(edicio.mira)]?.activa && ' Ara no escolta, perquè la regla dels animals està apagada.'}</span></span>
+      </label>
       <div className="caixa divide-y divide-linia overflow-hidden">
         {hiSon.map((t) => {
           const regla = edicio.regles[t]!, obert = t === tipus

@@ -22,8 +22,8 @@ export function Especies() {
     && (mostra === 'totes' || (mostra === 'avisen' ? e.avisen : e.confirmades) > 0))
 
   const baixa = () => {
-    const files = veu.map((e) => [nom(e.especie), e.especie, e.vegades, e.confirmades, e.avisen, e.primera, e.ultima])
-    const contingut = csv([['nom', 'especie', 'trobats', 'confirmats', 'avisos', 'primera_vegada', 'ultima_vegada'], ...files])
+    const files = veu.map((e) => [nom(e.especie), e.especie, e.vegades, e.sentides, e.confirmades, e.avisen, e.primera, e.ultima])
+    const contingut = csv([['nom', 'especie', 'trobats', 'nomes_sentits', 'confirmats', 'avisos', 'primera_vegada', 'ultima_vegada'], ...files])
     const adreca = URL.createObjectURL(new Blob(['\ufeff', contingut], { type: 'text/csv;charset=utf-8' })) // la marca inicial és perquè l'Excel llegeixi els accents
     Object.assign(document.createElement('a'), { href: adreca, download: `especies_${avui()}.csv` }).click()
     setTimeout(() => URL.revokeObjectURL(adreca), 1000)
@@ -32,7 +32,7 @@ export function Especies() {
   return (
     <div className={PAGINA}>
       <title>Espècies · Fauna del Delta</title>
-      <Capcalera titol="Espècies" sota={`${dades ? `${quants(dades.length, 'espècie vista', 'espècies vistes')}. ` : ''}«Trobats» compta animals trobats a les imatges: el mateix animal hi pot sortir més d'una vegada.`}>
+      <Capcalera titol="Espècies" sota={`${dades ? `${quants(dades.length, 'espècie trobada', 'espècies trobades')}. ` : ''}«Trobats» compta animals que es veuen o se senten: el mateix animal hi pot sortir més d'una vegada.`}>
         <Boto icona="baixa" disabled={!veu.length} onClick={baixa}>Baixa-ho en CSV</Boto>
       </Capcalera>
       <div className="flex flex-wrap items-end gap-3.5">
@@ -60,7 +60,7 @@ export function Especies() {
                       <div className="flex min-w-0 flex-col gap-0.5"><span className="font-semibold">{nom(e.especie)}</span><i className="text-gris">{e.especie}</i>
                         {avisa && <Etiqueta to="avis">{i?.vigilada ? 'Vigilada' : 'Inesperada'}</Etiqueta>}</div></div></th>
                     <td><div className="max-w-60">{i ? <TiraMesos mesos={i.mesos} ara={mesDe(e.ultima)} to={avisa ? 'avis' : 'ok'} alt={28} /> : <span className="text-sm text-gris">No és a la llista del Delta</span>}</div></td>
-                    <td className="text-right">{e.vegades.toLocaleString('ca')}</td><td className="text-right">{e.confirmades.toLocaleString('ca')}</td><td>{dia(e.ultima) || 'Sense data'}</td>
+                    <td className="text-right">{e.vegades.toLocaleString('ca')}{e.sentides > 0 && <span className="block text-sm whitespace-nowrap text-gris">{e.sentides === e.vegades ? 'només pel so' : `${e.sentides.toLocaleString('ca')} pel so`}</span>}</td><td className="text-right">{e.confirmades.toLocaleString('ca')}</td><td>{dia(e.ultima) || 'Sense data'}</td>
                   </tr>
                 )
               })}</tbody>

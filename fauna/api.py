@@ -21,9 +21,9 @@ from fauna.analisi import prova
 from fauna.basedades import CANCELLADA, EN_MARXA, PENDENT, PREPARANT, Conflicte, NoExisteix
 from fauna.cua import cami_entrada
 from fauna.detector import TIPUS
-from fauna.fotos import EXTENSIONS
-from fauna.passada import VIDEOS
+from fauna.fotos import AUDIOS, EXTENSIONS, VIDEOS
 from fauna.repas import ALTRES_TIPUS, CONFIRMADA, CORREGIDA, VEREDICTES, jutja
+from fauna.so import CANT
 from fauna.usuaris import DIES, MassaErrors, Porter, resum_sessio
 
 MIDA_MAXIMA = 4 * 1024 ** 3  # 4 GB per fitxer
@@ -189,7 +189,7 @@ def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None, n
                               "recents": llista.get(e, {}).get("recents", 0),
                               "mesos": llista.get(e, {}).get("mesos", [0] * 12)} for e in especies],
                 "altres_tipus": ALTRES_TIPUS, "veredictes": VEREDICTES,
-                "extensions": sorted(EXTENSIONS | VIDEOS)}
+                "extensions": sorted(EXTENSIONS | VIDEOS | AUDIOS)}
 
     def filtres_desats(nom):
         try:
@@ -302,12 +302,16 @@ def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None, n
     @app.put("/api/analisis/{id_analisi}/fitxers/{nom}", status_code=201)
     async def puja(id_analisi: int, nom: str, request: Request):
         """El cos de la petició és el fitxer, tal com és."""
-        if len(nom) > 200 or not nom.isprintable() or Path(nom).suffix.lower() not in EXTENSIONS | VIDEOS:
-            raise HTTPException(415, "només s'admeten fotos (jpg, png) i vídeos (mp4, avi, mov, mkv)")
-        if Path(nom).suffix.lower() in VIDEOS:
-            filtres = (await run_in_threadpool(bd.analisi, id_analisi))["filtres"]
-            if filtres.get("mira") == motor.ANIMALS:
-                raise HTTPException(415, "per mirar tots els animals només valen fotos, no vídeos")
+        extensio = Path(nom).suffix.lower()
+        if len(nom) > 200 or not nom.isprintable() or extensio not in EXTENSIONS | VIDEOS | AUDIOS:
+            raise HTTPException(415, "només s'admeten fotos (jpg, png), vídeos (mp4, avi, mov, mkv) i gravacions "
+                                     "(wav, mp3, m4a, aac, ogg, opus, flac)")
+        if extensio not in EXTENSIONS:
+            filtres = motor.Filtres.de_dades((await run_in_threadpool(bd.analisi, id_analisi))["filtres"])
+            if extensio in VIDEOS and filtres.mira == motor.ANIMALS:
+                raise HTTPException(415, "per mirar tots els animals només valen fotos i gravacions, no vídeos")
+            if extensio in AUDIOS and not filtres.escolta():
+                raise HTTPException(415, "aquesta càmera no escolta el so")
         numero = await run_in_threadpool(bd.afegeix_fitxer, id_analisi, nom)
         cami = cami_entrada(treballador.entrades, id_analisi, numero, nom)
         try:
@@ -352,7 +356,7 @@ def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None, n
 
     @app.get("/api/objectes")
     def objectes(analisi: int | None = None, camera: int | None = None, 
-                 grup: Literal["avis", "cua", "repas"] | None = None, tipus: Literal[tuple(TIPUS)] | None = None, especie: str | None = None,
+                 grup: Literal["avis", "cua", "repas"] | None = None, tipus: Literal[(*TIPUS, CANT)] | None = None, especie: str | None = None,
                  repassat: bool | None = None, limit: Limit = 50, salta: Salta = 0):
         """Per repassar: grup=repas i repassat=false."""
         total, files = bd.objectes(analisi, grup, tipus, especie, repassat, limit, salta, camera)
@@ -365,6 +369,11 @@ def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None, n
     @app.get("/api/objectes/{id_objecte}/retall")
     def retall(id_objecte: int):
         return fitxer_de(*bd.retall(id_objecte))
+
+    @app.get("/api/objectes/{id_objecte}/so")
+    def so(id_objecte: int):
+        """Els 3 segons on se sent més clar. Si hi parlava algú, no n'hi ha."""
+        return fitxer_de(*bd.so(id_objecte))
 
     def judica(ids, resposta):
         """El que s'ha de desar de cada objecte amb una mateixa resposta. Si una no és vàlida, cap."""

@@ -81,6 +81,11 @@ export function Miniatura({ src, className = '' }: { src: string | null; classNa
   return <span className={`flex flex-none items-center justify-center rounded-md bg-[#e7ecef] text-gris ${className}`}><Icona nom="especies" /></span>
 }
 
+/** Els 3 segons on se sent més clar. Es repeteix sol, perquè un cant curt s'ha de sentir més d'un cop. */
+export function Reproductor({ src, nom, className = '', prepara = false }: { src: string; nom: string; className?: string; prepara?: boolean }) {
+  return <audio controls loop preload={prepara ? 'metadata' : 'none'} src={src} aria-label={`So: ${nom}`} className={`h-11 max-w-full ${className}`} />
+}
+
 export function Barra({ fet, total, nom, fosc = false }: { fet: number; total: number; nom: string; fosc?: boolean }) {
   return (
     <div role="progressbar" aria-label={nom} aria-valuemin={0} aria-valuemax={total} aria-valuenow={fet}

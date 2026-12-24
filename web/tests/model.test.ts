@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Filtres, Regla } from '../src/api.ts'
-import { afegeixZona, dinsHorari, edicioDe, errorNom, filtresDe, frase, mouPunt, punt, reglaNova, treuZona } from '../src/configurador/model.ts'
+import { afegeixZona, dinsHorari, edicioDe, errorNom, esTria, filtresDe, frase, mouPunt, posaMira, punt, reglaNova, treuZona } from '../src/configurador/model.ts'
 
 const BASE: Regla = { accio: 'ignora', confianca: 0.5, mida_minima: 0, mida_maxima: 1, zones: [], zones_fora: [], mesos: [], hores: [], segons_minims: 0 }
 const quadrat = (x: number): [number, number][] => [[x, 0], [x + 0.1, 0], [x + 0.1, 0.1]]
@@ -11,11 +11,27 @@ const FILTRES: Filtres = {
     gos: { ...BASE, accio: 'avisa', mesos: [4, 5] }, cotxe: BASE,
   },
   zones: { aigua: quadrat(0), "vora l'illa": quadrat(0.5) }, linia: [0, 0, 1, 1], confianca_minima: 0.7, minim_recents: 3,
-  vigilades: ['Ardea alba'], ignorades: ['Pica pica'],
+  vigilades: ['Ardea alba'], ignorades: ['Pica pica'], mira: 'ocells',
 }
 
 test('obrir i desar sense tocar res no canvia cap filtre', () => {
   assert.deepEqual(filtresDe(edicioDe(FILTRES)), FILTRES)
+})
+
+test('mirar tots els animals comença amb la regla dels ocells, i es pot tornar enrere', () => {
+  const e = edicioDe(FILTRES), tots = posaMira(e, 'animals', BASE), filtres = filtresDe(tots)
+  assert.equal(filtres.mira, 'animals')
+  assert.deepEqual(filtres.objectes.animal, FILTRES.objectes.ocell)
+  assert.deepEqual(filtres.objectes.ocell, FILTRES.objectes.ocell)
+  assert.deepEqual((['ocell', 'animal', 'gos'] as const).map((t) => esTria(t, tots.mira)), [false, true, true])
+  // La que ja hi era no es torna a copiar.
+  const canviada = { ...tots, regles: { ...tots.regles, animal: { ...tots.regles.animal!, confianca: 0.4 } } }
+  assert.equal(posaMira(posaMira(canviada, 'ocells', BASE), 'animals', BASE).regles.animal?.confianca, 0.4)
+})
+
+test('una càmera d\'abans, que no diu què mira, mira ocells', () => {
+  const { mira: _treta, ...vella } = FILTRES
+  assert.equal(edicioDe(vella).mira, 'ocells')
 })
 
 test('apagar una regla la ignora, i en tornar-la a encendre recorda què feia', () => {

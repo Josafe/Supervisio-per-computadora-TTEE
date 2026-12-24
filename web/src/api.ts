@@ -2,8 +2,10 @@
 import { haCaducat } from './sessio.ts'
 
 export type Tipus =
-  | 'ocell' | 'persona' | 'bicicleta' | 'cotxe' | 'moto' | 'camió' | 'barca' | 'gat' | 'gos' | 'cavall' | 'ovella' | 'vaca'
+  | 'ocell' | 'animal' | 'persona' | 'bicicleta' | 'cotxe' | 'moto' | 'camió' | 'barca' | 'gat' | 'gos' | 'cavall' | 'ovella' | 'vaca'
 export type Accio = 'identifica' | 'avisa' | 'registra' | 'ignora'
+/** Què mira una càmera: només ocells, o tots els animals (només a les fotos). */
+export type Mira = 'ocells' | 'animals'
 export type Punt = [number, number]
 export type Veredicte = 'confirmada' | 'corregida' | 'no_ocell' | 'no_se'
 
@@ -27,11 +29,13 @@ export interface Filtres {
   minim_recents: number
   vigilades: string[]
   ignorades: string[]
+  mira?: Mira // les càmeres d'abans no ho diuen: ocells
 }
 
 export interface Especie {
   especie: string
   nom: string
+  grup: string
   vigilada: boolean
   recents: number
   mesos: number[]
@@ -55,6 +59,7 @@ export interface Camera {
     mida?: [number, number]
     mes?: number | null
     hora?: number | null
+    tots?: boolean | null // si s'hi han buscat tots els animals, i no només ocells
   }
   avisos: number
   per_repassar: number

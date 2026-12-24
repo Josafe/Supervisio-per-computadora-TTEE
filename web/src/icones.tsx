@@ -32,7 +32,7 @@ export function Icona({ nom, mida = 20 }: { nom: NomIcona; mida?: number }) {
 }
 
 export const ICONA_TIPUS: Record<Tipus, NomIcona> = {
-  ocell: 'especies', persona: 'persona', barca: 'barca', cotxe: 'cotxe', camió: 'cotxe', moto: 'rodes', bicicleta: 'rodes',
+  ocell: 'especies', animal: 'animal', persona: 'persona', barca: 'barca', cotxe: 'cotxe', camió: 'cotxe', moto: 'rodes', bicicleta: 'rodes',
   gat: 'animal', gos: 'animal', cavall: 'animal', ovella: 'animal', vaca: 'animal',
 }
 

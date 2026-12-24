@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { avui, csv, deMes, dia, nomLliure, percentatge, perQue, pla, propostes, quants } from '../src/text.ts'
+import { avui, csv, deMes, dia, noHoEs, nomLliure, percentatge, perQue, pla, propostes, quants } from '../src/text.ts'
 
 test('dates en català', () => {
   assert.equal(dia('2026-05-14'), '14 de maig de 2026')
@@ -28,11 +28,18 @@ test('un CSV que un full de càlcul no pot prendre per una fórmula', () => {
 test('comparar sense accents', () => assert.equal(pla(' Capó Reial'), 'capo reial'))
 
 test('per què avisa', () => {
-  const info = { especie: 'x', nom: '', vigilada: true, recents: 20, mesos: [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0] }
+  const info = { especie: 'x', nom: '', grup: 'ocell', vigilada: true, recents: 20, mesos: [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0] }
   assert.match(perQue({ resultat: 'vigilada', tipus: 'ocell', mes: 5 }, info), /llista d'espècies vigilades\. Al Delta no consta cap observació al maig\.$/)
   assert.match(perQue({ resultat: 'vigilada', tipus: 'ocell', mes: 6 }, info), /1 observació al juny/)
   assert.match(perQue({ resultat: 'inesperada', tipus: 'ocell', mes: 4 }, undefined), /no hi ha observacions recents/)
   assert.match(perQue({ resultat: 'objecte', tipus: 'gos', mes: null }, undefined), /gos\.$/)
+})
+
+test('els animals que no són ocells', () => {
+  const info = { especie: 'x', nom: '', grup: 'peix', vigilada: false, recents: 1, mesos: Array<number>(12).fill(0) }
+  assert.match(perQue({ resultat: 'poc_vista', tipus: 'animal', mes: 5 }, info), /molt poques observacions recents \(1\)\. /)
+  assert.match(perQue({ resultat: 'poc_vista', tipus: 'animal', mes: 5 }, { ...info, recents: 0 }), /cap observació recent/)
+  assert.deepEqual([noHoEs('ocell'), noHoEs('animal', true), noHoEs('gos')], ['No és cap ocell', 'Cap no és un animal', 'No hi és'])
 })
 
 test('les espècies que més es repeteixen en un grup', () => {

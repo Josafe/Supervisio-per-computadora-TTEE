@@ -1,7 +1,7 @@
 // El que s'edita a la pantalla d'una càmera i com es passa als filtres del motor, i al revés.
 // Sense React, perquè es pugui provar. Qui decideix què es descarta és sempre fauna/filtres.py.
-import type { Accio, Filtres, Punt, Regla, Tipus } from '../api.ts'
-import { MESOS } from '../text.ts'
+import type { Accio, Filtres, Mira, Punt, Regla, Tipus } from '../api.ts'
+import { MESOS, sIdentifica } from '../text.ts'
 
 export type Us = 'dins' | 'fora'
 
@@ -18,9 +18,10 @@ export interface ReglaEdicio extends Omit<Regla, 'zones' | 'zones_fora' | 'hores
 export interface Edicio extends Omit<Filtres, 'objectes' | 'zones'> {
   zones: Zona[]
   regles: Partial<Record<Tipus, ReglaEdicio>>
+  mira: Mira
 }
 
-const accioInicial = (tipus: Tipus): Accio => (tipus === 'ocell' ? 'identifica' : 'registra')
+const accioInicial = (tipus: Tipus): Accio => (sIdentifica(tipus) ? 'identifica' : 'registra')
 
 export function edicioDe(filtres: Filtres): Edicio {
   const { objectes, zones, ...resta } = filtres
@@ -38,7 +39,21 @@ export function edicioDe(filtres: Filtres): Edicio {
       fins: hores[1] ?? null,
     }
   }
-  return { ...resta, zones: llista, regles }
+  return { ...resta, mira: filtres.mira ?? 'ocells', zones: llista, regles }
+}
+
+/** El tipus del qual es diu l'espècie. Un ocell també és un animal: no es miren mai alhora. */
+export const principal = (mira: Mira): Tipus => (mira === 'animals' ? 'animal' : 'ocell')
+
+/** Els tipus que hi pinten alguna cosa: l'altre dels dos principals no es mira. */
+export const esTria = (tipus: Tipus, mira: Mira) => !sIdentifica(tipus) || tipus === principal(mira)
+
+/** El primer cop que es miren tots els animals, la regla comença com la dels ocells: mateixes zones i mateix horari. */
+export function posaMira(edicio: Edicio, mira: Mira, base: Regla): Edicio {
+  const { regles } = edicio, tipus = principal(mira)
+  if (regles[tipus]) return { ...edicio, mira }
+  const altra = regles[principal(mira === 'animals' ? 'ocells' : 'animals')] ?? { ...reglaNova(tipus, base), confianca: 0.3 }
+  return { ...edicio, mira, regles: { ...regles, [tipus]: { ...altra, activa: true } } }
 }
 
 export function filtresDe(edicio: Edicio): Filtres {
@@ -108,7 +123,7 @@ export const dinsHorari = (h: number, des: number | null, fins: number | null) =
 export function frase(tipus: Tipus, regla: ReglaEdicio, zones: Zona[]): string {
   if (!regla.activa) return 'No es mira'
   const amb = (us: Us) => zones.filter((z) => regla.us[z.id] === us).map((z) => `«${z.nom}»`).join(' o ')
-  const parts = [tipus === 'ocell' ? "Diu l'espècie" : regla.accio === 'avisa' ? 'Avisa' : 'Només compta']
+  const parts = [sIdentifica(tipus) ? "Diu l'espècie" : regla.accio === 'avisa' ? 'Avisa' : 'Només compta']
   if (amb('dins')) parts.push(`només a ${amb('dins')}`)
   if (amb('fora')) parts.push(`mai a ${amb('fora')}`)
   if (regla.mesos.length) parts.push(regla.mesos.map((m) => MESOS[m - 1]).join(', '))

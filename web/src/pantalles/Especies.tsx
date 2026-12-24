@@ -32,7 +32,7 @@ export function Especies() {
   return (
     <div className={PAGINA}>
       <title>Espècies · Fauna del Delta</title>
-      <Capcalera titol="Espècies" sota={`${dades ? `${quants(dades.length, 'espècie vista', 'espècies vistes')}. ` : ''}«Trobats» compta ocells trobats a les imatges: el mateix ocell hi pot sortir més d'una vegada.`}>
+      <Capcalera titol="Espècies" sota={`${dades ? `${quants(dades.length, 'espècie vista', 'espècies vistes')}. ` : ''}«Trobats» compta animals trobats a les imatges: el mateix animal hi pot sortir més d'una vegada.`}>
         <Boto icona="baixa" disabled={!veu.length} onClick={baixa}>Baixa-ho en CSV</Boto>
       </Capcalera>
       <div className="flex flex-wrap items-end gap-3.5">
@@ -47,7 +47,7 @@ export function Especies() {
       </div>
       {error && dades && <Avis>La llista no s'actualitza: {error.message.toLowerCase()}.</Avis>}
       {!dades ? (error ? <ErrorServidor error={error} torna={refresca} /> : <Carregant que="les espècies" />)
-        : !veu.length ? <p className="caixa p-6 text-gris">{dades.length ? 'Cap espècie compleix aquests filtres.' : periode === 'sempre' ? "Encara no s'ha vist cap ocell." : "No s'ha vist cap ocell en aquest període."}</p> : <>
+        : !veu.length ? <p className="caixa p-6 text-gris">{dades.length ? 'Cap espècie compleix aquests filtres.' : periode === 'sempre' ? "Encara no s'ha vist cap animal." : "No s'ha vist cap animal en aquest període."}</p> : <>
           <div className="caixa overflow-x-auto px-5 pt-3.5 pb-1">
             <table className="w-full min-w-[820px] text-left tabular-nums">
               <thead><tr className="text-sm text-gris [&>th]:pr-7 [&>th]:pb-2 [&>th]:font-semibold"><th scope="col" className="w-[36%]">Espècie</th><th scope="col" className="w-[26%]">Quan s'observa al Delta</th>

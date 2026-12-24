@@ -3,7 +3,7 @@ import { fotoCamera, retall, type Analisi, type Camera, type EspecieVista, type 
 import { useCataleg } from '../cataleg.tsx'
 import { useDades } from '../dades.ts'
 import { PAGINA } from '../marc.tsx'
-import { deMes, ETIQUETES, MESOS, percentatge, quants } from '../text.ts'
+import { deMes, ETIQUETES, MESOS, percentatge, quants, sIdentifica } from '../text.ts'
 import { Barra, Capcalera, Carregant, Enllac, ErrorServidor, Etiqueta, Miniatura, TiraMesos } from '../ui.tsx'
 
 const CADA = () => 10_000
@@ -57,7 +57,7 @@ function Targeta({ objecte: o, grup }: { objecte: Objecte; grup: number }) {
       <img src={retall(o.id)} alt="" className="aspect-3/2 w-full bg-tinta object-cover" />
       <div className="flex flex-1 flex-col gap-2.5 px-4 pt-3.5 pb-4">
         <Etiqueta to="cua">Grup dubtós</Etiqueta>
-        <b className="block text-[17px] leading-tight font-semibold tracking-[-0.02em]">{grup} deteccions alhora</b>
+        <b className="block text-[17px] leading-tight font-semibold tracking-[-0.02em]">{grup} deteccions {o.tipus === 'animal' ? 'dubtoses' : 'alhora'}</b>
         <span className="text-sm text-gris wrap-anywhere">Es repassen juntes. {o.camera_nom ? `Càmera ${o.camera_nom}` : o.analisi_nom}</span>
       </div>
     </Link>
@@ -68,11 +68,12 @@ function Targeta({ objecte: o, grup }: { objecte: Objecte; grup: number }) {
       <div className="flex flex-1 flex-col gap-2.5 px-4 pt-3.5 pb-4">
         <Etiqueta to={to}>{etiqueta?.curta ?? o.resultat}</Etiqueta>
         <div><b className="block text-[17px] leading-tight font-semibold tracking-[-0.02em]">{nom(o.proposada)}</b>
-          {o.tipus === 'ocell' && <i className="text-sm text-gris">{o.proposada}</i>}</div>
+          {sIdentifica(o.tipus) && <i className="text-sm text-gris">{o.proposada}</i>}</div>
         <span className="text-sm text-gris">
           {o.resultat === 'dubtosa' ? `El model no n'està prou segur: ${percentatge(o.confianca)}`
             : o.resultat === 'sense_data' ? 'No se sap de quin mes és'
-              : o.tipus !== 'ocell' ? `Càmera ${o.camera_nom ?? o.analisi_nom}`
+              : o.resultat === 'poc_vista' ? 'Poques observacions al Delta per saber si és rar'
+              : !sIdentifica(o.tipus) ? `Càmera ${o.camera_nom ?? o.analisi_nom}`
                 : alMes === 0 ? `Cap observació al Delta el mes ${deMes(o.mes!)}`
                   : alMes ? `${quants(alMes, 'observació', 'observacions')} al Delta, mes ${deMes(o.mes!)}` : 'Fora de la llista del Delta'}
         </span>
@@ -117,7 +118,7 @@ function Vistes() {
           <span className="text-sm text-gris">{quants(e.vegades, 'trobat', 'trobats')}</span>
         </div>
       ))}
-      {dades?.length === 0 && <p className={`${FILA} text-gris`}>Encara no s'ha vist cap ocell.</p>}
+      {dades?.length === 0 && <p className={`${FILA} text-gris`}>Encara no s'ha vist cap animal.</p>}
     </section>
   )
 }

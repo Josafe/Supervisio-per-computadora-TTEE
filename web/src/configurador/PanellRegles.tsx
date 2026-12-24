@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react'
-import type { Accio, Tipus } from '../api.ts'
+import type { Accio, Mira, Tipus } from '../api.ts'
 import { LlistaNoms, useCataleg } from '../cataleg.tsx'
 import { Icona, ICONA_TIPUS } from '../icones.tsx'
-import { MESOS, NOMS_TIPUS } from '../text.ts'
+import { MESOS, NOMS_TIPUS, sIdentifica } from '../text.ts'
 import { Boto } from '../ui.tsx'
-import { dinsHorari, frase, reglaNova, type Edicio, type ReglaEdicio, type Us } from './model.ts'
+import { dinsHorari, esTria, frase, posaMira, principal, reglaNova, type Edicio, type ReglaEdicio, type Us } from './model.ts'
 import { COLOR } from './Zones.tsx'
 
 interface Props {
@@ -16,11 +16,12 @@ interface Props {
 }
 
 const TITOL = 'text-sm tracking-normal'
+const MIRADES: [Mira, string][] = [['ocells', 'Ocells'], ['animals', 'Tots els animals']]
 const USOS: [Us | undefined, string][] = [['dins', 'Només aquí'], ['fora', 'Mai aquí'], [undefined, 'Tant és']]
 
 export function PanellRegles({ edicio, canvia, tipus, obre, tria }: Props) {
   const { regla: base } = useCataleg()
-  const tots = Object.keys(NOMS_TIPUS) as Tipus[]
+  const tots = (Object.keys(NOMS_TIPUS) as Tipus[]).filter((t) => esTria(t, edicio.mira))
   const hiSon = tots.filter((t) => edicio.regles[t]), falten = tots.filter((t) => !edicio.regles[t])
   const posa = (t: Tipus, canvi: Partial<ReglaEdicio>) => canvia((e) => ({ ...e, regles: { ...e.regles, [t]: { ...e.regles[t]!, ...canvi } } }))
   return (
@@ -33,6 +34,12 @@ export function PanellRegles({ edicio, canvia, tipus, obre, tria }: Props) {
             <option value="" disabled>Afegeix…</option>{falten.map((t) => <option key={t} value={t}>{NOMS_TIPUS[t].molts}</option>)}
           </select>
         )}
+      </div>
+      <div>
+        <div role="group" aria-label="Quins animals mira" className="segment">{MIRADES.map(([mira, text]) => (
+          <button key={mira} type="button" aria-pressed={edicio.mira === mira} onClick={() => { canvia((e) => posaMira(e, mira, base)); obre(principal(mira)) }}>{text}</button>))}</div>
+        <p className="mt-1.5 text-sm text-gris">{edicio.mira === 'ocells' ? 'A les fotos i als vídeos. Una granota o una tortuga pot sortir amb un nom d\'ocell.'
+          : 'Ocells, amfibis, rèptils, mamífers, peixos, crancs i cargols. Només a les fotos, i amb més casos per confirmar.'}</p>
       </div>
       <div className="caixa divide-y divide-linia overflow-hidden">
         {hiSon.map((t) => {
@@ -73,7 +80,8 @@ function Regla({ tipus, regla: r, edicio, canvia, posa, tria }: {
     <div className="flex flex-col gap-5 px-4 pt-4 pb-5">
       <div>
         <h3 className={TITOL}>Què fa</h3>
-        {tipus === 'ocell' ? <p className="mt-1 text-gris">Diu l'espècie i avisa si és inesperada o vigilada.</p>
+        {sIdentifica(tipus) ? <p className="mt-1 text-gris">{tipus === 'ocell' ? "Diu l'espècie i avisa si és inesperada o vigilada."
+          : "Diu l'espècie. Avisa si és vigilada o si és un ocell inesperat. La resta d'animals poc vistos van a confirmar."}</p>
           : tipus === 'persona' ? <p className="mt-1 text-gris">Només les compta. Surten sempre tapades i no poden generar avisos.</p> : (
             <div className="segment mt-2">{([['avisa', 'Avisa'], ['registra', 'Només compta']] as [Accio, string][]).map(([v, text]) =>
               <button key={v} type="button" aria-pressed={r.accio === v} onClick={() => posa({ accio: v })}>{text}</button>)}</div>
@@ -119,9 +127,9 @@ function Regla({ tipus, regla: r, edicio, canvia, posa, tria }: {
             canvia={(v) => posa({ mida_minima: Math.min(r.mida_maxima, Math.round(v * 10) / 1000) })} />
           <Lliscador nom="Mida màxima" text={`${Math.round(100 * r.mida_maxima)} % de la imatge`} min={1} max={100} valor={100 * r.mida_maxima}
             canvia={(v) => posa({ mida_maxima: Math.max(r.mida_minima, v / 100) })} />
-          <label className="block text-sm font-semibold">En vídeo, segons mínims que s'ha de veure
-            <input type="number" min={0} max={3600} step={0.5} value={r.segons_minims} onChange={(e) => posa({ segons_minims: Math.min(3600, Math.max(0, Number(e.target.value) || 0)) })} className="camp mt-1.5 font-normal" /></label>
-          {tipus === 'ocell' && <OpcionsEspecie edicio={edicio} canvia={canvia} />}
+          {tipus !== 'animal' && <label className="block text-sm font-semibold">En vídeo, segons mínims que s'ha de veure
+            <input type="number" min={0} max={3600} step={0.5} value={r.segons_minims} onChange={(e) => posa({ segons_minims: Math.min(3600, Math.max(0, Number(e.target.value) || 0)) })} className="camp mt-1.5 font-normal" /></label>}
+          {sIdentifica(tipus) && <OpcionsEspecie edicio={edicio} canvia={canvia} />}
         </div>
       </details>
     </div>
@@ -143,10 +151,10 @@ function OpcionsEspecie({ edicio, canvia }: Pick<Props, 'edicio' | 'canvia'>) {
   const percent = Math.round(100 * edicio.confianca_minima)
   return <>
     <Lliscador nom="Com de segura ha de ser l'espècie" text={`${percent} %`} min={5} max={95} valor={percent} canvia={(v) => canvia((e) => ({ ...e, confianca_minima: v / 100 }))}>
-      Per sota, l'ocell va a confirmar i no avisa</Lliscador>
+      Per sota, va a confirmar i no avisa</Lliscador>
     <label className="block text-sm font-semibold">Observacions recents al Delta per ser habitual
       <input type="number" min={0} value={edicio.minim_recents} onChange={(e) => canvia((x) => ({ ...x, minim_recents: Math.max(0, Math.round(Number(e.target.value) || 0)) }))} className="camp mt-1.5 font-normal" /></label>
-    <LlistaEspecies titol="Avisen sempre" nota="A més de les del catàleg d'espècies invasores." valor={edicio.vigilades} altra={edicio.ignorades} canvia={(vigilades) => canvia((e) => ({ ...e, vigilades }))} />
+    <LlistaEspecies titol="Avisen sempre" nota="A més de les del catàleg d'espècies invasores i del cranc blau." valor={edicio.vigilades} altra={edicio.ignorades} canvia={(vigilades) => canvia((e) => ({ ...e, vigilades }))} />
     <LlistaEspecies titol="No interessen" nota="No avisen mai, ni que siguin invasores." valor={edicio.ignorades} altra={edicio.vigilades} canvia={(ignorades) => canvia((e) => ({ ...e, ignorades }))} />
     <LlistaNoms id="especies" />
   </>

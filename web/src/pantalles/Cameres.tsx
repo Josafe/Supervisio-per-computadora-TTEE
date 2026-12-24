@@ -1,5 +1,5 @@
 import { fotoCamera, type Camera, type Tipus } from '../api.ts'
-import { edicioDe } from '../configurador/model.ts'
+import { edicioDe, esTria, principal } from '../configurador/model.ts'
 import { DibuixZones } from '../configurador/Zones.tsx'
 import { useDades } from '../dades.ts'
 import { Icona } from '../icones.tsx'
@@ -24,11 +24,11 @@ export function Cameres() {
 }
 
 function Targeta({ camera: c }: { camera: Camera }) {
-  const src = fotoCamera(c), { zones, regles, linia } = edicioDe(c.filtres)
-  const mira = (Object.keys(regles) as Tipus[]).filter((t) => regles[t]!.activa).map((t) => NOMS_TIPUS[t].molts.toLowerCase())
-  const text = mira.length ? new Intl.ListFormat('ca').format(mira) : 'res'
-  // Les zones es veuen com les fa servir la regla dels ocells o, si no se'n miren, la primera activa.
-  const us = (regles.ocell?.activa ? regles.ocell : Object.values(regles).find((r) => r.activa))?.us ?? {}
+  const src = fotoCamera(c), { zones, regles, linia, mira } = edicioDe(c.filtres)
+  const tipus = (Object.keys(regles) as Tipus[]).filter((t) => regles[t]!.activa && esTria(t, mira)).map((t) => NOMS_TIPUS[t].molts.toLowerCase())
+  const text = tipus.length ? new Intl.ListFormat('ca').format(tipus) : 'res'
+  // Les zones es veuen com les fa servir la regla dels ocells o dels animals o, si no se'n miren, la primera activa.
+  const us = (regles[principal(mira)]?.activa ? regles[principal(mira)] : Object.values(regles).find((r) => r.activa))?.us ?? {}
   return (
     <article className="caixa flex flex-col overflow-hidden">
       <div className="relative flex aspect-16/10 items-center justify-center bg-tinta text-[#b8c7d0]">
@@ -40,7 +40,7 @@ function Targeta({ camera: c }: { camera: Camera }) {
           {c.avisos ? <Etiqueta to="avis">{quants(c.avisos, 'avís', 'avisos')}</Etiqueta> : <span className="text-sm text-gris">Cap avís pendent</span>}</div>
         <dl className="grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-1 text-sm [&>dt]:text-gris">
           <dt>Mira</dt><dd>{text[0]!.toUpperCase() + text.slice(1)}</dd>
-          <dt>Imatges</dt><dd>Fitxers pujats</dd>
+          <dt>Imatges</dt><dd>{mira === 'animals' ? 'Fotos pujades' : 'Fitxers pujats'}</dd>
           <dt>Última anàlisi</dt><dd>{c.ultima ? dia(c.ultima.data ?? c.ultima.acabada) : 'Encara cap'}</dd>
         </dl>
         <div className="mt-auto grid grid-cols-2 gap-2"><Enllac a={`/cameres/${c.id}`}>Configura</Enllac><Enllac a={`/analisis?camera=${c.id}`}>Analitza</Enllac></div>

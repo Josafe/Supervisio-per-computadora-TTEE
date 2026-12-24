@@ -5,12 +5,19 @@ export const MESOS = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juli
   'novembre', 'desembre']
 
 export const NOMS_TIPUS: Record<Tipus, { un: string; molts: string }> = {
-  ocell: { un: 'Ocell', molts: 'Ocells' }, persona: { un: 'Persona', molts: 'Persones' },
+  ocell: { un: 'Ocell', molts: 'Ocells' }, animal: { un: 'Animal', molts: 'Tots els animals' }, persona: { un: 'Persona', molts: 'Persones' },
   bicicleta: { un: 'Bicicleta', molts: 'Bicicletes' }, cotxe: { un: 'Cotxe', molts: 'Cotxes' },
   moto: { un: 'Moto', molts: 'Motos' }, camió: { un: 'Camió', molts: 'Camions' }, barca: { un: 'Barca', molts: 'Barques' },
   gat: { un: 'Gat', molts: 'Gats' }, gos: { un: 'Gos', molts: 'Gossos' }, cavall: { un: 'Cavall', molts: 'Cavalls' },
   ovella: { un: 'Ovella', molts: 'Ovelles' }, vaca: { un: 'Vaca', molts: 'Vaques' },
 }
+
+/** D'aquests se'n diu l'espècie. */
+export const sIdentifica = (tipus: Tipus) => tipus === 'ocell' || tipus === 'animal'
+
+/** El que es respon quan la imatge no és el que diu el model. */
+export const noHoEs = (tipus: Tipus, grup = false) =>
+  sIdentifica(tipus) ? `${grup ? 'Cap no és un' : 'No és cap'} ${tipus}` : 'No hi és'
 
 export const esTipus = (nom: string): nom is Tipus => Object.hasOwn(NOMS_TIPUS, nom)
 
@@ -37,17 +44,19 @@ export function avui(ara = new Date()): string {
   return `${ara.getFullYear()}-${String(ara.getMonth() + 1).padStart(2, '0')}-${String(ara.getDate()).padStart(2, '0')}`
 }
 
-/** Per què aquest ocell és aquí, amb paraules. */
+/** Per què aquest animal és aquí, amb paraules. */
 export function perQue(o: Pick<Objecte, 'resultat' | 'tipus' | 'mes'>, info: Especie | undefined): string {
   const alMes = o.mes && info ? info.mesos[o.mes - 1] ?? 0 : null
   const observacions = alMes === null || !o.mes ? ''
     : alMes === 0 ? ` Al Delta no consta cap observació ${alMesDe(o.mes)}.`
-      : ` Al Delta hi consten ${quants(alMes, 'observació', 'observacions')} ${alMesDe(o.mes)}.`
+      : ` Al Delta hi ha ${quants(alMes, 'observació', 'observacions')} ${alMesDe(o.mes)}.`
   switch (o.resultat) {
     case 'vigilada': return `Avisa sempre, perquè és a la llista d'espècies vigilades.${observacions}`
     case 'inesperada':
       return `El model n'està prou segur, i ${!info?.recents ? 'al Delta no hi ha observacions recents d\'aquesta espècie.'
         : alMes ? 'al Delta s\'hi ha vist molt poc.' : 'no és habitual al Delta en aquesta època.'}${observacions}`
+    case 'poc_vista':
+      return `El model n'està prou segur, però al Delta ${info?.recents ? `hi ha molt poques observacions recents (${info.recents})` : 'no hi consta cap observació recent'}. D'aquests animals se'n publiquen poques: no vol dir que sigui rar.`
     case 'dubtosa': return 'El model no n\'està prou segur. No avisa fins que algú ho miri.'
     case 'sense_data': return 'No se sap de quin mes és la imatge, i segons el mes seria habitual o no.'
     case 'objecte': return `La càmera està configurada per avisar quan surt: ${NOMS_TIPUS[o.tipus].un.toLowerCase()}.`
@@ -69,6 +78,7 @@ export const ETIQUETES: Record<string, { to: 'avis' | 'cua'; curta: string; llar
   inesperada: { to: 'avis', curta: 'Inesperada', llarga: 'Avís: inesperada' },
   objecte: { to: 'avis', curta: 'Avís', llarga: 'Avís de la càmera' },
   dubtosa: { to: 'cua', curta: 'Dubtosa', llarga: 'Per confirmar: dubtosa' },
+  poc_vista: { to: 'cua', curta: 'Poc vista', llarga: 'Per confirmar: poc vista' },
   sense_data: { to: 'cua', curta: 'Sense data', llarga: 'Per confirmar: sense data' },
 }
 

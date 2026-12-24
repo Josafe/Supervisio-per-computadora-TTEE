@@ -1,7 +1,7 @@
 import { createContext, use, useMemo, type ReactNode } from 'react'
-import type { Cataleg, Especie } from './api.ts'
+import type { Cataleg, Especie, Tipus } from './api.ts'
 import { useDades } from './dades.ts'
-import { esTipus, NOMS_TIPUS, pla } from './text.ts'
+import { esTipus, NOMS_TIPUS, pla, sIdentifica } from './text.ts'
 import { Carregant, ErrorServidor } from './ui.tsx'
 
 interface Ajuda extends Cataleg {
@@ -26,7 +26,7 @@ export function ProveidorCataleg({ children }: { children: ReactNode }) {
     if (!dades) return null
     const per = new Map(dades.especies.map((e) => [e.especie, e]))
     const noms = new Map<string, string>()
-    for (const [tipus, { un }] of Object.entries(NOMS_TIPUS)) if (tipus !== 'ocell') noms.set(pla(un), tipus)
+    for (const [tipus, { un }] of Object.entries(NOMS_TIPUS)) if (!sIdentifica(tipus as Tipus)) noms.set(pla(un), tipus)
     for (const e of dades.especies) {
       noms.set(pla(e.especie), e.especie)
       // Dos noms científics poden tenir el mateix nom català: mana el que es veu més al Delta.
@@ -50,7 +50,7 @@ export function LlistaNoms({ id, tipus = false }: { id: string; tipus?: boolean 
   return (
     <datalist id={id}>
       {especies.map((e) => <option key={e.especie} value={e.nom || e.especie}>{e.nom ? e.especie : ''}</option>)}
-      {tipus && Object.entries(NOMS_TIPUS).map(([t, { un }]) => t !== 'ocell' && <option key={t} value={un} />)}
+      {tipus && Object.entries(NOMS_TIPUS).map(([t, { un }]) => !sIdentifica(t as Tipus) && <option key={t} value={un} />)}
     </datalist>
   )
 }

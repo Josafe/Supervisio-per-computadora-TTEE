@@ -5,7 +5,7 @@ import { LlistaNoms, useCataleg } from '../cataleg.tsx'
 import { useDades } from '../dades.ts'
 import { Icona } from '../icones.tsx'
 import { PAGINA, useRefrescaPendents } from '../marc.tsx'
-import { dia, ETIQUETES, MESOS, percentatge, perQue, propostes } from '../text.ts'
+import { dia, ETIQUETES, MESOS, noHoEs, percentatge, perQue, propostes, sIdentifica } from '../text.ts'
 import { Avis, Barra, Boto, Capcalera, Carregant, Enllac, ErrorServidor, Etiqueta, TiraMesos } from '../ui.tsx'
 
 const LIMIT = 200
@@ -31,7 +31,7 @@ export function Repas() {
 
 const TECLA = 'hidden rounded-[3px] border border-current px-1.5 text-xs font-semibold opacity-85 md:inline'
 
-/** Un cas és un ocell sol o un grup que surt alhora: la resposta val per a tots els que no se'n treuen. */
+/** Un cas és un animal sol o un grup de dubtosos: la resposta val per a tots els que no se'n treuen. */
 function Casos({ inicials, primer, mes, torna }: { inicials: Objecte[][]; primer: number; mes: boolean; torna: () => void }) {
   const { nom, info, troba } = useCataleg(), refrescaPendents = useRefrescaPendents()
   const [casos, setCasos] = useState(inicials)
@@ -87,7 +87,7 @@ function Casos({ inicials, primer, mes, torna }: { inicials: Objecte[][]; primer
     }
   }
   const si = () => respon('confirmada', nom(o.proposada))
-  const no = () => respon('no_ocell', grup ? 'Cap no és un ocell' : o.tipus === 'ocell' ? 'No és cap ocell' : 'No hi és')
+  const no = () => respon('no_ocell', noHoEs(o.tipus, grup))
   const noSe = () => respon('no_se', 'No se sap')
   const corregeix = (quina: string) => respon('corregida', nom(quina), quina)
   const separa = () => { setCasos([...casos.slice(0, i), ...cas.map((c) => [c]), ...casos.slice(i + 1)]); ves(i) }
@@ -147,10 +147,10 @@ function Casos({ inicials, primer, mes, torna }: { inicials: Objecte[][]; primer
         <div className="flex flex-col gap-2.5">
           {etiqueta && <Etiqueta to={etiqueta.to}>{grup ? 'Per confirmar: grup dubtós' : etiqueta.llarga}</Etiqueta>}
           {grup ? <>
-            <h2 className="text-[28px] leading-tight">{cas.length} deteccions alhora</h2>
-            <p>El model no està prou segur de cap. La resposta val per a totes les del grup. Un mateix ocell hi pot sortir més d'un cop.</p>
+            <h2 className="text-[28px] leading-tight">{cas.length} deteccions {o.tipus === 'animal' ? 'dubtoses' : 'alhora'}</h2>
+            <p>El model no està prou segur de cap. La resposta val per a totes les del grup. {o.tipus === 'animal' ? 'Moltes poden no ser res: si hi veus algun animal, treu-lo del grup abans de respondre.' : "Un mateix ocell hi pot sortir més d'un cop."}</p>
           </> : <>
-          <div><h2 className="text-[28px] leading-tight">{nom(o.proposada)}</h2>{o.tipus === 'ocell' && <i className="text-[17px] text-gris">{o.proposada}</i>}
+          <div><h2 className="text-[28px] leading-tight">{nom(o.proposada)}</h2>{sIdentifica(o.tipus) && <i className="text-[17px] text-gris">{o.proposada}</i>}
             <span className="text-gris md:hidden"> · {percentatge(o.confianca)}</span></div>
           <p className="hidden md:block">{perQue(o, especie)}</p>
           </>}
@@ -164,7 +164,7 @@ function Casos({ inicials, primer, mes, torna }: { inicials: Objecte[][]; primer
         )}
         <div className="grid grid-cols-2 gap-2">
           {!grup && <Boto estil="ple" className="col-span-2 min-h-12" disabled={desant} onClick={si}>Sí, ho és<kbd className={TECLA}>S</kbd></Boto>}
-          <Boto className="min-h-12" disabled={desant || !dins.length} onClick={no}>{grup ? 'Cap no és un ocell' : o.tipus === 'ocell' ? 'No és cap ocell' : 'No hi és'}{!grup && <kbd className={TECLA}>N</kbd>}</Boto>
+          <Boto className="min-h-12" disabled={desant || !dins.length} onClick={no}>{noHoEs(o.tipus, grup)}{!grup && <kbd className={TECLA}>N</kbd>}</Boto>
           <Boto className="min-h-12" disabled={desant || !dins.length} onClick={noSe}>No ho sé{!grup && <kbd className={TECLA}>X</kbd>}</Boto>
           {grup && !resposta && <Boto className="col-span-2 min-h-12" disabled={desant} onClick={separa}>Repassa-les una per una</Boto>}
         </div>

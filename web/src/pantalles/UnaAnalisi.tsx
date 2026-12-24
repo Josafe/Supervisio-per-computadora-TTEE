@@ -3,13 +3,13 @@ import { retall, type AnalisiSencera, type Objecte } from '../api.ts'
 import { useCataleg } from '../cataleg.tsx'
 import { useDades } from '../dades.ts'
 import { PAGINA } from '../marc.tsx'
-import { dia, ETIQUETES, percentatge, quants } from '../text.ts'
+import { dia, ETIQUETES, noHoEs, percentatge, quants } from '../text.ts'
 import { Barra, Capcalera, Carregant, Enllac, ErrorServidor, Etiqueta, Miniatura } from '../ui.tsx'
 import { ESTATS, queHiHa, trobat } from './Analisis.tsx'
 import { progres } from './Inici.tsx'
 
 const VISTOS = 200
-const RESPOSTES: Record<string, string> = { no_ocell: 'No és cap ocell', no_se: 'No se sap' }
+const resposta = (o: Objecte) => ({ no_ocell: noHoEs(o.tipus), no_se: 'No se sap' } as Record<string, string>)[o.veredicte ?? '']
 
 /** Què ha trobat una anàlisi, i els seus vídeos. */
 export function UnaAnalisi() {
@@ -59,7 +59,7 @@ export function UnaAnalisi() {
                     <th scope="row" className="font-normal"><div className="flex items-center gap-3">
                       <Miniatura src={o.te_retall ? retall(o.id) : null} className="h-10.5 w-14" />
                       <span><b className="font-semibold">{nom(corregit || o.proposada)}</b>
-                        {o.veredicte && <span className="block text-sm text-gris">{RESPOSTES[o.veredicte] ?? (corregit ? `Corregit: el model deia ${nom(o.proposada)}` : 'Confirmat')}</span>}</span>
+                        {o.veredicte && <span className="block text-sm text-gris">{resposta(o) ?? (corregit ? `Corregit: el model deia ${nom(o.proposada)}` : 'Confirmat')}</span>}</span>
                     </div></th>
                     <td>{e ? <Etiqueta to={e.to}>{e.curta}</Etiqueta> : { habitual: 'Habitual', registrat: 'Comptat', descartat: 'Descartat' }[o.resultat] ?? o.resultat}</td>
                     <td>{percentatge(o.confianca)}</td>

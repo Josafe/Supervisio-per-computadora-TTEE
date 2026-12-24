@@ -126,7 +126,7 @@ export function Escenari({ foto, mida, edicio, canvia, tipus, triada, tria, obje
       <div role="status" className="flex flex-wrap items-center gap-x-5.5 gap-y-1.5 px-4.5 py-3.5 text-white">
         {objectes ? <>
           <span className="inline-flex items-baseline gap-1.5 text-[#b8c7d0]">Abans <b className="text-2xl font-semibold">{abans}</b></span>
-          <span className="inline-flex items-baseline gap-1.5">Ara <b className="text-2xl font-semibold">{ara}</b> {NOMS_TIPUS[tipus][ara === 1 ? 'un' : 'molts'].toLowerCase()}</span>
+          <span className="inline-flex items-baseline gap-1.5">Ara <b className="text-2xl font-semibold">{ara}</b> {tipus === 'animal' ? (ara === 1 ? 'animal' : 'animals') : NOMS_TIPUS[tipus][ara === 1 ? 'un' : 'molts'].toLowerCase()}</span>
           <span className="flex-[1_1_200px] text-sm text-[#b8c7d0]">{resum}{avisen > 0 && ` · ${avisen === 1 ? '1 avisaria' : `${avisen} avisarien`}`}</span>
         </> : <span className="text-[#b8c7d0]">Provant les regles…</span>}
       </div>

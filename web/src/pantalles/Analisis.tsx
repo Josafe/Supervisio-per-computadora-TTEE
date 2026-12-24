@@ -137,6 +137,8 @@ function Formulari({ torna, fet }: { torna: Analisi | null; fet: () => void }) {
     if (await promesa) { setFitxers([]); setNom(''); setRebutjats(0) }
     fet()
   }
+  // El detector de tots els animals és massa lent per al vídeo. Ho rebutjaria el servidor, a mitja pujada.
+  const videos = quina?.filtres.mira === 'animals' ? fitxers.filter((f) => /\.(mp4|avi|mov|mkv)$/i.test(f.name)).length : 0
   const pujant = pujada?.estat === 'pujant', mida = fitxers.reduce((t, f) => t + f.size, 0)
 
   return (
@@ -164,8 +166,10 @@ function Formulari({ torna, fet }: { torna: Analisi | null; fet: () => void }) {
         <label className="etiqueta-camp">Quan es va gravar<input type="date" max={avui()} value={data} onChange={(e) => setData(e.target.value)} className="camp mt-1" /></label>
       </div>
       <p className="text-sm text-gris">Si la foto porta la seva data, es fa servir aquella. Sense cap data no es pot saber si l'espècie toca en aquella època.</p>
+      {videos > 0 && <div className="flex flex-wrap items-center gap-2"><div className="flex-1"><Avis>{quina!.nom} mira tots els animals, i això només es pot fer amb fotos. Hi ha {quants(videos, 'vídeo triat', 'vídeos triats')}.</Avis></div>
+        <Boto onClick={() => setFitxers(fitxers.filter((f) => !/\.(mp4|avi|mov|mkv)$/i.test(f.name)))}>Treu els vídeos</Boto></div>}
       {pujada?.estat === 'fallada' && <div className="flex flex-wrap items-center gap-2"><div className="flex-1"><Avis>No s'ha pogut pujar {pujada.nom}. {pujada.error}.</Avis></div><Boto onClick={oblidaPujada}>D'acord</Boto></div>}
-      <div><Boto type="submit" estil="ple" disabled={!fitxers.length || pujant}>{pujant ? "S'està pujant…" : "Comença l'anàlisi"}</Boto></div>
+      <div><Boto type="submit" estil="ple" disabled={!fitxers.length || pujant || videos > 0}>{pujant ? "S'està pujant…" : "Comença l'anàlisi"}</Boto></div>
     </form>
   )
 }

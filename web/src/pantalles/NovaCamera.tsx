@@ -4,7 +4,7 @@ import { demana, fotoCamera, missatge, type Camera, type Filtres, type ObjectePr
 import { useCataleg } from '../cataleg.tsx'
 import { useDades } from '../dades.ts'
 import { PAGINA } from '../marc.tsx'
-import { NOMS_TIPUS, quants } from '../text.ts'
+import { NOMS_TIPUS, quants, sIdentifica } from '../text.ts'
 import { Avis, Boto } from '../ui.tsx'
 
 /** Un botó per triar una foto. */
@@ -18,6 +18,7 @@ export function TriaFoto({ text, tria, disabled = false }: { text: string; tria:
 
 const PLANTILLES: { tipus: Tipus; accio: Regla['accio']; nom: string; text: string; frase: string }[] = [
   { tipus: 'ocell', accio: 'identifica', nom: 'Espècies noves i invasores', text: "Diu l'espècie de cada ocell i avisa si és inesperada o vigilada.", frase: "Ocells: diu l'espècie i avisa si és inesperada o vigilada" },
+  { tipus: 'animal', accio: 'identifica', nom: 'Tots els animals', text: 'Ocells, amfibis, rèptils, mamífers, peixos, crancs i cargols. Només amb fotos, i amb més casos per confirmar.', frase: "Tots els animals: diu l'espècie i avisa si és vigilada o un ocell inesperat" },
   { tipus: 'gos', accio: 'avisa', nom: 'Gossos on no han de ser', text: 'Avisa quan surt un gos. Després tries la zona i els mesos.', frase: 'Gossos: avisa' },
   { tipus: 'barca', accio: 'avisa', nom: 'Barques massa a prop', text: 'Avisa quan surt una barca. Després dibuixes la zona on no ha d\'entrar.', frase: 'Barques: avisa' },
   { tipus: 'persona', accio: 'registra', nom: 'Quanta gent hi passa', text: 'Compta persones, sempre tapades. No genera avisos.', frase: 'Persones: només les compta' },
@@ -39,9 +40,13 @@ export function NovaCamera() {
     return () => URL.revokeObjectURL(adreca)
   }, [foto])
 
+  // Tots els animals ja inclou els ocells: es tria l'un o l'altre.
+  const canviaTria = (tipus: Tipus) => setTria(tria.includes(tipus) ? tria.filter((t) => t !== tipus)
+    : [...tria.filter((t) => !(sIdentifica(t) && sIdentifica(tipus))), tipus])
   const filtres = (): Partial<Filtres> => ({
+    mira: tria.includes('animal') ? 'animals' : 'ocells',
     objectes: Object.fromEntries(PLANTILLES.filter((p) => tria.includes(p.tipus) || p.tipus === 'ocell').map((p) => [p.tipus, {
-      ...regla, accio: tria.includes(p.tipus) ? p.accio : 'ignora', confianca: p.tipus === 'ocell' ? 0.3 : regla.confianca,
+      ...regla, accio: tria.includes(p.tipus) ? p.accio : 'ignora', confianca: sIdentifica(p.tipus) ? 0.3 : regla.confianca,
     }])),
   })
   const fes = async (que: () => Promise<void>) => {
@@ -100,7 +105,7 @@ export function NovaCamera() {
               const on = tria.includes(p.tipus)
               return (
                 <label key={p.tipus} className={`flex cursor-pointer gap-3.5 rounded-xl p-4.5 ${on ? 'bg-accent-clar ring-2 ring-accent' : 'bg-white ring-1 ring-vora'}`}>
-                  <input type="checkbox" checked={on} onChange={() => setTria(on ? tria.filter((t) => t !== p.tipus) : [...tria, p.tipus])} className="mt-0.5 size-5 flex-none accent-accent" />
+                  <input type="checkbox" checked={on} onChange={() => canviaTria(p.tipus)} className="mt-0.5 size-5 flex-none accent-accent" />
                   <span><b className="text-base font-semibold">{p.nom}</b><br /><span className="text-gris">{p.text}</span></span></label>
               )
             })}</div></section>

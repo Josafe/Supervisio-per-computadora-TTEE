@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useBlocker, useNavigate, useParams } from 'react-router'
 import { demana, fotoCamera, missatge, type Camera as DadesCamera, type ObjecteProvat, type Tipus } from '../api.ts'
 import { Escenari } from '../configurador/Escenari.tsx'
-import { edicioDe, errorNom, filtresDe, treuZona, type Edicio } from '../configurador/model.ts'
+import { edicioDe, errorNom, filtresDe, principal, treuZona, type Edicio } from '../configurador/model.ts'
 import { PanellRegles } from '../configurador/PanellRegles.tsx'
 import { COLOR } from '../configurador/Zones.tsx'
 import { useDades } from '../dades.ts'
@@ -23,7 +23,7 @@ export function Camera() {
 function Configurador({ camera, refresca }: { camera: DadesCamera; refresca: () => void }) {
   const [edicio, setEdicio] = useState(() => edicioDe(camera.filtres))
   const [desada, setDesada] = useState(edicio)
-  const [tipus, setTipus] = useState<Tipus>('ocell')
+  const [tipus, setTipus] = useState<Tipus>(principal(edicio.mira))
   const [triada, setTriada] = useState<string | null>(edicio.zones[0]?.id ?? null)
   const [error, setError] = useState(''), [desant, setDesant] = useState(false)
   const filtres = useMemo(() => filtresDe(edicio), [edicio])
@@ -53,7 +53,7 @@ function Configurador({ camera, refresca }: { camera: DadesCamera; refresca: () 
       setDesant(false)
     }
   }
-  const descarta = () => { setEdicio(desada); setTriada(desada.zones[0]?.id ?? null); setError('') }
+  const descarta = () => { setEdicio(desada); setTipus(principal(desada.mira)); setTriada(desada.zones[0]?.id ?? null); setError('') }
 
   return <>
     <title>{`${camera.nom} · Fauna del Delta`}</title>
@@ -94,6 +94,7 @@ function Configurador({ camera, refresca }: { camera: DadesCamera; refresca: () 
         )}
         {malament && <Avis>{malament}.</Avis>}
         {foto && <p className="text-sm text-gris">{notaFoto(camera)}</p>}
+        {foto && edicio.mira === 'animals' && !camera.foto.tots && <Avis>En aquesta foto només s'hi van buscar ocells. Torna-la a pujar per provar-hi tots els animals.</Avis>}
         <Lloc camera={camera} refresca={refresca} abansDeSortir={() => { sortint.current = true }} />
       </section>
       <div className="min-w-0 min-[1160px]:w-96 min-[1160px]:flex-none"><PanellRegles edicio={edicio} canvia={canvia} tipus={tipus} obre={setTipus} tria={setTriada} /></div>

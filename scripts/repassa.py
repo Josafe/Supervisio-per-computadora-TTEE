@@ -13,8 +13,7 @@ from threading import Lock
 
 ARREL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ARREL))
-from fauna.avisos import carrega_llista  # noqa: E402
-from fauna.identificador import carrega_vigilats, noms_possibles  # noqa: E402
+from fauna.identificador import carrega_llistes  # noqa: E402
 from fauna.repas import ALTRES_TIPUS, Repas  # noqa: E402
 from fauna.servidor import Gestor, numero, serveix  # noqa: E402
 
@@ -54,7 +53,7 @@ def main():
                                      key=lambda c: (c / "taula.csv").stat().st_mtime, default=None)
     if carpeta is None:
         sys.exit("Encara no hi ha resultats: passa abans scripts/revisa.py")
-    llista, vigilats = carrega_llista(), carrega_vigilats()
+    llista, vigilats, ocells, altres = carrega_llistes()
     try:
         repas = Repas(carpeta, llista, vigilats)
     except (OSError, ValueError) as error:
@@ -62,7 +61,7 @@ def main():
     if not repas.casos:
         sys.exit(f"A {carpeta} no hi ha cap avís ni res a la cua")
     print(f"{carpeta.name}: {len(repas.casos)} casos per repassar")
-    serveix(crea_gestor(repas, noms_possibles(llista, vigilats) + list(ALTRES_TIPUS)), opcions.port)
+    serveix(crea_gestor(repas, ocells + altres + list(ALTRES_TIPUS)), opcions.port)
 
 
 if __name__ == "__main__":

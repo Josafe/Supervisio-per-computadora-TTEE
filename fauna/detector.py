@@ -4,10 +4,14 @@ from pathlib import Path
 
 PESOS = Path(__file__).resolve().parent.parent / "models" / "rf-detr" / "medium_coco.pth"
 OCELL, PERSONA = "ocell", "persona"
+ANIMAL = "animal"  # qualsevol, quan es miren tots: aquest no el troba RF-DETR, sinó fauna/animals.py (RF-23)
+IDENTIFICABLES = (OCELL, ANIMAL)  # d'aquests se'n diu l'espècie
 # El nostre nom i el número que té a COCO, amb què es va entrenar el detector.
-TIPUS = {OCELL: 16, PERSONA: 1, "bicicleta": 2, "cotxe": 3, "moto": 4, "camió": 8, "barca": 9,
+COCO = {OCELL: 16, PERSONA: 1, "bicicleta": 2, "cotxe": 3, "moto": 4, "camió": 8, "barca": 9,
          "gat": 17, "gos": 18, "cavall": 19, "ovella": 20, "vaca": 21}
-NOMS = {numero: nom for nom, numero in TIPUS.items()}
+COCO_ANIMALS = (OCELL, "gat", "gos", "cavall", "ovella", "vaca")
+NOMS = {numero: nom for nom, numero in COCO.items()}
+TIPUS = (OCELL, ANIMAL, *(nom for nom in COCO if nom != OCELL))
 # El detector redueix cada imatge a 576 píxels: en una de gran, els ocells petits desapareixen (RF-21).
 TROS, SOLAPEN = 1280, 256
 ALHORA = 4  # quantes imatges mira la targeta gràfica de cop
@@ -139,7 +143,7 @@ class Detector:
         self.llindar = llindar
 
     def deteccions(self, imatge):
-        """Retorna [(tipus, caixa, confiança)] amb els objectes de TIPUS."""
+        """Retorna [(tipus, caixa, confiança)] amb els objectes de COCO."""
         talls = trossos(*imatge.size)
         sencera, *per_tros = self._mira([imatge, *map(imatge.crop, talls)])
         situats = [(tros, [(tipus, (x1 + tros[0], y1 + tros[1], x2 + tros[0], y2 + tros[1]), confianca)

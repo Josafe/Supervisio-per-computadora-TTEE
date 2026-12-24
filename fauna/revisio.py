@@ -1,16 +1,31 @@
-"""Decideix què es fa amb un ocell: avisar, enviar-lo a la cua o res (RF-3).
+"""Decideix què es fa amb un animal: avisar, enviar-lo a la cua o res (RF-3).
 
 Parteix de classifica() i hi afegeix dos casos: les espècies invasores vigilades,
-que avisen sempre, i les fotos que no tenen data.
+que avisen sempre, i les fotos que no tenen data. Els animals que no són ocells tenen
+la seva pròpia regla (RF-23).
 """
-from fauna.avisos import DUBTOSA, INESPERADA, classifica
+from fauna.avisos import DUBTOSA, HABITUAL, INESPERADA, classifica
 
 VIGILADA = "vigilada"
 SENSE_DATA = "sense_data"
+POC_VISTA = "poc_vista"  # no és un ocell i hi ha poques observacions per saber si és rara
 OBJECTE = "objecte"  # no és un ocell i la seva regla diu que avisi (RF-12)
 AVISEN = {INESPERADA, VIGILADA, OBJECTE}
-A_LA_CUA = {DUBTOSA, SENSE_DATA}
+A_LA_CUA = {DUBTOSA, SENSE_DATA, POC_VISTA}
 CARPETES = {**dict.fromkeys(AVISEN, "avisos"), **dict.fromkeys(A_LA_CUA, "cua")}
+
+
+def resultat_altres(especie, confianca, llista, vigilats, confianca_minima=0.6, minim_recents=10):
+    """Per als animals que no són ocells: DUBTOSA, VIGILADA, HABITUAL o POC_VISTA.
+
+    El mes no hi compta i una espècie poc vista no avisa: d'aquests animals se'n publiquen tan poques
+    observacions que no haver-ne vist cap no vol dir res. Però queda a la cua, perquè algú ho miri (RF-5).
+    """
+    if confianca < confianca_minima:
+        return DUBTOSA
+    if especie in vigilats:
+        return VIGILADA
+    return HABITUAL if llista[especie]["recents"] >= minim_recents else POC_VISTA
 
 
 def resultat(especie, mes, confianca, llista, vigilats, **llindars):
@@ -21,6 +36,8 @@ def resultat(especie, mes, confianca, llista, vigilats, **llindars):
       aquell resultat. Si depèn del mes, és SENSE_DATA.
     - Els llindars (confianca_minima, minim_recents) passen a classifica() tal com són.
     """
+    if "grup" in llista.get(especie, {}):
+        return resultat_altres(especie, confianca, llista, vigilats, **llindars)
     mesos = range(1, 13) if mes is None else [mes]
     possibles = {classifica(especie, m, confianca, llista, **llindars) for m in mesos}
     if especie in vigilats and DUBTOSA not in possibles:

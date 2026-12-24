@@ -62,7 +62,7 @@ def main():
     for fila in files:
         with Image.open(opcions.imatges / fila["imatge"]) as oberta:
             imatge = oberta.convert("RGB")
-        objectes, gent = analitzador.mira(imatge, lambda o: o["confianca"] >= minima)
+        objectes, gent = analitzador.mira(imatge, lambda objectes: [o["confianca"] < minima for o in objectes])
         ocells = [o for o in objectes if o["tipus"] == OCELL and o["confianca"] >= minima]
         fila["trobats"] = len(ocells)
         fila["especies"] = "; ".join(f"{i} {o['propostes'][0][0]} {o['propostes'][0][1]:.2f}"

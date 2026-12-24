@@ -9,9 +9,9 @@ import numpy as np
 import supervision as sv
 from PIL import Image
 
-from fauna.analisi import motiu
-from fauna.detector import NOMS, OCELL, TIPUS, quadrat
-from fauna.filtres import DESCARTAT, per_que_descarta
+from fauna.analisi import motius
+from fauna.detector import COCO, NOMS, OCELL, quadrat
+from fauna.filtres import ANIMALS, DESCARTAT, per_que_descarta
 from fauna.fotos import ERRORS, obre_foto
 from fauna.persones import a_prop, persones, tapa
 from fauna.revisio import AVISEN, CARPETES, DUBTOSA
@@ -42,15 +42,16 @@ def mira_foto(foto, nom, numero_foto, analitzador, filtres, desti, mes=None):
         raise Illegible("no es pot obrir la foto") from error
     mes = data.month if data else mes
 
-    def es_mira(objecte):
-        return not motiu(objecte, imatge.size, mes, hora, filtres)
+    def per_que_no(objectes):
+        return motius(objectes, imatge.size, mes, hora, filtres)
 
-    trobats, gent = analitzador.mira(imatge, es_mira)
+    trobats, gent = analitzador.mira(imatge, per_que_no, tots=filtres.mira == ANIMALS)
+    miren = [o for o, per_que in zip(trobats, per_que_no(trobats)) if not per_que]
     # El detector busca més avall de les regles per trobar persones: allò no compta com a trobat.
     trobats = [o for o in trobats if filtres.es_mira(o["tipus"])
                and o["confianca"] >= filtres.objectes[o["tipus"]].confianca]
     files = []
-    for i, objecte in enumerate(filter(es_mira, trobats), 1):
+    for i, objecte in enumerate(miren, 1):
         proposades = objecte["propostes"] or [(objecte["tipus"], objecte["confianca"])]
         especie, confianca = proposades[0]
         que = analitzador.decideix(objecte["tipus"], proposades[0], mes, filtres)
@@ -85,6 +86,8 @@ def mira_video(video, nom, prefix, analitzador, filtres, desti, mes=None, cada=5
     prefix: comença el nom dels fitxers que es desen, per si n'hi ha més d'un a la carpeta.
     avanca: es crida un cop per fotograma analitzat.
     """
+    if filtres.mira == ANIMALS:
+        raise Illegible("per mirar tots els animals només valen fotos")
     info = info_video(video)
     linia = None
     if filtres.linia:
@@ -177,7 +180,7 @@ def per_dibuixar(caixes):
                              tracker_id=np.empty(0, dtype=int))
     numeros, tipus, llocs, confiances = zip(*caixes)
     return sv.Detections(xyxy=np.array(llocs), confidence=np.array(confiances),
-                         class_id=np.array([TIPUS[t] for t in tipus]), tracker_id=np.array(numeros))
+                         class_id=np.array([COCO[t] for t in tipus]), tracker_id=np.array(numeros))
 
 
 @contextmanager

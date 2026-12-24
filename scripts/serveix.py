@@ -18,10 +18,10 @@ ARREL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ARREL))
 from fauna.analisi import Analitzador  # noqa: E402
 from fauna.api import crea_app  # noqa: E402
-from fauna.avisos import carrega_llista, carrega_noms  # noqa: E402
+from fauna.avisos import carrega_noms  # noqa: E402
 from fauna.basedades import BaseDades  # noqa: E402
 from fauna.cua import Treballador  # noqa: E402
-from fauna.identificador import carrega_vigilats, noms_possibles  # noqa: E402
+from fauna.identificador import carrega_llistes  # noqa: E402
 from fauna.persones import SEGURETAT  # noqa: E402
 
 
@@ -58,13 +58,13 @@ def pregunta_a_tailscale(port):
 
 
 def crea(arrel=ARREL, nom_privat=None):
-    llista, vigilats = carrega_llista(), carrega_vigilats()
+    llista, vigilats, ocells, altres = carrega_llistes()
     bd = BaseDades(arrel / "resultats" / "fauna.db")
     if not bd.usuaris():
         print("Encara no hi ha cap usuari i ningú pot entrar. Crea'n un, en una altra terminal:\n"
               "  .venv/Scripts/python scripts/usuaris.py crea NOM")
     treballador = Treballador(bd, arrel / "entrades", arrel / "resultats", lambda: Analitzador(SEGURETAT))
-    return crea_app(bd, treballador, llista, vigilats, noms_possibles(llista, vigilats), carrega_noms(), arrel / "web" / "dist",
+    return crea_app(bd, treballador, llista, vigilats, ocells + altres, carrega_noms(), arrel / "web" / "dist",
                     nom_privat)
 
 

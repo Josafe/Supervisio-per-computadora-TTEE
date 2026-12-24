@@ -10,6 +10,7 @@ from queue import Empty, SimpleQueue
 from threading import Event, Thread
 from time import monotonic
 
+from fauna import animals
 from fauna.basedades import EN_MARXA, FALLADA
 from fauna.filtres import Filtres, escriu
 from fauna.fotos import ERRORS, obre_foto
@@ -106,7 +107,9 @@ class Treballador:
         detector = self._models().detector
         abans, detector.llindar = detector.llindar, LLINDAR_FOTO
         try:
-            objectes, gent = self.analitzador.mira(imatge)
+            # Els dos tipus de mirada: així, a la pantalla, es pot canviar de l'un a l'altre i veure què passa.
+            tots = animals.hi_es()
+            objectes, gent = self.analitzador.mira(imatge, tots=tots)
         finally:
             detector.llindar = abans  # pot haver-hi una anàlisi a mig fer
         carpeta, nom = self.carpeta_camera(id_camera), f"{numero}.jpg"
@@ -115,7 +118,7 @@ class Treballador:
         tapada.thumbnail((COSTAT_FOTO, COSTAT_FOTO))
         tapada.save(carpeta / nom, quality=88)
         original.unlink(missing_ok=True)
-        mostra = {"mida": imatge.size, "mes": data and data.month, "hora": hora, "objectes": objectes}
+        mostra = {"mida": imatge.size, "mes": data and data.month, "hora": hora, "tots": tots, "objectes": objectes}
         bona = self.bd.desa_foto(id_camera, numero, nom, mostra)
         for vella in carpeta.iterdir():
             if bona != (vella.name == nom):

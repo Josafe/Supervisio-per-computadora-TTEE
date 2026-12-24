@@ -18,7 +18,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fauna.avisos import DUBTOSA
-from fauna.detector import OCELL
+from fauna.detector import ANIMAL, IDENTIFICABLES
 from fauna.filtres import DESCARTAT, REGISTRAT
 from fauna.repas import ALTRES_TIPUS, NO_OCELL, NO_SE
 from fauna.revisio import A_LA_CUA, AVISEN
@@ -122,15 +122,16 @@ def _casos(condicio="1"):
 
     S'agrupa pel moment i no per l'espècie: en els dubtosos, la proposada no és fiable. Els
     pocs que es treuen d'un grup ja no en fan cap. Un ocell que sí que té una espècie prou segura, i és
-    dubtós perquè s'ha vist només un moment (RF-9), va sempre sol.
+    dubtós perquè s'ha vist només un moment (RF-9), va sempre sol. Els de tipus «animal» s'ajunten
+    encara que siguin de fotos diferents: el seu detector en veu a moltes fotos buides (RF-23).
     """
     return f"""(
         SELECT *, CASE WHEN fluix AND count(*) OVER grup >= {GRUP_MINIM} THEN min(id) OVER grup ELSE id END cas
-        FROM (SELECT o.*, a.nom analisi_nom, a.camera, c.nom camera_nom, o.tipus = '{OCELL}' AND o.resultat = '{DUBTOSA}'
+        FROM (SELECT o.*, a.nom analisi_nom, a.camera, c.nom camera_nom, o.tipus IN {IDENTIFICABLES} AND o.resultat = '{DUBTOSA}'
                      AND o.confianca < json_extract(a.filtres, '$.confianca_minima') fluix
               FROM objectes o JOIN analisis a ON a.id = o.analisi LEFT JOIN cameres c ON c.id = a.camera
               WHERE o.retall != '' AND o.veredicte IS NULL AND {condicio})
-        WINDOW grup AS (PARTITION BY analisi, fitxer, fluix, CAST(coalesce(primer_segon, 0) / {SEGONS_GRUP} AS INTEGER)))"""
+        WINDOW grup AS (PARTITION BY analisi, tipus, CASE tipus WHEN '{ANIMAL}' THEN '' ELSE fitxer END, fluix, CAST(coalesce(primer_segon, 0) / {SEGONS_GRUP} AS INTEGER)))"""
 
 
 class NoExisteix(LookupError):
@@ -483,9 +484,9 @@ class BaseDades:
                  for id_objecte, veredicte, especie, resultat in respostes])
 
     def especies(self, des_de=None, fins_a=None):
-        """Les espècies d'ocell vistes. No hi compten les dubtoses que ningú no ha repassat.
+        """Les espècies vistes. No hi compten les dubtoses que ningú no ha repassat.
 
-        «vegades» són ocells trobats, no individus: el mateix ocell pot sortir en moltes fotos.
+        «vegades» són animals trobats, no individus: el mateix animal pot sortir en moltes fotos.
         «objecte» és el que es pot ensenyar: el que té el retall més segur, o None.
         Amb dates, no hi surt el que no se sap de quin dia és.
         """
@@ -499,7 +500,7 @@ class BaseDades:
                 FROM (SELECT veredicte, data, coalesce(resultat_repas, resultat) que, CASE WHEN veredicte IS NULL THEN proposada ELSE especie END nom
                       FROM objectes
                       WHERE CASE WHEN veredicte IS NULL
-                                 THEN tipus = 'ocell' AND resultat NOT IN (?, ?, 'dubtosa')
+                                 THEN tipus IN {IDENTIFICABLES} AND resultat NOT IN (?, ?, 'dubtosa')
                                  ELSE veredicte NOT IN (?, ?) END)
                 WHERE nom NOT IN ({_marques(ALTRES_TIPUS)}) AND (? IS NULL OR data >= ?) AND (? IS NULL OR data <= ?)
                 GROUP BY nom ORDER BY vegades DESC, nom""", (
@@ -534,7 +535,7 @@ class BaseDades:
         mostra = json.loads(fila["mostra"] or "null")
         return {"id": fila["id"], "nom": fila["nom"], "creada": fila["creada"], "filtres": json.loads(fila["filtres"]),
                 "foto": {"estat": fila["foto_estat"], "error": fila["foto_error"], "versio": fila["foto"],
-                         **({k: mostra[k] for k in ("mida", "mes", "hora")} if mostra else {})},
+                         **({k: mostra.get(k) for k in ("mida", "mes", "hora", "tots")} if mostra else {})},
                 **dict(per_repassar), "ultima": ultima and dict(ultima)}
 
     def canvia_camera(self, id_camera, nom=None, filtres=None):

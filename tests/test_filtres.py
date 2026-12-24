@@ -16,7 +16,7 @@ ESQUERRA = [[0, 0], [0.5, 0], [0.5, 1], [0, 1]]
 def classifica_falsa(especie, mes, confianca, llista, confianca_minima=0.6, minim_recents=10):
     if confianca < confianca_minima:
         return "dubtosa"
-    return "habitual" if llista.get(especie, 0) >= minim_recents else "inesperada"
+    return "habitual" if llista.get(especie, {}).get("recents", 0) >= minim_recents else "inesperada"
 
 
 def descarta(caixa, confianca, filtres, tipus="ocell", **quan):
@@ -90,15 +90,34 @@ class TestObjectes(unittest.TestCase):
 @mock.patch.object(revisio, "classifica", classifica_falsa)
 class TestDecideix(unittest.TestCase):
     def test_els_llindars_arriben_a_classifica(self):
-        llista = {"rara": 5}
+        llista = {"rara": {"recents": 5}}
         self.assertEqual(decideix("rara", 5, 0.7, Filtres(), llista, set()), "inesperada")
         self.assertEqual(decideix("rara", 5, 0.7, Filtres(minim_recents=5), llista, set()), "habitual")
         self.assertEqual(decideix("rara", 5, 0.7, Filtres(confianca_minima=0.8), llista, set()), "dubtosa")
 
     def test_especies_vigilades_i_ignorades(self):
-        llista = {"gavina": 50}
+        llista = {"gavina": {"recents": 50}}
         self.assertEqual(decideix("gavina", 5, 0.9, Filtres(vigilades=["gavina"]), llista, set()), "vigilada")
         self.assertEqual(decideix("gavina", 5, 0.9, Filtres(ignorades=["gavina"]), llista, set()), DESCARTAT)
+
+
+class TestQueMira(unittest.TestCase):
+    """RF-23: ocells o tots els animals, mai les dues coses alhora."""
+
+    def test_per_defecte_ocells(self):
+        self.assertEqual((Filtres().es_mira("ocell"), Filtres().es_mira("animal")), (True, False))
+        # Encara que la regla hi sigui, d'un cop que es van mirar tots.
+        self.assertFalse(Filtres(objectes={"animal": Regla("identifica")}).es_mira("animal"))
+
+    def test_tots_els_animals(self):
+        f = Filtres(mira="animals", objectes={"gos": Regla("avisa")})
+        self.assertEqual([f.es_mira(t) for t in ("ocell", "animal", "gos", "gat")], [False, True, True, False])
+        self.assertFalse(Filtres(mira="animals", objectes={"animal": Regla("ignora")}).es_mira("animal"))
+
+    def test_valors_dolents(self):
+        for dades in ({"mira": "tot"}, {"mira": None}, {"objectes": {"animal": {"accio": "avisa"}}}):
+            with self.subTest(dades=dades), self.assertRaises(ValueError):
+                Filtres.de_dades(dades)
 
 
 class TestDesar(unittest.TestCase):

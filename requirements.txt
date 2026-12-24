@@ -3,6 +3,7 @@ torch==2.16.0+cu132
 torchvision==0.29.2+cu132
 open-clip-torch==4.3.0
 rfdetr==1.14.0
+transformers==5.27.1
 trackers==2.7.1
 fastapi==0.168.4
 uvicorn==0.58.0

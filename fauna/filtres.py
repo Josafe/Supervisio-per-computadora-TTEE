@@ -8,18 +8,19 @@ import re
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
-from fauna.detector import OCELL, PERSONA, TIPUS
+from fauna.detector import ANIMAL, OCELL, PERSONA, TIPUS
 from fauna.persones import SEGURETAT as SEGURETAT_PERSONA
 from fauna.revisio import OBJECTE, resultat
 
 CARPETA = Path(__file__).resolve().parent.parent / "filtres"
 DESCARTAT, REGISTRAT = "descartat", "registrat"
+OCELLS, ANIMALS = "ocells", "animals"  # què mira una càmera (RF-23)
 IDENTIFICA, AVISA, REGISTRA, IGNORA = "identifica", "avisa", "registra", "ignora"
 
 
 def accions(tipus):
     """Què es pot fer amb cada tipus. Una persona no avisa: només es compta (RF-13)."""
-    return {OCELL: (IDENTIFICA, IGNORA), PERSONA: (REGISTRA, IGNORA)}.get(tipus, (AVISA, REGISTRA, IGNORA))
+    return {OCELL: (IDENTIFICA, IGNORA), ANIMAL: (IDENTIFICA, IGNORA), PERSONA: (REGISTRA, IGNORA)}.get(tipus, (AVISA, REGISTRA, IGNORA))
 
 
 @dataclass
@@ -67,12 +68,16 @@ class Filtres:
     minim_recents: int = 10  # observacions al Delta per ser habitual
     vigilades: list = field(default_factory=list)  # espècies que avisen, a més del catàleg
     ignorades: list = field(default_factory=list)  # espècies que no interessen
+    mira: str = OCELLS  # o ANIMALS: tots, també els ocells, però només a les fotos
 
     def __post_init__(self):
         _exigeix(isinstance(self.objectes, dict) and isinstance(self.zones, dict),
                  "objectes i zones han de ser objectes JSON")
         # Sense regla els ocells es perdrien sense dir res: si no es volen, cal dir «ignora».
         self.objectes = {**_objectes_per_defecte(), **self.objectes}
+        _exigeix(self.mira in (OCELLS, ANIMALS), "mira ha de ser ocells o animals")
+        if self.mira == ANIMALS:
+            self.objectes.setdefault(ANIMAL, Regla(IDENTIFICA, confianca=0.3))
         for tipus, regla in self.objectes.items():
             _exigeix(tipus in TIPUS, f"tipus d'objecte desconegut: {tipus}")
             _exigeix(regla.accio in accions(tipus), f"acció no permesa per a {tipus}: {regla.accio}")
@@ -101,6 +106,9 @@ class Filtres:
         return cls(**dades)
 
     def es_mira(self, tipus):
+        """Els ocells i tots els animals no es miren mai alhora: un ocell també és un animal i sortiria dos cops."""
+        if tipus == (OCELL if self.mira == ANIMALS else ANIMAL):
+            return False
         return tipus in self.objectes and self.objectes[tipus].accio != IGNORA
 
     def llindar(self):
@@ -211,14 +219,14 @@ def per_que_descarta(tipus, caixa, confianca, mida, filtres, mes=None, hora=None
 
 
 def decideix_objecte(tipus, filtres):
-    """El resultat d'un objecte que no és un ocell i que no s'ha descartat."""
+    """El resultat d'un objecte que no s'identifica i que no s'ha descartat."""
     if not filtres.es_mira(tipus):
         return DESCARTAT
     return OBJECTE if filtres.objectes[tipus].accio == AVISA else REGISTRAT
 
 
 def decideix(especie, mes, confianca, filtres, llista, vigilats):
-    """El resultat final d'un ocell ja identificat, amb els llindars d'aquests filtres."""
+    """El resultat final d'un animal ja identificat, amb els llindars d'aquests filtres."""
     if especie in filtres.ignorades:
         return DESCARTAT
     return resultat(especie, mes, confianca, llista, vigilats | set(filtres.vigilades),

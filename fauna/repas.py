@@ -1,18 +1,18 @@
-"""El repàs d'una persona: confirma, corregeix o descarta cada ocell que avisa o va a la cua (RF-11)."""
+"""El repàs d'una persona: confirma, corregeix o descarta cada animal que avisa o va a la cua (RF-11)."""
 import csv
 import json
 import re
 from collections import Counter
 from pathlib import Path
 
-from fauna.detector import OCELL, TIPUS
+from fauna.detector import IDENTIFICABLES, TIPUS
 from fauna.filtres import Filtres, decideix, decideix_objecte
 from fauna.revisio import AVISEN, CARPETES
 
 CONFIRMADA, CORREGIDA, NO_OCELL, NO_SE = "confirmada", "corregida", "no_ocell", "no_se"
 VEREDICTES = (CONFIRMADA, CORREGIDA, NO_OCELL, NO_SE)
 COLUMNES = ["retall", "veredicte", "especie", "resultat"]
-ALTRES_TIPUS = tuple(t for t in TIPUS if t != OCELL)
+ALTRES_TIPUS = tuple(t for t in TIPUS if t not in IDENTIFICABLES)
 
 
 def jutja(proposada, mes, veredicte, especie, filtres, llista, vigilats):

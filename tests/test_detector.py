@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 from PIL import Image
 
+from fauna.animals import ajunta_animals
 from fauna.detector import SOLAPEN, TROS, Detector, a_dins, ajunta, quadrat, sense_repetits, solapament, tallat, trossos
 
 
@@ -24,6 +25,14 @@ class TestQuadrat(unittest.TestCase):
     def test_mai_es_buit(self):
         x1, y1, x2, y2 = quadrat((10, 10, 10.1, 10.1), 100, 100)
         self.assertTrue(x2 > x1 and y2 > y1)
+
+
+class TestAjuntaAnimals(unittest.TestCase):
+    def test_un_animal_de_cada_i_sense_gent(self):
+        lluny, mateix = (500, 500, 600, 600), (0, 0, 100, 95)
+        nous = [("animal", (0, 0, 100, 100), 0.5), ("animal", mateix, 0.4)]
+        self.assertEqual(ajunta_animals(nous, [("vaca", mateix, 0.9), ("ocell", lluny, 0.3), ("persona", (0, 0, 9, 9), 0.9)]),
+                         [("animal", mateix, 0.9), ("animal", lluny, 0.3)])
 
 
 class TestSenseRepetits(unittest.TestCase):

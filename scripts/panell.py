@@ -22,7 +22,7 @@ ARREL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ARREL))
 from fauna import filtres as motor  # noqa: E402
 from fauna.analisi import Analitzador, prova  # noqa: E402
-from fauna.detector import TIPUS  # noqa: E402
+from fauna.detector import COCO  # noqa: E402
 from fauna.fotos import EXTENSIONS, obre_foto  # noqa: E402
 from fauna.passada import VIDEOS  # noqa: E402
 from fauna.servidor import Gestor, numero, serveix  # noqa: E402
@@ -83,7 +83,7 @@ def crea_gestor(analisi):
         def llegeix(self, ruta, consulta):
             if ruta == "/api/inici":
                 self.respon({"imatges": analisi.noms, "especies": analisi.analitzador.especies, "desats": motor.desats(),
-                             "accions": {tipus: motor.accions(tipus) for tipus in TIPUS}, "regla": asdict(motor.Regla())})
+                             "accions": {tipus: motor.accions(tipus) for tipus in COCO}, "regla": asdict(motor.Regla())})
             elif ruta == "/api/imatge":
                 sortida = io.BytesIO()
                 analisi.imatge(numero(consulta["i"], len(analisi.fitxers)))[0].save(sortida, "JPEG", quality=88)

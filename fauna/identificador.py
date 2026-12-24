@@ -1,14 +1,19 @@
-"""Proposa l'espècie d'un ocell amb BioCLIP 2, sense entrenar-lo (RF-2).
+"""Proposa l'espècie d'un animal amb BioCLIP 2, sense entrenar-lo (RF-2).
 
 El model converteix cada foto i cada nom científic en un vector. L'espècie proposada
 és la del nom que s'assembla més a la foto.
 """
 import csv
+from collections import namedtuple
 from pathlib import Path
+
+from fauna.avisos import LLISTA, carrega_llista
 
 ARREL = Path(__file__).resolve().parent.parent
 MODEL = ARREL / "models" / "bioclip-2"
 VIGILATS = ARREL / "dades" / "ocells_vigilats.csv"
+ALTRES, ALTRES_VIGILATS = LLISTA.with_name("altres_delta.csv"), LLISTA.with_name("altres_vigilats.csv")
+FITXERS = (LLISTA, VIGILATS, ALTRES, ALTRES_VIGILATS)
 FRASES = ["a photo of {}.", "a photo of a {}.", "a photo of the {}, a type of bird."]
 LOT = 16
 
@@ -24,8 +29,29 @@ def noms_possibles(llista, vigilats):
     return list(llista) + sorted(vigilats - set(llista))
 
 
+def carrega_altres():
+    """Com carrega_llista(), però dels animals que no són ocells. Cada un porta el seu «grup»."""
+    llista = carrega_llista(ALTRES)
+    for cami in (ALTRES, ALTRES_VIGILATS):
+        with open(cami, encoding="utf-8", newline="") as fitxer:
+            for fila in csv.DictReader(fitxer):
+                llista.setdefault(fila["especie"], {"recents": 0, "mesos": [0] * 12})["grup"] = fila["grup"]
+    return llista
+
+
+Llistes = namedtuple("Llistes", "llista vigilats ocells altres")
+
+
+def carrega_llistes():
+    """Tot el que se sap de les espècies: les dues primeres, de tots els animals; les altres dues, només noms."""
+    aus, aus_vigilades, altres = carrega_llista(), carrega_vigilats(), carrega_altres()
+    return Llistes({**altres, **aus}, aus_vigilades | carrega_vigilats(ALTRES_VIGILATS),
+                   noms_possibles(aus, aus_vigilades), list(altres))
+
+
 class Identificador:
-    def __init__(self, noms):
+    def __init__(self, noms, altres=()):
+        """noms: els ocells. altres: els animals que només es proposen quan es miren tots."""
         import open_clip  # triguen a carregar: només quan calen
         import torch
 
@@ -37,16 +63,17 @@ class Identificador:
         self.tokenitzador = open_clip.get_tokenizer(origen)
         self.noms = list(noms)
         self.text = self.vectors_text(self.noms)
+        self.altres, self.text_tots = list(altres), None
 
     def _calcula(self):
         return self.torch.autocast(self.aparell, enabled=self.aparell == "cuda")
 
-    def vectors_text(self, noms):
+    def vectors_text(self, noms, frases_model=FRASES):
         """Un vector per espècie: la mitjana de les frases, de llargada 1."""
         vectors = []
         with self.torch.inference_mode(), self._calcula():
             for nom in noms:
-                frases = self.tokenitzador([f.format(nom) for f in FRASES]).to(self.aparell)
+                frases = self.tokenitzador([f.format(nom) for f in frases_model]).to(self.aparell)
                 v = self.model.encode_text(frases, normalize=True).mean(dim=0)
                 vectors.append(v / v.norm())
         return self.torch.stack(vectors).float()
@@ -59,12 +86,17 @@ class Identificador:
                 vectors.append(self.model.encode_image(lot.to(self.aparell), normalize=True))
         return self.torch.cat(vectors).float()
 
-    def identifica(self, imatges, quantes=5):
-        """Per a cada imatge, [(espècie, confiança)] de més a menys probable."""
+    def identifica(self, imatges, quantes=5, tots=False):
+        """Per a cada imatge, [(espècie, confiança)] de més a menys probable. tots: no només ocells."""
         if not imatges:
             return []
+        noms, text = self.noms, self.text
+        if tots:
+            if self.text_tots is None:  # la tercera frase diu que és un ocell
+                self.text_tots = self.torch.cat([self.text, self.vectors_text(self.altres, FRASES[:2])])
+            noms, text = self.noms + self.altres, self.text_tots
         with self.torch.inference_mode():
-            semblances = self.vectors_foto(imatges) @ self.text.T
+            semblances = self.vectors_foto(imatges) @ text.T
             valors, posicions = (self.model.logit_scale.exp() * semblances).softmax(dim=1).topk(quantes, dim=1)
-        return [[(self.noms[i], v) for i, v in zip(p, vs)]
+        return [[(noms[i], v) for i, v in zip(p, vs)]
                 for p, vs in zip(posicions.tolist(), valors.tolist())]

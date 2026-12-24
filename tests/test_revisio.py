@@ -2,7 +2,7 @@ import unittest
 from unittest import mock
 
 from fauna import revisio
-from fauna.identificador import carrega_vigilats, noms_possibles
+from fauna.identificador import carrega_llistes, carrega_vigilats, noms_possibles
 
 
 def classifica_falsa(especie, mes, confianca, llista):
@@ -39,6 +39,25 @@ class TestSenseData(unittest.TestCase):
         self.assertFalse(revisio.AVISEN & revisio.A_LA_CUA)
 
 
+class TestAltresAnimals(unittest.TestCase):
+    """RF-23: el mes no hi compta, i una espècie poc vista va a la cua en lloc d'avisar."""
+
+    LLISTA = {"granota": {"recents": 50, "mesos": [0] * 12, "grup": "amfibi"},
+              "anguila": {"recents": 2, "mesos": [0] * 12, "grup": "peix"}}
+
+    def test_cada_cas(self):
+        for especie, confianca, vigilats, que in (
+                ("granota", 0.9, set(), "habitual"), ("anguila", 0.9, set(), revisio.POC_VISTA),
+                ("granota", 0.9, {"granota"}, revisio.VIGILADA), ("granota", 0.5, {"granota"}, "dubtosa")):
+            for mes in (1, None):
+                with self.subTest(especie=especie, confianca=confianca, vigilats=vigilats, mes=mes):
+                    self.assertEqual(revisio.resultat(especie, mes, confianca, self.LLISTA, vigilats), que)
+
+    def test_els_llindars_de_la_camera_hi_valen(self):
+        self.assertEqual(revisio.resultat("anguila", 5, 0.7, self.LLISTA, set(), minim_recents=2), "habitual")
+        self.assertEqual(revisio.resultat("anguila", 5, 0.7, self.LLISTA, set(), confianca_minima=0.8), "dubtosa")
+
+
 class TestNoms(unittest.TestCase):
     def test_afegeix_vigilats_sense_repetir(self):
         self.assertEqual(noms_possibles({"b": 1, "a": 1}, {"c", "a"}), ["b", "a", "c"])
@@ -47,6 +66,17 @@ class TestNoms(unittest.TestCase):
         vigilats = carrega_vigilats()
         self.assertIn("Threskiornis aethiopicus", vigilats)
         self.assertIn("Acridotheres tristis", vigilats)
+
+    def test_les_llistes_de_debo(self):
+        llistes = carrega_llistes()
+        self.assertFalse(set(llistes.ocells) & set(llistes.altres))
+        self.assertEqual(set(llistes.ocells) | set(llistes.altres), set(llistes.llista) | llistes.vigilats)
+        self.assertNotIn("grup", llistes.llista["Egretta garzetta"])
+        self.assertEqual(llistes.llista["Anguilla anguilla"]["grup"], "peix")
+        self.assertEqual({e: e in llistes.vigilats for e in
+                          ("Lithobates catesbeianus", "Trachemys scripta", "Callinectes sapidus", "Mauremys leprosa")},
+                         {"Lithobates catesbeianus": True, "Trachemys scripta": True, "Callinectes sapidus": True,
+                          "Mauremys leprosa": False})
 
 
 if __name__ == "__main__":

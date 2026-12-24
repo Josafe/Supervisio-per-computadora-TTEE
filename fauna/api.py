@@ -185,6 +185,7 @@ def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None, n
         """El que cal per omplir formularis: tipus d'objecte, accions, espècies i veredictes."""
         return {"accions": {tipus: motor.accions(tipus) for tipus in TIPUS}, "regla": asdict(motor.Regla()),
                 "especies": [{"especie": e, "nom": noms.get(e, ""), "vigilada": e in vigilats,
+                              "grup": llista.get(e, {}).get("grup", "ocell"),
                               "recents": llista.get(e, {}).get("recents", 0),
                               "mesos": llista.get(e, {}).get("mesos", [0] * 12)} for e in especies],
                 "altres_tipus": ALTRES_TIPUS, "veredictes": VEREDICTES,
@@ -303,6 +304,10 @@ def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None, n
         """El cos de la petició és el fitxer, tal com és."""
         if len(nom) > 200 or not nom.isprintable() or Path(nom).suffix.lower() not in EXTENSIONS | VIDEOS:
             raise HTTPException(415, "només s'admeten fotos (jpg, png) i vídeos (mp4, avi, mov, mkv)")
+        if Path(nom).suffix.lower() in VIDEOS:
+            filtres = (await run_in_threadpool(bd.analisi, id_analisi))["filtres"]
+            if filtres.get("mira") == motor.ANIMALS:
+                raise HTTPException(415, "per mirar tots els animals només valen fotos, no vídeos")
         numero = await run_in_threadpool(bd.afegeix_fitxer, id_analisi, nom)
         cami = cami_entrada(treballador.entrades, id_analisi, numero, nom)
         try:

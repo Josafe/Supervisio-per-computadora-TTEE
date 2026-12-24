@@ -3,7 +3,7 @@ import hashlib
 from importlib.metadata import version
 
 from fauna.avisos import LLISTA, carrega_llista
-from fauna.detector import OCELL, Detector, de_gran_a_petit, quadrat
+from fauna.detector import OCELL, TROS, Detector, de_gran_a_petit, quadrat
 from fauna.filtres import DESCARTAT, decideix, decideix_objecte, per_que_descarta
 from fauna.identificador import VIGILATS, Identificador, carrega_vigilats, noms_possibles
 from fauna.persones import persones
@@ -12,7 +12,7 @@ from fauna.revisio import A_LA_CUA, AVISEN
 
 def empremta():
     """Amb què s'analitza: serveix per saber d'on surt un resultat antic (RF-14)."""
-    return {"detector": "RF-DETR Medium, COCO", "rfdetr": version("rfdetr"),
+    return {"detector": f"RF-DETR Medium, COCO, trossos de {TROS}", "rfdetr": version("rfdetr"),
             "especies": "BioCLIP 2", "open_clip": version("open-clip-torch"),
             "llistes": {f.name: hashlib.sha256(f.read_bytes()).hexdigest()[:12] for f in (LLISTA, VIGILATS)}}
 

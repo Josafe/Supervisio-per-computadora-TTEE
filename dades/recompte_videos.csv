@@ -1,16 +1,16 @@
-numero,fitxer,fotograma,segon,imatge,ocells,especie
-1,cigonyes.webm,74,3.0,01_cigonyes_3s.jpg,,
-2,cigonyes.webm,222,8.9,02_cigonyes_9s.jpg,,
-3,cigonyes.webm,370,14.8,03_cigonyes_15s.jpg,,
-4,corbs_marins.webm,361,14.4,04_corbs_marins_14s.jpg,,
-5,corbs_marins.webm,1084,43.4,05_corbs_marins_43s.jpg,,
-6,corbs_marins.webm,1807,72.3,06_corbs_marins_72s.jpg,,
-7,gavia.webm,340,13.6,07_gavia_14s.jpg,,
-8,gavia.webm,1020,40.8,08_gavia_41s.jpg,,
-9,gavia.webm,1700,68.0,09_gavia_68s.jpg,,
-10,arpella.webm,144,2.9,10_arpella_3s.jpg,,
-11,arpella.webm,432,8.6,11_arpella_9s.jpg,,
-12,arpella.webm,720,14.4,12_arpella_14s.jpg,,
-13,platja.webm,37,1.2,13_platja_1s.jpg,,
-14,platja.webm,111,3.7,14_platja_4s.jpg,,
-15,platja.webm,185,6.2,15_platja_6s.jpg,,
+numero,fitxer,fotograma,segon,imatge,ocells,especie,qui
+1,cigonyes.webm,74,3.0,01_cigonyes_3s.jpg,10,Ciconia ciconia,Claude
+2,cigonyes.webm,222,8.9,02_cigonyes_9s.jpg,1,Ciconia ciconia,Claude
+3,cigonyes.webm,370,14.8,03_cigonyes_15s.jpg,4,Ciconia ciconia,Claude
+4,corbs_marins.webm,361,14.4,04_corbs_marins_14s.jpg,~28,Phalacrocorax carbo,Claude
+5,corbs_marins.webm,1084,43.4,05_corbs_marins_43s.jpg,~32,Phalacrocorax carbo,Claude
+6,corbs_marins.webm,1807,72.3,06_corbs_marins_72s.jpg,~15,Phalacrocorax carbo,Claude
+7,gavia.webm,340,13.6,07_gavia_14s.jpg,1,Larus michahellis,Claude
+8,gavia.webm,1020,40.8,08_gavia_41s.jpg,1,Larus michahellis,Claude
+9,gavia.webm,1700,68.0,09_gavia_68s.jpg,1,Larus michahellis,Claude
+10,arpella.webm,144,2.9,10_arpella_3s.jpg,1,Circus aeruginosus,Claude
+11,arpella.webm,432,8.6,11_arpella_9s.jpg,1,Circus aeruginosus,Claude
+12,arpella.webm,720,14.4,12_arpella_14s.jpg,1,Circus aeruginosus,Claude
+13,platja.webm,37,1.2,13_platja_1s.jpg,7,Phalacrocorax carbo i altres,Claude
+14,platja.webm,111,3.7,14_platja_4s.jpg,7,Phalacrocorax carbo i altres,Claude
+15,platja.webm,185,6.2,15_platja_6s.jpg,7,Phalacrocorax carbo i altres,Claude

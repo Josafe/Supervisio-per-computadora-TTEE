@@ -1,13 +1,16 @@
 import re
 import unittest
+from argparse import ArgumentTypeError
 from datetime import datetime, timezone
 from unittest import mock
 
 from fastapi.routing import APIRoute
+from fastapi.testclient import TestClient
 
 from fauna import api, usuaris
 from fauna.basedades import Conflicte, NoExisteix
 from fauna.usuaris import ERRORS, ESPERA, MassaErrors, Porter, clau_correcta, resum_clau, resum_sessio
+from scripts.serveix import nom_de_tailscale, nom_valid
 from scripts.usuaris import fes
 from tests.test_api import ProvaAPI
 
@@ -57,6 +60,39 @@ class TestUsuaris(ProvaAPI):
 
     def test_una_altra_web_no_pot_entrar(self):
         self.entrada(403, headers={"Origin": "http://dolent.example"})
+
+    def test_des_del_telefon(self):
+        nom = "pc.xarxa.ts.net"
+        app = api.crea_app(self.bd, self.treballador, {}, set(), [], nom_privat=nom)
+        cos = {"usuari": "Núria", "clau": CLAU}
+        # L'intermediari parla amb nosaltres per http i conserva el nom.
+        client = TestClient(app, base_url=f"http://{nom}")
+        for origen, codi in ((f"https://{nom}", 200), (f"http://{nom}", 403), ("https://altre.xarxa.ts.net", 403)):
+            resposta = client.post("/api/entrada", json=cos, headers={"Origin": origen})
+            self.assertEqual(resposta.status_code, codi, origen)
+            self.assertEqual("Secure" in resposta.headers.get("set-cookie", ""), codi == 200)
+        for base, origen, codi in (("http://localhost", "http://localhost", 200), ("http://altre.xarxa.ts.net", None, 400)):
+            resposta = TestClient(app, base_url=base).post("/api/entrada", json=cos, headers={"Origin": origen} if origen else {})
+            self.assertEqual(resposta.status_code, codi, base)
+        for cami in ("/docs", "/redoc", "/openapi.json"):
+            self.assertEqual(client.get(cami).status_code, 404, cami)
+        # Sense dir el nom, no s'hi arriba.
+        self.assertEqual(self.client.get("/", headers={"Host": nom}).status_code, 400)
+
+    def test_el_nom_de_l_ordinador(self):
+        for text in ("pc.xarxa.ts.net", " https://PC.xarxa.ts.net/ ", "pc.xarxa.ts.net."):
+            self.assertEqual(nom_valid(text), "pc.xarxa.ts.net")
+        for dolent in ("*", "*.ts.net", "pc", "http://pc.ts.net", "pc.ts.net:443", "a b.net", "", "127.0.0.1"):
+            with self.assertRaises(ArgumentTypeError, msg=dolent):
+                nom_valid(dolent)
+
+    def test_el_nom_el_diu_tailscale(self):
+        estat = {"Web": {"pc.xarxa.ts.net:443": {"Handlers": {"/": {"Proxy": "http://127.0.0.1:8770"}}}}}
+        self.assertEqual(nom_de_tailscale(estat, 8770), "pc.xarxa.ts.net")
+        publicat = {**estat, "AllowFunnel": {"pc.xarxa.ts.net:443": True}}
+        for dolent, port in ((estat, 8771), ({}, 8770), ({"Web": None}, 8770), (publicat, 8770)):
+            with self.assertRaises(ValueError):
+                nom_de_tailscale(dolent, port)
 
     def test_el_mateix_missatge_si_l_usuari_no_existeix(self):
         self.assertEqual(self.entrada(401, clau="no és aquesta"), self.entrada(401, usuari="ningú"))

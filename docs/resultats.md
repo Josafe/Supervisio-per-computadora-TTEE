@@ -241,3 +241,16 @@ Límit: no s'ha provat amb cap vídeo llarg ni amb ningú que no conegui el proj
 
 Límits: el recompte d'errors es perd si es tanca el servidor. Encara no s'ha provat per HTTPS ni des
 d'un altre aparell.
+
+## 11. Preparació per al telèfon (2026-12-24)
+
+El servidor de veritat s'ha provat darrere d'un intermediari HTTPS fet per a la prova, que envia les
+mateixes capçaleres que el codi font de Tailscale:
+
+- Funcionen les pantalles, entrar i sortir, els retalls, el vídeo per trossos i una pujada de 200 MB.
+- Es rebutgen un altre nom i una petició que ve d'una altra web. La galeta només viatja per HTTPS.
+
+Amb Tailscale instal·lat, l'adreça privada respon amb un certificat vàlid, però amb «Invalid host header»:
+l'aplicació s'havia engegat amb l'adreça d'exemple de la guia. Ara amb `--telefon` la demana ella mateixa.
+
+**Falta** entrar-hi per l'adreça de veritat i des d'un telèfon.

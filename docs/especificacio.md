@@ -104,8 +104,10 @@ cranc blau, mamífers i insectes.
   cancel·la, no en queda cap resultat a mitges. Un fitxer que no es pot obrir no atura la resta.
 - **RF-16** Els fitxers pujats s'esborren quan l'anàlisi acaba, bé o malament: hi pot sortir gent
   sense tapar (RF-13). L'original el conserva qui l'ha pujat.
-- **RF-17** L'API només respon a aquest ordinador fins que s'obri per una xarxa privada, i rebutja
-  les peticions que vinguin d'una altra web.
+- **RF-17** El servidor només escolta dins d'aquest ordinador i rebutja les peticions que vinguin
+  d'una altra web. Per obrir-lo des del telèfon, una xarxa privada (Tailscale) hi fa
+  d'intermediària per HTTPS. Amb `--telefon`, el servidor li demana el nom d'aquest ordinador i
+  rebutja qualsevol altre. Mai es publica a internet.
 - **RF-18** Una càmera és un lloc que es vigila. Té un nom, els seus filtres i una foto del lloc.
   - La foto serveix per dibuixar-hi les zones i provar les regles. Es desa amb les persones tapades.
   - Abans de desar es veu què canviaria en aquella foto i per què. Ho diu el mateix motor que fa

@@ -1,6 +1,6 @@
 """L'API (RF-15): pujar fitxers, seguir les anàlisis, repassar i configurar càmeres i filtres.
 
-Cal entrar amb usuari i contrasenya (RF-20) i només respon a aquest ordinador (RF-17).
+Cal entrar amb usuari i contrasenya (RF-20) i només respon amb els noms que es diguin (RF-17).
 La documentació, per provar-la al navegador, és a /docs.
 """
 import shutil
@@ -99,17 +99,23 @@ async def desa_cos(request, cami, maxim):
     return mida
 
 
-def mateix_origen(request: Request):
-    """Una altra web oberta al mateix navegador no ha de poder fer canvis aquí."""
-    origen = request.headers.get("origin")
-    if request.method not in ("GET", "HEAD") and origen not in (None, f"{request.url.scheme}://{request.headers.get('host')}"):
-        raise HTTPException(403, "origen no permès")
+def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None, nom_privat=None):
+    """noms: {espècie: nom en català}. web: la carpeta amb les pantalles ja construïdes, si n'hi ha.
 
-
-def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None):
-    """noms: {espècie: nom en català}. web: la carpeta amb les pantalles ja construïdes, si n'hi ha."""
+    nom_privat: el nom d'aquest ordinador a la xarxa privada. S'hi arriba sempre per HTTPS.
+    """
     noms = noms or {}
     porter = Porter(bd)
+
+    def per_https(request):
+        # L'intermediari ens parla sense xifrar: el nom diu si el navegador hi ha arribat per HTTPS.
+        return request.url.scheme == "https" or (nom_privat is not None and request.url.hostname == nom_privat)
+
+    def mateix_origen(request: Request):
+        """Una altra web oberta al mateix navegador no ha de poder fer canvis aquí."""
+        origen, aqui = request.headers.get("origin"), request.headers.get("host")
+        if request.method not in ("GET", "HEAD") and origen not in (None, f"{'https' if per_https(request) else 'http'}://{aqui}"):
+            raise HTTPException(403, "origen no permès")
 
     def cal_entrar(request: Request):
         if request.scope["route"].path in SENSE_ENTRAR:
@@ -125,8 +131,10 @@ def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None):
         yield
         await run_in_threadpool(treballador.atura)
 
-    app = FastAPI(title="Fauna del delta de l'Ebre", lifespan=vida, dependencies=[Depends(mateix_origen), Depends(cal_entrar)])
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+    app = FastAPI(title="Fauna del delta de l'Ebre", lifespan=vida, dependencies=[Depends(mateix_origen), Depends(cal_entrar)],
+                  # La pàgina de proves carrega codi d'una altra web: només quan no s'obre a ningú més.
+                  **({"docs_url": None, "redoc_url": None, "openapi_url": None} if nom_privat else {}))
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", *([nom_privat] if nom_privat else [])])
 
     @app.exception_handler(NoExisteix)
     async def no_existeix(_request, error):
@@ -151,7 +159,7 @@ def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None):
         sessio, nom = obert
         # httponly: cap codi de la pàgina la pot llegir. strict: una altra web no la pot fer servir.
         resposta.set_cookie(GALETA, sessio, max_age=DIES * 24 * 3600, httponly=True, samesite="strict",
-                            secure=request.url.scheme == "https")
+                            secure=per_https(request))
         return {"nom": nom}
 
     @app.get("/api/sessio")
@@ -162,7 +170,7 @@ def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None):
     def surt(request: Request):
         bd.tanca_sessio(resum_sessio(request.cookies[GALETA]))
         resposta = Response(status_code=204)
-        resposta.delete_cookie(GALETA, httponly=True, samesite="strict", secure=request.url.scheme == "https")
+        resposta.delete_cookie(GALETA, httponly=True, samesite="strict", secure=per_https(request))
         return resposta
 
     # --- catàleg i filtres

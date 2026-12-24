@@ -76,7 +76,8 @@ Amb `clau NOM` es canvia la contrasenya i amb `treu NOM` es treu l'usuari. Despr
 .venv/Scripts/python scripts/serveix.py
 ```
 
-S'obre a http://localhost:8770, només des d'aquest ordinador. La documentació de l'API és a
+S'obre a http://localhost:8770, només des d'aquest ordinador. Per obrir-la al telèfon:
+[docs/telefon.md](docs/telefon.md). La documentació de l'API és a
 http://localhost:8770/docs (necessita internet). Per programar les pantalles, amb el servidor
 engegat, `npm run dev` dins de `web`.
 

@@ -14,8 +14,8 @@ from fauna.detector import NOMS, OCELL, TIPUS, quadrat
 from fauna.filtres import DESCARTAT, per_que_descarta
 from fauna.fotos import ERRORS, obre_foto
 from fauna.persones import a_prop, persones, tapa
-from fauna.revisio import CARPETES
-from fauna.seguiment import crea_seguidor, vota
+from fauna.revisio import AVISEN, CARPETES, DUBTOSA
+from fauna.seguiment import SEGONS_PER_AVISAR, crea_seguidor, es_pot_seguir, vota
 
 VIDEOS = {".mp4", ".avi", ".mov", ".mkv"}
 COLUMNES_FOTO = ["foto", "numero", "objecte", "data", "mes", "proposada", "confianca", "resultat", "vigilada",
@@ -97,7 +97,10 @@ def mira_video(video, nom, prefix, analitzador, filtres, desti, mes=None, cada=5
         tipus, (seguretat, net, lloc, i) = objecte["tipus"], objecte["millor"]
         especie, confianca = vota(objecte["propostes"]) if tipus == OCELL else (tipus, seguretat)
         que = analitzador.decideix(tipus, (especie, confianca), mes, filtres)
-        if objecte["fotogrames"] / info.fps < filtres.objectes[tipus].segons_minims:
+        segons = objecte["fotogrames"] / info.fps
+        if tipus == OCELL and que in AVISEN and segons < SEGONS_PER_AVISAR:
+            que = DUBTOSA  # s'ha vist un moment: no avisa, però tampoc es perd
+        if segons < filtres.objectes[tipus].segons_minims:
             que = DESCARTAT  # es veu massa poc
         etiquetes[numero] = f"#{numero} {especie} {confianca:.2f} {que}"
         retall = ""
@@ -138,7 +141,9 @@ def segueix(video, analitzador, cada, filtres, mes=None, linia=None, avanca=lamb
         imatge = Image.fromarray(fotograma[:, :, ::-1].copy())  # el vídeo ve en BGR
         trobats = analitzador.detector.deteccions(imatge)
         persones_vistes.append(persones(trobats))
-        es_miren = [o for o in trobats if not per_que_descarta(*o, imatge.size, filtres, mes)]
+        es_miren = [(tipus, caixa, confianca) for tipus, caixa, confianca in trobats if tipus in seguidors
+                    and not per_que_descarta(tipus, caixa, es_pot_seguir(confianca, filtres.objectes[tipus].confianca),
+                                             imatge.size, filtres, mes)]
 
         caixes, a_mirar = [], []
         for tipus, seguidor in seguidors.items():

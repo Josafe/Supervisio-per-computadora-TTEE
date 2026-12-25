@@ -18,7 +18,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from llista_especies import OCELLS, ZONA, demana
+from llista_especies import OCELLS, ZONES, demana
 
 ARREL = Path(__file__).resolve().parent.parent
 IMATGES = ARREL / "imatges"
@@ -93,12 +93,12 @@ def baixa(foto):
 def tria_habituals_i_ibis(fils):
     with (ARREL / "dades" / "ocells_delta.csv").open(encoding="utf-8", newline="") as fitxer:
         noms = {int(f["clau_gbif"]): f["especie"] for f in csv.DictReader(fitxer)}
-    recompte = demana("/occurrence/search", geometry=ZONA, taxonKey=OCELLS, limit=0,
+    recompte = demana("/occurrence/search", geometry=ZONES["delta"], taxonKey=OCELLS, limit=0,
                       mediaType="StillImage", facet="speciesKey", facetLimit=60)
     candidates = [int(c["name"]) for c in recompte["facets"][0]["counts"]]
 
     opcions = list(fils.map(
-        lambda c: tria(c, noms[c], FOTOS_PER_HABITUAL, geometry=ZONA),
+        lambda c: tria(c, noms[c], FOTOS_PER_HABITUAL, geometry=ZONES["delta"]),
         [c for c in candidates if c in noms]))
     completes = [o for o in opcions if len(o) >= MINIM_PER_HABITUAL][:ESPECIES_HABITUALS]
     fotos = [f for grup in completes for f in grup]

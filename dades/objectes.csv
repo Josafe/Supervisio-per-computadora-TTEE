@@ -1,0 +1,278 @@
+catala,angles,grup,sovint_de,descripcio,rapid
+aixeta,faucet,casa,metall,Obre i tanca el pas de l'aigua.,no
+armari,wardrobe,casa,fusta,Moble amb portes per guardar roba.,no
+assecador,hair drier,casa,plàstic,Aparell que treu aire calent per als cabells.,si
+banc,bench,casa,fusta,Seient llarg per a més d'una persona.,si
+banyera,bathtub,casa,ceràmica,Pica gran per banyar-s'hi.,no
+cadira,chair,casa,fusta,Seient amb respatller per a una persona.,si
+caixa,box,casa,cartó,Recipient amb cares planes per guardar o enviar coses.,no
+calaix,drawer,casa,fusta,Caixa que llisca dins d'un moble per guardar coses.,no
+catifa,rug,casa,tela,Teixit gruixut que es posa a terra.,no
+cistell,basket,casa,vímet,"Recipient trenat, sovint amb nansa.",no
+coixí,pillow,casa,tela,Bossa tova per recolzar-hi el cap o l'esquena.,no
+cortina,curtain,casa,tela,Peça penjada que tapa una finestra o una dutxa.,no
+dosificador de sabó,soap dispenser,casa,plàstic,Ampolla amb polsador per al sabó.,no
+endoll,power outlet,casa,plàstic,Presa de corrent de la paret.,no
+escombra,broom,casa,plàstic,Raspall amb mànec llarg per escombrar.,no
+espelma,candle,casa,cera,Barra de cera amb un ble que crema.,no
+finestra,window,casa,vidre,Obertura amb vidre que deixa entrar llum i aire.,no
+fregona,mop,casa,tela,Tires amb mànec per fregar a terra.,no
+gerro,vase,casa,ceràmica,Recipient per a flors.,si
+interruptor,light switch,casa,plàstic,Botó de la paret que encén i apaga el llum.,no
+joguina,toy,casa,plàstic,Objecte per jugar.,no
+llit,bed,casa,fusta,Moble per dormir.,si
+llum,lamp,casa,metall,"Aparell que fa claror, de sostre, de peu o de taula.",no
+manta,blanket,casa,tela,Peça de roba gruixuda per abrigar-se.,no
+mirall,mirror,casa,vidre,Superfície que reflecteix el que té al davant.,no
+paper higiènic,toilet paper,casa,paper,Rotllo de paper fi.,no
+paperera,trash can,casa,plàstic,Recipient per llençar-hi la brossa.,no
+penja-robes,clothes hanger,casa,plàstic,Peça amb ganxo per penjar roba.,no
+persiana,window blind,casa,plàstic,Làmines que s'abaixen per tapar la llum.,no
+pica,sink,casa,ceràmica,Recipient fix amb aixeta i desguàs.,si
+planta,potted plant,casa,vegetal,Planta en un test.,si
+planxa,iron,casa,metall,Aparell calent per treure les arrugues.,no
+porta,door,casa,fusta,Tanca el pas entre dues habitacions o amb el carrer.,no
+prestatge,shelf,casa,fusta,Post horitzontal per posar-hi llibres o objectes.,no
+quadre,picture frame,casa,fusta,"Marc penjat amb una foto, una pintura o un dibuix.",no
+radiador,radiator,casa,metall,Aparell que escalfa l'habitació.,no
+raspall de dents,toothbrush,casa,plàstic,Raspall petit per netejar-se les dents.,si
+rellotge,clock,casa,plàstic,Diu l'hora.,si
+rentadora,washing machine,casa,metall,Màquina que renta la roba.,no
+sofà,couch,casa,tela,Seient tou per a més d'una persona.,si
+tamboret,stool,casa,fusta,Seient sense respatller.,no
+taula,dining table,casa,fusta,Superfície plana amb potes.,si
+televisor,tv,casa,plàstic,Pantalla per veure programes i pel·lícules.,si
+test,flower pot,casa,ceràmica,Recipient amb terra per a una planta.,no
+tovallola,towel,casa,tela,Peça que absorbeix l'aigua per eixugar-se.,no
+ventilador,fan,casa,plàstic,Aspes que giren per moure l'aire.,no
+vàter,toilet,casa,ceràmica,Seient del lavabo amb aigua corrent.,si
+ós de peluix,teddy bear,casa,tela,Joguina tova amb forma d'ós.,si
+ampolla,bottle,cuina,vidre,Recipient de coll estret per a líquids.,si
+batedor,whisk,cuina,metall,Filferros amb mànec per batre ous.,no
+batedora,blender,cuina,plàstic,Aparell amb ganivetes que tritura.,no
+bol,bowl,cuina,ceràmica,Recipient rodó i fondo.,si
+bròquil,broccoli,cuina,vegetal,Verdura verda amb forma d'arbret.,si
+bullidor,kettle,cuina,metall,Escalfa aigua i té broc.,no
+cafetera,coffee maker,cuina,metall,Aparell per fer cafè.,no
+cassó,saucepan,cuina,metall,Recipient fondo amb mànec per escalfar.,no
+colador,colander,cuina,metall,Recipient amb forats per escórrer.,no
+copa de vi,wine glass,cuina,vidre,Got amb peu.,si
+corró,rolling pin,cuina,fusta,Cilindre per estirar la massa.,no
+cullera,spoon,cuina,metall,Cobert fondo per a líquids.,si
+cullera de fusta,wooden spoon,cuina,fusta,Cullera llarga per remenar.,no
+cullerot,ladle,cuina,metall,Cullera gran i fonda per servir sopa.,no
+dònut,donut,cuina,farina,Dolç rodó amb un forat.,si
+entrepà,sandwich,cuina,farina,Pa amb menjar a dins.,si
+escorreplats,dish rack,cuina,metall,Suport on s'eixuguen els plats.,no
+esponja,sponge,cuina,escuma,Peça porosa per fregar plats.,no
+espàtula,spatula,cuina,plàstic,Fulla plana amb mànec per girar el menjar.,no
+formatge,cheese,cuina,llet,Aliment fet amb llet quallada.,no
+forn,oven,cuina,metall,Aparell on es cou amb calor.,si
+forquilla,fork,cuina,metall,Cobert amb pues per punxar el menjar.,si
+frankfurt,hot dog,cuina,carn,Salsitxa dins d'un pa.,si
+ganivet,knife,cuina,metall,Fulla amb mànec per tallar.,si
+gerra,pitcher,cuina,vidre,Recipient amb nansa i broc per servir aigua.,no
+got,drinking glass,cuina,vidre,Recipient sense nansa per beure.,no
+llauna,can,cuina,metall,Recipient tancat de metall per a begudes o conserves.,no
+llevataps,corkscrew,cuina,metall,Espiral per treure taps de suro.,no
+llimona,lemon,cuina,vegetal,Fruita groga i àcida.,no
+microones,microwave,cuina,metall,Forn petit que escalfa de pressa.,si
+nevera,refrigerator,cuina,metall,Conserva el menjar fred.,si
+obrellaunes,can opener,cuina,metall,Eina per obrir llaunes.,no
+olla,cooking pot,cuina,metall,Recipient alt amb dues nanses per bullir.,no
+ou,egg,cuina,closca,"Aliment amb closca, normalment de gallina.",no
+pa,bread,cuina,farina,Massa de farina cuita al forn.,no
+paella,frying pan,cuina,metall,Recipient baix amb mànec per fregir.,no
+pastanaga,carrot,cuina,vegetal,Arrel allargada de color taronja.,si
+pastís,cake,cuina,farina,"Dolç cuit al forn, sovint amb crema.",si
+pizza,pizza,cuina,farina,Massa rodona amb formatge i altres coses al damunt.,si
+plat,plate,cuina,ceràmica,Peça plana on se serveix el menjar.,no
+plàtan,banana,cuina,vegetal,Fruita allargada i groga.,si
+poma,apple,cuina,vegetal,"Fruita rodona, vermella, verda o groga.",si
+pot,jar,cuina,vidre,Recipient de boca ampla amb tapa.,no
+ratllador,grater,cuina,metall,Superfície amb talls per ratllar formatge.,no
+safata,tray,cuina,plàstic,Superfície plana amb vora per portar coses.,no
+saler,salt shaker,cuina,vidre,Pot petit amb forats per a la sal.,no
+tapadora,pot lid,cuina,metall,Tapa d'una olla o una paella.,no
+taronja,orange,cuina,vegetal,Fruita rodona amb pell gruixuda.,si
+tassa,cup,cuina,ceràmica,"Recipient petit per beure, sovint amb nansa.",si
+taula de tallar,cutting board,cuina,fusta,Planxa on es talla el menjar.,no
+tomàquet,tomato,cuina,vegetal,Fruit vermell que es menja cru o cuit.,no
+torradora,toaster,cuina,metall,Aparell que torra pa.,si
+tovalló,napkin,cuina,paper,Peça per eixugar-se la boca.,no
+abric,coat,roba,llana,Peça llarga i gruixuda per al fred.,no
+anell,ring,roba,metall,Cercle que es porta al dit.,no
+armilla,vest,roba,tela,Peça sense mànigues.,no
+barret,hat,roba,feltre,Cobreix el cap i té ala tot al voltant.,no
+bossa de mà,handbag,roba,cuir,Bossa petita amb nansa.,si
+bota,boot,roba,cuir,Calçat que puja per sobre del turmell.,no
+bufanda,scarf,roba,llana,Tira llarga que abriga el coll.,no
+camisa,shirt,roba,cotó,Peça amb coll i botons al davant.,no
+cinturó,belt,roba,cuir,Tira amb sivella que aguanta els pantalons.,no
+collaret,necklace,roba,metall,Adorn que es porta al coll.,no
+corbata,tie,roba,tela,Tira que es lliga al coll de la camisa.,si
+dessuadora,hoodie,roba,cotó,"Peça gruixuda, sovint amb caputxa.",no
+faldilla,skirt,roba,tela,Peça que penja de la cintura.,no
+gorra,cap,roba,tela,Cobreix el cap i té visera.,no
+guant,glove,roba,llana,"Cobreix la mà, amb un lloc per a cada dit.",no
+jaqueta,jacket,roba,tela,Peça curta que es corda al davant.,no
+jersei,sweater,roba,llana,Peça de punt que abriga.,no
+maleta,suitcase,roba,plàstic,Caixa amb nansa per viatjar.,si
+mitjó,sock,roba,cotó,Peça que cobreix el peu dins del calçat.,no
+motxilla,backpack,roba,tela,Bossa que es porta a l'esquena.,si
+pantalons,pants,roba,cotó,Peça que cobreix cada cama per separat.,no
+pantalons curts,shorts,roba,cotó,Pantalons que no passen del genoll.,no
+paraigua,umbrella,roba,tela,Tela amb mànec que protegeix de la pluja.,si
+pijama,pajamas,roba,cotó,Roba per dormir.,no
+rellotge de polsera,wristwatch,roba,metall,Rellotge que es porta al canell.,no
+sabata,shoe,roba,cuir,Calçat que cobreix el peu.,no
+sabatilla esportiva,sneaker,roba,tela,Calçat còmode amb sola de goma.,no
+samarreta,t-shirt,roba,cotó,Peça de màniga curta sense botons.,no
+sandàlia,sandal,roba,cuir,Calçat obert amb tires.,no
+texans,jeans,roba,cotó,Pantalons de tela blava resistent.,no
+ulleres,glasses,roba,vidre,Dos vidres amb muntura per veure-hi millor.,no
+ulleres de sol,sunglasses,roba,plàstic,Ulleres fosques que protegeixen del sol.,no
+vestit,dress,roba,tela,Peça sencera de dalt a baix.,no
+xancleta,flip-flop,roba,goma,Sola amb una tira entre els dits.,no
+aixada,hoe,eines,metall,Fulla de través amb mànec per cavar.,no
+alicates,pliers,eines,metall,Dues peces que premen per agafar o tallar.,no
+bombona de gas,gas cylinder,eines,metall,Recipient de metall amb gas a pressió.,no
+cadena,chain,eines,metall,Anelles unides les unes amb les altres.,no
+caixa d'eines,toolbox,eines,plàstic,Caixa per portar les eines.,no
+canya de pescar,fishing rod,eines,fibra,Vara llarga amb fil i ham.,no
+cargol,screw,eines,metall,Peça amb rosca per unir coses.,no
+carretó,wheelbarrow,eines,metall,Caixa amb una roda per portar pes.,no
+casc,helmet,eines,plàstic,Protegeix el cap dels cops.,no
+cinta adhesiva,adhesive tape,eines,plàstic,Tira que s'enganxa.,no
+cinta mètrica,tape measure,eines,metall,Cinta enrotllada per mesurar.,no
+cisell,chisel,eines,metall,Barra amb tall a la punta per treballar fusta o pedra.,no
+clau anglesa,wrench,eines,metall,Eina que agafa i gira femelles.,no
+clau de ferro,nail,eines,metall,Punta que es clava amb un martell.,no
+corda,rope,eines,fibra,Fils trenats per lligar o estirar.,no
+corró de pintar,paint roller,eines,escuma,Cilindre que estén la pintura.,no
+cúter,utility knife,eines,metall,Ganivet amb fulla que surt i s'amaga.,no
+destral,axe,eines,metall,Fulla pesant amb mànec per tallar fusta.,no
+escala,ladder,eines,metall,Dos muntants amb graons per pujar.,no
+galleda,bucket,eines,plàstic,Recipient amb nansa per portar aigua.,no
+llanterna,flashlight,eines,plàstic,Llum de mà amb piles.,no
+llima,file,eines,metall,Barra rugosa per polir.,no
+martell,hammer,eines,metall,Cap pesant amb mànec per clavar claus.,no
+maça,mallet,eines,goma,"Martell de cap tou, de goma o de fusta.",no
+mànega,garden hose,eines,goma,Tub llarg i flexible per a l'aigua.,no
+nivell,spirit level,eines,metall,Barra amb una bombolla que diu si és pla.,no
+pala,shovel,eines,metall,Fulla ampla amb mànec per moure terra.,no
+pern,bolt,eines,metall,Cargol gruixut que va amb femella.,no
+pinzell,paint brush,eines,fusta,Pèls amb mànec per pintar.,no
+rascle,rake,eines,metall,Pues amb mànec per aplegar fulles.,no
+regadora,watering can,eines,plàstic,Recipient amb broc per regar.,no
+serjant,clamp,eines,metall,Prem dues peces perquè no es moguin.,no
+serra,saw,eines,metall,Fulla amb dents per tallar.,no
+tisores de podar,pruning shears,eines,metall,Tisores fortes per tallar branques.,no
+tornavís,screwdriver,eines,metall,Punta amb mànec per girar cargols.,no
+trepant,drill,eines,plàstic,Màquina que gira una broca per foradar.,no
+xarxa de pescar,fishing net,eines,fibra,Malla per agafar peix.,no
+altaveu,speaker,taula,plàstic,Aparell d'on surt el so.,no
+auriculars,headphones,taula,plàstic,Es posen a les orelles per escoltar.,no
+bitllet,banknote,taula,paper,Paper amb valor de diners.,no
+bolígraf,pen,taula,plàstic,Escriu amb tinta.,no
+cable,cable,taula,plàstic,Fil que porta corrent o dades.,no
+calculadora,calculator,taula,plàstic,Aparell que fa comptes.,no
+carregador,charger,taula,plàstic,Dona corrent a un aparell.,no
+cartera,wallet,taula,cuir,Funda per portar diners i targetes.,no
+clau,key,taula,metall,Obre i tanca un pany.,no
+comandament,remote,taula,plàstic,Controla un aparell de lluny.,si
+comandament de joc,game controller,taula,plàstic,Es fa servir amb les dues mans per jugar.,no
+càmera,camera,taula,plàstic,Aparell per fer fotos o vídeos.,no
+goma d'esborrar,eraser,taula,goma,Esborra el llapis.,no
+grapadora,stapler,taula,metall,Uneix papers amb grapes.,no
+impressora,printer,taula,plàstic,Aparell que imprimeix en paper.,no
+llapis,pencil,taula,fusta,Escriu amb una mina de grafit.,no
+llibre,book,taula,paper,Fulls escrits i enquadernats.,si
+llibreta,notebook,taula,paper,Fulls units per escriure-hi.,no
+memòria USB,usb stick,taula,plàstic,Peça petita per guardar fitxers.,no
+micròfon,microphone,taula,metall,Aparell que recull el so.,no
+moneda,coin,taula,metall,Peça rodona de metall amb valor.,no
+ordinador de torre,desktop computer,taula,metall,Caixa amb els components d'un ordinador.,no
+pantalla,monitor,taula,plàstic,Pantalla d'ordinador.,no
+paper,paper,taula,paper,Full prim per escriure o imprimir.,no
+pila,battery,taula,metall,Dona corrent sense endoll.,no
+portàtil,laptop,taula,metall,Ordinador que es plega.,si
+prismàtics,binoculars,taula,metall,Dos tubs amb lents per veure-hi de lluny.,no
+ratolí d'ordinador,mouse,taula,plàstic,Mou el cursor de la pantalla.,si
+regle,ruler,taula,plàstic,Barra amb marques per mesurar i fer línies.,no
+retolador,marker,taula,plàstic,Escriu gruixut amb una punta de feltre.,no
+sobre,envelope,taula,paper,Funda de paper per a una carta.,no
+targeta,credit card,taula,plàstic,Targeta per pagar.,no
+tauleta,tablet,taula,vidre,Pantalla tàctil més gran que un telèfon.,no
+teclat,keyboard,taula,plàstic,Tecles per escriure en un ordinador.,si
+telèfon,cell phone,taula,vidre,Telèfon mòbil.,si
+tisores,scissors,taula,metall,Dues fulles que tallen quan es tanquen.,si
+trípode,tripod,taula,metall,Tres potes que aguanten una càmera.,no
+antena,antenna,exterior,metall,Rep o envia senyals.,no
+arbre,tree,exterior,fusta,Planta alta amb tronc i branques.,no
+arbust,bush,exterior,vegetal,Planta baixa amb moltes branques.,no
+autobús,bus,exterior,metall,Vehicle gran que porta molta gent.,si
+avió,airplane,exterior,metall,Vehicle amb ales que vola.,si
+bandera,flag,exterior,tela,Tela de colors que representa un lloc.,no
+barana,railing,exterior,metall,Barrera baixa d'un balcó o una escala.,no
+barca,boat,exterior,fusta,Vehicle que va per l'aigua.,si
+bat de beisbol,baseball bat,exterior,fusta,Barra per colpejar la pilota.,si
+bicicleta,bicycle,exterior,metall,Vehicle de dues rodes que va amb pedals.,si
+boca d'incendis,fire hydrant,exterior,metall,Presa d'aigua per als bombers.,si
+boia,buoy,exterior,plàstic,Flota a l'aigua i marca un lloc.,no
+bolet,mushroom,exterior,fong,Fong amb barret i peu.,no
+branca,branch,exterior,fusta,Part de l'arbre que surt del tronc.,no
+cactus,cactus,exterior,vegetal,Planta grassa amb punxes.,no
+camió,truck,exterior,metall,Vehicle gran que porta càrrega.,si
+cartell,sign,exterior,metall,Placa amb un text o un dibuix.,no
+con de trànsit,traffic cone,exterior,plàstic,Con de color taronja que avisa.,no
+cotxe,car,exterior,metall,Vehicle de quatre rodes per a poques persones.,si
+disc de llançar,frisbee,exterior,plàstic,Disc pla que es llança amb la mà.,si
+esquís,skis,exterior,plàstic,Dues planxes llargues per lliscar per la neu.,si
+estel,kite,exterior,tela,"Vola amb el vent, lligat amb un fil.",si
+fanal,street light,exterior,metall,Llum alt de carrer.,no
+flor,flower,exterior,vegetal,"Part de la planta que fa llavors, sovint de colors.",no
+fulla,leaf,exterior,vegetal,Part plana i verda d'una planta.,no
+guant de beisbol,baseball glove,exterior,cuir,Guant gros per agafar la pilota.,si
+monopatí,skateboard,exterior,fusta,Planxa amb quatre rodes.,si
+moto,motorcycle,exterior,metall,Vehicle de dues rodes amb motor.,si
+niu,bird nest,exterior,vegetal,On els ocells ponen els ous.,no
+palet,wooden pallet,exterior,fusta,Plataforma de fusta per portar càrregues.,no
+parquímetre,parking meter,exterior,metall,Màquina on es paga per aparcar.,si
+pedra,stone,exterior,pedra,Tros de roca.,no
+petxina,seashell,exterior,closca,Closca d'un animal marí.,no
+pilota,sports ball,exterior,goma,Esfera per jugar.,si
+ploma,feather,exterior,ploma,Cobreix el cos dels ocells.,no
+raqueta,tennis racket,exterior,fibra,Marc amb cordes i mànec per colpejar una pilota.,si
+rem,paddle,exterior,fusta,Pala per moure una barca.,no
+roda,wheel,exterior,goma,Peça rodona que gira.,no
+semàfor,traffic light,exterior,metall,Llums que regulen el pas.,si
+senyal de stop,stop sign,exterior,metall,Senyal vermell de vuit costats que obliga a parar.,si
+surf de neu,snowboard,exterior,fusta,Planxa per baixar per la neu.,si
+tanca,fence,exterior,fusta,Barrera que envolta un terreny.,no
+tapa de claveguera,manhole cover,exterior,metall,Tapa rodona al terra del carrer.,no
+taula de surf,surfboard,exterior,escuma,Planxa per anar sobre les ones.,si
+tenda,tent,exterior,tela,Refugi de tela per acampar.,no
+tendal,awning,exterior,tela,Tela que fa ombra en un balcó o una botiga.,no
+tren,train,exterior,metall,Vagons que van per una via.,si
+xemeneia,chimney,exterior,maó,Tub per on surt el fum d'una casa.,no
+cartó,cardboard,material,,"Paper gruixut, sovint amb ones a dins.",no
+cera,wax,material,,Tova quan s'escalfa. Se'n fan espelmes.,no
+ceràmica,ceramic,material,,"Fang cuit, dur i fràgil, sovint amb esmalt.",no
+cotó,cotton,material,,"Fibra vegetal, suau i fresca.",no
+cuir,leather,material,,"Pell d'animal treballada, resistent i flexible.",no
+escuma,foam,material,,"Molt lleugera, plena d'aire.",no
+formigó,concrete,material,,"Barreja de ciment, sorra i pedra. Gris i molt dur.",no
+fusta,wood,material,,Ve del tronc dels arbres. S'hi veuen vetes.,no
+goma,rubber,material,,Elàstica i no rellisca.,no
+llana,wool,material,,"Pèl d'ovella, tou i que abriga.",no
+marbre,marble,material,,Pedra llisa amb vetes de color.,no
+maó,brick,material,,"Bloc de fang cuit, normalment vermellós.",no
+metall,metal,material,,Dur i sovint brillant. Condueix la calor i el corrent.,no
+paper,paper,material,,Full prim fet amb fibres de fusta.,no
+pedra,stone,material,,"Material natural, dur i pesant.",no
+plàstic,plastic,material,,"Lleuger, llis i de qualsevol color.",no
+sorra,sand,material,,Grans molt petits de roca.,no
+tela,fabric,material,,"Fils teixits, tova i que es plega.",no
+vidre,glass,material,,"Dur, transparent i fràgil.",no
+vímet,wicker,material,,Branques primes trenades.,no

@@ -37,7 +37,7 @@ def main():
     filtres = Filtres(mira="animals")
     analitzador = Analitzador(filtres.llindar())
     identificador = analitzador.identificador
-    grup = {nom: dades.get("grup", "ocell") for nom, dades in analitzador.llista.items()}
+    grup = {nom: dades.get("grup", "ocell") for nom, dades in analitzador.llistes["ebre"].llista.items()}
     fotos_ocells, fotos = llegeix("imatges/fotos.csv"), llegeix("imatges/altres.csv")
 
     def encerts(quines, imatges, tots):

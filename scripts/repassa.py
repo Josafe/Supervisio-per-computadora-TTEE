@@ -53,9 +53,11 @@ def main():
                                      key=lambda c: (c / "taula.csv").stat().st_mtime, default=None)
     if carpeta is None:
         sys.exit("Encara no hi ha resultats: passa abans scripts/revisa.py")
-    llista, vigilats, ocells, altres = carrega_llistes()
+    llistes = carrega_llistes()
+    ocells, altres = llistes.ocells, llistes.altres
     try:
-        repas = Repas(carpeta, llista, vigilats)
+        repas = Repas(carpeta, *llistes[:2])
+        repas.llista, repas.vigilats = carrega_llistes(repas.filtres.lloc)[:2]  # les del lloc on es van fer
     except (OSError, ValueError) as error:
         sys.exit(f"No es pot repassar {carpeta}: {error}")
     if not repas.casos:

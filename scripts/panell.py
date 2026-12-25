@@ -63,7 +63,7 @@ class Analisi:
         feta = self.fetes[i]
         mes = feta["mes"] or mes
         resultats = prova(feta["objectes"], feta["mida"], mes, feta["hora"], filtres,
-                          self.analitzador.llista, self.analitzador.vigilats)
+                          *self.analitzador.jutgen(filtres))
         return [{**r, "es_mira": filtres.es_mira(o["tipus"])} for o, r in zip(feta["objectes"], resultats)]
 
     def resum(self, mes, filtres):

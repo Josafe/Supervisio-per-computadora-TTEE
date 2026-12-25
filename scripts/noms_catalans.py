@@ -14,7 +14,8 @@ from pathlib import Path
 
 DADES = Path(__file__).resolve().parent.parent / "dades"
 SORTIDA = DADES / "noms_catalans.csv"
-LLISTES = ("ocells_delta.csv", "ocells_vigilats.csv", "altres_delta.csv", "altres_vigilats.csv")
+LLISTES = ("ocells_delta.csv", "ocells_vigilats.csv", "altres_delta.csv", "altres_vigilats.csv",
+           "ocells_llobregat.csv", "altres_llobregat.csv")
 LOT = 150
 # P225 és el nom científic i P1843 el nom comú; el títol en català serveix si no n'hi ha cap.
 CONSULTA = """SELECT ?especie ?comu ?titol WHERE {

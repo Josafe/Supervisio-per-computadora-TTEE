@@ -165,6 +165,89 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
   - Per repassar-ho es desen 3 segons de so i el seu dibuix. No es desa cap tros on el model sent una persona, ni
     els del costat. **No és cap garantia:** una veu tapada per un cant fort li pot passar
     ([resultats.md](resultats.md), 21). Els vídeos amb les caixes dibuixades es desen sense so.
+- **RF-25** Mirar una càmera connectada sense que ningú hi pugi res. És el que demana el propietari per a les càmeres
+  fixes (2026-12-24). Els detalls de sota són una proposta, per confirmar.
+  - Es posa l'adreça de la càmera (RTSP o HTTP) en afegir-la o a la seva pantalla. En afegir-la, no es connecta fins que
+    s'ha triat què vigilar. Es fan servir les regles, zones i horari d'aquella càmera.
+  - Es rep el vídeo tota l'estona, però se'n mira un tros de 20 segons cada cop: el següent es grava quan l'anterior ja
+    està analitzat. La pantalla diu quina part s'ha mirat. **El que passa entremig no es veu.**
+  - Si la càmera es talla, es diu i es torna a provar sol, com a molt cada minut.
+  - Els trossos sense tapar s'esborren en acabar (RF-16). Si no hi surt res, no en queda res. El vídeo amb les caixes
+    només es guarda si hi ha un avís o alguna cosa per confirmar, i 30 dies. Els retalls i els resultats no s'esborren sols.
+  - La primera imatge fa de foto del lloc, i es pot renovar.
+  - Només mira ocells i objectes, no tots els animals: és el límit del vídeo (RF-23).
+  - L'adreça es desa sense xifrar a la base de dades d'aquest ordinador. L'aplicació no torna a ensenyar mai la contrasenya.
+- **RF-26** No repetir el mateix animal a cada tros d'una càmera en directe. Demanat pel propietari el 2026-12-24. Els
+  temps són una proposta, per confirmar.
+  - Si surt la mateixa espècie amb el mateix resultat a la mateixa càmera, és el cas d'abans: no torna a sortir, i s'hi
+    apunta en quants trossos més s'ha vist i l'últim cop.
+  - El cas es tanca quan fa 10 minuts que no s'ha vist. També al cap d'una hora, encara que continuï al davant.
+  - Si una espècie dubtosa passa a ser segura, o a avisar, surt com a cas nou.
+  - Val encara que ja s'hagi repassat: si algú ha dit que no era cap ocell, no torna a preguntar-ho fins al cap de l'hora.
+  - No distingeix un individu d'un altre. **Si mentrestant n'arriba un altre de la mateixa espècie, no surt**: només es veu
+    que l'espècie continua allà.
+  - Els fitxers pujats no canvien: hi surt tot.
+- **RF-27** Rebre els avisos al telèfon, encara que l'aplicació hi estigui tancada. Demanat pel propietari el 2026-12-24.
+  - Cadascú l'activa a cada aparell, a la pantalla del seu compte, i n'hi pot enviar un de prova.
+  - Només avisa el que avisa a l'aplicació (RF-3, RF-12), i no el que va a la cua. Un sol avís per anàlisi, que porta al
+    seu repàs. En directe, només el que és nou (RF-26).
+  - Fa servir els avisos del navegador: passen per Google, Apple, Mozilla o Microsoft. El text hi va xifrat i només el pot
+    llegir l'aparell. El servei sí que sap que aquell aparell rep avisos, i quan. No hi va cap imatge.
+  - Si no hi ha internet, ho torna a provar tres cops en uns minuts, i després es perd: el cas queda igualment al Repàs.
+  - En sortir del compte l'aparell deixa de rebre'n. En canviar la contrasenya, tots els de l'usuari.
+- **RF-28** Avisar quan una càmera en directe deixa de veure-hi, i quan torna a anar bé. Demanat pel propietari el 2026-12-24.
+  - Sense connexió durant 10 minuts; la imatge s'ha mogut, durant 10; no es reconeix el lloc, s'hi veu borrós o no s'hi veu
+    res, durant 30. Un sol avís per problema, al telèfon (RF-27) i a la pantalla.
+  - Es compara amb la foto del lloc i amb el que es veia a la mateixa hora. «Renova la foto del lloc» diu que ara és així.
+  - Només jutja la imatge de dia. No nota gotes o teranyines que en tapen una part, i no serveix per a una càmera que gira.
+  - Si l'ordinador està apagat o sense internet, no pot avisar.
+- **RF-29** Una prova en viu amb la càmera del telèfon o de l'ordinador, que digui tot el que coneix: persones, animals i
+  objectes. Demanat pel propietari el 2026-12-24.
+  - Les imatges van a aquest ordinador, es miren i no es desen. No avisa ningú.
+  - Es poden triar les regles d'una càmera: es veuen les seves zones i, de cada cosa, si avisaria, si aniria a la cua o per què
+    no compta. Un canvi desat a les regles es nota a la imatge següent. Els segons mínims i la línia no s'hi comproven.
+  - Dels ocells en diu l'espècie. Per a la resta d'animals cal triar-ho, perquè és més lent.
+  - Es pot triar un grup d'objectes més (roba, eines, cuina, casa, escriptori, carrer), i de cada un en diu què és. Surten de
+    `dades/objectes.csv`: per ampliar-ho només cal afegir-hi files. Demanat pel propietari el 2026-12-24.
+- **RF-31** Convidats per a la prova en viu, per provar-la amb més càmeres. Demanat pel propietari el 2026-12-24. Els detalls són
+  una proposta, per confirmar.
+  - S'hi entra amb un enllaç, sense contrasenya, que val 1, 7 o 30 dies i per a 10 aparells. Qui l'ha creat el pot treure, i
+    llavors els que hi havien entrat queden fora.
+  - Un convidat només pot fer la prova en viu, sense les regles de cap càmera, veure les fitxes i proposar coses noves (RF-36). Tota la resta li queda tancada, també el que
+    s'hi afegeixi més endavant.
+  - Abans d'entrar se li diu que les imatges van a l'ordinador de qui convida i que no es desen, menys la foto d'una cosa nova si
+    la vol desar.
+  - L'aplicació continua sense publicar-se a internet (RF-20).
+- **RF-32** Protegir l'aplicació de qui hi pugui arribar sense haver entrat, o com a convidat. Demanat pel propietari el
+  2026-12-24. El que s'ha revisat i arreglat és a docs/resultats.md, 30.
+- **RF-33** Cada càmera diu si és al delta de l'Ebre o al del Llobregat, i es compara amb les espècies d'allà. Demanat pel
+  propietari el 2026-12-24.
+  - Una càmera que no ho diu és a l'Ebre. El canvi val per a les anàlisis noves.
+  - Els noms que es poden proposar són els dels dos llocs. Així, un ocell propi de l'altre delta es reconeix i surt com a inesperat.
+  - Les invasores avisen sempre. Al Llobregat n'hi ha tres que ja hi són comunes (bec de corall senegalès, cotorreta de pit
+    gris i cotorra de Kramer): allà es registren sense avisar, si la càmera no les té a «Avisen sempre».
+- **RF-34** Dir de cada animal d'on és (autòctona, introduïda o invasora), quan és al delta de l'Ebre (tot l'any, a l'estiu,
+  a l'hivern, de pas o molt de tant en tant) i si és gregària. Demanat pel propietari el 2026-12-24.
+  - Surt de documents publicats, que es diuen a docs/resultats.md, 33. El que cap document no diu queda en blanc.
+  - A la prova en viu cada grup té un color i es pot amagar. Si no se n'està segur de l'espècie, no es diu cap grup.
+  - Del delta del Llobregat no se sap quan hi són: només es diu d'on són i com viuen.
+- **RF-35** Una fitxa per a cada espècie: com és, on viu, què menja, com cria, mida, quan s'observa i una foto. Demanat pel
+  propietari el 2026-12-25.
+  - S'obre tocant un animal a la prova en viu o a Espècies. També la veuen els convidats.
+  - El text i les fotos són lliures i a cada fitxa hi diu de qui són. El que no se sap no s'hi posa.
+  - Si no se n'està segur, s'ensenyen les tres espècies més probables i no una de sola.
+- **RF-36** Afegir des de l'aplicació el que encara no coneix, i filtres des de la prova en viu. Demanat pel propietari el
+  2026-12-25. Els detalls són una proposta, per confirmar.
+  - Els animals, les plantes i els objectes van separats: en afegir-los, a les llistes, als filtres i a les regles de les càmeres.
+  - Un animal amb el nom científic es pot reconèixer de seguida. Un objecte es busca a la prova en viu pel nom en anglès. Una
+    planta només queda apuntada.
+  - Un animal afegit no avisa si no es demana.
+  - Es pot desar la foto del tros marcat, amb la gent tapada (RF-13). Encara no serveix perquè el model n'aprengui.
+  - Un convidat pot proposar coses, fins a 20 esperant. No es busquen fins que un usuari les accepta.
+  - Des de la prova en viu es pot dir a una càmera que avisi d'una cosa o que no li interessa.
+- **RF-30** No enviar a Repàs el que no és un ocell. Demanat pel propietari el 2026-12-24, després de provar-ho amb un vídeo
+  seu. Un ocell dubtós es torna a mirar de prop, si el retall és prou gros, i es descarta si no ho sembla o si queda tapat.
+  Els límits són una proposta (docs/resultats.md, 29).
 
 ## Com sabrem si funciona
 

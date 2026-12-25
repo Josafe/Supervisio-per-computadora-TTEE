@@ -597,3 +597,257 @@ les altres 14, com si cantés un veí semblant.
 - Són 52 fotos i 57 gravacions. D'alguna espècie només n'hi ha una o dues.
 - Encongir una foto no és el mateix que gravar de lluny: hi falta la calitja, el moviment i el vent al micròfon.
 - Encara no s'ha provat amb cap vídeo real en què un ocell dubtós canti.
+
+## 23. Càmeres en directe, simulades (2026-12-24)
+
+No hi ha cap càmera connectada encara. `scripts/camera_simulada.py` fa veure que un vídeo ho és: l'envia per RTSP, a la seva
+velocitat i sense parar. Prova amb els models de veritat i dues càmeres alhora: `cigonyes.webm` (25 fotogrames per segon,
+amb contrasenya) i `fumarell.mp4` (10 per segon, amb so).
+
+- **Funciona sol:** en connectar-la surt la foto del lloc, amb quatre cigonyes ben dites, i cada tros passa a la cua.
+- **Es mira una part:** amb les dues alhora, entre el 33 i el 42 % del que enviava cada una, en els dos primers minuts. Un tros de 20
+  segons de les cigonyes triga uns 30 segons.
+- **Avaria:** en parar les càmeres, la pantalla diu «Sense connexió». En tornar a engegar la de les cigonyes, s'hi connecta
+  sola en menys d'un minut.
+- **El repàs s'omple:** cada tros de les cigonyes dona unes 20 deteccions per confirmar, en 3 casos, i el vídeo sempre és el
+  mateix. Amb una càmera de veritat, un ocell que es queda al davant faria igual.
+- **Arreglat el mateix dia (RF-26):** un cas obert no es repeteix. Dels tres trossos de cigonyes desats abans d'arreglar-ho, el
+  primer té 60 resultats. Aplicant-hi la regla, el segon passa de 59 a 0 i el tercer de 53 a 1. En directe, els trossos
+  repetits de les cigonyes i de l'arpella ja no surten.
+
+### Límits
+
+- Una càmera simulada no té talls de xarxa, imatges trencades ni marques amb manies. Falta provar-ho amb una de veritat.
+- La prova ha durat uns minuts, no dies. I els vídeos es repeteixen: és el cas més fàcil per a la regla de no repetir.
+- Moltes càmeres envien el so en G.711, que es queda en 4 kHz i perd els cants més aguts. Si la càmera deixa triar, millor AAC.
+
+## 24. Avisos al telèfon (2026-12-24)
+
+- **El xifratge** dona exactament el mateix resultat que l'exemple oficial de l'RFC 8291.
+- **De punta a punta:** Chrome i Edge, a l'ordinador i amb un perfil buit, s'han apuntat als avisos i n'han rebut un de prova
+  pels serveis de Google i de Microsoft.
+- **Amb una foto d'ibis sagrat** i els models de veritat, a Chrome ha arribat «Ibis sagrat i 1 més. Espècie vigilada», amb
+  l'adreça del seu repàs.
+- **Si la cua és plena, l'avís s'espera:** amb una càmera en directe al davant, aquella mateixa foto ha trigat uns 30 segons.
+
+Falta provar-ho amb un telèfon, i sobretot amb un iPhone: el servei d'Apple no s'ha provat.
+
+## 25. Una càmera que ha deixat de veure-hi (2026-12-24)
+
+150 fotos, cada una fent de «foto del lloc», i la mateixa foto canviada expressament. Què en diu d'una sola imatge:
+
+| Canvi | Què en diu |
+|---|---|
+| Cap, o vent (1 %) | bé 300 de 300 |
+| Més fosca, més clara, amb ombres, amb boira mitjana | bé 737 de 750 |
+| Molt fosca | bé 139, «no s'hi veu res» 11 |
+| Moguda un 5 %, un 15 % o girada 5 graus | «s'ha mogut» 448 de 450 |
+| Un altre lloc | «no es reconeix» 144, «borrós» 6 |
+| Desenfocada, poc | nota 115 de 150 |
+| Desenfocada, força | nota 134 de 150 |
+| Tapada | 150 de 150 |
+| Boira espessa | nota 137 de 150 |
+| Gotes que en tapen prop de la meitat | nota 3 de 150: **no serveix** |
+
+Per avisar cal, a més, que duri 10 o 30 minuts. Les fotos són de prop i la llum està imitada: falta provar-ho amb dies sencers
+d'una càmera fixa, amb aigua i canyís que es mouen.
+
+## 26. Amb poca llum (2026-12-24)
+
+142 fotos on de dia es troba l'ocell, enfosquides i amb soroll. «Segur» vol dir prou per avisar (70 %).
+
+| Imatge | Troba l'ocell | Encerta l'espècie | N'està segur | Segur i equivocat |
+|---|---|---|---|---|
+| De dia | 100 % | 84 % | 82 % | 7 |
+| En gris, com amb infrarojos | 96 % | 70 % | 59 % | 4 |
+| Capvespre | 96 % | 84 % | 79 % | 3 |
+| Molt fosc | 89 % | 80 % | 68 % | 2 |
+| Quasi negre | 51 % | 74 % | 66 % | 4 |
+| Molt fosc i en gris | 72 % | 53 % | 36 % | 0 |
+
+Els percentatges d'espècie són sobre els ocells trobats. **Aclarir la imatge abans no ajuda:** de «molt fosc», en troba el 77 %
+i no el 89 %; i netejant-ne el soroll, el 62 %. Per això no es fa.
+
+## 27. La prova en viu (2026-12-24)
+
+Amb Chrome a l'ordinador i un vídeo fent de càmera: unes 13 a 17 imatges per segon, i 5 si busca qualsevol animal. La primera
+resposta triga uns 14 segons, perquè es carreguen els models. Amb el telèfon hi haurà també el temps de la xarxa. Buscant
+qualsevol animal, d'algun corb marí en diu tortuga amb poca seguretat.
+
+## 28. Buscar més objectes a la prova en viu (2026-12-24)
+
+RF-DETR només coneix 80 noms, i cap és roba, una eina o un moble petit. Grounding DINO tiny, que ja hi era per als animals,
+busca les paraules que se li donen. Ara són les de `dades/objectes.csv`, un grup cada vegada.
+
+No hi havia fotos de roba ni d'objectes per mesurar **quants en troba**. Només s'ha mesurat la velocitat i què diu en 40 fotos
+d'animals, on gairebé tot el que digui és inventat o és el fons:
+
+| Grup | Imatges per segon | Noms en 40 fotos |
+|---|---|---|
+| Casa | 5,5 | 4 |
+| Cuina | 5,3 | 8 |
+| Roba | 4,8 | 8 |
+| Eines | 4,2 | 6 |
+| Escriptori i aparells | 3,9 | 5 |
+| Carrer i natura | 3,8 | 29, sobretot arbres i tanques que hi són |
+| Tot | 0,7 | 14 en 12 fotos |
+
+- Ha de triar un nom de la llista, encara que no hi sigui: d'una bombona de butà en diu «paperera». Sense les paraules «animal» i
+  «persona» entre les opcions, d'un ocell en deia «clau anglesa».
+- Els materials sols **no van bé**: d'un ocell en diu «plàstic», i d'una anguila, «metall». No es busquen. El CSV diu de què
+  sol ser cada cosa, que no és el mateix que reconèixer-ho.
+
+## 29. Ocells que no ho són (2026-12-24)
+
+Un vídeo del propietari, gravat amb el telèfon en una terrassa (4K, 10 segons), va deixar 15 casos per repassar. Les dues
+tórtores turques les va dir bé (98 i 97 %), però dels 15 casos només un sembla un ocell. Els altres eren un cistell, una
+garrafa, plantes, el cursor d'una pantalla i retalls tapats del tot.
+
+Causes: a 4K es miren molts trossos, i amb un llindar del 30 % el detector hi veu ocells que no hi són. Després, l'espècie
+sempre es tria entre ocells: no hi havia manera de dir «cap».
+
+Ara, abans d'enviar un ocell **dubtós** a Repàs:
+
+- Si el retall fa 250 píxels o més, es torna a mirar ampliat. Si de prop no s'hi veu cap ocell (30 %), es descarta.
+- Si més de la meitat ha de quedar tapada per persones, també: ningú no en podria dir res.
+
+| Prova | Resultat |
+|---|---|
+| Els 15 casos del vídeo | En queden 5: l'ocell llunyà, el cursor, el cistell, la garrafa i una taca |
+| 78 ocells clars, en retalls de 300 píxels | Es confirmen tots |
+| Vídeo de les gavines, 19 seguiments | Només se'n descarta un més, i és un esquitx d'aigua |
+
+- El límit de 250 surt de mesurar-ho: dels corbs marins llunyans, en retalls de fins a 215 píxels, la segona mirada només en
+  confirmava 5 de 107, i això acceptant un 15 %. Per això els petits continuen anant a Repàs, també els que no són ocells.
+- El que el sistema té clar, i el que avisa, no canvia. El que es descarta queda apuntat a l'anàlisi.
+- El vídeo original ja s'havia esborrat (RF-16): s'ha provat amb els retalls i amb la còpia tapada. Es va triar el límit
+  mirant aquests mateixos casos: cal comprovar-lo amb vídeos nous.
+
+## 30. Convidats i revisió de seguretat (2026-12-24)
+
+**Convidats.** Quatre navegadors nets alhora, cadascun amb la seva invitació i una càmera simulada, tots en aquest ordinador:
+5 o 6 imatges per segon cadascun. Les adreces de càmeres, repàs i invitacions els responen 403, i en treure la invitació queden
+fora. Falta provar-ho amb telèfons d'altres persones i des d'altres xarxes.
+
+**Revisió.** L'ha feta Claude llegint el codi del servidor i provant els atacs contra una còpia. No substitueix la d'un expert.
+
+| Què hi havia | Què podia passar | Ara |
+|---|---|---|
+| Una adreça com `/\\ordinador\carpeta` es buscava al disc abans de mirar si era d'aquí | A Windows, aquest ordinador s'hauria connectat a un altre i li hauria enviat la identificació de l'usuari, sense que ningú hagués entrat | Es mira el text abans de tocar el disc |
+| El cos d'una petició es llegia sencer abans de mirar qui l'enviava | Qualsevol que arribés a l'ordinador podia omplir-ne la memòria | Màxim 1 MB. Les que reben fitxers miren abans qui és |
+| Cinc errors amb un nom el tancaven per a tothom | Un convidat podia deixar fora el propietari | Es compten per aparell, amb un màxim de 50 per nom |
+| Moltes entrades alhora s'esperaven unes a altres | L'aplicació s'aturava | N'esperen quatre; les altres han de tornar-ho a provar |
+| Una imatge es podia enviar tan a poc a poc com es volgués | Un convidat podia ocupar el lloc dels altres | 15 segons |
+| El navegador no tenia cap límit | Si mai s'hi colés codi d'altri, podria enviar dades a fora | Només pot carregar i enviar coses d'aquí mateix |
+
+- Les pantalles s'han recorregut amb els límits nous i no se'n bloqueja res.
+- **Paquets:** cap avís als de la web. Als de Python, n'hi ha de `pip` i `setuptools`, que només es fan servir per instal·lar
+  coses, i un de `pillow` en una part que no fem servir i que encara no té arranjament.
+- **Repositori públic:** s'hi han buscat contrasenyes, claus i adreces privades, a tot l'historial, i no n'hi ha.
+- **Queda igual:** qui entra amb usuari i contrasenya ho pot fer tot, no hi ha graus. I la base de dades guarda sense xifrar la contrasenya
+  de les càmeres connectades: qui pugui obrir els fitxers d'aquest ordinador la pot llegir.
+
+## 31. La llista del delta del Llobregat (2026-12-24)
+
+Treta de GBIF amb el mateix programa que la de l'Ebre: `scripts/llista_especies.py --zona llobregat`. La zona va de Castelldefels
+al port de Barcelona i deixa fora el Garraf, Collserola i Montjuïc. És una proposta, per confirmar. Des de
+l'apartat 32, cada càmera pot triar aquesta llista.
+
+| | Ebre | Llobregat |
+|---|---|---|
+| Ocells | 454 | 408, dels quals 366 també són a l'Ebre |
+| Ocells habituals (10 observacions o més des del 2016) | 300 | 278 |
+| Altres animals | 583 | 397 |
+
+- **La primera llista era dolenta.** Sortien 603 ocells: un atles europeu en posa 494 en un sol punt de la zona, sense data. Ara
+  cal que cada ocell tingui alguna observació amb data, i en cauen 195. A la de l'Ebre n'hi ha 33 que tampoc no la passarien;
+  no s'ha tocat, perquè totes les mesures estan fetes amb ella.
+- **Habituals al Llobregat i no a l'Ebre (22):** cornella emmantellada, mallerenga petita, picots garsers gros i petit o corb marí
+  pigmeu, entre altres. Amb la llista de l'Ebre, una càmera d'allà avisaria per ocells normals.
+- **Al revés:** la terrerola rogenca té 1076 observacions recents a l'Ebre i cap al Llobregat. Allà seria notícia.
+- **Tres invasores ja hi són comunes:** bec de corall senegalès (4050 observacions recents), cotorreta de pit gris (2840) i
+  cotorra de Kramer (1248). Les invasores avisen sempre: allà avisarien cada dia. Cal decidir què se'n fa.
+- Tenen nom en català tots els ocells menys 5, i 187 dels altres 397 animals. Els noms són de Wikidata, per revisar.
+
+## 32. Cada càmera, al seu delta (2026-12-24)
+
+Ara els noms que es poden proposar són els dels dos llocs: 611 ocells en comptes de 575, i 1.419 animals en comptes de 1.261. Calia
+comprovar que tenir més noms no empitjorés l'Ebre. Amb les mateixes fotos, senceres:
+
+| Fotos | Només noms de l'Ebre | Dels dos llocs |
+|---|---|---|
+| Ocells del Delta (263) | 234 encerts | 234 |
+| Ocells invasors (138) | 127 | 127 |
+| Altres animals (160) | 134 | 134 |
+
+- De les fotos d'ocells del Delta només en canvia una, que ja s'equivocava. Els errors amb un 60 % o més de seguretat passen de 8 a 9.
+- El so tampoc no canvia: 59 de 67 gravacions i 47 de 57, com als apartats 20 i 22.
+- **Comprovat a l'aplicació,** amb una càmera simulada: la cotorreta de pit gris surt com a vigilada si no es tria cap càmera, que
+  vol dir l'Ebre, i com a «Habitual, no avisa» amb una del Llobregat.
+- **Falta** provar-ho amb imatges fetes allà: les fotos són les que ja teníem.
+
+## 33. D'on és cada espècie i com viu (2026-12-24)
+
+`dades/classificacio.csv` la fa `scripts/classifica_fauna.py`, que llegeix les taules d'aquests documents:
+
+| Què diu | D'on surt | Quantes |
+|---|---|---|
+| Autòctona o introduïda | Catàleg de la biodiversitat de Catalunya, Institució Catalana d'Història Natural, 2019 a 2026 | 1.019 |
+| Invasora | El catàleg espanyol d'exòtiques invasores, que ja teníem, i les que el català en diu | 267 |
+| Quan hi és | D. Bigas i A. Curcó, Llista Patró dels ocells del delta de l'Ebre, 2015, Parc Natural | 353 ocells |
+| Gregària, en parella o solitària, i com cria | L. Storchová i D. Hořák, 2018 (CC0) | 318 i 359 ocells |
+
+De les 1.417 espècies, 111 no surten a cap document i queden «sense classificar». Comprovacions amb altres fonts:
+
+- **Quan hi són, contra les observacions de GBIF.** Les que diu estivals tenen l'1 % de la seva presència entre desembre i febrer; les
+  hivernants, el 49 %. Cap estival no té gaires observacions a l'hivern.
+- **Peixos, contra l'Atles dels peixos del delta de l'Ebre (2012).** Coincideixen els 15 introduïts que tenim i tots els autòctons
+  menys dos (*Solea senegalensis* i *Gobio lozanoi*), que el catàleg més nou dona per vinguts de fora.
+- **Contra la llista de vertebrats de Doñana (2025).** De les espècies comunes, en discrepen set: allà donen per autòctons la
+  rata negra, el ratolí, la geneta, el cérvol, el dragó rosat i dos peixos.
+
+Què cal saber:
+
+- «Autòctona» vol dir que és de Catalunya, no només del Delta. I «introduïda» inclou les que hi van arribar fa segles, com el colom de
+  ciutat o el ratolí.
+- Un ocell té un sol grup, el principal: el flamenc hi és tot l'any encara que també n'hi vinguin a passar l'hivern.
+- La cigonya hi surt com a hivernant perquè la llista és de 2015. Pot haver canviat.
+- Els animals que no són ocells no tenen dades de quan hi són ni de si van en grup.
+- Ho ha extret un programa: abans d'ensenyar-ho a ningú de fora, ho hauria de repassar una persona que hi entengui.
+
+## 34. Les fitxes i el que s'afegeix des de l'aplicació (2026-12-25)
+
+`dades/fitxes.csv` la fa `scripts/fa_fitxes.py`. De les 1.417 espècies, 1.284 tenen alguna cosa a la fitxa:
+
+| Què diu | D'on surt | Quantes |
+|---|---|---|
+| Resum | Viquipèdia en català (CC BY-SA 4.0), escurçat | 946 |
+| Com és, on viu, què menja, com cria | El mateix article, quan té aquests apartats | 584, 571, 277 i 279 |
+| Llargada, pes i menjar | L. Storchová i D. Hořák, 2018 (CC0) | 363 ocells |
+| Si està amenaçada al món | Wikidata (CC0) | 958 |
+| Foto lliure, amb l'autor i la llicència | Wikimedia Commons, gairebé totes triades per Wikidata | 1.208 |
+
+- **Les fotos.** Se'n van baixar les 1.213 (70 MB) i Claude les va mirar totes en petit, i les dubtoses en gran. Se n'han tret 18: un ou de
+  camallarga, un crani de visó, caixes de museu amb etiquetes i les d'una altra espècie. Són a `dades/fotos_tretes.csv`, amb el motiu.
+  Algunes de les que queden són dibuixos antics.
+- De les 18, 14 ja en tenen una altra de Commons, triada mirant-les una per una; és a la columna `nova` del mateix fitxer. BioCLIP 2 hi posa
+  la bona en primer lloc en 10, i en les altres quatre, totes de cargols, entre les sis primeres. De les altres
+  quatre (tres cargols i un cranc) a Commons només hi ha caixes amb etiquetes, làmines o mapes, i la fitxa es queda sense foto.
+- A Commons, el nom del fitxer no n'hi ha prou: una de les fotos de *Raphitoma cordieri* és d'un exemplar que ara es considera
+  *Raphitoma bicolor* (WoRMS). S'ha triat l'altra.
+- BioCLIP 2 hi veu l'espècie que toca en 909 de 1.213 (75 %), i entre les cinc primeres en 1.131 (93 %), de tots els animals alhora
+  (`scripts/comprova_fitxes.py`). No és una mesura neta: n'hi ha de dibuixades, i el model en pot haver vist en entrenar-se.
+- Una foto d'una espècie molt semblant a la bona hi pot haver quedat: això ho hauria de mirar una persona que hi entengui.
+- De la llista del Delta s'han tret dues espècies extingides, la foca *Pliophoca etrusca* i el liró *Muscardinus vireti*. Totes dues venen
+  d'un jaciment del Pliocè a prop de Campredó. GBIF no les marca com a fòssils: es reconeixen perquè són de The Paleobiology Database, i
+  ara `scripts/llista_especies.py` no compta aquells registres. La llista feta de nou surt igual que la d'abans sense aquestes dues, i a la
+  del Llobregat no n'hi ha cap.
+- El text és d'una enciclopèdia que pot editar tothom, i l'ha retallat un programa. No l'ha repassat ningú.
+
+El que s'afegeix des de l'aplicació (RF-36), provat amb els models de veritat i una imatge feta de quatre fotos:
+
+- Un objecte nou, una mata d'herba buscada com a «tall grass», es va trobar al cap de pocs segons, amb un 46 %.
+- Un ocell nou, *Himantopus mexicanus*, entra de seguida entre els que es poden proposar. El camallarga de la foto va continuar sortint
+  bé, amb una mica menys de seguretat: del 97 % al 93 %. **Afegir espècies molt semblants fa dubtar més.**
+- El que proposa un convidat no es busca ni avisa fins que s'accepta.
+- **Falta** mesurar quants dels objectes i animals afegits es reconeixen: això només és un exemple de cada.

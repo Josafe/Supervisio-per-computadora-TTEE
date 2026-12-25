@@ -4,12 +4,22 @@ Identificar ocells i altres animals en fotos, vídeos i gravacions de so del Del
 
 - [Especificació](docs/especificacio.md): què ha de fer i com es mesura.
 - `dades/ocells_delta.csv`: 454 espècies, amb observacions totals, recents i per mes.
+- `dades/ocells_llobregat.csv` i `dades/altres_llobregat.csv`: les mateixes llistes per al delta del Llobregat, 408 ocells i 397
+  altres animals. Cada càmera diu en quin dels dos llocs és.
+- `dades/classificacio.csv`: 1.306 espècies, amb si són autòctones, introduïdes o invasores, quan són al delta de l'Ebre i si
+  són gregàries. De documents publicats: [d'on surt](docs/resultats.md).
+- `dades/fitxes.csv`: la fitxa de 1.284 espècies. El text és de la Viquipèdia en català, escurçat, i conserva la llicència
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ca); cada fila diu l'article i la revisió.
+- `dades/fotos_tretes.csv`: les fotos de Commons que no serveixen per a una fitxa, per què, i quina hi va en lloc seu.
 - `dades/ocells_vigilats.csv`: 135 espècies del catàleg espanyol d'exòtiques invasores.
-- `dades/altres_delta.csv` i `dades/altres_vigilats.csv`: el mateix per als animals que no són ocells, 584 i
+- `dades/objectes.csv`: 277 objectes i materials, amb el nom en català i en anglès, el grup, de què solen ser i una
+  descripció. Escrit per l'assistent, per revisar. La prova en viu en busca els objectes.
+- `dades/altres_delta.csv` i `dades/altres_vigilats.csv`: el mateix per als animals que no són ocells, 582 i
   128 espècies. De les vigilades, el cranc blau no és al catàleg: s'hi ha afegit a part.
 
 - [Full de ruta](docs/full_de_ruta.md): què ve després i en quin ordre.
 - [Resultats](docs/resultats.md): què s'ha mesurat i què falla.
+- [Visió nocturna i ratpenats](docs/nit.md): què se'n sap i les tasques que venen.
 - [Comparativa](docs/comparativa_yolo.md) amb el projecte anterior, fet amb YOLO.
 
 Preparar l'entorn i mesurar (BioCLIP 2 va a `models/bioclip-2` i els pesos de
@@ -104,6 +114,13 @@ S'obre a http://localhost:8770, només des d'aquest ordinador. Per obrir-la al t
 http://localhost:8770/docs (necessita internet). Per programar les pantalles, amb el servidor
 engegat, `npm run dev` dins de `web`.
 
+Una càmera connectada a la xarxa es pot anar mirant sola: s'hi posa l'adreça en afegir-la o a la seva pantalla. Per provar-ho sense
+tenir-ne cap, això fa veure que un vídeo és una càmera i en diu l'adreça:
+
+```powershell
+.venv/Scripts/python scripts/camera_simulada.py VIDEO
+```
+
 La base de dades és `resultats/fauna.db`. Per posar-hi el que ja han fet els scripts:
 
 ```powershell
@@ -118,6 +135,18 @@ python scripts/llista_vigilades.py
 python scripts/noms_catalans.py
 ```
 
+I la classificació, que baixa els documents a `documents/` i en llegeix les taules (cal `pdftotext`, que ja ve amb Git):
+
+```powershell
+.venv/Scripts/python scripts/classifica_fauna.py
+```
+
+I les fitxes. Amb `--fotos` baixa també les fotos, a `imatges/fitxes/`:
+
+```powershell
+.venv/Scripts/python scripts/fa_fitxes.py --fotos
+```
+
 Passar els tests:
 
 ```powershell
@@ -127,6 +156,10 @@ Passar els tests:
 I els de les pantalles, dins de `web`: `npm test`.
 
 Dades d'observacions: [GBIF.org](https://www.gbif.org), consultades el 2026-12-23.
+Origen de les espècies: [Catàleg de la biodiversitat de Catalunya](https://ichn.iec.cat/cataleg-de-la-biodiversitat-de-catalunya/)
+(Institució Catalana d'Història Natural). Quan hi són els ocells: D. Bigas i A. Curcó, *Llista Patró dels ocells del delta de
+l'Ebre*, 2015 (Parc Natural del Delta de l'Ebre). Vida en grup: [Storchová i Hořák, 2018](https://doi.org/10.5061/dryad.n6k3n) (CC0).
+Text de les fitxes: [Viquipèdia](https://ca.wikipedia.org) (CC BY-SA 4.0). Fotos: [Wikimedia Commons](https://commons.wikimedia.org), amb l'autor i la llicència a cada fitxa.
 Noms en català: [Wikidata](https://www.wikidata.org) (CC0), amb alguns corregits a mà.
 Foto de l'entrada: [Dario Taraborelli](https://www.inaturalist.org/photos/712053840) (CC0).
 

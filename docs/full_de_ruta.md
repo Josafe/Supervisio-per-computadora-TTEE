@@ -77,7 +77,9 @@ Tasques:
       incloure o excloure. El format vell no s'obre: no n'hi havia cap de desat.
 - [x] Funció que, amb un objecte i la seva regla, diu què se'n fa i per quin motiu. L'ha escrit
       Claude, perquè tota la resta de la fase en depenia.
-- [ ] **(tu)** Funció que diu si ja ha passat prou temps per tornar a avisar. No atura la fase 2.
+- [ ] **(tu)** Funció que diu si ja ha passat prou temps per tornar a avisar. Una mateixa càmera ja no repeteix
+      (RF-26). Faltaria quan dues càmeres veïnes veuen el mateix ocell: el lloc és `Missatger.analisi_feta`, a
+      `fauna/telefon.py`.
 - [x] Ajuntar a `fauna/analisi.py` el que repetien les fotos, el vídeo i el panell. Queda a part
       el bucle del vídeo, que es refà a la fase 4.
 - [x] Tapar les persones a tot el que es desa: retalls i vídeo.
@@ -142,14 +144,24 @@ avisos i canviar un filtre sense obrir la terminal.
 - [ ] Triar càmera i objectiu amb el càlcul de [resultats.md](resultats.md), 15: uns 70 píxels per ocell.
       Un teleobjectiu fix només cobreix una franja estreta. Per a grans superfícies, valorar una càmera
       que gira i fa zoom per punts fixats, o una de panoràmica que li digui on mirar.
-- [ ] Rebre vídeo en directe i tornar a connectar sol si es talla. El codi actual guarda tot el
-      vídeo a la memòria i el recorre dues vegades: en directe no serveix i s'ha de refer.
+- [x] Rebre vídeo en directe i tornar a connectar sol si es talla (RF-25), a trossos de 20 segons. Provat amb càmeres
+      simulades (`scripts/camera_simulada.py`), encara amb cap de veritat ([resultats.md](resultats.md), 23).
+- [x] No repetir el mateix ocell a cada tros (RF-26): surt un cop, i s'hi apunta fins quan s'ha vist.
+- [ ] Comptar quants n'hi ha alhora, per notar que n'arriben més de la mateixa espècie.
+- [ ] Mirar més part del vídeo: menys fotogrames per segon, o només quan hi ha moviment.
 - [ ] Analitzar només quan hi ha moviment, si es comprova que no es perden ocells quiets.
-- [ ] Desar només trossos curts al voltant de cada avís, i esborrar els vells sols.
-- [ ] Detectar que la càmera ha deixat de funcionar, s'ha mogut o té l'objectiu brut. Si no, una
-      càmera cega sembla un dia sense ocells.
+- [x] Desar només els trossos amb algun avís o cas per confirmar, i esborrar-ne els vídeos sols al cap de 30 dies (RF-25).
+- [x] Avisar si una càmera es talla, es mou, es desenfoca o queda tapada (RF-28), perquè no sembli un dia sense ocells.
+- [ ] Provar RF-28 amb dies sencers d'una càmera fixa: la llum de veritat només s'ha imitat. I les gotes i teranyines.
+- [x] Una prova en viu amb la càmera del telèfon (RF-29).
+- [x] Que la prova en viu pugui fer servir els filtres d'una càmera i ensenyar què avisaria.
+- [x] Convidats per a la prova en viu, amb un enllaç (RF-31).
+- [x] Revisió de seguretat (RF-32). Cal repetir-la abans d'obrir-la a més gent o d'ensenyar-la a un organisme.
+- [ ] Provar els convidats amb telèfons d'altres persones, des d'altres xarxes.
+- [ ] Provar-ho amb un telèfon: el ritme amb la xarxa pel mig, i de nit.
+- [ ] De nit: [nit.md](nit.md).
 - [ ] Decidir on es calcula: un aparell petit al costat de la càmera o un ordinador central.
-- [ ] Enviar els avisos al telèfon.
+- [x] Enviar els avisos al telèfon (RF-27). Provat amb Chrome i Edge a l'ordinador; falta provar-ho amb un telèfon.
 - [ ] Deixar-la una setmana seguida i comparar una mostra amb el que hi veu una persona.
 
 **Feta quan:** una càmera funciona una setmana sense tocar-la i sabem quants ocells s'ha perdut.
@@ -188,7 +200,7 @@ Com es pot mirar cada grup:
       Apache; les altres són AGPL (RF-7).
 - [x] Una manera de mirar per càmera: «ocells» com ara, o «tots els animals», només per a fotos (RF-23).
 - [ ] Mesurar les caixes inventades amb fotos buides de debò: canyís, fang, nit.
-- [x] Una llista d'espècies per grup: `dades/altres_delta.csv`, 584 espècies.
+- [x] Una llista d'espècies per grup: `dades/altres_delta.csv`, 582 espècies.
 - [x] Les invasores vigilades que no són ocells (`dades/altres_vigilats.csv`) i els noms en català, que cal repassar.
 - [x] El cranc blau avisa sempre, encara que no sigui al catàleg oficial (decidit pel propietari, 2026-12-24).
 - [x] Que una caixa d'«ocell» pugui acabar sent un altre animal: a les càmeres que miren tots els animals. A les
@@ -208,17 +220,50 @@ Com es pot mirar cada grup:
 - [ ] Abans d'instal·lar tanques, passos o aparells a l'aigua: permisos. I no publicar mai la posició exacta
       d'una espècie amenaçada.
 
+## Fase 6. Guia d'animals al telèfon
+
+Idea del propietari (2026-12-24): que qualsevol persona apunti un animal amb el telèfon i sàpiga de seguida quin és, com és i
+què fa, com una pokèdex d'animals de veritat. Primer la fauna del Delta, després la flora i la resta de la biodiversitat.
+
+- [x] Enciclopèdia d'objectes i materials en CSV (`dades/objectes.csv`), i buscar-los a la prova en viu.
+- [ ] Repassar els noms i les descripcions de l'enciclopèdia: ho ha de fer una persona.
+- [ ] Unes quantes fotos lliures de cada objecte, per mesurar quants en troba i comparar-los amb exemples.
+- [ ] Materials: cal un model que compari imatges en general. Candidat: SigLIP 2 base (Apache 2.0, 1,5 GB).
+- [x] D'on és cada espècie, quan és al Delta i si és gregària, amb colors i filtre a la prova en viu (RF-34).
+- [ ] Que una persona que hi entengui repassi aquesta classificació.
+- [x] Una fitxa per a cada espècie (RF-35), amb text de 946 de les 1.417.
+- [ ] El text de les que no tenen article en català.
+- [x] Baixar les fotos lliures i comprovar que a cada una hi surt l'animal (1.208 de bones).
+- [x] Buscar una altra foto per a les 18 tretes (`dades/fotos_tretes.csv`): se n'han trobat 14.
+- [ ] Foto de *Hippeutis complanatus*, *Inachus communissimus*, *Jujubinus gravinae* i *Rissoa paradoxa*: a Commons no n'hi ha cap de lliure que serveixi.
+- [x] Treure de la llista del Delta les espècies que GBIF només té com a fòssil: una foca i un liró del Pliocè.
+- [x] La pantalla: tocar el que es veu i obrir la fitxa. Si no n'està segur, les tres més probables.
+- [x] Afegir animals, plantes i objectes des de l'aplicació, i filtres des de la prova en viu (RF-36).
+- [ ] Que les fotos afegides ajudin a reconèixer: comparar amb exemples. Cal mesurar-ho.
+- [ ] Que les regles de les càmeres també mirin els objectes afegits. El detector que els troba és massa lent per al vídeo.
+- [ ] Una col·lecció amb els animals que cadascú ha vist.
+- [ ] Plantes: la llista del Delta surt de GBIF, i BioCLIP 2 també en coneix. Falta mesurar-ho.
+- [ ] Que hi pugui entrar tothom: ara només s'hi arriba per la xarxa privada i un sol ordinador. Cal un servidor públic, límits
+      d'ús i dir què es fa amb les fotos. **No ensenyar mai on s'ha vist una espècie amenaçada.**
+
 ## Més endavant
 
 - **Reconeixement pel so**, per als ocells que no surten al pla. Idea del propietari (2026-12-24).
   - Models: [BirdNET+ 3.0.1](https://zenodo.org/records/24362980) (novembre de 2026) és Apache 2.0, i coneix 9.788
     ocells i 649 amfibis. Les versions 2.4 i anteriors no serveixen: la llicència és no comercial (RF-7).
     Perch 2 consta com a Apache 2.0 en còpies, però no s'ha pogut confirmar a la font oficial.
-  - Ja funciona amb gravacions i vídeos pujats (RF-24). Falta escoltar en directe un micròfon fix.
+  - Ja funciona amb gravacions i vídeos pujats (RF-24). Una càmera en directe amb micròfon ja s'escolta (RF-25). Falta un
+    micròfon sense càmera.
   - Un cant sol d'una espècie inesperada va a la cua fins que se sàpiga quant s'equivoca. El so no diu quants
     ocells hi ha ni on són.
   - Un micròfon també grava converses. El filtre d'ara no és prou bo per deixar-ne un de fix en un lloc on passi gent.
 - Entrenar amb els repassos: les correccions de les persones són bones dades per millorar el model.
+- **Altres zones, començant pel delta del Llobregat.** Idea del propietari (2026-12-24). El programa no depèn del lloc, però la
+  llista d'espècies sí.
+  - [x] La llista, de GBIF, amb les observacions per mes (docs/resultats.md, 31).
+  - [x] Triar la zona a cada càmera (RF-33).
+  - [x] Les tres invasores que ja hi són comunes es registren sense avisar.
+  - [ ] Quan hi és cada ocell, com a l'Ebre: hi ha una llista patró del delta del Llobregat, de 2014.
 - Un informe curt amb resultats de camp per presentar-lo a la Generalitat o al Parc Natural.
 
 ## Decisions preses (2026-12-23)

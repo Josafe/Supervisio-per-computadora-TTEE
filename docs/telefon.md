@@ -38,6 +38,57 @@ Engega l'aplicació amb `--telefon`. Demana l'adreça a Tailscale i te l'escriu:
 Al telèfon, amb Tailscale connectat, obre l'adreça i entra amb el teu usuari. L'ordinador ha d'estar
 engegat i sense suspendre's.
 
+## Rebre avisos
+
+Quan una espècie avisa, pot sortir un avís al telèfon encara que tinguis l'aplicació tancada:
+
+1. **Només a l'iPhone:** obre l'adreça amb Safari, toca Compartir i «Afegeix a la pantalla d'inici». Obre l'aplicació des
+   d'allà.
+2. Ves al teu compte i toca **Activa els avisos**. El telèfon demana permís.
+3. Toca **Envia'n un de prova**.
+
+Els avisos arriben sense Tailscale, però per obrir-los sí que ha d'estar connectat. Passen pel servei d'avisos del navegador
+(Google, Apple, Mozilla o Microsoft), amb el text xifrat. L'ordinador ha de tenir internet.
+
+## Provar-ho en viu
+
+A «Càmeres», toca **Prova en viu** i **Engega la càmera**. Diu el que té al davant la càmera del telèfon, sense desar res. A
+«Què busca» pots afegir-hi roba, eines o altres coses. A «Regles» pots triar una càmera i veure què en farien les seves zones
+i filtres. Amb «Canvia les regles» els edites; quan els has desat, torna enrere i ja valen.
+
+Cada animal surt amb el color del seu grup: invasora, introduïda, autòctona que hi és tot l'any, migratòria d'estiu, d'hivern o de
+pas… Toca un grup per amagar-lo. Amb «Com viu» pots veure només les gregàries, per exemple.
+
+## Convidar algú
+
+Un convidat fa la prova en viu amb la seva càmera, veu les fitxes i pot proposar coses noves, que tu acceptes a «Afegits». Res més: no veu les teves càmeres, ni els avisos, ni el que hi ha desat.
+Li calen dues coses.
+
+**1. Poder arribar a aquest ordinador.** Es comparteix només aquest ordinador, no tota la xarxa:
+
+1. Abans, limita què hi poden obrir. A les [regles d'accés](https://login.tailscale.com/admin/acls) de Tailscale, els
+   convidats són `autogroup:shared`. Deixa'ls només el port 443, el de l'aplicació. Mira també que cap altra regla no els
+   doni més: la que hi ha d'entrada, que ho permet tot a tothom, s'ha de canviar perquè digui `autogroup:member`.
+
+   ```json
+   "grants": [
+     {"src": ["autogroup:member"], "dst": ["*"], "ip": ["*"]},
+     {"src": ["autogroup:shared"], "dst": ["*"], "ip": ["tcp:443"]}
+   ]
+   ```
+2. A la [llista d'aparells](https://login.tailscale.com/admin/machines), obre el menú d'aquest ordinador i toca **Share**. A
+   «Copy invite link», activa «Reusable link» si l'has de passar a més d'una persona, i toca **Copy share link**. Si no el fa
+   servir ningú, caduca al cap de 30 dies. És com una contrasenya: no el pengis enlloc.
+3. El convidat instal·la Tailscale al telèfon, hi entra amb un compte seu (li val el de Google), obre l'enllaç i accepta. Per
+   fer la prova ha de tenir Tailscale engegat.
+
+**2. L'enllaç de l'aplicació.** Al teu compte, a «Convidats», posa-hi un nom, tria quants dies val i toca **Crea l'enllaç**.
+Hi poden entrar fins a 10 aparells. Passa'l només a qui vulguis: qui el tingui i arribi a l'ordinador, hi entra.
+
+Per fer-los fora, toca **Treu-la** al costat de la invitació. Per tallar-los també la xarxa: Tailscale, **Share** al menú de
+l'ordinador, i **Revoke invite**.
+Tots fan servir la mateixa targeta gràfica: com més gent alhora, més a poc a poc va per a cadascú.
+
 ## Si no va
 
 | Què veus | Què passa |
@@ -45,12 +96,13 @@ engegat i sense suspendre's.
 | La pàgina no s'obre | Tailscale no està connectat al telèfon o a l'ordinador, o l'ordinador s'ha suspès |
 | `502` | L'aplicació no està engegada |
 | `Invalid host header` | L'aplicació està engegada sense `--telefon`: atura-la amb Ctrl+C i torna-la a engegar |
+| L'avís de prova no arriba | El telèfon té silenciats els avisos del navegador, o estalvia bateria. Mira-ho a la seva configuració |
 | «Origen no permès» | Has entrat per una adreça que no comença per `https://` |
 
 ## Si perds el telèfon
 
 1. Treu-lo de la [llista d'aparells](https://login.tailscale.com/admin/machines).
-2. Tanca les seves entrades canviant la contrasenya: `.venv/Scripts/python scripts/usuaris.py clau NOM`.
+2. Tanca les seves entrades i atura els seus avisos canviant la contrasenya: `.venv/Scripts/python scripts/usuaris.py clau NOM`.
 
 ## Deixar de fer-ho
 

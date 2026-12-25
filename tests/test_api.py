@@ -20,6 +20,7 @@ from fauna.analisi import Analitzador
 from fauna.basedades import BaseDades, Conflicte
 from fauna.cua import Treballador
 from fauna.filtres import Filtres, Regla, escriu
+from fauna.identificador import Llistes
 from fauna.importa import JaHiEs, importa
 from fauna.passada import COLUMNES_FOTO
 from fauna.so import CANT, Escolta, trossos
@@ -30,6 +31,9 @@ LLISTA = {"Egretta garzetta": {"recents": 500, "mesos": [9] * 12},
           "Pelophylax perezi": {"recents": 100, "mesos": [9] * 12, "grup": "amfibi"},
           "Lithobates catesbeianus": {"recents": 0, "mesos": [0] * 12, "grup": "amfibi"}}
 VIGILATS = {"Threskiornis aethiopicus", "Lithobates catesbeianus"}
+# Al Llobregat, l'ibis és habitual i el martinet no hi ha estat mai.
+LLISTES = {"ebre": Llistes(LLISTA, VIGILATS, list(LLISTA), []),
+           "llobregat": Llistes({"Threskiornis aethiopicus": {"recents": 400, "mesos": [9] * 12}}, set(), list(LLISTA), [])}
 # Com era la base de dades abans de tenir càmeres.
 ESQUEMA_1 = """
 CREATE TABLE analisis (id INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT NOT NULL, creada TEXT NOT NULL, acabada TEXT,
@@ -58,6 +62,9 @@ class DetectorFals:
         w, h = imatge.size
         return [("ocell", (w * 0.1, h * 0.1, w * 0.4, h * 0.4), 0.9), ("persona", (w * 0.6, 0, w * 0.9, h * 0.9), 0.8)]
 
+    def confirma(self, retall):
+        return True
+
 
 class DetectorAnimalsFals:
     """L'ocell que també troba l'altre detector, un animal més i la persona."""
@@ -77,7 +84,7 @@ class IdentificadorFals:
 
 def analitzador_fals(detector):
     analitzador = object.__new__(Analitzador)
-    analitzador.llista, analitzador.vigilats = LLISTA, VIGILATS
+    analitzador.llistes = LLISTES
     analitzador.detector, analitzador.identificador = detector, IdentificadorFals()
     analitzador.detector_animals = DetectorAnimalsFals()
     analitzador.models = {"detector": "fals"}
@@ -122,7 +129,7 @@ class ProvaAPI(unittest.TestCase):
         self.bd = BaseDades(self.arrel / "resultats" / "fauna.db")
         self.treballador = Treballador(self.bd, self.arrel / "entrades", self.arrel / "resultats",
                                        lambda: analitzador_fals(self.detector))
-        app = api.crea_app(self.bd, self.treballador, LLISTA, VIGILATS, list(LLISTA))
+        app = api.crea_app(self.bd, self.treballador, LLISTES)
         client = TestClient(app, base_url="http://localhost")
         self.client = client.__enter__()
         self.entra(self.client)
@@ -189,6 +196,25 @@ class TestAnalisi(ProvaAPI):
     def test_un_ocell_vist_un_moment_no_avisa_i_va_a_la_cua(self):
         analisi = self.espera(self.nova({"v.mp4": self.video(6).read_bytes()}, data="2026-05-03"))
         self.assertEqual((analisi["estat"], analisi["avisos"], analisi["cua"]), ("feta", 0, 1), analisi)
+
+    def test_el_que_de_prop_no_es_un_ocell_no_es_repassa(self):
+        dubtos = [[("Egretta garzetta", 0.4), ("Ardea alba", 0.3)]]
+        with mock.patch.object(IdentificadorFals, "identifica", lambda _, imatges, tots=False: dubtos * len(imatges)):
+            for confirma, cua in ((True, 2), (False, 0)):
+                with mock.patch.object(DetectorFals, "confirma", lambda _, retall: confirma):
+                    analisi = self.espera(self.nova({"v.mp4": self.video(12).read_bytes(), "f.jpg": foto()}, data="2026-05-03"))
+                self.assertEqual((analisi["estat"], analisi["avisos"], analisi["cua"]), ("feta", 0, cua), analisi)
+        self.assertEqual({o["resultat"] for o in self.demana("GET", f"/api/objectes?analisi={analisi['id']}")["objectes"]
+                          if o["tipus"] == "ocell"}, {"descartat"})
+        # El que el sistema té clar no es torna a mirar.
+        with mock.patch.object(DetectorFals, "confirma", lambda _, retall: False):
+            self.assertEqual(self.espera(self.nova({"f.jpg": foto()}, data="2026-05-03"))["avisos"], 1)
+
+    def test_un_ocell_dubtos_i_tapat_no_es_repassa(self):
+        with (mock.patch.object(IdentificadorFals, "identifica", lambda _, imatges, tots=False: [[("Ardea alba", 0.3)]] * len(imatges)),
+              mock.patch.object(DetectorFals, "deteccions", lambda _, imatge: [
+                  ("ocell", (20, 10, 80, 40), 0.9), ("persona", (0, 0, 190, 90), 0.3)])):
+            self.assertEqual(self.espera(self.nova({"f.jpg": foto()}, data="2026-05-03"))["cua"], 0)
 
     def test_un_video(self):
         cami = self.video(12)
@@ -481,7 +507,7 @@ class TestRepas(ProvaAPI):
 
     def test_especies(self):
         self.assertEqual(self.demana("GET", "/api/especies"), [
-            {"especie": "Threskiornis aethiopicus", "vegades": 2, "sentides": 0, "confirmades": 0, "avisen": 2, "objecte": self.ids[0],
+            {"especie": "Threskiornis aethiopicus", "vegades": 2, "sentides": 0, "confirmades": 0, "avisen": 2, "objecte": self.ids[0], "lloc": "ebre",
              "primera": "2025-05-03", "ultima": "2026-05-03"}])
         for dates, vegades in (("des_de=2026-01-01", 1), ("fins_a=2025-05-03", 1), ("des_de=2027-01-01", 0)):
             self.assertEqual(sum(e["vegades"] for e in self.demana("GET", f"/api/especies?{dates}")), vegades, dates)
@@ -685,7 +711,7 @@ class TestPantalles(ProvaAPI):
         (web / "index.html").write_text("inici", encoding="utf-8")
         (web / "assets" / "a.js").write_text("codi", encoding="utf-8")
         (self.arrel / "secret.txt").write_text("secret", encoding="utf-8")
-        app = api.crea_app(self.bd, self.treballador, LLISTA, VIGILATS, list(LLISTA), web=web)
+        app = api.crea_app(self.bd, self.treballador, LLISTES, web=web)
         client = TestClient(app, base_url="http://localhost")
         for cami, text in (("/", "inici"), ("/cameres/3", "inici"), ("/assets/a.js", "codi"),
                            ("/..%2Fsecret.txt", "inici"), ("/%2e%2e/secret.txt", "inici")):
@@ -694,14 +720,58 @@ class TestPantalles(ProvaAPI):
         self.assertEqual(client.get("/api/cameres").status_code, 401)  # les pantalles s'obren; les dades, no
 
     def test_el_cataleg_porta_noms_i_mesos(self):
-        app = api.crea_app(self.bd, self.treballador, LLISTA, VIGILATS, ["Egretta garzetta", "Threskiornis aethiopicus", "Pelophylax perezi"],
-                           {"Egretta garzetta": "Martinet blanc"})
+        app = api.crea_app(self.bd, self.treballador, {"ebre": Llistes(LLISTA, VIGILATS, ["Egretta garzetta", "Threskiornis aethiopicus"], ["Pelophylax perezi"]),
+                                                          "llobregat": LLISTES["llobregat"]}, {"Egretta garzetta": "Martinet blanc"}, {"Egretta garzetta": {"origen": "autòctona", "presencia": "tot l'any", "social": "", "cria": ""}})
         client = TestClient(app, base_url="http://localhost")
         client.cookies.set(api.GALETA, "sessio-de-prova")
         especies = client.get("/api/cataleg").json()["especies"]
-        self.assertEqual([(e["nom"], e["grup"], e["vigilada"], e["recents"], sum(e["mesos"])) for e in especies],
-                         [("Martinet blanc", "ocell", False, 500, 108), ("", "ocell", True, 0, 0),
-                          ("", "amfibi", False, 100, 108)])
+        self.assertEqual([(e["nom"], e["grup"], *((d["vigilada"], d["recents"], sum(d["mesos"])) for d in e["llocs"].values()))
+                          for e in especies],
+                         [("Martinet blanc", "ocell", (False, 500, 108), (False, 0, 0)), ("", "ocell", (True, 0, 0), (False, 400, 108)),
+                          ("", "amfibi", (False, 100, 108), (False, 0, 0))])
+        self.assertEqual([(e["origen"], e["presencia"], e["social"], e["cria"]) for e in especies[:2]],
+                         [("autòctona", "tot l'any", "", ""), ("", "", "", "")])
+
+
+DIES = {None: "2026-05-01", "ebre": "2026-05-02", "llobregat": "2026-05-03"}
+
+
+class TestLlocs(ProvaAPI):
+    """La mateixa foto, un ibis sagrat, amb una càmera a cada delta (RF-33)."""
+
+    def test_les_vistes_diuen_l_ultim_lloc(self):
+        for lloc in ("llobregat", "ebre"):  # la del Llobregat s'analitza abans, però és de després
+            self.analitza(lloc)
+        self.assertEqual([(e["especie"], e["ultima"], e["lloc"]) for e in self.demana("GET", "/api/especies")],
+                         [("Threskiornis aethiopicus", DIES["llobregat"], "llobregat")])
+
+    def analitza(self, lloc):
+        dades = {"filtres": {} if lloc is None else {"lloc": lloc}}
+        camera = self.demana("POST", "/api/cameres", 201, json={"nom": f"Càmera {lloc}", **dades})["id"]
+        una = self.demana("POST", "/api/analisis", 201, json={"nom": "a", "camera": camera, "data": DIES[lloc]})["id"]
+        self.demana("PUT", f"/api/analisis/{una}/fitxers/a.jpg", 201, content=foto())
+        self.demana("POST", f"/api/analisis/{una}/comenca")
+        self.espera(una)
+        return self.demana("GET", f"/api/objectes?analisi={una}")["objectes"]
+
+    def test_cada_camera_es_compara_amb_el_seu_lloc(self):
+        for lloc, resultat in ((None, "vigilada"), ("ebre", "vigilada"), ("llobregat", "habitual")):
+            with self.subTest(lloc=lloc):
+                ocells = [o for o in self.analitza(lloc) if o["tipus"] == "ocell"]
+                self.assertEqual({(o["resultat"], o["lloc"]) for o in ocells}, {(resultat, lloc or "ebre")})
+        self.demana("POST", "/api/cameres", 422, json={"nom": "b", "filtres": {"lloc": "lluna"}})
+
+    def test_el_repas_i_la_prova_en_viu_tambe(self):
+        canvi = mock.patch.object(IdentificadorFals, "identifica", lambda _, imatges, tots=False: [[("Threskiornis aethiopicus", 0.3)] for _ in imatges])
+        for lloc, resultat, grup in (("ebre", "vigilada", "avis"), ("llobregat", "habitual", "habitual")):
+            with self.subTest(lloc=lloc):
+                with canvi:  # dubtós: va a la cua i el repassa una persona
+                    cas = next(o for o in self.analitza(lloc) if o["resultat"] == "dubtosa")
+                self.demana("PUT", f"/api/objectes/{cas['id']}/repas", json={"veredicte": "confirmada"})
+                self.assertEqual(self.demana("GET", f"/api/objectes/{cas['id']}")["resultat_repas"], resultat)
+                with mock.patch.object(DetectorFals, "numeros", lambda _, imatges, llindar: [[(16, (0, 0, 90, 90), 0.9)]], create=True):
+                    vist = self.demana("POST", f"/api/viu?camera={cas['camera']}", content=foto())["objectes"][0]
+                self.assertEqual((vist["regla"]["grup"], vist["vigilada"]), (grup, lloc == "ebre"))
 
 
 class TestSeguretat(ProvaAPI):

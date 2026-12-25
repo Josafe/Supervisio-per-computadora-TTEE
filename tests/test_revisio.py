@@ -2,7 +2,9 @@ import unittest
 from unittest import mock
 
 from fauna import revisio
+from fauna.avisos import HABITUAL, INESPERADA
 from fauna.identificador import carrega_llistes, carrega_vigilats, noms_possibles
+from fauna.revisio import POC_VISTA, VIGILADA, resultat
 
 
 def classifica_falsa(especie, mes, confianca, llista):
@@ -70,13 +72,29 @@ class TestNoms(unittest.TestCase):
     def test_les_llistes_de_debo(self):
         llistes = carrega_llistes()
         self.assertFalse(set(llistes.ocells) & set(llistes.altres))
-        self.assertEqual(set(llistes.ocells) | set(llistes.altres), set(llistes.llista) | llistes.vigilats)
+        self.assertLessEqual(set(llistes.llista) | llistes.vigilats, set(llistes.ocells) | set(llistes.altres))
         self.assertNotIn("grup", llistes.llista["Egretta garzetta"])
         self.assertEqual(llistes.llista["Anguilla anguilla"]["grup"], "peix")
         self.assertEqual({e: e in llistes.vigilats for e in
                           ("Lithobates catesbeianus", "Trachemys scripta", "Callinectes sapidus", "Mauremys leprosa")},
                          {"Lithobates catesbeianus": True, "Trachemys scripta": True, "Callinectes sapidus": True,
                           "Mauremys leprosa": False})
+
+    def test_cada_lloc_te_les_seves(self):
+        ebre, llobregat = carrega_llistes("ebre"), carrega_llistes("llobregat")
+        self.assertEqual((ebre.ocells, ebre.altres), (llobregat.ocells, llobregat.altres))  # els noms, els mateixos
+        def que(especie, llistes, confianca=0.9):
+            return resultat(especie, 5, confianca, llistes.llista, llistes.vigilats)
+        for especie, a_l_ebre, al_llobregat in (("Corvus cornix", INESPERADA, HABITUAL), ("Calandrella rufescens", HABITUAL, INESPERADA),
+                                                ("Myiopsitta monachus", VIGILADA, HABITUAL), ("Alopochen aegyptiaca", VIGILADA, VIGILADA),
+                                                ("Egretta garzetta", HABITUAL, HABITUAL), ("Pomacea maculata", VIGILADA, VIGILADA)):
+            with self.subTest(especie=especie):
+                self.assertEqual((que(especie, ebre), que(especie, llobregat)), (a_l_ebre, al_llobregat))
+        # Una granota que només s'ha vist a l'altre lloc no es jutja com un ocell: no avisa, es mira.
+        nomes_ebre = [e for e, d in ebre.llista.items() if d.get("grup") and d["recents"] and not llobregat.llista[e]["recents"]
+                      and e not in llobregat.vigilats]
+        self.assertTrue(nomes_ebre)
+        self.assertEqual({que(e, llobregat) for e in nomes_ebre}, {POC_VISTA})
 
 
 if __name__ == "__main__":

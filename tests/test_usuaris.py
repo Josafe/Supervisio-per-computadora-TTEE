@@ -1,18 +1,23 @@
 import re
 import unittest
 from argparse import ArgumentTypeError
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from pathlib import Path
+from threading import Event
+from time import monotonic, sleep
 from unittest import mock
 
 from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
-from fauna import api, usuaris
+from fauna import api, usuaris, viu
 from fauna.basedades import Conflicte, NoExisteix
+from fauna.proteccio import COS_MAXIM, REBEN_FITXERS, fitxer_web
 from fauna.usuaris import ERRORS, ESPERA, MassaErrors, Porter, clau_correcta, resum_clau, resum_sessio
 from scripts.serveix import nom_de_tailscale, nom_valid
 from scripts.usuaris import fes
-from tests.test_api import ProvaAPI
+from tests.test_api import DetectorFals, ProvaAPI, foto
 
 CLAU = "una frase de prova"
 
@@ -40,8 +45,8 @@ class TestUsuaris(ProvaAPI):
         self.demana("GET", "/api/sessio", 401, headers={"Cookie": f"{api.GALETA}=inventada"})
 
     def test_entrar_i_sortir(self):
-        self.assertEqual(self.entrada(usuari=" NÚRIA "), {"nom": "Núria"})
-        self.assertEqual(self.demana("GET", "/api/sessio"), {"nom": "Núria"})
+        self.assertEqual(self.entrada(usuari=" NÚRIA "), {"nom": "Núria", "convidat": False})
+        self.assertEqual(self.demana("GET", "/api/sessio"), {"nom": "Núria", "convidat": False})
         self.demana("GET", "/api/cataleg")
         sessio = self.client.cookies[api.GALETA]
         with self.bd._obre() as con:
@@ -63,7 +68,7 @@ class TestUsuaris(ProvaAPI):
 
     def test_des_del_telefon(self):
         nom = "pc.xarxa.ts.net"
-        app = api.crea_app(self.bd, self.treballador, {}, set(), [], nom_privat=nom)
+        app = api.crea_app(self.bd, self.treballador, {}, nom_privat=nom)
         cos = {"usuari": "Núria", "clau": CLAU}
         # L'intermediari parla amb nosaltres per http i conserva el nom.
         client = TestClient(app, base_url=f"http://{nom}")
@@ -104,6 +109,32 @@ class TestUsuaris(ProvaAPI):
         self.assertIn("massa intents", self.entrada(429)["detail"].lower())  # ni amb la bona
         self.bd.crea_usuari("Pau", resum_clau(CLAU))
         self.entrada(usuari="Pau")  # els altres poden entrar
+
+    def test_els_errors_d_un_altre_no_em_deixen_fora(self):
+        porter = Porter(self.bd, lambda: 0)
+        for _ in range(ERRORS):
+            porter.entra("Núria", "dolenta", "100.64.0.9")
+        with self.assertRaises(MassaErrors):
+            porter.entra("Núria", CLAU, "100.64.0.9")
+        self.assertEqual(porter.entra("Núria", CLAU, "100.64.0.1")[1], "Núria")
+        # Canviar d'aparell cada cop tampoc no permet provar-ne moltes.
+        for i in range(usuaris.ERRORS_NOM - ERRORS):
+            self.assertIsNone(porter.entra("Núria", "dolenta", f"lloc{i}"))
+        with self.assertRaises(MassaErrors):
+            porter.entra("Núria", CLAU, "100.64.0.1")
+
+    def test_molts_alhora_no_aturen_l_aplicacio(self):
+        porter = Porter(self.bd)
+        with porter.pany, ThreadPoolExecutor() as fils:
+            esperen = [fils.submit(porter.entra, "Núria", CLAU) for _ in range(usuaris.ALHORA + 3)]
+            fets, fi = [], monotonic() + 10
+            while len(fets) < 3 and monotonic() < fi:
+                fets = [f for f in esperen if f.done()]
+                sleep(0.01)
+            self.assertEqual([type(f.exception()) for f in fets], [MassaErrors] * 3)
+            porter.pany.release()
+            self.assertEqual({f.result()[1] for f in esperen if f not in fets}, {"Núria"})
+            porter.pany.acquire()
 
     def test_els_errors_caduquen(self):
         hora = [0]
@@ -161,6 +192,128 @@ class TestUsuaris(ProvaAPI):
         self.bd.obre_sessio("b", self.bd.usuari("Pau")["id"], 1)
         fes(self.bd, "treu", "Pau")
         self.assertIsNone(self.bd.qui_es("b"))
+
+
+class TestConvidats(ProvaAPI):
+    """El client de ProvaAPI ja ha entrat com a usuari; el convidat en fa servir un altre."""
+
+    def convida(self, nom="Colla", dies=1):
+        return self.demana("POST", "/api/invitacions", 201, json={"nom": nom, "dies": dies})
+
+    def convidat(self, codi, espera=200):
+        client = TestClient(self.client.app, base_url="http://localhost")
+        resposta = client.post("/api/convidat", json={"codi": codi})
+        self.assertEqual(resposta.status_code, espera, resposta.text)
+        return client
+
+    def test_nomes_pot_fer_la_prova_en_viu(self):
+        client = self.convidat(self.convida()["codi"])
+        self.assertEqual(client.get("/api/sessio").json(), {"nom": "Colla", "convidat": True})
+        rutes = [r for r in client.app.routes if isinstance(r, APIRoute) and r.path not in api.SENSE_ENTRAR | api.PER_CONVIDATS]
+        self.assertGreater(len(rutes), 20)
+        for ruta in rutes:
+            for metode in ruta.methods:
+                with self.subTest(metode=metode, cami=ruta.path):
+                    self.assertEqual(client.request(metode, re.sub(r"\{\w+\}", "1", ruta.path)).status_code, 403)
+        with mock.patch.object(DetectorFals, "numeros", lambda _, imatges, llindar: [[(47, (0, 0, 10, 10), 0.6)]], create=True):
+            self.assertEqual(client.post("/api/viu", content=foto()).json()["objectes"][0]["nom"], "tassa")
+        for dolent in ("camera=1", "coses=tot"):
+            self.assertEqual(client.post(f"/api/viu?{dolent}", content=foto()).status_code, 403)
+
+    def test_no_passen_tots_alhora(self):
+        client = self.convidat(self.convida()["codi"])
+        dins, porta = [Event() for _ in range(api.CONVIDATS_ALHORA)], Event()
+        def mira(*_):
+            next((d for d in dins if not d.is_set()), porta).set()
+            porta.wait(10)
+            return []
+        with mock.patch.object(viu, "mira", mira), ThreadPoolExecutor() as fils:
+            # Un client per fil: els de prova no es poden compartir.
+            clients = [TestClient(client.app, base_url="http://localhost", cookies=dict(client.cookies)) for _ in dins]
+            peticions = []
+            for un, d in zip(clients, dins):
+                peticions.append(fils.submit(un.post, "/api/viu", content=foto()))
+                self.assertTrue(d.wait(10))
+            self.assertEqual(client.post("/api/viu", content=foto()).status_code, 429)
+            porta.set()
+            self.assertEqual({p.result().status_code for p in peticions}, {200})
+            self.assertEqual(client.post("/api/viu", content=foto()).status_code, 200)  # tornen a tenir lloc
+
+    def test_treure_la_invitacio_els_fa_fora(self):
+        una = self.convida()
+        client = self.convidat(una["codi"])
+        self.convidat("inventat", 404)
+        llista, = self.demana("GET", "/api/invitacions")["invitacions"]
+        self.assertEqual((llista["nom"], llista["aparells"]), ("Colla", 1))
+        self.assertNotIn(una["codi"], str(llista))
+        self.demana("DELETE", f"/api/invitacions/{una['id']}", 204)
+        self.assertEqual(client.get("/api/cataleg").status_code, 401)
+        self.convidat(una["codi"], 404)
+        self.demana("DELETE", f"/api/invitacions/{una['id']}", 404)
+
+    def test_caduca(self):
+        una = self.convida()
+        client = self.convidat(una["codi"])
+        with self.bd._obre() as con:
+            con.execute("UPDATE invitacions SET caduca = 1")
+        self.assertEqual(client.get("/api/sessio").status_code, 401)
+        self.convidat(una["codi"], 404)
+        self.assertEqual(self.demana("GET", "/api/invitacions")["invitacions"], [])
+        self.demana("POST", "/api/invitacions", 422, json={"nom": "Colla", "dies": 400})
+
+    def test_un_maxim_d_aparells(self):
+        codi = self.convida()["codi"]
+        with mock.patch.object(api, "APARELLS", 2):
+            primer = self.convidat(codi)
+            self.convidat(codi)
+            self.convidat(codi, 409)
+            self.assertEqual(primer.post("/api/sortida").status_code, 204)
+            self.convidat(codi)
+
+
+class TestProteccio(ProvaAPI):
+    def setUp(self):
+        super().setUp()
+        self.web = self.arrel / "web"
+        (self.web / "assets").mkdir(parents=True)
+        (self.web / "index.html").write_text("inici", "utf-8")
+        (self.web / "assets" / "a.js").write_text("codi", "utf-8")
+        (self.arrel / "secret.txt").write_text("secret", "utf-8")
+
+    def test_les_adreces_de_fitxers(self):
+        self.assertEqual(fitxer_web(self.web, "assets/a.js").read_text("utf-8"), "codi")
+        with mock.patch.object(Path, "resolve", side_effect=AssertionError("ha tocat el disc")):
+            for dolent in (r"\\altre\carpeta\x", "//altre/carpeta/x", "/etc/passwd", "C:/Windows/win.ini", "index.html:x",
+                           "../secret.txt", r"assets\..\..\secret.txt", "assets/../../secret.txt", ".env", "", "a\0b"):
+                self.assertIsNone(fitxer_web(self.web, dolent), dolent)
+        app = api.crea_app(self.bd, self.treballador, {}, web=self.web)
+        client = TestClient(app, base_url="http://localhost")
+        self.assertEqual(client.get("/assets/a.js").text, "codi")
+        for dolent in ("/%5C%5Caltre%5Ccarpeta%5Cx", "/..%2Fsecret.txt", "/..%5Csecret.txt"):
+            self.assertEqual(client.get(dolent).text, "inici")
+
+    def test_un_cos_massa_gran(self):
+        self.client.cookies.clear()
+        gros = b'{"usuari": "a", "clau": "' + b"x" * COS_MAXIM + b'"}'
+        for cami in ("/api/entrada", "/api/convidat", "/api/cameres"):
+            for cos in (gros, iter([gros[:1000], gros[1000:]])):  # dient quant fa, i sense dir-ho
+                resposta = self.client.post(cami, content=cos, headers={"Content-Type": "application/json"})
+                self.assertEqual(resposta.status_code, 413, cami)
+                self.assertIn("massa gran", resposta.json()["detail"])
+
+    def test_les_que_reben_fitxers_miren_abans_qui_es(self):
+        """Són les úniques sense aquest límit: no poden llegir res si no s'ha entrat."""
+        self.client.cookies.clear()
+        for metode, cami in (("POST", "/api/viu"), ("PUT", "/api/cameres/1/foto"), ("PUT", "/api/analisis/1/fitxers/a.mp4")):
+            self.assertTrue(REBEN_FITXERS.fullmatch(cami))
+            self.assertEqual(self.client.request(metode, cami, content=b"x" * 2 * COS_MAXIM).status_code, 401)
+
+    def test_les_capcaleres(self):
+        for cami in ("/api/sessio", "/api/no_hi_es", "/api/cataleg"):
+            capcaleres = self.client.get(cami).headers
+            self.assertIn("frame-ancestors 'none'", capcaleres["content-security-policy"])
+            self.assertEqual(capcaleres["x-content-type-options"], "nosniff")
+        self.assertNotIn("content-security-policy", self.client.get("/docs").headers)
 
 
 class TestSessio(unittest.TestCase):

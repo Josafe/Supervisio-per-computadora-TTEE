@@ -1,6 +1,7 @@
 """Troba els ocells i altres objectes d'una foto amb RF-DETR i en fa retalls (RF-1 i RF-12)."""
 from math import ceil
 from pathlib import Path
+from threading import Lock
 
 PESOS = Path(__file__).resolve().parent.parent / "models" / "rf-detr" / "medium_coco.pth"
 OCELL, PERSONA = "ocell", "persona"
@@ -14,6 +15,8 @@ NOMS = {numero: nom for nom, numero in COCO.items()}
 TIPUS = (OCELL, ANIMAL, *(nom for nom in COCO if nom != OCELL))
 # El detector redueix cada imatge a 576 píxels: en una de gran, els ocells petits desapareixen (RF-21).
 TROS, SOLAPEN = 1280, 256
+# Un ocell gros ampliat s'ha de tornar a veure. Els petits no: ni els de veritat passarien (docs/resultats.md, 29).
+SEGONA_MIRADA, SEGONA_CONFIANCA = 250, 0.3
 ALHORA = 4  # quantes imatges mira la targeta gràfica de cop
 
 
@@ -141,6 +144,7 @@ class Detector:
 
         self.model = RFDETRMedium(pretrain_weights=str(PESOS))
         self.llindar = llindar
+        self.pany = Lock()  # el fan servir la cua d'anàlisis i les proves en viu
 
     def deteccions(self, imatge):
         """Retorna [(tipus, caixa, confiança)] amb els objectes de COCO."""
@@ -153,15 +157,27 @@ class Detector:
         return [objectes[i] for i in sense_repetits(objectes)]
 
     def _mira(self, imatges):
-        """El que troba el model a cada imatge."""
+        """El que troba el model a cada imatge, només dels tipus que coneixen els filtres."""
+        return [[(NOMS[numero], caixa, confianca) for numero, caixa, confianca in trobats if numero in NOMS]
+                for trobats in self.numeros(imatges, self.llindar)]
+
+    def numeros(self, imatges, llindar):
+        """Per a cada imatge, [(número de COCO, caixa, confiança)]."""
         resultats = []
         for i in range(0, len(imatges), ALHORA):
             grup = imatges[i:i + ALHORA]
-            trobats = self.model.predict(grup if len(grup) > 1 else grup[0], threshold=self.llindar)
+            with self.pany:
+                trobats = self.model.predict(grup if len(grup) > 1 else grup[0], threshold=llindar)
             resultats += trobats if isinstance(trobats, list) else [trobats]
-        return [[(NOMS[int(numero)], tuple(map(float, caixa)), float(confianca))
-                 for numero, caixa, confianca in zip(t.class_id, t.xyxy, t.confidence) if int(numero) in NOMS]
+        return [[(int(numero), tuple(map(float, caixa)), float(confianca))
+                 for numero, caixa, confianca in zip(t.class_id, t.xyxy, t.confidence)]
                 for t in resultats]
+
+    def confirma(self, retall):
+        """Si en aquest retall, vist de prop, hi continua havent un ocell. Dels petits diu sempre que sí."""
+        if min(retall.size) < SEGONA_MIRADA:
+            return True
+        return any(numero == COCO[OCELL] for numero, *_ in self.numeros([retall.resize((576, 576))], SEGONA_CONFIANCA)[0])
 
     def ocells(self, imatge):
         """Retorna [(caixa, confiança)], de l'ocell més gran al més petit."""

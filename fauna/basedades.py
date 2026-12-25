@@ -6,6 +6,9 @@
   objectes   el que s'hi ha vist o sentit i, si ja s'ha repassat, què n'ha dit la persona
   usuaris    qui pot entrar, amb el resum de la contrasenya (RF-20)
   sessions   les entrades obertes de cada usuari
+  telefons   els aparells que reben avisos, cada un d'un usuari (RF-27)
+  ajustos    el que el programa ha de recordar, com la clau amb què signa els avisos
+  propis     els animals, les plantes i els objectes que s'afegeixen des de l'aplicació, amb les seves fotos (RF-36)
 
 Un avís no té taula pròpia: és un objecte amb un resultat que avisa.
 Els filtres amb nom continuen a filtres/NOM.json, que també fan servir els scripts.
@@ -16,10 +19,11 @@ from contextlib import contextmanager
 from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from fauna.avisos import DUBTOSA
 from fauna.detector import ANIMAL, IDENTIFICABLES
-from fauna.filtres import DESCARTAT, REGISTRAT
+from fauna.filtres import ANIMALS, DESCARTAT, EBRE, REGISTRAT
 from fauna.fotos import AUDIOS, VIDEOS
 from fauna.repas import ALTRES_TIPUS, NO_OCELL, NO_SE
 from fauna.revisio import A_LA_CUA, AVISEN
@@ -27,7 +31,7 @@ from fauna.so import CANT
 
 PREPARANT, PENDENT, EN_MARXA, FETA, FALLADA, CANCELLADA = (
     "preparant", "pendent", "en_marxa", "feta", "fallada", "cancellada")
-VERSIO = 4
+VERSIO = 9
 AMB_ESPECIE = (*IDENTIFICABLES, CANT)
 # foto_num: quina és l'última foto pujada. foto: la que es veu, ja tapada, que pot ser una d'anterior.
 CAMERES = """
@@ -42,6 +46,17 @@ CREATE TABLE cameres (
     foto TEXT,
     mostra TEXT
 );
+"""
+# font: l'adreça d'una càmera connectada, amb la contrasenya si en porta. No ha de sortir mai per l'API (RF-25).
+DIRECTE = """
+ALTER TABLE cameres ADD COLUMN font TEXT;
+ALTER TABLE cameres ADD COLUMN directe INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE analisis ADD COLUMN directe INTEGER NOT NULL DEFAULT 0;
+"""
+# D'una càmera en directe: quan s'ha vist per últim cop, i en quants trossos més ha sortit.
+REPETICIONS = """
+ALTER TABLE objectes ADD COLUMN ultim_cop TEXT;
+ALTER TABLE objectes ADD COLUMN repeticions INTEGER NOT NULL DEFAULT 0;
 """
 # El nom no distingeix majúscules. caduca: segons des de 1970.
 USUARIS = """
@@ -58,9 +73,61 @@ CREATE TABLE sessions (
     caduca INTEGER NOT NULL
 );
 """
+# adreca, p256dh i auth els dona el navegador. error: per què no hi ha arribat l'últim avís.
+TELEFONS = """
+CREATE TABLE telefons (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    usuari INTEGER NOT NULL REFERENCES usuaris(id) ON DELETE CASCADE,
+    adreca TEXT NOT NULL UNIQUE,
+    p256dh TEXT NOT NULL,
+    auth TEXT NOT NULL,
+    nom TEXT NOT NULL,
+    creat TEXT NOT NULL,
+    avisat TEXT,
+    error TEXT
+);
+CREATE TABLE ajustos (nom TEXT PRIMARY KEY, valor TEXT NOT NULL);
+"""
+# Un convidat no és un usuari: així, cap consulta d'usuaris no el pot deixar passar (RF-31). resum: el del codi de l'enllaç.
+CONVIDATS = """
+CREATE TABLE invitacions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    resum TEXT NOT NULL UNIQUE,
+    creada TEXT NOT NULL,
+    caduca INTEGER NOT NULL
+);
+CREATE TABLE sessions_convidat (
+    resum TEXT PRIMARY KEY,
+    invitacio INTEGER NOT NULL REFERENCES invitacions(id) ON DELETE CASCADE
+);
+"""
+# mena: animal, planta o objecte. pla: el nom sense majúscules. cerca: amb què es busca, o buit. qui: l'usuari o la invitació.
+PROPIS = """
+CREATE TABLE propis (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    mena TEXT NOT NULL,
+    nom TEXT NOT NULL,
+    pla TEXT NOT NULL,
+    cerca TEXT NOT NULL DEFAULT '',
+    grup TEXT NOT NULL DEFAULT '',
+    descripcio TEXT NOT NULL DEFAULT '',
+    avisa INTEGER NOT NULL DEFAULT 0,
+    acceptat INTEGER NOT NULL,
+    qui TEXT NOT NULL,
+    creat TEXT NOT NULL,
+    UNIQUE (mena, pla)
+);
+CREATE UNIQUE INDEX propis_cerca ON propis (mena, cerca) WHERE cerca <> '';
+CREATE TABLE fotos_propies (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    propi INTEGER NOT NULL REFERENCES propis(id) ON DELETE CASCADE
+);
+"""
 # De cada versió a la següent.
 MIGRACIONS = {1: CAMERES + "ALTER TABLE analisis ADD COLUMN camera INTEGER REFERENCES cameres(id) ON DELETE SET NULL;",
-              2: USUARIS, 3: "ALTER TABLE objectes ADD COLUMN so TEXT;"}
+              2: USUARIS, 3: "ALTER TABLE objectes ADD COLUMN so TEXT;", 4: DIRECTE, 5: REPETICIONS, 6: TELEFONS,
+              7: CONVIDATS, 8: PROPIS}
 ESQUEMA = CAMERES + USUARIS + """
 CREATE TABLE analisis (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -113,12 +180,15 @@ CREATE TABLE objectes (
 );
 CREATE INDEX objectes_analisi ON objectes(analisi);
 CREATE INDEX objectes_resultat ON objectes(resultat, veredicte);
-"""
+""" + DIRECTE + REPETICIONS + TELEFONS + CONVIDATS + PROPIS
 # Un objecte amb el que cal saber de la seva anàlisi.
-OBJECTES = """(SELECT o.*, a.nom analisi_nom, a.camera, c.nom camera_nom FROM objectes o
+OBJECTES = f"""(SELECT o.*, a.nom analisi_nom, a.camera, c.nom camera_nom, coalesce(json_extract(a.filtres, '$.lloc'), '{EBRE}') lloc FROM objectes o
     JOIN analisis a ON a.id = o.analisi LEFT JOIN cameres c ON c.id = a.camera)"""
 # Un grup es repassa com un sol cas (RF-22): dubtosos que surten a la mateixa foto o al mateix tram de vídeo.
 GRUP_MINIM, SEGONS_GRUP = 5, 10
+# D'una càmera en directe, un animal que continua al davant és el mateix cas (RF-26): si fa menys de MINUTS_FORA que
+# s'ha vist, i com a molt durant MINUTS_CAS. Passat això torna a sortir, encara que no s'hagi mogut.
+MINUTS_FORA, MINUTS_CAS = 10, 60
 
 
 def _casos(condicio="1"):
@@ -132,7 +202,7 @@ def _casos(condicio="1"):
     """
     return f"""(
         SELECT *, CASE WHEN fluix AND count(*) OVER grup >= {GRUP_MINIM} THEN min(id) OVER grup ELSE id END cas
-        FROM (SELECT o.*, a.nom analisi_nom, a.camera, c.nom camera_nom, o.tipus IN {IDENTIFICABLES} AND o.resultat = '{DUBTOSA}'
+        FROM (SELECT o.*, a.nom analisi_nom, a.camera, c.nom camera_nom, coalesce(json_extract(a.filtres, '$.lloc'), '{EBRE}') lloc, o.tipus IN {IDENTIFICABLES} AND o.resultat = '{DUBTOSA}'
                      AND o.confianca < json_extract(a.filtres, '$.confianca_minima') fluix
               FROM objectes o JOIN analisis a ON a.id = o.analisi LEFT JOIN cameres c ON c.id = a.camera
               WHERE o.retall != '' AND o.veredicte IS NULL AND {condicio})
@@ -153,6 +223,10 @@ def ara():
 
 def _acaba_en(extensions):
     return "(" + " OR ".join(f"nom LIKE '%{e}'" for e in sorted(extensions)) + ")"
+
+
+def _segons():
+    return int(datetime.now(timezone.utc).timestamp())
 
 
 def _marques(valors):
@@ -187,6 +261,66 @@ class BaseDades:
         finally:
             con.close()
 
+    # --- el que s'afegeix des de l'aplicació (RF-36)
+
+    def propis(self, acceptats=None):
+        """De l'últim al primer, cada un amb els números de les seves fotos."""
+        with self._obre() as con:
+            fotos = {}
+            for foto in con.execute("SELECT id, propi FROM fotos_propies ORDER BY id"):
+                fotos.setdefault(foto["propi"], []).append(foto["id"])
+            files = con.execute("SELECT id, mena, nom, cerca, grup, descripcio, avisa, acceptat, qui, creat FROM propis "
+                                "WHERE ? IS NULL OR acceptat = ? ORDER BY id DESC", (acceptats, acceptats))
+            return [{**dict(f), "avisa": bool(f["avisa"]), "acceptat": bool(f["acceptat"]), "fotos": fotos.get(f["id"], [])} for f in files]
+
+    def propi(self, id_propi):
+        for propi in self.propis():
+            if propi["id"] == id_propi:
+                return propi
+        raise NoExisteix("això ja no hi és")
+
+    def afegeix_propi(self, mena, nom, cerca, grup, descripcio, avisa, acceptat, qui, maxim_pendents=None):
+        """maxim_pendents: quants en pot tenir aquesta persona esperant que els acceptin."""
+        with self._obre() as con:
+            con.execute("BEGIN IMMEDIATE")
+            if maxim_pendents is not None and con.execute(
+                    "SELECT count(*) FROM propis WHERE qui = ? AND NOT acceptat", (qui,)).fetchone()[0] >= maxim_pendents:
+                raise Conflicte("ja n'has proposat molts: espera que els mirin")
+            return self._propi_unic(con, "INSERT INTO propis (mena, nom, pla, cerca, grup, descripcio, avisa, acceptat, qui, creat) "
+                                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
+                                    (mena, nom, nom.casefold(), cerca, grup, descripcio, avisa, acceptat, qui, ara()))["id"]
+
+    def canvia_propi(self, id_propi, nom, cerca, grup, descripcio, avisa):
+        """Qui el desa, l'accepta."""
+        with self._obre() as con:
+            if self._propi_unic(con, "UPDATE propis SET nom = ?, pla = ?, cerca = ?, grup = ?, descripcio = ?, avisa = ?, acceptat = 1 "
+                                "WHERE id = ? RETURNING id", (nom, nom.casefold(), cerca, grup, descripcio, avisa, id_propi)) is None:
+                raise NoExisteix("això ja no hi és")
+
+    @staticmethod
+    def _propi_unic(con, ordre, valors):
+        try:
+            return con.execute(ordre, valors).fetchone()
+        except sqlite3.IntegrityError:
+            raise Conflicte("ja n'hi ha un d'afegit amb aquest nom") from None
+
+    def esborra_propi(self, id_propi):
+        with self._obre() as con:
+            con.execute("DELETE FROM propis WHERE id = ?", (id_propi,))
+
+    def afegeix_foto_propia(self, id_propi, maxim):
+        with self._obre() as con:
+            con.execute("BEGIN IMMEDIATE")
+            if con.execute("SELECT 1 FROM propis WHERE id = ?", (id_propi,)).fetchone() is None:
+                raise NoExisteix("això ja no hi és")
+            if con.execute("SELECT count(*) FROM fotos_propies WHERE propi = ?", (id_propi,)).fetchone()[0] >= maxim:
+                raise Conflicte(f"ja té {maxim} fotos")
+            return con.execute("INSERT INTO fotos_propies (propi) VALUES (?) RETURNING id", (id_propi,)).fetchone()["id"]
+
+    def esborra_foto_propia(self, id_foto):
+        with self._obre() as con:
+            con.execute("DELETE FROM fotos_propies WHERE id = ?", (id_foto,))
+
     # --- usuaris i sessions
 
     def usuaris(self):
@@ -208,12 +342,13 @@ class BaseDades:
                 raise Conflicte(f"ja hi ha un usuari que es diu {nom}") from None
 
     def canvia_clau(self, nom, clau):
-        """Tanca també totes les seves sessions."""
+        """Tanca també totes les seves sessions, i els seus aparells deixen de rebre avisos."""
         with self._obre() as con:
             fila = con.execute("UPDATE usuaris SET clau = ? WHERE pla = ? RETURNING id", (clau, nom.casefold())).fetchone()
             if fila is None:
                 raise NoExisteix(f"no hi ha cap usuari que es digui {nom}")
             con.execute("DELETE FROM sessions WHERE usuari = ?", (fila["id"],))
+            con.execute("DELETE FROM telefons WHERE usuari = ?", (fila["id"],))
 
     def esborra_usuari(self, nom):
         with self._obre() as con:
@@ -238,16 +373,96 @@ class BaseDades:
     def tanca_sessio(self, resum):
         with self._obre() as con:
             con.execute("DELETE FROM sessions WHERE resum = ?", (resum,))
+            con.execute("DELETE FROM sessions_convidat WHERE resum = ?", (resum,))
+
+    # --- convidats
+
+    def invitacions(self):
+        """Les que encara valen, i amb quants aparells s'hi ha entrat."""
+        with self._obre() as con:
+            return [{**dict(f), "caduca": datetime.fromtimestamp(f["caduca"]).astimezone().isoformat(timespec="seconds")}
+                    for f in con.execute("SELECT i.id, i.nom, i.creada, i.caduca, count(s.resum) aparells FROM invitacions i "
+                                         "LEFT JOIN sessions_convidat s ON s.invitacio = i.id WHERE i.caduca > ? "
+                                         "GROUP BY i.id ORDER BY i.id DESC", (_segons(),))]
+
+    def convida(self, nom, resum, dies):
+        with self._obre() as con:
+            con.execute("DELETE FROM invitacions WHERE caduca <= ?", (_segons(),))
+            return con.execute("INSERT INTO invitacions (nom, resum, creada, caduca) VALUES (?, ?, ?, ?) RETURNING id",
+                               (nom, resum, ara(), _segons() + dies * 24 * 3600)).fetchone()["id"]
+
+    def entra_convidat(self, codi, sessio, maxim):
+        """Els dos primers són resums. Retorna (el nom de la invitació, quants segons li queden), o None si no val."""
+        with self._obre() as con:
+            con.execute("BEGIN IMMEDIATE")  # dos que entren alhora no poden passar del màxim
+            fila = con.execute("SELECT id, nom, caduca - ? queden FROM invitacions WHERE resum = ? AND caduca > ?",
+                               (_segons(), codi, _segons())).fetchone()
+            if fila is None:
+                return None
+            if con.execute("SELECT count(*) FROM sessions_convidat WHERE invitacio = ?", (fila["id"],)).fetchone()[0] >= maxim:
+                raise Conflicte(f"amb aquest enllaç ja han entrat {maxim} aparells: demana'n un altre a qui t'ha convidat")
+            con.execute("INSERT INTO sessions_convidat (resum, invitacio) VALUES (?, ?)", (sessio, fila["id"]))
+            return fila["nom"], fila["queden"]
+
+    def quin_convidat(self, resum):
+        """El nom de la invitació d'una sessió de convidat, o None."""
+        with self._obre() as con:
+            fila = con.execute("SELECT i.nom FROM sessions_convidat s JOIN invitacions i ON i.id = s.invitacio "
+                               "WHERE s.resum = ? AND i.caduca > ?", (resum, _segons())).fetchone()
+            return fila and fila["nom"]
+
+    def treu_invitacio(self, id_invitacio):
+        """Els que hi havien entrat queden fora."""
+        with self._obre() as con:
+            if not con.execute("DELETE FROM invitacions WHERE id = ?", (id_invitacio,)).rowcount:
+                raise NoExisteix("aquesta invitació ja no hi és")
+
+    # --- avisos al telèfon
+
+    def ajust(self, nom, crea):
+        """Un valor que es crea el primer cop i ja no canvia."""
+        with self._obre() as con:
+            fila = con.execute("SELECT valor FROM ajustos WHERE nom = ?", (nom,)).fetchone()
+            if fila is None:
+                con.execute("INSERT OR IGNORE INTO ajustos (nom, valor) VALUES (?, ?)", (nom, crea()))
+                fila = con.execute("SELECT valor FROM ajustos WHERE nom = ?", (nom,)).fetchone()
+            return fila["valor"]
+
+    def telefons(self, usuari=None):
+        """Els aparells d'un usuari o, si no es diu, tots."""
+        with self._obre() as con:
+            return [dict(f) for f in con.execute(
+                "SELECT t.*, u.nom usuari FROM telefons t JOIN usuaris u ON u.id = t.usuari "
+                "WHERE ? IS NULL OR u.nom = ? ORDER BY t.id", (usuari, usuari))]
+
+    def afegeix_telefon(self, usuari, adreca, p256dh, auth, nom):
+        """Si ja hi era, passa a ser d'aquest usuari: és qui té l'aparell a les mans."""
+        with self._obre() as con:
+            return con.execute(
+                """INSERT INTO telefons (usuari, adreca, p256dh, auth, nom, creat)
+                   VALUES ((SELECT id FROM usuaris WHERE nom = ?), ?, ?, ?, ?, ?)
+                   ON CONFLICT (adreca) DO UPDATE SET usuari = excluded.usuari, p256dh = excluded.p256dh,
+                       auth = excluded.auth, nom = excluded.nom, error = NULL RETURNING id""",
+                (usuari, adreca, p256dh, auth, nom, ara())).fetchone()["id"]
+
+    def treu_telefon(self, id_telefon):
+        with self._obre() as con:
+            con.execute("DELETE FROM telefons WHERE id = ?", (id_telefon,))
+
+    def telefon_avisat(self, id_telefon, error):
+        with self._obre() as con:
+            con.execute("UPDATE telefons SET error = ?, avisat = coalesce(?, avisat) WHERE id = ?",
+                        (error, None if error else ara(), id_telefon))
 
     # --- anàlisis
 
-    def crea(self, nom, filtres_nom, filtres, data=None, mes=None, camera=None):
+    def crea(self, nom, filtres_nom, filtres, data=None, mes=None, camera=None, directe=False):
         with self._obre() as con:
             return con.execute(
-                """INSERT INTO analisis (nom, creada, estat, data, mes, filtres_nom, filtres, camera)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                """INSERT INTO analisis (nom, creada, estat, data, mes, filtres_nom, filtres, camera, directe)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (nom, ara(), PREPARANT, data and str(data), data.month if data else mes, filtres_nom,
-                 _text(filtres), camera)).lastrowid
+                 _text(filtres), camera, directe)).lastrowid
 
     def analisi(self, id_analisi):
         with self._obre() as con:
@@ -260,11 +475,30 @@ class BaseDades:
                     "models": json.loads(fila["models"] or "null"),
                     "fitxers": [{**f, "rebut": bool(f["rebut"])} for f in map(dict, fitxers)]}
 
-    def analisis(self, limit=50, salta=0):
-        """Retorna (quantes n'hi ha, les demanades), de més nova a més antiga."""
+    def analisis(self, limit=50, salta=0, directe=False):
+        """Retorna (quantes n'hi ha, les demanades), de més nova a més antiga: les pujades o les de les càmeres en directe."""
         with self._obre() as con:
-            files = con.execute("SELECT * FROM analisis ORDER BY id DESC LIMIT ? OFFSET ?", (limit, salta)).fetchall()
-            return (con.execute("SELECT count(*) FROM analisis").fetchone()[0], [self._resum(con, f) for f in files])
+            files = con.execute("SELECT * FROM analisis WHERE directe = ? ORDER BY id DESC LIMIT ? OFFSET ?",
+                                (directe, limit, salta)).fetchall()
+            return (con.execute("SELECT count(*) FROM analisis WHERE directe = ?", (directe,)).fetchone()[0],
+                    [self._resum(con, f) for f in files])
+
+    def en_directe_pendent(self, id_camera):
+        """Si encara hi ha un tros d'aquesta càmera per analitzar."""
+        with self._obre() as con:
+            return con.execute("SELECT 1 FROM analisis WHERE camera = ? AND directe AND estat IN (?, ?, ?)",
+                               (id_camera, PREPARANT, PENDENT, EN_MARXA)).fetchone() is not None
+
+    def esborra_analisi(self, id_analisi):
+        with self._obre() as con:
+            con.execute("DELETE FROM analisis WHERE id = ?", (id_analisi,))
+
+    def directes_antigues(self, dies):
+        """Les carpetes de les càmeres en directe acabades fa més d'aquests dies."""
+        limit = (datetime.now().astimezone() - timedelta(days=dies)).isoformat(timespec="seconds")
+        with self._obre() as con:
+            return [f["carpeta"] for f in con.execute(
+                "SELECT carpeta FROM analisis WHERE directe AND estat = ? AND datetime(acabada) < datetime(?)", (FETA, limit))]
 
     def _resum(self, con, fila):
         """Una anàlisi sense la còpia dels filtres, amb el recompte del que s'hi ha trobat."""
@@ -279,7 +513,7 @@ class BaseDades:
             FROM fitxers WHERE analisi = ?""", (fila["id"],)).fetchone()
         camera = con.execute("SELECT nom FROM cameres WHERE id = ?", (fila["camera"],)).fetchone()
         camps = ("id", "nom", "creada", "acabada", "estat", "fet", "total", "error", "data", "mes", "filtres_nom", "camera")
-        return {**{c: fila[c] for c in camps}, "camera_nom": camera and camera["nom"], **dict(fitxers), **dict(comptes)}
+        return {**{c: fila[c] for c in camps}, "directe": bool(fila["directe"]), "camera_nom": camera and camera["nom"], **dict(fitxers), **dict(comptes)}
 
     def carpeta(self, id_analisi):
         """El nom de la carpeta de resultats, o None si no en té."""
@@ -354,6 +588,7 @@ class BaseDades:
             tallades = [f["id"] for f in con.execute("SELECT id FROM analisis WHERE estat = ?", (EN_MARXA,))]
             con.execute("UPDATE analisis SET estat = ?, acabada = ?, error = ? WHERE estat IN (?, ?)",
                         (FALLADA, ara(), "el programa es va tancar abans d'acabar", PREPARANT, EN_MARXA))
+            con.execute("DELETE FROM analisis WHERE directe AND estat = ?", (FALLADA,))
             con.execute("UPDATE cameres SET foto_estat = ?, foto_error = ? WHERE foto_estat = ?",
                         (FALLADA, "el programa es va tancar abans de mirar-la: torna-la a pujar", PENDENT))
             return [f["id"] for f in con.execute("SELECT id FROM analisis WHERE estat = ?", (PENDENT,))], tallades
@@ -373,21 +608,45 @@ class BaseDades:
                                (fet, total, id_analisi, EN_MARXA)).rowcount == 1
 
     def acaba(self, id_analisi, files, errors, models, carpeta):
-        """Desa tots els resultats de cop, o cap si l'han cancel·lada. Retorna si s'han desat.
+        """Desa tots els resultats de cop, o cap si l'han cancel·lada: llavors retorna None.
+
+        Retorna les files que no s'han desat perquè són la repetició d'un cas d'abans (RF-26).
 
         files: les de fauna.passada. errors: {número de fitxer: per què no s'ha pogut obrir}.
         """
         with self._obre() as con:
             fila = con.execute("""
                 UPDATE analisis SET estat = ?, acabada = ?, fet = total, models = ?, carpeta = ?
-                WHERE id = ? AND estat = ? RETURNING data""",
+                WHERE id = ? AND estat = ? RETURNING data, camera, creada, directe""",
                 (FETA, ara(), json.dumps(models), carpeta, id_analisi, EN_MARXA)).fetchone()
             if fila is None:
-                return False
+                return None
             con.executemany("UPDATE fitxers SET error = ? WHERE analisi = ? AND numero = ?",
                             [(error, id_analisi, numero) for numero, error in errors.items()])
-            self._desa_objectes(con, id_analisi, files, fila["data"])
-            return True
+            repetides = self._repetides(con, id_analisi, fila, files) if fila["directe"] else []
+            self._desa_objectes(con, id_analisi, [f for f in files if f not in repetides], fila["data"])
+            return repetides
+
+    @staticmethod
+    def _repetides(con, id_analisi, analisi, files):
+        """Les files que ja tenen un cas obert a la mateixa càmera, on s'apunta que encara hi és.
+
+        Han de coincidir l'espècie i el resultat: si una de dubtosa passa a ser segura, o a avisar, surt.
+        """
+        oberts = {}
+        for o in con.execute("""
+                SELECT o.id, o.tipus, o.proposada, o.resultat FROM objectes o JOIN analisis a ON a.id = o.analisi
+                WHERE a.camera = ? AND a.directe AND a.id != ? AND datetime(a.creada) > datetime(?, ?)
+                      AND datetime(coalesce(o.ultim_cop, a.creada)) > datetime(?, ?)
+                ORDER BY o.confianca DESC, o.id""",
+                (analisi["camera"], id_analisi, analisi["creada"], f"-{MINUTS_CAS} minutes",
+                 analisi["creada"], f"-{MINUTS_FORA} minutes")):
+            oberts.setdefault((o["tipus"], o["proposada"], o["resultat"]), o["id"])
+        repetides = [f for f in files if (f["objecte"], f["proposada"], f["resultat"]) in oberts]
+        casos = {oberts[f["objecte"], f["proposada"], f["resultat"]] for f in repetides}
+        con.executemany("UPDATE objectes SET ultim_cop = ?, repeticions = repeticions + 1 WHERE id = ?",
+                        [(analisi["creada"], cas) for cas in casos])
+        return repetides
 
     def importa(self, carpeta, filtres, files, respostes):
         """Una carpeta feta pels scripts, amb el seu repas.csv. Retorna False si ja hi era. Tot o res."""
@@ -507,17 +766,18 @@ class BaseDades:
         «vegades» són animals trobats, no individus: el mateix animal pot sortir en moltes fotos. «sentides»
         són les que només és el seu cant.
         «objecte» és el que es pot ensenyar: el que té el retall més segur, o None.
-        Amb dates, no hi surt el que no se sap de quin dia és.
+        «lloc» és el de l'última vegada. Amb dates, no hi surt el que no se sap de quin dia és.
         """
         fora = (NO_OCELL, NO_SE)
         with self._obre() as con:
             return [dict(f) for f in con.execute(f"""
                 SELECT nom especie, count(*) vegades, sum(tipus = '{CANT}') sentides, sum(veredicte IS NOT NULL) confirmades,
                        coalesce(sum(que IN ({_marques(AVISEN)})), 0) avisen, min(data) primera, max(data) ultima,
+                       substr(max(coalesce(data, '          ') || printf('%012d', id) || lloc), 23) lloc,
                        (SELECT id FROM objectes f WHERE f.retall != '' AND coalesce(f.especie, f.proposada) = nom
                         ORDER BY f.tipus = '{CANT}', f.confianca DESC LIMIT 1) objecte
-                FROM (SELECT tipus, veredicte, data, coalesce(resultat_repas, resultat) que, CASE WHEN veredicte IS NULL THEN proposada ELSE especie END nom
-                      FROM objectes
+                FROM (SELECT id, tipus, lloc, veredicte, data, coalesce(resultat_repas, resultat) que, CASE WHEN veredicte IS NULL THEN proposada ELSE especie END nom
+                      FROM {OBJECTES}
                       WHERE CASE WHEN veredicte IS NULL
                                  THEN tipus IN {AMB_ESPECIE} AND resultat NOT IN (?, ?, 'dubtosa')
                                  ELSE veredicte NOT IN (?, ?) END)
@@ -555,13 +815,27 @@ class BaseDades:
         return {"id": fila["id"], "nom": fila["nom"], "creada": fila["creada"], "filtres": json.loads(fila["filtres"]),
                 "foto": {"estat": fila["foto_estat"], "error": fila["foto_error"], "versio": fila["foto"],
                          **({k: mostra.get(k) for k in ("mida", "mes", "hora", "tots")} if mostra else {})},
-                **dict(per_repassar), "ultima": ultima and dict(ultima)}
+                "directe": bool(fila["directe"]), "font": amaga(fila["font"]), **dict(per_repassar), "ultima": ultima and dict(ultima)}
 
-    def canvia_camera(self, id_camera, nom=None, filtres=None):
+    def canvia_camera(self, id_camera, nom=None, filtres=None, font=None, directe=None):
+        """Els None no es toquen. font: "" la treu, i llavors la càmera deixa d'estar en directe."""
         with self._obre() as con, _nom_unic(nom):
-            if not con.execute("UPDATE cameres SET nom = coalesce(?, nom), filtres = coalesce(?, filtres) WHERE id = ?",
-                               (nom, filtres and _text(filtres), id_camera)).rowcount:
+            fila = con.execute("""
+                UPDATE cameres SET nom = coalesce(?, nom), filtres = coalesce(?, filtres),
+                                   font = nullif(coalesce(?, font), ''), directe = coalesce(?, directe) AND coalesce(?, font, '') != ''
+                WHERE id = ? RETURNING filtres, directe, font""",
+                (nom, filtres and _text(filtres), font, directe, font, id_camera)).fetchone()
+            if fila is None:
                 raise NoExisteix("aquesta càmera no existeix")
+            if directe and not fila["font"]:
+                raise Conflicte("per connectar-la cal l'adreça de la càmera")
+            if fila["directe"] and json.loads(fila["filtres"]).get("mira") == ANIMALS:
+                raise Conflicte("una càmera en directe només pot mirar ocells, no tots els animals")
+
+    def connectades(self):
+        """{càmera: adreça sencera} de les que estan en directe."""
+        with self._obre() as con:
+            return {f["id"]: f["font"] for f in con.execute("SELECT id, font FROM cameres WHERE directe")}
 
     def esborra_camera(self, id_camera):
         """Les seves anàlisis es queden, sense càmera."""
@@ -604,6 +878,15 @@ def _nom_unic(nom):
         yield
     except sqlite3.IntegrityError:
         raise Conflicte(f"ja hi ha una càmera que es diu {nom}") from None
+
+
+def amaga(font):
+    """D'una adreça, només on és la càmera: n'hi ha que porten la contrasenya al camí o als paràmetres."""
+    if not font:
+        return None
+    parts = urlsplit(font)
+    lloc = parts.netloc.rpartition("@")[2]
+    return f"{parts.scheme}://{'***@' if '@' in parts.netloc else ''}{lloc}{'/…' if parts.path.strip('/') or parts.query else ''}"
 
 
 def _text(filtres):

@@ -8,11 +8,13 @@ import hashlib
 import hmac
 import secrets
 import time
-from threading import Lock
+from threading import BoundedSemaphore, Lock
 
 MINIM, MAXIM = 12, 200  # caràcters de la contrasenya
 DIES = 30  # el que dura una entrada
-ERRORS, ESPERA = 5, 15 * 60  # errors seguits amb un nom, i segons que s'ha d'esperar
+ERRORS, ESPERA = 5, 15 * 60  # errors amb un nom des d'un mateix lloc, i segons que s'ha d'esperar
+ERRORS_NOM = 50  # des de qualsevol lloc: qui falla des d'un de sol no pot deixar fora l'usuari de veritat
+ALHORA = 4  # quants poden esperar que els mirin la contrasenya: els altres no han d'aturar l'aplicació
 N, R, P = 2 ** 15, 8, 3  # el cost de scrypt: 32 MB de memòria i mig segon
 
 
@@ -20,7 +22,7 @@ class MassaErrors(Exception):
     """segons: quant falta per poder-ho tornar a provar."""
 
     def __init__(self, segons):
-        super().__init__("massa intents: espera uns minuts i torna-ho a provar")
+        super().__init__(f"massa intents: espera uns {'minuts' if segons >= 60 else 'segons'} i torna-ho a provar")
         self.segons = segons
 
 
@@ -51,25 +53,39 @@ class Porter:
 
     def __init__(self, bd, rellotge=time.monotonic):
         self.bd, self.rellotge = bd, rellotge
-        self.errors = {}  # {nom: quan ha fallat}
+        self.errors = {}  # {(nom, des d'on): quan ha fallat}
+        self.lloc = BoundedSemaphore(ALHORA)
         self.pany = Lock()  # d'una en una: així tampoc es pot omplir la memòria amb molts intents alhora
         self.fals = f"scrypt${N}${R}${P}${'00' * 16}${'00' * 64}"  # cap contrasenya hi encaixa
 
-    def entra(self, nom, clau):
-        """Retorna (la clau de la sessió, el nom de l'usuari), o None si el nom o la contrasenya no són bons."""
-        clau_nom = nom.casefold()
+    def entra(self, nom, clau, lloc=""):
+        """Retorna (la clau de la sessió, el nom de l'usuari), o None si el nom o la contrasenya no són bons.
+
+        lloc: l'adreça de l'aparell que ho prova.
+        """
+        if not self.lloc.acquire(blocking=False):
+            raise MassaErrors(5)
+        try:
+            return self._entra(nom, clau, lloc)
+        finally:
+            self.lloc.release()
+
+    def _entra(self, nom, clau, lloc):
+        qui = nom.casefold(), lloc
         with self.pany:
             ara = self.rellotge()
             self.errors = {n: q for n, quan in self.errors.items() if (q := [t for t in quan if ara - t < ESPERA])}
-            fallats = self.errors.get(clau_nom, [])
-            if len(fallats) >= ERRORS:
-                raise MassaErrors(int(ESPERA - (ara - fallats[0])) + 1)
+            fallats = self.errors.get(qui, [])
+            del_nom = sorted(t for (n, _), quan in self.errors.items() if n == qui[0] for t in quan)
+            for quan, maxim in ((fallats, ERRORS), (del_nom, ERRORS_NOM)):
+                if len(quan) >= maxim:
+                    raise MassaErrors(int(ESPERA - (ara - quan[0])) + 1)
             usuari = self.bd.usuari(nom)
             # Si el nom no existeix es fa la mateixa feina: el temps no ha de dir quins noms hi ha.
             if not clau_correcta(clau, usuari["clau"] if usuari else self.fals) or usuari is None:
-                self.errors[clau_nom] = [*fallats, ara]
+                self.errors[qui] = [*fallats, ara]
                 return None
-            self.errors.pop(clau_nom, None)
+            self.errors.pop(qui, None)
         sessio = secrets.token_urlsafe(32)
         self.bd.obre_sessio(resum_sessio(sessio), usuari["id"], DIES)
         return sessio, usuari["nom"]

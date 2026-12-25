@@ -15,6 +15,7 @@ from fauna.revisio import OBJECTE, resultat
 CARPETA = Path(__file__).resolve().parent.parent / "filtres"
 DESCARTAT, REGISTRAT = "descartat", "registrat"
 OCELLS, ANIMALS = "ocells", "animals"  # què mira una càmera (RF-23)
+EBRE, LLOBREGAT = "ebre", "llobregat"  # on és (RF-33)
 IDENTIFICA, AVISA, REGISTRA, IGNORA = "identifica", "avisa", "registra", "ignora"
 
 
@@ -65,11 +66,12 @@ class Filtres:
     zones: dict = field(default_factory=dict)  # {nom: [[x, y], ...]}
     linia: list = field(default_factory=list)  # [x1, y1, x2, y2]; només per al vídeo
     confianca_minima: float = 0.6  # per sota, l'espècie és dubtosa
-    minim_recents: int = 10  # observacions al Delta per ser habitual
+    minim_recents: int = 10  # observacions al seu lloc per ser habitual
     vigilades: list = field(default_factory=list)  # espècies que avisen, a més del catàleg
     ignorades: list = field(default_factory=list)  # espècies que no interessen
     mira: str = OCELLS  # o ANIMALS: tots, també els ocells, però només a les fotos
     so: bool = True  # escolta les gravacions i el so dels vídeos (RF-24)
+    lloc: str = EBRE  # on és la càmera: diu quines espècies hi són normals (RF-33)
 
     def __post_init__(self):
         _exigeix(isinstance(self.objectes, dict) and isinstance(self.zones, dict),
@@ -78,6 +80,7 @@ class Filtres:
         self.objectes = {**_objectes_per_defecte(), **self.objectes}
         _exigeix(self.mira in (OCELLS, ANIMALS), "mira ha de ser ocells o animals")
         _exigeix(isinstance(self.so, bool), "so ha de ser cert o fals")
+        _exigeix(self.lloc in (EBRE, LLOBREGAT), "lloc ha de ser ebre o llobregat")
         if self.mira == ANIMALS:
             self.objectes.setdefault(ANIMAL, Regla(IDENTIFICA, confianca=0.3))
         for tipus, regla in self.objectes.items():
@@ -113,11 +116,12 @@ class Filtres:
             return False
         return tipus in self.objectes and self.objectes[tipus].accio != IGNORA
 
-    def escolta(self, mes=None):
+    def escolta(self, mes=None, hora=None):
         """Si s'ha d'escoltar. Val la regla dels ocells, o la de tots els animals: si no es miren, tampoc s'escolten."""
         tipus = ANIMAL if self.mira == ANIMALS else OCELL
-        mesos = self.objectes[tipus].mesos
-        return self.so and self.es_mira(tipus) and (not mesos or mes is None or mes in mesos)
+        mesos, hores = self.objectes[tipus].mesos, self.objectes[tipus].hores
+        return (self.so and self.es_mira(tipus) and (not mesos or mes is None or mes in mesos)
+                and (not hores or hora is None or es_dins_de_l_horari(hora, hores)))
 
     def llindar(self):
         """El més baix que necessita el detector: el de les regles i el de tapar persones."""

@@ -2,7 +2,7 @@ import unittest
 
 from PIL import Image
 
-from fauna.persones import GRIS, a_prop, persones, tapa
+from fauna.persones import GRIS, a_prop, part_tapada, persones, tapa
 
 BLANC = (255, 255, 255)
 
@@ -11,6 +11,11 @@ class TestPersones(unittest.TestCase):
     def test_nomes_persones_prou_segures(self):
         self.assertEqual(persones([("persona", (0, 0, 1, 1), 0.2), ("persona", (0, 0, 2, 2), 0.19),
                                    ("ocell", (0, 0, 3, 3), 0.9)]), [(0, 0, 1, 1)])
+
+    def test_quina_part_queda_tapada(self):
+        self.assertEqual(part_tapada((100, 100), []), 0)
+        self.assertEqual(part_tapada((100, 100), [(500, 0, 900, 900)], (500, 0)), 1)
+        self.assertAlmostEqual(part_tapada((100, 100), [(0, 0, 50, 100), (0, 0, 40, 100)]), 0.53)
 
     def test_tapa_la_caixa_i_no_toca_l_original(self):
         foto = Image.new("RGB", (100, 100), BLANC)

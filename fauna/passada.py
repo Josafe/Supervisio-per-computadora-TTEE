@@ -15,10 +15,11 @@ from fauna.analisi import motius
 from fauna.detector import COCO, NOMS, OCELL, quadrat
 from fauna.filtres import ANIMALS, DESCARTAT, per_que_descarta
 from fauna.fotos import ERRORS, obre_foto
-from fauna.persones import a_prop, persones, tapa
+from fauna.persones import a_prop, part_tapada, persones, tapa
 from fauna.revisio import AVISEN, CARPETES, DUBTOSA
 from fauna.seguiment import SEGONS_PER_AVISAR, crea_seguidor, es_pot_seguir, reparteix, vota
 
+TAPAT = 0.5  # d'un ocell dubtós més tapat que això ningú no en podria dir res
 MARGE_SO = 3  # segons abans i després de veure un ocell en què el seu cant l'ajuda
 COLUMNES_FOTO = ["foto", "numero", "objecte", "data", "mes", "proposada", "confianca", "resultat", "vigilada",
                  "x1", "y1", "x2", "y2", "altres", "retall"]
@@ -34,6 +35,11 @@ def prepara(desti):
     """Crea la carpeta de resultats, que no pot existir."""
     for carpeta in ("avisos", "cua"):
         (desti / carpeta).mkdir(parents=True)
+
+
+def es_podra_repassar(retall, gent, origen, analitzador):
+    """Si val la pena que algú miri aquest ocell dubtós: es veu, i de prop continua semblant un ocell."""
+    return part_tapada(retall.size, gent, origen) < TAPAT and analitzador.detector.confirma(retall)
 
 
 def mira_foto(foto, nom, numero_foto, analitzador, filtres, desti, mes=None):
@@ -57,15 +63,17 @@ def mira_foto(foto, nom, numero_foto, analitzador, filtres, desti, mes=None):
         proposades = objecte["propostes"] or [(objecte["tipus"], objecte["confianca"])]
         especie, confianca = proposades[0]
         que = analitzador.decideix(objecte["tipus"], proposades[0], mes, filtres)
-        retall = ""
+        retall, lloc = "", quadrat(objecte["caixa"], *imatge.size)
+        net = imatge.crop(lloc)
+        if objecte["tipus"] == OCELL and que == DUBTOSA and not es_podra_repassar(net, gent, lloc[:2], analitzador):
+            que = DESCARTAT
         if que in CARPETES:
             retall = f"{CARPETES[que]}/{numero_foto:05d}_{i:02d}_{especie.replace(' ', '_')}_{confianca:.2f}.jpg"
-            lloc = quadrat(objecte["caixa"], *imatge.size)
-            tapa(imatge.crop(lloc), gent, lloc[:2]).save(desti / retall)
+            tapa(net, gent, lloc[:2]).save(desti / retall)
         files.append({
             "foto": nom, "numero": i, "objecte": objecte["tipus"], "data": data or "", "mes": mes or "",
             "proposada": especie, "confianca": round(confianca, 4), "resultat": que,
-            "vigilada": "si" if especie in analitzador.vigilats else "no",
+            "vigilada": "si" if especie in analitzador.jutgen(filtres)[1] else "no",
             **{k: round(v) for k, v in zip(("x1", "y1", "x2", "y2"), objecte["caixa"])},
             "altres": "; ".join(altra for altra, _ in proposades[1:]), "retall": retall,
         })
@@ -116,11 +124,12 @@ def info_video(video):
     return info
 
 
-def mira_video(video, nom, prefix, analitzador, filtres, desti, mes=None, cada=5, avanca=lambda: None, escolta=None):
+def mira_video(video, nom, prefix, analitzador, filtres, desti, mes=None, cada=5, avanca=lambda: None, escolta=None, hora=None):
     """Retorna (files, fotogrames, {tipus: (creuen en un sentit, en l'altre)}).
 
     prefix: comença el nom dels fitxers que es desen, per si n'hi ha més d'un a la carpeta.
     avanca: es crida un cop per fotograma analitzat.
+    hora: la de quan es va gravar, si se sap.
     escolta: què s'hi sent (so.Escolta). Ajuda a decidir els ocells que amb la imatge sola serien dubtosos.
     """
     if filtres.mira == ANIMALS:
@@ -131,7 +140,7 @@ def mira_video(video, nom, prefix, analitzador, filtres, desti, mes=None, cada=5
         (amplada, alcada), (x1, y1, x2, y2) = info.resolution_wh, filtres.linia
         linia = sv.LineZone(sv.Point(x1 * amplada, y1 * alcada), sv.Point(x2 * amplada, y2 * alcada),
                             triggering_anchors=(sv.Position.CENTER,))
-    objectes, fotogrames, gent = segueix(video, analitzador, cada, filtres, mes, linia, avanca)
+    objectes, fotogrames, gent = segueix(video, analitzador, cada, filtres, mes, linia, avanca, hora)
     files, etiquetes, a_desar = [], {}, {}
     for numero, objecte in objectes.items():
         tipus, (seguretat, net, lloc, i) = objecte["tipus"], objecte["millor"]
@@ -151,11 +160,14 @@ def mira_video(video, nom, prefix, analitzador, filtres, desti, mes=None, cada=5
             que = DUBTOSA  # s'ha vist un moment: no avisa, però tampoc es perd
         if segons < filtres.objectes[tipus].segons_minims:
             que = DESCARTAT  # es veu massa poc
+        gent_a_prop = a_prop(gent, i, marge_persones(info.fps))
+        if tipus == OCELL and que == DUBTOSA and not es_podra_repassar(net, gent_a_prop, lloc[:2], analitzador):
+            que = DESCARTAT
         etiquetes[numero] = f"#{numero} {especie} {confianca:.2f} {que}"
         retall = ""
         if que in CARPETES:
             retall = f"{CARPETES[que]}/{prefix}{numero:04d}_{especie.replace(' ', '_')}_{confianca:.2f}.jpg"
-            tapa(net, a_prop(gent, i, marge_persones(info.fps)), lloc[:2]).save(desti / retall)
+            tapa(net, gent_a_prop, lloc[:2]).save(desti / retall)
             tros = escolta.per_desar(sentida, *moment) if sentida else None
             if tros is not None:
                 a_desar[retall], ajuda["audio"] = tros, so_de(retall)
@@ -184,7 +196,7 @@ def seguits_de(objectes, seguidor):
             if n != -1]  # -1: encara no n'està segur
 
 
-def segueix(video, analitzador, cada, filtres, mes=None, linia=None, avanca=lambda: None):
+def segueix(video, analitzador, cada, filtres, mes=None, linia=None, avanca=lambda: None, hora=None):
     """Primera passada. Retorna (objectes seguits, caixes de cada fotograma, persones de cada fotograma)."""
     info = sv.VideoInfo.from_video_path(str(video))
     # Un seguidor per tipus: si no, un gos podria heretar el número d'un ocell que passa per davant.
@@ -197,7 +209,7 @@ def segueix(video, analitzador, cada, filtres, mes=None, linia=None, avanca=lamb
         persones_vistes.append(persones(trobats))
         es_miren = [(tipus, caixa, confianca) for tipus, caixa, confianca in trobats if tipus in seguidors
                     and not per_que_descarta(tipus, caixa, es_pot_seguir(confianca, filtres.objectes[tipus].confianca),
-                                             imatge.size, filtres, mes)]
+                                             imatge.size, filtres, mes, hora)]
 
         caixes, a_mirar = [], []
         for tipus, seguidor in seguidors.items():

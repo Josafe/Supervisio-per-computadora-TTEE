@@ -5,22 +5,24 @@ primera anàlisi, no en engegar.
 """
 import logging
 import shutil
+from datetime import datetime
 from pathlib import Path
 from queue import Empty, SimpleQueue
-from threading import Event, Thread
+from threading import Event, Lock, Thread
 from time import monotonic
 
 from fauna import animals, so
 from fauna.basedades import EN_MARXA, FALLADA
 from fauna.filtres import Filtres, escriu
 from fauna.fotos import AUDIOS, ERRORS, VIDEOS, obre_foto
-from fauna.passada import Illegible, info_video, mira_foto, mira_so, mira_video, prepara
+from fauna.passada import Illegible, info_video, mira_foto, mira_so, mira_video, prepara, so_de
 from fauna.persones import tapa
 from fauna.revisio import DUBTOSA
 
 registre = logging.getLogger("fauna")
 
 LLINDAR_FOTO = 0.05  # a la foto d'una càmera es guarda tot, per veure què passaria amb cada regla
+DIES_VIDEO = 30  # després s'esborren els vídeos de les càmeres en directe; els retalls i els resultats es queden
 COSTAT_FOTO = 1920  # més gran no es veuria millor a la pantalla
 
 
@@ -41,9 +43,13 @@ class Treballador:
     def __init__(self, bd, entrades, resultats, crea_analitzador):
         self.bd, self.entrades, self.resultats = bd, Path(entrades), Path(resultats)
         self.crea_analitzador, self.analitzador = crea_analitzador, None
+        self.pany_models = Lock()
         self.plega, self.hi_ha_feina = Event(), Event()
         self.fil = None
+        self.avisa = lambda analisi, files: None  # es crida amb el que ha trobat cada anàlisi acabada
         self.fotos = SimpleQueue()  # (càmera, número, camí de l'original)
+        self.neteja = 0  # quan s'han buscat per últim cop vídeos vells
+        self.fallades = {}  # {càmera en directe: per què ha fallat l'últim tros}
 
     def engega(self):
         esperen, tallades = self.bd.recupera()
@@ -105,7 +111,7 @@ class Treballador:
 
     def _mira_foto_camera(self, id_camera, numero, original):
         imatge, data, hora = obre_foto(original)
-        detector = self._models().detector
+        detector = self.models().detector
         abans, detector.llindar = detector.llindar, LLINDAR_FOTO
         try:
             # Els dos tipus de mirada: així, a la pantalla, es pot canviar de l'un a l'altre i veure què passa.
@@ -125,10 +131,20 @@ class Treballador:
             if bona != (vella.name == nom):
                 vella.unlink(missing_ok=True)
 
-    def _models(self):
-        if self.analitzador is None:
-            self.analitzador = self.crea_analitzador()
-        return self.analitzador
+    def models(self):
+        """Es carreguen el primer cop que algú els demana, i triguen."""
+        with self.pany_models:
+            if self.analitzador is None:
+                self.analitzador = self.crea_analitzador()
+                if propis := self.bd.propis(acceptats=True):
+                    self.analitzador.posa_propis(propis)
+            return self.analitzador
+
+    def canvien_els_propis(self):
+        """Si els models encara no s'han carregat, ja els trobaran quan calgui."""
+        with self.pany_models:
+            if self.analitzador is not None:
+                self.analitzador.posa_propis(self.bd.propis(acceptats=True))
 
     def _bucle(self):
         while True:
@@ -164,13 +180,38 @@ class Treballador:
         self.oblida(id_analisi)
         if error is None:
             try:
-                feta = self.bd.acaba(id_analisi, files, errors, self.analitzador.models, carpeta)
+                repetides = self.bd.acaba(id_analisi, files, errors, self.analitzador.models, carpeta)
+                feta = repetides is not None
+                for retall in (f["retall"] for f in repetides or () if f["retall"]):
+                    for nom in (retall, so_de(retall)):
+                        (desti / nom).unlink(missing_ok=True)
             except Exception as motiu:
                 error = self._ha_fallat(id_analisi, motiu)
         if not feta:
             _esborra(desti)
         if error is not None:
             self.bd.canvia(id_analisi, (EN_MARXA,), FALLADA, error)
+        if feta:
+            self.avisa(self.bd.analisi(id_analisi), [f for f in files if f not in repetides])
+        self._endreca_directe(id_analisi, desti, error)
+
+    def _endreca_directe(self, id_analisi, desti, error):
+        """Una càmera en directe fa un tros rere l'altre: només en queda el que ensenya alguna cosa (RF-25)."""
+        analisi = self.bd.analisi(id_analisi)
+        if not analisi["directe"]:
+            return
+        self.fallades.pop(analisi["camera"], None)
+        if error is not None:
+            self.fallades[analisi["camera"]] = error
+        if not analisi["objectes"]:
+            self.bd.esborra_analisi(id_analisi)
+            _esborra(desti)
+        elif not analisi["avisos"] + analisi["cua"]:
+            _treu_video(desti)
+        if not self.neteja or monotonic() - self.neteja > 3600:
+            self.neteja = monotonic()
+            for carpeta in self.bd.directes_antigues(DIES_VIDEO):
+                _treu_video(self.resultats / carpeta)
 
     @staticmethod
     def _ha_fallat(id_analisi, error):
@@ -181,13 +222,14 @@ class Treballador:
         """Retorna (files, {número de fitxer: per què no s'ha pogut obrir})."""
         analisi = self.bd.analisi(id_analisi)
         filtres = Filtres.de_dades(analisi["filtres"])
+        hora = datetime.fromisoformat(analisi["creada"]).hour if analisi["directe"] else None
         fitxers = [(f["numero"], f["nom"], cami_entrada(self.entrades, id_analisi, f["numero"], f["nom"]))
                    for f in analisi["fitxers"]]
         errors, passos, amb_so = {}, {}, set()
         for numero, _, cami in fitxers:  # una foto és un pas; un vídeo, un per fotograma; el so, un per lot
             try:
                 passos[numero] = max(1, info_video(cami).total_frames or 1) if cami.suffix in VIDEOS else cami.suffix not in AUDIOS
-                if cami.suffix in AUDIOS | VIDEOS and self._s_escolta(cami, filtres, analisi["mes"]):
+                if cami.suffix in AUDIOS | VIDEOS and self._s_escolta(cami, filtres, analisi["mes"], hora):
                     passos[numero] += so.quants_lots(cami)
                     amb_so.add(numero)
             except Illegible as error:
@@ -197,7 +239,7 @@ class Treballador:
                     errors[numero] = str(error)
         avanca = self._comptador(id_analisi, sum(passos.values()))
 
-        self._models().detector.llindar = filtres.llindar()
+        self.models().detector.llindar = filtres.llindar()
         _esborra(desti)  # d'un intent anterior que es va tallar de cop
         prepara(desti)
         escriu(desti / "filtres.json", filtres)
@@ -211,7 +253,7 @@ class Treballador:
                     escolta = self._escolta(cami, avanca)
                 if cami.suffix in VIDEOS:
                     vistos = mira_video(cami, nom, prefix, self.analitzador, filtres, desti, analisi["mes"],
-                                        avanca=avanca, escolta=escolta)[0]
+                                        avanca=avanca, escolta=escolta, hora=hora)[0]
                     vistes = {f["proposada"] for f in vistos if f["resultat"] != DUBTOSA}
                     files += vistos
                 if escolta:
@@ -226,10 +268,10 @@ class Treballador:
         return files, errors
 
     @staticmethod
-    def _s_escolta(cami, filtres, mes):
+    def _s_escolta(cami, filtres, mes, hora):
         if cami.suffix in AUDIOS and not so.hi_es():
             raise Illegible("falta el model per escoltar: el README diu com baixar-lo")
-        return so.hi_es() and filtres.escolta(mes)
+        return so.hi_es() and filtres.escolta(mes, hora)
 
     def _escolta(self, cami, avanca):
         try:
@@ -256,6 +298,14 @@ class Treballador:
 
         self.bd.progres(id_analisi, 0, total)
         return avanca
+
+
+def _treu_video(carpeta):
+    for video in carpeta.glob("*_video.mp4"):
+        try:
+            video.unlink()
+        except OSError:  # algú l'està mirant: ja s'esborrarà un altre dia
+            registre.warning("no s'ha pogut esborrar %s", video)
 
 
 def _esborra(carpeta):

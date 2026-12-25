@@ -1,4 +1,5 @@
 import unittest
+from threading import Lock
 from types import SimpleNamespace
 
 from PIL import Image
@@ -140,10 +141,22 @@ class TestTrossos(unittest.TestCase):
                 return [buit, buit, ple] if len(llista) == 3 else ple
 
         detector = Detector.__new__(Detector)
-        detector.model, detector.llindar = Model(), 0.3
+        detector.model, detector.llindar, detector.pany = Model(), 0.3, Lock()
         self.assertEqual(detector.deteccions(Image.new("RGB", self.MIDA)), [("ocell", (740, 50, 780, 90), 0.7)])
         self.assertEqual(detector.deteccions(Image.new("RGB", (640, 480))), [("ocell", (100, 50, 140, 90), 0.7)])
         self.assertEqual(mides, [[self.MIDA, (1280, 1080), (1280, 1080)], [(640, 480)]])
+
+
+class TestConfirma(unittest.TestCase):
+    def test_nomes_es_torna_a_mirar_el_que_es_gros(self):
+        detector, vistes = Detector.__new__(Detector), []
+        detector.numeros = lambda imatges, llindar: vistes.append(imatges[0].size) or [self.troba]
+        self.troba = [(47, (0, 0, 9, 9), 0.9)]
+        self.assertTrue(detector.confirma(Image.new("RGB", (249, 249))))
+        self.assertFalse(detector.confirma(Image.new("RGB", (250, 250))))
+        self.troba = [(16, (0, 0, 9, 9), 0.4)]
+        self.assertTrue(detector.confirma(Image.new("RGB", (900, 900))))
+        self.assertEqual(vistes, [(576, 576)] * 2)
 
 
 if __name__ == "__main__":

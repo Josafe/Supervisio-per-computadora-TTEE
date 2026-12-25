@@ -37,6 +37,10 @@ def resultat(especie, mes, confianca, llista, vigilats, **llindars):
       aquell resultat. Si depèn del mes, és SENSE_DATA.
     - Els llindars (confianca_minima, minim_recents) passen a classifica() tal com són.
     """
+    if "propi" in llista.get(especie, {}):  # afegida a mà (RF-36): qui l'ha posat ha dit si avisa
+        if confianca < llindars.get("confianca_minima", 0.6):
+            return DUBTOSA
+        return VIGILADA if especie in vigilats else HABITUAL
     if "grup" in llista.get(especie, {}):
         return resultat_altres(especie, confianca, llista, vigilats, **llindars)
     mesos = range(1, 13) if mes is None else [mes]

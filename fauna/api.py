@@ -3,36 +3,58 @@
 Cal entrar amb usuari i contrasenya (RF-20) i només respon amb els noms que es diguin (RF-17).
 La documentació, per provar-la al navegador, és a /docs.
 """
+import asyncio
+import io
 import shutil
 from contextlib import asynccontextmanager
 from dataclasses import asdict
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
+from secrets import token_urlsafe
+from threading import BoundedSemaphore
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
+from PIL import Image
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from fauna import animals as detector_animals
 from fauna import filtres as motor
+from fauna import propis, viu
 from fauna.analisi import prova
 from fauna.basedades import CANCELLADA, EN_MARXA, PENDENT, PREPARANT, Conflicte, NoExisteix
+from fauna.classificacio import CAMPS
 from fauna.cua import cami_entrada
-from fauna.detector import TIPUS
+from fauna.detector import ANIMAL, TIPUS
+from fauna.directe import Directe, valida
+from fauna.fitxes import fitxer_foto
 from fauna.fotos import AUDIOS, EXTENSIONS, VIDEOS
+from fauna.identificador import amplia
+from fauna.proteccio import Proteccio, fitxer_web
 from fauna.repas import ALTRES_TIPUS, CONFIRMADA, CORREGIDA, VEREDICTES, jutja
 from fauna.so import CANT
+from fauna.telefon import Missatger, NoArriba, clau_publica
+from fauna.telefon import valida as valida_telefon
 from fauna.usuaris import DIES, MassaErrors, Porter, resum_sessio
 
 MIDA_MAXIMA = 4 * 1024 ** 3  # 4 GB per fitxer
 MIDA_FOTO = 50 * 1024 ** 2  # la foto d'una càmera
 GALETA = "fauna_sessio"
 # Tota la resta demana haver entrat: una adreça nova queda tancada encara que ningú hi pensi.
-SENSE_ENTRAR = {"/api/entrada", "/{cami:path}"}
+SENSE_ENTRAR = {"/api/entrada", "/api/convidat", "/{cami:path}"}
+# L'únic que pot fer un convidat (RF-31). El mateix: una adreça nova li queda tancada.
+PER_CONVIDATS = {"/api/sessio", "/api/sortida", "/api/cataleg", "/api/viu", "/api/fitxes/{especie}", "/api/fitxes/{especie}/foto",
+                 "/api/propis", "/api/propis/{id_propi}/fotos"}
+PENDENTS_CONVIDAT = 20  # quantes coses pot proposar una invitació abans que ningú se les miri (RF-36)
+APARELLS = 10  # quants poden entrar amb una mateixa invitació
+SENSE_CLASSIFICAR = dict.fromkeys(CAMPS[1:], "")
+CONVIDATS_ALHORA = 4  # imatges de convidats que es miren o s'esperen alhora: que no deixin els altres sense lloc
 Limit = Annotated[int, Query(ge=1, le=200)]
 Salta = Annotated[int, Query(ge=0)]
+DeZeroAU = Annotated[float, Query(ge=0, le=1)]
 
 
 class NovaAnalisi(BaseModel):
@@ -48,6 +70,17 @@ class Entrada(BaseModel):
     model_config = ConfigDict(extra="forbid")
     usuari: str = Field(min_length=1, max_length=100)
     clau: str = Field(min_length=1, max_length=1000)
+
+
+class Codi(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    codi: str = Field(min_length=1, max_length=200)
+
+
+class NovaInvitacio(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    nom: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+    dies: Literal[1, 7, 30]
 
 
 class Resposta(BaseModel):
@@ -74,6 +107,39 @@ class CanviCamera(BaseModel):
     model_config = ConfigDict(extra="forbid")
     nom: NomCamera | None = None
     filtres: dict | None = None
+    font: str | None = Field(None, max_length=500, description="L'adreça d'una càmera connectada. Buida, la treu.")
+    directe: bool | None = None
+
+
+NomPropi = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=60, pattern=r"^[\w '’·()-]+$")]
+
+
+class CanviPropi(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    nom: NomPropi
+    cerca: str = Field("", max_length=60, description="El nom científic, o el nom en anglès si és un objecte. Buit si no se sap.")
+    grup: str = Field("", max_length=20, description="Dels animals: ocell, mamífer…")
+    descripcio: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = ""
+    avisa: bool = False
+
+
+class NouPropi(CanviPropi):
+    mena: Literal[propis.MENES]
+
+
+class NouTelefon(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    adreca: str = Field(max_length=1000)
+    p256dh: str = Field(max_length=200)
+    auth: str = Field(max_length=100)
+    nom: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
+
+
+MIDA_VIU, COSTAT_VIU, SEGONS_VIU = 4_000_000, 1920, 15
+
+
+def nom_video(numero):
+    return f"{numero:05d}_video.mp4"
 
 
 def llegeix_filtres(dades):
@@ -104,13 +170,26 @@ async def desa_cos(request, cami, maxim):
     return mida
 
 
-def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None, nom_privat=None):
-    """noms: {espècie: nom en català}. web: la carpeta amb les pantalles ja construïdes, si n'hi ha.
+def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, nom_privat=None, fitxes=None):
+    """llistes: {lloc: identificador.Llistes}. noms: {espècie: nom en català}. classificacio: carrega_classificacio(). fitxes: carrega_fitxes(). web: la carpeta amb les pantalles ja construïdes, si n'hi ha.
 
     nom_privat: el nom d'aquest ordinador a la xarxa privada. S'hi arriba sempre per HTTPS.
     """
-    noms = noms or {}
-    porter = Porter(bd)
+    noms, classificacio, fitxes = dict(noms or {}), classificacio or {}, fitxes or {}
+    de_base, fotos_propies = llistes, treballador.resultats / "propis"
+    porter, directe = Porter(bd), Directe(bd, treballador)
+    lloc_de_convidat = BoundedSemaphore(CONVIDATS_ALHORA)
+    missatger = Missatger(bd, noms)
+    treballador.avisa, directe.avisa = missatger.analisi_feta, missatger.camera_canvia
+
+    def llegeix_propis():
+        """Posa els animals afegits a les llistes i als noms que fa servir tota l'aplicació."""
+        nonlocal llistes
+        acceptats = bd.propis(acceptats=True)
+        noms.update({p["cerca"]: p["nom"] for p in acceptats if p["cerca"] and p["mena"] == ANIMAL})
+        llistes = amplia(de_base, acceptats)
+
+    llegeix_propis()
 
     def per_https(request):
         # L'intermediari ens parla sense xifrar: el nom diu si el navegador hi ha arribat per HTTPS.
@@ -127,19 +206,30 @@ def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None, n
             return
         sessio = request.cookies.get(GALETA)
         request.state.usuari = bd.qui_es(resum_sessio(sessio)) if sessio else None
+        request.state.convidat = False
+        if request.state.usuari is None and sessio and (nom := bd.quin_convidat(resum_sessio(sessio))):
+            request.state.usuari, request.state.convidat = nom, True
+            if request.scope["route"].path not in PER_CONVIDATS:
+                raise HTTPException(403, "els convidats només poden fer la prova en viu")
         if request.state.usuari is None:
             raise HTTPException(401, "cal entrar amb usuari i contrasenya")
 
     @asynccontextmanager
     async def vida(_app):
+        missatger.engega()
         treballador.engega()
+        directe.engega()
         yield
+        await run_in_threadpool(directe.atura)
         await run_in_threadpool(treballador.atura)
+        await run_in_threadpool(missatger.atura)
 
     app = FastAPI(title="Fauna del delta de l'Ebre", lifespan=vida, dependencies=[Depends(mateix_origen), Depends(cal_entrar)],
                   # La pàgina de proves carrega codi d'una altra web: només quan no s'obre a ningú més.
                   **({"docs_url": None, "redoc_url": None, "openapi_url": None} if nom_privat else {}))
+    app.state.missatger = missatger
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", *([nom_privat] if nom_privat else [])])
+    app.add_middleware(Proteccio)
 
     @app.exception_handler(NoExisteix)
     async def no_existeix(_request, error):
@@ -156,20 +246,22 @@ def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None, n
         if not bd.usuaris():
             raise Conflicte("encara no hi ha cap usuari: a l'ordinador, crea'l amb scripts/usuaris.py")
         try:
-            obert = porter.entra(entrada.usuari.strip(), entrada.clau)
+            obert = porter.entra(entrada.usuari.strip(), entrada.clau, request.client.host if request.client else "")
         except MassaErrors as error:
             raise HTTPException(429, str(error), {"Retry-After": str(error.segons)}) from None
         if obert is None:
             raise HTTPException(401, "l'usuari o la contrasenya no són correctes")
         sessio, nom = obert
+        dona_galeta(request, resposta, sessio, DIES * 24 * 3600)
+        return {"nom": nom, "convidat": False}
+
+    def dona_galeta(request, resposta, sessio, segons):
         # httponly: cap codi de la pàgina la pot llegir. strict: una altra web no la pot fer servir.
-        resposta.set_cookie(GALETA, sessio, max_age=DIES * 24 * 3600, httponly=True, samesite="strict",
-                            secure=per_https(request))
-        return {"nom": nom}
+        resposta.set_cookie(GALETA, sessio, max_age=segons, httponly=True, samesite="strict", secure=per_https(request))
 
     @app.get("/api/sessio")
     def qui_soc(request: Request):
-        return {"nom": request.state.usuari}
+        return {"nom": request.state.usuari, "convidat": request.state.convidat}
 
     @app.post("/api/sortida", status_code=204)
     def surt(request: Request):
@@ -178,16 +270,85 @@ def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None, n
         resposta.delete_cookie(GALETA, httponly=True, samesite="strict", secure=per_https(request))
         return resposta
 
+    # --- convidats (RF-31)
+
+    @app.post("/api/convidat")
+    def entra_convidat(entrada: Codi, request: Request, resposta: Response):
+        """Amb el codi d'un enllaç. És a l'atzar i llarg: no cal frenar qui en provi."""
+        sessio = token_urlsafe(32)
+        obert = bd.entra_convidat(resum_sessio(entrada.codi), resum_sessio(sessio), APARELLS)
+        if obert is None:
+            raise HTTPException(404, "aquesta invitació ha caducat o l'han tret")
+        nom, segons = obert
+        dona_galeta(request, resposta, sessio, segons)
+        return {"nom": nom, "convidat": True}
+
+    @app.get("/api/invitacions")
+    def les_invitacions():
+        """adreca: on han d'entrar els convidats, si s'hi pot arribar des de fora d'aquest ordinador."""
+        return {"adreca": nom_privat and f"https://{nom_privat}", "aparells": APARELLS, "invitacions": bd.invitacions()}
+
+    @app.post("/api/invitacions", status_code=201)
+    def convida(nova: NovaInvitacio):
+        """El codi només es diu ara: aquí en queda el resum."""
+        codi = token_urlsafe(32)
+        return {"id": bd.convida(nova.nom, resum_sessio(codi), nova.dies), "codi": codi}
+
+    @app.delete("/api/invitacions/{id_invitacio}", status_code=204)
+    def treu_invitacio(id_invitacio: int):
+        bd.treu_invitacio(id_invitacio)
+        return Response(status_code=204)
+
+    # --- avisos al telèfon (RF-27)
+
+    def telefon_de(request, id_telefon):
+        for aparell in bd.telefons(request.state.usuari):
+            if aparell["id"] == id_telefon:
+                return aparell
+        raise NoExisteix("aquest aparell ja no rep avisos")
+
+    @app.get("/api/telefons")
+    def els_meus_telefons(request: Request):
+        """clau: la que necessita el navegador per apuntar-s'hi."""
+        camps = ("id", "nom", "adreca", "creat", "avisat", "error")
+        return {"clau": clau_publica(missatger.clau()),
+                "telefons": [{c: t[c] for c in camps} for t in bd.telefons(request.state.usuari)]}
+
+    @app.post("/api/telefons", status_code=201)
+    def apunta_telefon(nou: NouTelefon, request: Request):
+        try:
+            valida_telefon(nou.adreca, nou.p256dh, nou.auth)
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from None
+        return {"id": bd.afegeix_telefon(request.state.usuari, nou.adreca, nou.p256dh, nou.auth, nou.nom)}
+
+    @app.post("/api/telefons/{id_telefon}/prova", status_code=204)
+    def prova_telefon(id_telefon: int, request: Request):
+        try:
+            missatger.envia(telefon_de(request, id_telefon), {
+                "titol": "Els avisos funcionen", "text": "Així t'arribarà quan surti una espècie que avisa.",
+                "cami": "/repas", "etiqueta": "prova"})
+        except NoArriba as error:
+            raise HTTPException(502, str(error)) from None
+        return Response(status_code=204)
+
+    @app.delete("/api/telefons/{id_telefon}", status_code=204)
+    def treu_telefon(id_telefon: int, request: Request):
+        bd.treu_telefon(telefon_de(request, id_telefon)["id"])
+        return Response(status_code=204)
+
     # --- catàleg i filtres
 
     @app.get("/api/cataleg")
     def cataleg():
         """El que cal per omplir formularis: tipus d'objecte, accions, espècies i veredictes."""
+        primer = llistes[motor.EBRE]  # els noms i els grups són els mateixos a tots els llocs
         return {"accions": {tipus: motor.accions(tipus) for tipus in TIPUS}, "regla": asdict(motor.Regla()),
-                "especies": [{"especie": e, "nom": noms.get(e, ""), "vigilada": e in vigilats,
-                              "grup": llista.get(e, {}).get("grup", "ocell"),
-                              "recents": llista.get(e, {}).get("recents", 0),
-                              "mesos": llista.get(e, {}).get("mesos", [0] * 12)} for e in especies],
+                "especies": [{"especie": e, "nom": noms.get(e, ""), "grup": primer.llista.get(e, {}).get("grup", "ocell"),
+                              **classificacio.get(e, SENSE_CLASSIFICAR), "propi": primer.llista.get(e, {}).get("propi"), "fitxa": e in fitxes,
+                              "llocs": {lloc: {"vigilada": e in ll.vigilats, "recents": ll.llista.get(e, {}).get("recents", 0),
+                                               "mesos": ll.llista.get(e, {}).get("mesos", [0] * 12)} for lloc, ll in llistes.items()}}
+                             for e in [*primer.ocells, *primer.altres]],
                 "altres_tipus": ALTRES_TIPUS, "veredictes": VEREDICTES,
                 "extensions": sorted(EXTENSIONS | VIDEOS | AUDIOS)}
 
@@ -216,30 +377,189 @@ def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None, n
             raise HTTPException(422, str(error)) from None
         return asdict(filtres)
 
+    # --- prova en viu (RF-29)
+
+    @app.post("/api/viu")
+    async def en_viu(request: Request, animals: bool = False, coses: Literal["tot", "propis", *viu.grups()] | None = None, camera: int | None = None):
+        """Què es veu en una imatge i, si es diu una càmera, què en farien ara les seves regles. No se'n desa res."""
+        if request.state.convidat:
+            if camera is not None or coses == "tot":
+                raise HTTPException(403, "els convidats no poden fer servir les càmeres ni buscar totes les coses alhora")
+            if not lloc_de_convidat.acquire(blocking=False):
+                raise HTTPException(429, "ara hi ha massa convidats mirant alhora")
+            try:
+                return await mira_en_viu(request, animals, coses, None)
+            finally:
+                lloc_de_convidat.release()
+        return await mira_en_viu(request, animals, coses, camera)
+
+    async def rep_imatge(request):
+        """La imatge que envia el navegador, sense desar-la enlloc."""
+        dades = bytearray()
+        try:
+            async with asyncio.timeout(SEGONS_VIU):  # qui l'enviés a poc a poc ocuparia el lloc d'un altre
+                async for tros in request.stream():
+                    dades += tros
+                    if len(dades) > MIDA_VIU:
+                        raise HTTPException(413, "la imatge és massa gran")
+        except TimeoutError:
+            raise HTTPException(408, "la imatge ha trigat massa a arribar") from None
+
+        def obre():
+            try:
+                with Image.open(io.BytesIO(dades), formats=("JPEG",)) as rebuda:
+                    if max(rebuda.size) > COSTAT_VIU:
+                        raise HTTPException(413, "la imatge és massa gran")
+                    return rebuda.convert("RGB")
+            except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
+                raise HTTPException(422, "no és una imatge") from None
+
+        return await run_in_threadpool(obre)
+
+    async def mira_en_viu(request, animals, coses, camera):
+        imatge = await rep_imatge(request)
+
+        def mira():
+            filtres = None if camera is None else motor.Filtres.de_dades(bd.camera(camera)["filtres"])
+            if filtres and filtres.mira == motor.ANIMALS and not detector_animals.hi_es():
+                raise Conflicte("aquesta càmera mira tots els animals, i el seu detector no hi és: mira el README")
+            return viu.mira(treballador.models(), imatge, animals and detector_animals.hi_es(), filtres, datetime.now(),
+                            coses if detector_animals.hi_es() else None, propis.per_buscar(bd.propis(acceptats=True)) if coses else None)
+
+        return {"objectes": await run_in_threadpool(mira)}
+
+    # --- les fitxes (RF-35)
+
+    def una_fitxa(especie):
+        if especie not in fitxes:
+            raise NoExisteix("d'aquesta espècie encara no hi ha fitxa")
+        return fitxes[especie]
+
+    @app.get("/api/fitxes/{especie}")
+    def fitxa(especie: str):
+        """El que se'n diu, i d'on surt. foto: si la tenim baixada."""
+        seva = una_fitxa(especie)
+        return {**seva, "foto": bool(seva["foto"]) and fitxer_foto(especie).is_file()}
+
+    @app.get("/api/fitxes/{especie}/foto")
+    def foto_de_la_fitxa(especie: str):
+        una_fitxa(especie)  # només noms que ja tenim: no es busca al disc el que digui ningú
+        fitxer = fitxer_foto(especie)
+        if not fitxer.is_file():
+            raise NoExisteix("la foto encara no s'ha baixat")
+        return FileResponse(fitxer, headers={"Cache-Control": "private, max-age=86400"})
+
+    # --- afegir animals, plantes i objectes (RF-36)
+
+    def endreca(dades, mena, id_propi=None):
+        """Els camps a punt de desar. Un error si no serveixen o si l'aplicació ja ho coneix."""
+        try:
+            grup, cerca = propis.endreca(mena, dades.grup, dades.cerca)
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from None
+        if ja := propis.ja_es_coneix(mena, dades.nom, cerca, de_base, noms):
+            raise Conflicte(f"l'aplicació ja el coneix: és «{ja}»")
+        return {"nom": dades.nom, "cerca": cerca, "grup": grup, "descripcio": dades.descripcio, "avisa": dades.avisa and mena == ANIMAL}
+
+    def han_canviat():
+        llegeix_propis()
+        treballador.canvien_els_propis()
+
+    @app.get("/api/propis")
+    def els_propis(request: Request):
+        if request.state.convidat:
+            raise HTTPException(403, "els convidats només poden proposar coses noves")
+        return {"propis": bd.propis(), "grups": propis.GRUPS}
+
+    @app.post("/api/propis", status_code=201)
+    def afegeix_propi(nou: NouPropi, request: Request):
+        """El que proposa un convidat no es busca fins que un usuari l'accepta."""
+        convidat, camps = request.state.convidat, endreca(nou, nou.mena)
+        if convidat:
+            camps["avisa"] = False
+        id_propi = bd.afegeix_propi(nou.mena, **camps, acceptat=not convidat, qui=request.state.usuari,
+                                    maxim_pendents=PENDENTS_CONVIDAT if convidat else None)
+        if not convidat:
+            han_canviat()
+        return {"id": id_propi, "acceptat": not convidat}
+
+    @app.patch("/api/propis/{id_propi}", status_code=204)
+    def canvia_propi(id_propi: int, canvi: CanviPropi):
+        bd.canvia_propi(id_propi, **endreca(canvi, bd.propi(id_propi)["mena"]))
+        han_canviat()
+        return Response(status_code=204)
+
+    @app.delete("/api/propis/{id_propi}", status_code=204)
+    def esborra_propi(id_propi: int):
+        fotos = bd.propi(id_propi)["fotos"]
+        bd.esborra_propi(id_propi)
+        for foto in fotos:
+            (fotos_propies / f"{foto}.jpg").unlink(missing_ok=True)
+        han_canviat()
+        return Response(status_code=204)
+
+    @app.post("/api/propis/{id_propi}/fotos", status_code=201)
+    async def afegeix_foto_propia(id_propi: int, request: Request, x1: DeZeroAU, y1: DeZeroAU, x2: DeZeroAU, y2: DeZeroAU):
+        """S'envia la imatge sencera, per poder-hi trobar la gent, i només se'n desa el tros de la caixa."""
+        propi = await run_in_threadpool(bd.propi, id_propi)
+        if request.state.convidat and (propi["acceptat"] or propi["qui"] != request.state.usuari):
+            raise HTTPException(403, "només hi pot afegir fotos qui ho ha proposat")
+        imatge = await rep_imatge(request)
+
+        def desa():
+            id_foto = bd.afegeix_foto_propia(id_propi, propis.FOTOS_MAXIM)
+            try:
+                propis.desa_foto(imatge, (x1, y1, x2, y2), treballador.models().detector, fotos_propies / f"{id_foto}.jpg")
+            except BaseException as error:
+                bd.esborra_foto_propia(id_foto)
+                if isinstance(error, ValueError):
+                    raise HTTPException(422, str(error)) from None
+                raise
+            return {"id": id_foto}
+
+        return await run_in_threadpool(desa)
+
+    @app.get("/api/propis/fotos/{id_foto}")
+    def foto_propia(id_foto: int):
+        fitxer = fotos_propies / f"{id_foto}.jpg"
+        if not fitxer.is_file():
+            raise NoExisteix("aquesta foto ja no hi és")
+        return FileResponse(fitxer)
+
     # --- càmeres (RF-18)
+
+    def amb_connexio(camera):
+        return {**camera, "connexio": directe.estat(camera["id"])}
 
     @app.get("/api/cameres")
     def totes_les_cameres():
-        return bd.cameres()
+        return [amb_connexio(c) for c in bd.cameres()]
 
     @app.post("/api/cameres", status_code=201)
     def nova_camera(nova: NovaCamera):
-        return bd.camera(bd.crea_camera(nova.nom, llegeix_filtres(nova.filtres)))
+        return amb_connexio(bd.camera(bd.crea_camera(nova.nom, llegeix_filtres(nova.filtres))))
 
     @app.get("/api/cameres/{id_camera}")
     def una_camera(id_camera: int):
-        return bd.camera(id_camera)
+        return amb_connexio(bd.camera(id_camera))
 
     @app.patch("/api/cameres/{id_camera}")
     def canvia_camera(id_camera: int, canvi: CanviCamera):
         """Les anàlisis ja fetes no canvien (RF-14)."""
-        bd.canvia_camera(id_camera, canvi.nom, None if canvi.filtres is None else llegeix_filtres(canvi.filtres))
-        return bd.camera(id_camera)
+        try:
+            font = canvi.font and valida(canvi.font)
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from None
+        bd.canvia_camera(id_camera, canvi.nom, None if canvi.filtres is None else llegeix_filtres(canvi.filtres), font,
+                         canvi.directe)
+        directe.sincronitza()
+        return amb_connexio(bd.camera(id_camera))
 
     @app.delete("/api/cameres/{id_camera}", status_code=204)
     def esborra_camera(id_camera: int):
         """Les seves anàlisis es conserven."""
         bd.esborra_camera(id_camera)
+        directe.sincronitza()
         shutil.rmtree(treballador.carpeta_camera(id_camera), ignore_errors=True)
         return Response(status_code=204)
 
@@ -253,7 +573,15 @@ def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None, n
             bd.foto_fallada(id_camera, numero, "no s'ha rebut bé: torna-la a pujar")
             raise
         treballador.mira_camera(id_camera, numero)
-        return bd.camera(id_camera)
+        return amb_connexio(bd.camera(id_camera))
+
+    @app.post("/api/cameres/{id_camera}/foto/directe", status_code=204)
+    def foto_en_directe(id_camera: int):
+        """La foto del lloc es farà amb la primera imatge que es gravi a partir d'ara."""
+        bd.camera(id_camera)
+        if not directe.demana_foto(id_camera):
+            raise Conflicte("aquesta càmera no està en directe")
+        return Response(status_code=204)
 
     @app.get("/api/cameres/{id_camera}/foto")
     def foto_camera(id_camera: int):
@@ -269,7 +597,7 @@ def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None, n
         nous, mostra, camera = llegeix_filtres(dades), bd.mostra(id_camera), bd.camera(id_camera)
         if mostra is None:
             raise Conflicte("aquesta càmera encara no té cap foto per provar")
-        abans, ara = (prova(mostra["objectes"], mostra["mida"], mostra["mes"], mostra["hora"], f, llista, vigilats)
+        abans, ara = (prova(mostra["objectes"], mostra["mida"], mostra["mes"], mostra["hora"], f, *llistes[f.lloc][:2])
                       for f in (motor.Filtres.de_dades(camera["filtres"]), nous))
         w, h = mostra["mida"]
         return {"objectes": [
@@ -281,8 +609,9 @@ def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None, n
     # --- anàlisis
 
     @app.get("/api/analisis")
-    def totes_les_analisis(limit: Limit = 50, salta: Salta = 0):
-        total, files = bd.analisis(limit, salta)
+    def totes_les_analisis(limit: Limit = 50, salta: Salta = 0, directe: bool = False):
+        """directe: les de les càmeres connectades, que només es guarden si s'hi ha trobat alguna cosa."""
+        total, files = bd.analisis(limit, salta, directe)
         return {"total": total, "analisis": files}
 
     @app.post("/api/analisis", status_code=201)
@@ -297,7 +626,10 @@ def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None, n
 
     @app.get("/api/analisis/{id_analisi}")
     def una_analisi(id_analisi: int):
-        return bd.analisi(id_analisi)
+        analisi, carpeta = bd.analisi(id_analisi), bd.carpeta(id_analisi)
+        for fitxer in analisi["fitxers"]:  # d'una càmera en directe, el vídeo no es guarda sempre
+            fitxer["te_video"] = carpeta is not None and (treballador.resultats / carpeta / nom_video(fitxer["numero"])).is_file()
+        return analisi
 
     @app.put("/api/analisis/{id_analisi}/fitxers/{nom}", status_code=201)
     async def puja(id_analisi: int, nom: str, request: Request):
@@ -341,7 +673,7 @@ def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None, n
     @app.get("/api/analisis/{id_analisi}/videos/{numero}")
     def video(id_analisi: int, numero: int):
         """El vídeo amb les caixes dibuixades i les persones tapades."""
-        return fitxer_de(bd.carpeta(id_analisi), f"{numero:05d}_video.mp4")
+        return fitxer_de(bd.carpeta(id_analisi), nom_video(numero))
 
     def fitxer_de(carpeta, nom):
         if carpeta is None:
@@ -384,12 +716,13 @@ def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None, n
             # Amb els filtres que es van fer servir, no amb els d'ara (RF-14).
             if objecte["analisi"] not in filtres:
                 filtres[objecte["analisi"]] = motor.Filtres.de_dades(bd.analisi(objecte["analisi"])["filtres"])
+            seus = filtres[objecte["analisi"]]
             # En un grup, a qui ja tenia aquesta espècie no se'l corregeix: s'havia encertat.
             encert = resposta.veredicte == CORREGIDA and especie == objecte["proposada"]
             veredicte = CONFIRMADA if encert else resposta.veredicte
             try:
                 respostes.append((objecte["id"], veredicte, *jutja(
-                    objecte["proposada"], objecte["mes"], veredicte, especie, filtres[objecte["analisi"]], llista, vigilats)))
+                    objecte["proposada"], objecte["mes"], veredicte, especie, seus, *llistes[seus.lloc][:2])))
             except ValueError as error:
                 raise HTTPException(422, str(error)) from None
         return respostes
@@ -434,8 +767,7 @@ def crea_app(bd, treballador, llista, vigilats, especies, noms=None, web=None, n
             raise HTTPException(404, "aquesta adreça no existeix")
         if web is None or not (web / "index.html").is_file():
             raise HTTPException(404, "les pantalles no estan construïdes: npm run build a la carpeta web")
-        fitxer = (web / cami).resolve()
-        if cami and fitxer.is_file() and fitxer.is_relative_to(web.resolve()):
+        if fitxer := fitxer_web(web, cami):
             return FileResponse(fitxer)
         # Qualsevol altra adreça és una pantalla. Sense memòria cau: en actualitzar, s'ha de veure la nova.
         return FileResponse(web / "index.html", headers={"Cache-Control": "no-cache"})

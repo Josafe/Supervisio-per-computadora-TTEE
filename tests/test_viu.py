@@ -1,0 +1,95 @@
+import unittest
+from unittest import mock
+
+from fauna import animals, viu
+from tests.test_api import DetectorAnimalsFals, DetectorFals, ProvaAPI, foto
+
+
+class TestViu(ProvaAPI):
+    def setUp(self):
+        super().setUp()
+        # numeros() és del detector de veritat; aquest en fa veure el resultat, en una imatge de 200 x 100.
+        self.vist = [(47, (0, 0, 10, 10), 0.6), (16, (20, 10, 80, 90), 0.9), (1, (120, 0, 180, 90), 0.8), (999, (0, 0, 9, 9), 0.9)]
+        for que in (mock.patch.object(DetectorFals, "numeros", lambda _, imatges, llindar: [self.vist] * len(imatges), create=True),
+                    mock.patch.object(animals, "hi_es", lambda: True)):
+            que.start()
+            self.addCleanup(que.stop)
+
+    def mira(self, dades=None, codi=200, **opcions):
+        return self.demana("POST", "/api/viu", codi, content=foto() if dades is None else dades, params=opcions).get("objectes")
+
+    def test_ho_diu_tot_i_no_desa_res(self):
+        abans = sorted(self.arrel.rglob("*"))
+        persona, ocell, tassa = self.mira()
+        self.assertEqual((persona["nom"], persona["caixa"], persona["especie"]), ("persona", [0.6, 0, 0.9, 0.9], None))
+        self.assertEqual((ocell["especie"], ocell["vigilada"], tassa["nom"]), ("Threskiornis aethiopicus", True, "tassa"))
+        self.assertEqual([c for c in sorted(self.arrel.rglob("*")) if c.is_file()], [c for c in abans if c.is_file()])
+        self.assertEqual(self.demana("GET", "/api/analisis")["total"], 0)
+
+    def test_qualsevol_animal(self):
+        tots = self.mira(animals=True)
+        self.assertEqual(sorted(o["nom"] for o in tots), ["animal", "animal", "ocell", "persona", "tassa"])
+        self.assertEqual({o["especie"] for o in tots if o["nom"] in ("animal", "ocell")}, {"Lithobates catesbeianus"})
+        with mock.patch.object(animals, "hi_es", lambda: False):
+            self.assertEqual(len(self.mira(animals=True)), 3)
+
+    def test_l_enciclopedia_d_objectes(self):
+        fitxes = viu.objectes()
+        self.assertEqual({nom for nom, f in fitxes.items() if f["rapid"] == "si"} - set(viu.NOMS.values()), set())
+        for nom, fitxa in fitxes.items():
+            self.assertTrue(all(fitxa.values()), nom)
+            self.assertNotIn(".", fitxa["angles"])  # el punt separa els noms que se li demanen al model
+        self.assertLess(max(len(noms) for noms in viu.grups().values()), 45)
+
+    def test_roba_i_coses_de_casa(self):
+        def paraules(_, imatge, noms, llindar):
+            self.assertEqual(noms[:2], ["animal", "person"])
+            vist = [("animal", (20, 10, 80, 90), 0.9), ("coat", (121, 5, 180, 90), 0.8), ("plate", (0, 0, 10, 10), 0.7), ("door", (90, 0, 110, 90), 0.4)]
+            return [v for v in vist if v[0] in noms]
+        with mock.patch.object(DetectorAnimalsFals, "paraules", paraules, create=True):
+            # De la tassa i de l'ocell ja en diu el nom RF-DETR; l'abric el porta la persona.
+            self.assertEqual(sorted(o["nom"] for o in self.mira(coses="tot")), ["abric", "ocell", "persona", "porta", "tassa"])
+            una = self.demana("POST", "/api/cameres", 201, json={"nom": "Amb regles"})["id"]
+            self.assertNotIn("porta", [o["nom"] for o in self.mira(coses="tot", camera=una)])
+            objectes = {o["nom"]: o["descripcio"] for o in self.mira(coses="roba")}
+            self.assertEqual((set(objectes), objectes["ocell"]), ({"abric", "ocell", "persona", "tassa"}, None))
+            self.assertIn("fred", objectes["abric"])
+        self.mira(coses="res", codi=422)
+
+    def regles(self, **filtres):
+        una = self.demana("POST", "/api/cameres", 201, json={"nom": f"Càmera {len(self.bd.cameres())}", "filtres": filtres})["id"]
+        return {o["nom"]: (o["regla"] and o["regla"]["grup"], o["regla"] and o["regla"]["motiu"], o["especie"]) for o in self.mira(camera=una)}
+
+    def test_les_regles_d_una_camera(self):
+        ibis = "Threskiornis aethiopicus"
+        self.assertEqual(self.regles(), {"ocell": ("avis", None, ibis), "persona": ("descartat", "aquest tipus no es mira", None), "tassa": (None, None, None)})
+        zones = {"zones": {"dreta": [[0.55, 0], [1, 0], [1, 1], [0.55, 1]]}, "objectes": {
+            "ocell": {"accio": "identifica", "zones": ["dreta"]}, "persona": {"accio": "registra", "zones": ["dreta"]}}}
+        # L'ocell és a l'esquerra: ni es mira quina espècie és.
+        self.assertEqual(self.regles(**zones), {"ocell": ("descartat", "fora de la zona", None), "persona": ("registrat", None, None), "tassa": (None, None, None)})
+        self.assertEqual(self.regles(confianca_minima=0.99)["ocell"][0], "cua")
+        self.assertEqual(self.regles(ignorades=[ibis])["ocell"][:2], ("descartat", "espècie ignorada"))
+        self.assertEqual(self.demana("GET", "/api/analisis")["total"], 0)
+        self.mira(camera=99, codi=404)
+
+    def test_el_que_gairebe_no_es_veu_no_surt(self):
+        self.vist = [(16, (20, 10, 80, 90), 0.25), (1, (120, 0, 180, 90), 0.21), (18, (21, 10, 80, 90), 0.5)]
+        self.assertEqual(self.regles(objectes={"ocell": {"accio": "identifica", "confianca": 0.2}}), {"ocell": ("avis", None, "Threskiornis aethiopicus")})
+
+    def test_una_camera_que_mira_tots_els_animals(self):
+        objectes = self.regles(mira="animals")
+        self.assertEqual(objectes["animal"], ("avis", None, "Lithobates catesbeianus"))
+        self.assertNotIn("ocell", objectes)  # és el mateix que un dels animals
+        with mock.patch.object(animals, "hi_es", lambda: False):
+            self.mira(camera=self.bd.cameres()[0]["id"], codi=409)
+
+    def test_el_que_no_es_una_imatge(self):
+        for dolenta in (b"", b"res", foto(format="PNG"), foto()[:300]):
+            self.mira(dolenta, 422)
+        self.mira(b"0" * 4_000_001, 413)
+        self.client.cookies.clear()
+        self.mira(codi=401)
+
+
+if __name__ == "__main__":
+    unittest.main()

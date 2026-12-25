@@ -4,8 +4,8 @@ from importlib.metadata import version
 
 from fauna import animals, so
 from fauna.detector import ANIMAL, IDENTIFICABLES, OCELL, PERSONA, TROS, Detector, de_gran_a_petit, quadrat, solapament
-from fauna.filtres import DESCARTAT, decideix, decideix_objecte, per_que_descarta
-from fauna.identificador import FITXERS, Identificador, carrega_llistes
+from fauna.filtres import DESCARTAT, EBRE, decideix, decideix_objecte, per_que_descarta
+from fauna.identificador import FITXERS, LLOCS, Identificador, amplia, carrega_llistes
 from fauna.persones import persones
 from fauna.revisio import A_LA_CUA, AVISEN, INESPERADA, NOMES_SENTIDA
 
@@ -26,7 +26,8 @@ class Analitzador:
     """Els models i les llistes, carregats un sol cop."""
 
     def __init__(self, llindar):
-        self.llista, self.vigilats, self.especies, altres = carrega_llistes()
+        self.de_base = self.llistes = {lloc: carrega_llistes(lloc) for lloc in LLOCS}
+        self.especies, altres = self.llistes[EBRE].ocells, self.llistes[EBRE].altres  # els noms són els mateixos a tots els llocs
         self.detector, self.identificador = Detector(llindar), Identificador(self.especies, altres)
         self.detector_animals = self.oient = None  # només es carreguen si es fan servir
         self.models = empremta()
@@ -58,11 +59,22 @@ class Analitzador:
     def escolta(self, cami, avanca=lambda: None):
         """Què se sent en un fitxer. Un so.SenseSo si no en té."""
         if self.oient is None:
-            self.oient = so.Oient(list(dict.fromkeys([*self.llista, *self.vigilats])))
+            self.oient = so.Oient([*self.llistes[EBRE].ocells, *self.llistes[EBRE].altres])
         return self.oient.escolta(cami, avanca)
 
+    def posa_propis(self, propis):
+        """Els animals afegits des de l'aplicació (RF-36). Els objectes no: aquells només els busca la prova en viu."""
+        self.llistes = amplia(self.de_base, propis)
+        self.especies = self.llistes[EBRE].ocells
+        self.identificador.posa(self.especies, self.llistes[EBRE].altres)
+        self.oient = None  # el so també ha de buscar els nous
+
+    def jutgen(self, filtres):
+        """(la llista, les vigilades) del lloc que diuen els filtres."""
+        return self.llistes[filtres.lloc][:2]
+
     def decideix(self, tipus, proposta, mes, filtres):
-        return que_se_n_fa(tipus, proposta, mes, filtres, self.llista, self.vigilats)
+        return que_se_n_fa(tipus, proposta, mes, filtres, *self.jutgen(filtres))
 
 
 def que_se_n_fa(tipus, proposta, mes, filtres, llista, vigilats):

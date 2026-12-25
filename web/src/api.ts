@@ -212,6 +212,15 @@ export interface EspecieVista {
   lloc: Lloc // el de l'última vegada
 }
 
+/** Un animal de la col·lecció de qui ha entrat (RF-37). versio: 0 si no en té cap foto. */
+export interface VistMeu {
+  especie: string
+  primera: string
+  ultima: string
+  dies: number
+  versio: number
+}
+
 export interface Decisio {
   resultat: string
   grup: 'avis' | 'cua' | 'descartat' | string
@@ -277,6 +286,7 @@ export async function demana<T>(
 export const retall = (id: number) => `/api/objectes/${id}/retall`
 export const so = (id: number) => `/api/objectes/${id}/so`
 export const fotoFitxa = (especie: string) => `/api/fitxes/${encodeURIComponent(especie)}/foto`
+export const fotoVist = (v: VistMeu) => `/api/colleccio/${encodeURIComponent(v.especie)}/foto?v=${v.versio}`
 export const fotoPropia = (id: number) => `/api/propis/fotos/${id}`
 export const fotoCamera = (c: Camera) => (c.foto.versio ? `/api/cameres/${c.id}/foto?v=${c.foto.versio}` : null)
 

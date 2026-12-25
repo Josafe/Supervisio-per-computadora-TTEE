@@ -31,7 +31,9 @@ from fauna.so import CANT
 
 PREPARANT, PENDENT, EN_MARXA, FETA, FALLADA, CANCELLADA = (
     "preparant", "pendent", "en_marxa", "feta", "fallada", "cancellada")
-VERSIO = 9
+VERSIO = 11
+DIES_COLLECCIO = 90  # el que es guarda la d'un convidat des de l'últim cop que l'ha fet servir
+COLLECCIONS_CONVIDAT, VISTOS_CONVIDAT = 100, 300  # quantes n'hi pot haver, i quants animals a cada una
 AMB_ESPECIE = (*IDENTIFICABLES, CANT)
 # foto_num: quina és l'última foto pujada. foto: la que es veu, ja tapada, que pot ser una d'anterior.
 CAMERES = """
@@ -124,10 +126,50 @@ CREATE TABLE fotos_propies (
     propi INTEGER NOT NULL REFERENCES propis(id) ON DELETE CASCADE
 );
 """
+# Com va començar: només per a usuaris.
+COLLECCIO_USUARIS = """
+CREATE TABLE colleccio (
+    usuari INTEGER NOT NULL REFERENCES usuaris(id) ON DELETE CASCADE,
+    especie TEXT NOT NULL,
+    primera TEXT NOT NULL,
+    ultima TEXT NOT NULL,
+    dies INTEGER NOT NULL DEFAULT 1,
+    foto BLOB,
+    versio INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (usuari, especie)
+);
+"""
+# Els animals que ha vist cadascú. convidat: el resum de la clau que en té el seu navegador. usada: el segon de l'últim cop.
+# dies: en quants dies diferents. versio: quantes fotos se n'han desat; 0, cap.
+# No es desa on era: la posició d'una espècie amenaçada no ha de sortir enlloc.
+COLLECCIO = """
+CREATE TABLE colleccions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    usuari INTEGER UNIQUE REFERENCES usuaris(id) ON DELETE CASCADE,
+    convidat TEXT UNIQUE,
+    usada INTEGER NOT NULL,
+    CHECK ((usuari IS NULL) <> (convidat IS NULL))
+);
+CREATE TABLE vistos (
+    colleccio INTEGER NOT NULL REFERENCES colleccions(id) ON DELETE CASCADE,
+    especie TEXT NOT NULL,
+    primera TEXT NOT NULL,
+    ultima TEXT NOT NULL,
+    dies INTEGER NOT NULL DEFAULT 1,
+    foto BLOB,
+    versio INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (colleccio, especie)
+);
+"""
+PASSA_COLLECCIONS = """
+INSERT INTO colleccions (usuari, usada) SELECT DISTINCT usuari, 0 FROM colleccio;
+INSERT INTO vistos SELECT c.id, v.especie, v.primera, v.ultima, v.dies, v.foto, v.versio FROM colleccio v JOIN colleccions c ON c.usuari = v.usuari;
+DROP TABLE colleccio;
+"""
 # De cada versió a la següent.
 MIGRACIONS = {1: CAMERES + "ALTER TABLE analisis ADD COLUMN camera INTEGER REFERENCES cameres(id) ON DELETE SET NULL;",
               2: USUARIS, 3: "ALTER TABLE objectes ADD COLUMN so TEXT;", 4: DIRECTE, 5: REPETICIONS, 6: TELEFONS,
-              7: CONVIDATS, 8: PROPIS}
+              7: CONVIDATS, 8: PROPIS, 9: COLLECCIO_USUARIS, 10: COLLECCIO + PASSA_COLLECCIONS}
 ESQUEMA = CAMERES + USUARIS + """
 CREATE TABLE analisis (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -180,7 +222,7 @@ CREATE TABLE objectes (
 );
 CREATE INDEX objectes_analisi ON objectes(analisi);
 CREATE INDEX objectes_resultat ON objectes(resultat, veredicte);
-""" + DIRECTE + REPETICIONS + TELEFONS + CONVIDATS + PROPIS
+""" + DIRECTE + REPETICIONS + TELEFONS + CONVIDATS + PROPIS + COLLECCIO
 # Un objecte amb el que cal saber de la seva anàlisi.
 OBJECTES = f"""(SELECT o.*, a.nom analisi_nom, a.camera, c.nom camera_nom, coalesce(json_extract(a.filtres, '$.lloc'), '{EBRE}') lloc FROM objectes o
     JOIN analisis a ON a.id = o.analisi LEFT JOIN cameres c ON c.id = a.camera)"""
@@ -321,6 +363,71 @@ class BaseDades:
         with self._obre() as con:
             con.execute("DELETE FROM fotos_propies WHERE id = ?", (id_foto,))
 
+    # --- la col·lecció de cadascú (RF-37). amo: («usuari», el nom) o («convidat», el resum de la clau que en té el navegador).
+
+    @staticmethod
+    def _colleccio(con, amo):
+        """El seu número, o None si encara no en té."""
+        fila = con.execute("SELECT id FROM colleccions WHERE " + {
+            "usuari": "usuari = (SELECT id FROM usuaris WHERE nom = ?)", "convidat": "convidat = ?"}[amo[0]], (amo[1],)).fetchone()
+        return fila and fila["id"]
+
+    def colleccio(self, amo):
+        """De l'últim animal vist al primer."""
+        with self._obre() as con:
+            return [dict(f) for f in con.execute("SELECT especie, primera, ultima, dies, versio FROM vistos WHERE colleccio = ? "
+                                                 "ORDER BY ultima DESC, especie", (self._colleccio(con, amo),))]
+
+    def apunta_vist(self, amo, especie):
+        """Dues vegades el mateix dia compten com una. Els convidats tenen un límit, perquè ocupen lloc a l'ordinador d'un altre."""
+        with self._obre() as con:
+            con.execute("BEGIN IMMEDIATE")
+            seva, convidat = self._colleccio(con, amo), amo[0] == "convidat"
+            if seva is None:
+                if convidat:
+                    self._neteja_colleccions(con)
+                    if con.execute("SELECT count(*) FROM colleccions WHERE convidat IS NOT NULL").fetchone()[0] >= COLLECCIONS_CONVIDAT:
+                        raise Conflicte("ara no hi caben més col·leccions de convidats")
+                seva = con.execute("INSERT INTO colleccions (usuari, convidat, usada) VALUES ((SELECT id FROM usuaris WHERE nom = ?), ?, 0) RETURNING id",
+                                   (None, amo[1]) if convidat else (amo[1], None)).fetchone()["id"]
+            con.execute("UPDATE colleccions SET usada = ? WHERE id = ?", (_segons(), seva))
+            if convidat and con.execute("SELECT count(*) FROM vistos WHERE colleccio = ? AND especie <> ?", (seva, especie)).fetchone()[0] >= VISTOS_CONVIDAT:
+                raise Conflicte(f"la col·lecció d'un convidat pot tenir {VISTOS_CONVIDAT} animals")
+            con.execute("""INSERT INTO vistos (colleccio, especie, primera, ultima) VALUES (?, ?, ?, ?)
+                           ON CONFLICT (colleccio, especie) DO UPDATE SET ultima = excluded.ultima,
+                               dies = dies + (substr(ultima, 1, 10) <> substr(excluded.ultima, 1, 10))""", (seva, especie, ara(), ara()))
+
+    def desa_foto_vist(self, amo, especie, foto):
+        with self._obre() as con:
+            if not con.execute("UPDATE vistos SET foto = ?, versio = versio + 1 WHERE colleccio = ? AND especie = ?",
+                               (foto, self._colleccio(con, amo), especie)).rowcount:
+                raise NoExisteix("aquest animal no és a la teva col·lecció")
+
+    def foto_vist(self, amo, especie):
+        with self._obre() as con:
+            fila = con.execute("SELECT foto FROM vistos WHERE colleccio = ? AND especie = ?", (self._colleccio(con, amo), especie)).fetchone()
+        if fila is None or fila["foto"] is None:
+            raise NoExisteix("d'aquest animal no en tens cap foto")
+        return fila["foto"]
+
+    def treu_vist(self, amo, especie):
+        with self._obre() as con:
+            con.execute("DELETE FROM vistos WHERE colleccio = ? AND especie = ?", (self._colleccio(con, amo), especie))
+
+    def esborra_colleccio(self, amo):
+        with self._obre() as con:
+            con.execute("DELETE FROM colleccions WHERE id = ?", (self._colleccio(con, amo),))
+
+    def torna_convidat(self, resum):
+        """Un convidat que ja tenia col·lecció ha tornat a entrar. False si ja no hi és."""
+        with self._obre() as con:
+            self._neteja_colleccions(con)
+            return con.execute("UPDATE colleccions SET usada = ? WHERE convidat = ?", (_segons(), resum)).rowcount == 1
+
+    @staticmethod
+    def _neteja_colleccions(con):
+        con.execute("DELETE FROM colleccions WHERE convidat IS NOT NULL AND usada <= ?", (_segons() - DIES_COLLECCIO * 24 * 3600,))
+
     # --- usuaris i sessions
 
     def usuaris(self):
@@ -387,6 +494,7 @@ class BaseDades:
 
     def convida(self, nom, resum, dies):
         with self._obre() as con:
+            self._neteja_colleccions(con)
             con.execute("DELETE FROM invitacions WHERE caduca <= ?", (_segons(),))
             return con.execute("INSERT INTO invitacions (nom, resum, creada, caduca) VALUES (?, ?, ?, ?) RETURNING id",
                                (nom, resum, ara(), _segons() + dies * 24 * 3600)).fetchone()["id"]
@@ -585,6 +693,7 @@ class BaseDades:
         Retorna (les que encara esperen torn, les que es van tallar mentre s'analitzaven).
         """
         with self._obre() as con:
+            self._neteja_colleccions(con)
             tallades = [f["id"] for f in con.execute("SELECT id FROM analisis WHERE estat = ?", (EN_MARXA,))]
             con.execute("UPDATE analisis SET estat = ?, acabada = ?, error = ? WHERE estat IN (?, ?)",
                         (FALLADA, ara(), "el programa es va tancar abans d'acabar", PREPARANT, EN_MARXA))

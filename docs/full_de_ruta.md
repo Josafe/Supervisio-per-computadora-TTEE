@@ -241,7 +241,8 @@ què fa, com una pokèdex d'animals de veritat. Primer la fauna del Delta, despr
 - [x] Afegir animals, plantes i objectes des de l'aplicació, i filtres des de la prova en viu (RF-36).
 - [ ] Que les fotos afegides ajudin a reconèixer: comparar amb exemples. Cal mesurar-ho.
 - [ ] Que les regles de les càmeres també mirin els objectes afegits. El detector que els troba és massa lent per al vídeo.
-- [ ] Una col·lecció amb els animals que cadascú ha vist.
+- [x] Una col·lecció amb els animals que cadascú ha vist, i què pot buscar aquest mes (RF-37).
+- [x] Que els convidats també en puguin tenir una, que es retroba si se'ls torna a convidar.
 - [ ] Plantes: la llista del Delta surt de GBIF, i BioCLIP 2 també en coneix. Falta mesurar-ho.
 - [ ] Que hi pugui entrar tothom: ara només s'hi arriba per la xarxa privada i un sol ordinador. Cal un servidor públic, límits
       d'ús i dir què es fa amb les fotos. **No ensenyar mai on s'ha vist una espècie amenaçada.**

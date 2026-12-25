@@ -25,7 +25,7 @@ from fauna import animals as detector_animals
 from fauna import filtres as motor
 from fauna import propis, viu
 from fauna.analisi import prova
-from fauna.basedades import CANCELLADA, EN_MARXA, PENDENT, PREPARANT, Conflicte, NoExisteix
+from fauna.basedades import CANCELLADA, DIES_COLLECCIO, EN_MARXA, PENDENT, PREPARANT, Conflicte, NoExisteix
 from fauna.classificacio import CAMPS
 from fauna.cua import cami_entrada
 from fauna.detector import ANIMAL, TIPUS
@@ -43,11 +43,13 @@ from fauna.usuaris import DIES, MassaErrors, Porter, resum_sessio
 MIDA_MAXIMA = 4 * 1024 ** 3  # 4 GB per fitxer
 MIDA_FOTO = 50 * 1024 ** 2  # la foto d'una càmera
 GALETA = "fauna_sessio"
+GALETA_COLLECCIO = "fauna_colleccio"  # la d'un convidat: ha de durar més que la invitació
 # Tota la resta demana haver entrat: una adreça nova queda tancada encara que ningú hi pensi.
 SENSE_ENTRAR = {"/api/entrada", "/api/convidat", "/{cami:path}"}
 # L'únic que pot fer un convidat (RF-31). El mateix: una adreça nova li queda tancada.
 PER_CONVIDATS = {"/api/sessio", "/api/sortida", "/api/cataleg", "/api/viu", "/api/fitxes/{especie}", "/api/fitxes/{especie}/foto",
-                 "/api/propis", "/api/propis/{id_propi}/fotos"}
+                 "/api/propis", "/api/propis/{id_propi}/fotos", "/api/colleccio", "/api/colleccio/{especie}", "/api/colleccio/{especie}/foto"}
+COSTAT_COLLECCIO = 640  # píxels de les fotos de la col·lecció: van a la base de dades
 PENDENTS_CONVIDAT = 20  # quantes coses pot proposar una invitació abans que ningú se les miri (RF-36)
 APARELLS = 10  # quants poden entrar amb una mateixa invitació
 SENSE_CLASSIFICAR = dict.fromkeys(CAMPS[1:], "")
@@ -255,9 +257,9 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
         dona_galeta(request, resposta, sessio, DIES * 24 * 3600)
         return {"nom": nom, "convidat": False}
 
-    def dona_galeta(request, resposta, sessio, segons):
+    def dona_galeta(request, resposta, valor, segons, nom=GALETA):
         # httponly: cap codi de la pàgina la pot llegir. strict: una altra web no la pot fer servir.
-        resposta.set_cookie(GALETA, sessio, max_age=segons, httponly=True, samesite="strict", secure=per_https(request))
+        resposta.set_cookie(nom, valor, max_age=segons, httponly=True, samesite="strict", secure=per_https(request))
 
     @app.get("/api/sessio")
     def qui_soc(request: Request):
@@ -281,6 +283,8 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
             raise HTTPException(404, "aquesta invitació ha caducat o l'han tret")
         nom, segons = obert
         dona_galeta(request, resposta, sessio, segons)
+        if (seva := request.cookies.get(GALETA_COLLECCIO)) and bd.torna_convidat(resum_sessio(seva)):
+            dona_galeta(request, resposta, seva, DIES_COLLECCIO * 24 * 3600, GALETA_COLLECCIO)
         return {"nom": nom, "convidat": True}
 
     @app.get("/api/invitacions")
@@ -525,6 +529,60 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
         if not fitxer.is_file():
             raise NoExisteix("aquesta foto ja no hi és")
         return FileResponse(fitxer)
+
+    # --- la col·lecció de cadascú (RF-37). És només seva: no compta com a observació ni avisa ningú.
+
+    def amo(request):
+        """De qui és. Molts convidats entren amb un mateix enllaç: a cada un el distingeix el seu navegador."""
+        if request.state.convidat:
+            return "convidat", resum_sessio(request.cookies.get(GALETA_COLLECCIO, ""))
+        return "usuari", request.state.usuari
+
+    @app.get("/api/colleccio")
+    def la_meva_colleccio(request: Request):
+        return bd.colleccio(amo(request))
+
+    @app.delete("/api/colleccio", status_code=204)
+    def esborra_colleccio(request: Request):
+        bd.esborra_colleccio(amo(request))
+        return Response(status_code=204)
+
+    @app.put("/api/colleccio/{especie}", status_code=204)
+    def apunta_vist(especie: str, request: Request):
+        if especie not in (primer := llistes[motor.EBRE]).ocells and especie not in primer.altres:
+            raise NoExisteix("no coneixem aquesta espècie")
+        resposta, seu = Response(status_code=204), amo(request)
+        if request.state.convidat:
+            clau = request.cookies.get(GALETA_COLLECCIO) or token_urlsafe(32)  # fins ara no li calia cap clau
+            dona_galeta(request, resposta, clau, DIES_COLLECCIO * 24 * 3600, GALETA_COLLECCIO)
+            seu = "convidat", resum_sessio(clau)
+        bd.apunta_vist(seu, especie)
+        return resposta
+
+    @app.delete("/api/colleccio/{especie}", status_code=204)
+    def treu_vist(especie: str, request: Request):
+        bd.treu_vist(amo(request), especie)
+        return Response(status_code=204)
+
+    @app.put("/api/colleccio/{especie}/foto", status_code=204)
+    async def desa_foto_vist(especie: str, request: Request, x1: DeZeroAU, y1: DeZeroAU, x2: DeZeroAU, y2: DeZeroAU):
+        """Com les fotos del que s'afegeix: s'envia la imatge sencera i només se'n desa el tros de l'animal."""
+        imatge = await rep_imatge(request)
+
+        def desa():
+            try:
+                foto = propis.retalla(imatge, (x1, y1, x2, y2), treballador.models().detector, COSTAT_COLLECCIO)
+            except ValueError as error:
+                raise HTTPException(422, str(error)) from None
+            bd.desa_foto_vist(amo(request), especie, foto)
+
+        await run_in_threadpool(desa)
+        return Response(status_code=204)
+
+    @app.get("/api/colleccio/{especie}/foto")
+    def foto_vist(especie: str, request: Request):
+        return Response(bd.foto_vist(amo(request), especie), media_type="image/jpeg",
+                        headers={"Cache-Control": "no-store"})  # la mateixa adreça és una altra foto per a cada persona
 
     # --- càmeres (RF-18)
 

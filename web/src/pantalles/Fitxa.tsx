@@ -9,7 +9,7 @@ import { Finestra, Punt, TiraMesos } from '../ui.tsx'
 /** La fitxa d'una espècie (RF-35). children: el que s'hi pot fer des d'on s'ha obert. */
 export function FinestraFitxa({ especie, lloc, onTanca, children }: { especie: string; lloc: Lloc; onTanca: () => void; children?: ReactNode }) {
   const { nom } = useCataleg()
-  return <Finestra titol={nom(especie)} onTanca={onTanca}><CosFitxa especie={especie} lloc={lloc} />{children}</Finestra>
+  return <Finestra titol={nom(especie)} onTanca={onTanca}>{children}<CosFitxa especie={especie} lloc={lloc} /></Finestra>
 }
 
 export function CosFitxa({ especie, lloc }: { especie: string; lloc: Lloc }) {

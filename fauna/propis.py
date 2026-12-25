@@ -4,6 +4,7 @@
   planta   de moment només queda apuntada: no s'ha mesurat si se'n reconeix cap
   objecte  es busca pel nom en anglès, a la prova en viu
 """
+import io
 import re
 
 from fauna.detector import ANIMAL, OCELL
@@ -48,8 +49,8 @@ def per_buscar(propis):
     return {p["cerca"]: p for p in propis if p["mena"] == OBJECTE and p["cerca"]}
 
 
-def desa_foto(imatge, caixa, detector, desti):
-    """Desa el tros de la caixa (de 0 a 1) amb la gent tapada, com tot el que es desa (RF-13)."""
+def retalla(imatge, caixa, detector, costat=COSTAT):
+    """El tros de la caixa (de 0 a 1), en JPEG i amb la gent tapada, com tot el que es desa (RF-13)."""
     (ample, alt), (x1, y1, x2, y2) = imatge.size, caixa
     x1, y1, x2, y2 = round(x1 * ample), round(y1 * alt), round(x2 * ample), round(y2 * alt)
     if min(x2 - x1, y2 - y1) < PETIT:
@@ -60,6 +61,13 @@ def desa_foto(imatge, caixa, detector, desti):
     if part_tapada(tros.size, gent, (x1, y1)) > 0.5:
         raise ValueError("hi surt una persona que ho tapa: fes la foto sense ningú al davant")
     tros = tapa(tros, gent, (x1, y1))
-    tros.thumbnail((COSTAT, COSTAT))
+    tros.thumbnail((costat, costat))
+    sortida = io.BytesIO()
+    tros.save(sortida, "JPEG", quality=88)
+    return sortida.getvalue()
+
+
+def desa_foto(imatge, caixa, detector, desti):
+    foto = retalla(imatge, caixa, detector)
     desti.parent.mkdir(parents=True, exist_ok=True)
-    tros.save(desti, "JPEG", quality=88)
+    desti.write_bytes(foto)

@@ -851,3 +851,7 @@ El que s'afegeix des de l'aplicació (RF-36), provat amb els models de veritat i
   bé, amb una mica menys de seguretat: del 97 % al 93 %. **Afegir espècies molt semblants fa dubtar més.**
 - El que proposa un convidat no es busca ni avisa fins que s'accepta.
 - **Falta** mesurar quants dels objectes i animals afegits es reconeixen: això només és un exemple de cada.
+
+La col·lecció (RF-37), provada al navegador de l'ordinador amb els models de veritat i la mateixa imatge de quatre fotos: es toca el
+camallarga, es desa amb la foto del seu tros i surt a la col·lecció. També es pot treure, i la foto s'esborra. També s'ha provat com a
+convidat: desar, sortir, tornar a entrar amb l'enllaç, retrobar-la i esborrar-la tota. **Falta** provar-la amb un telèfon, al camp.

@@ -85,7 +85,7 @@ function EntradaConvidat({ codi, caducada }: { codi: string; caducada: boolean }
         {codi ? <>
           <p className="text-lg font-semibold">T'han convidat a la prova en viu.</p>
           <p>Apunta amb la càmera i et diu què hi veu: ocells i altres animals, persones i objectes.</p>
-          <p className="text-gris">Les imatges van a l'ordinador de qui t'ha convidat, es miren i no es desen, si no és que afegeixes una cosa nova i en vols desar la foto. La càmera no s'engega fins que tu ho dius.</p>
+          <p className="text-gris">Les imatges van a l'ordinador de qui t'ha convidat, es miren i no es desen, si no és que tu demanes de desar-ne una foto. La càmera no s'engega fins que tu ho dius.</p>
           {error && <Avis>{error}</Avis>}
           <Boto estil="ple" className="min-h-13" disabled={entrant} onClick={entra}>{entrant ? 'Un moment…' : 'Entra com a convidat'}</Boto>
         </> : <p>{caducada && 'La invitació ha caducat o l\'han tret. '}Demana un enllaç nou a qui et va convidar.</p>}

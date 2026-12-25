@@ -4,11 +4,13 @@ import { useCataleg } from '../cataleg.tsx'
 import { ambOrdre } from '../configurador/model.ts'
 import { percentatge, queEs, segurQue } from '../text.ts'
 import { Avis, Boto, Finestra } from '../ui.tsx'
+import type { Presa } from './AfegeixPropi.tsx'
+import { DesaVist } from './Colleccio.tsx'
 import { CosFitxa } from './Fitxa.tsx'
 
 /** Què és una cosa que s'ha tocat a la prova en viu, i què se'n pot fer. */
-export function Detall({ vist, lloc, cameres, camera, onCanvi, onNoHoEs, onTanca }: {
-  vist: Vist; lloc: Lloc; cameres: Camera[] | null; camera: Camera | undefined; onCanvi: () => void; onNoHoEs: () => void; onTanca: () => void
+export function Detall({ vist, presa, lloc, cameres, camera, onCanvi, onNoHoEs, onTanca }: {
+  vist: Vist; presa: Presa | null; lloc: Lloc; cameres: Camera[] | null; camera: Camera | undefined; onCanvi: () => void; onNoHoEs: () => void; onTanca: () => void
 }) {
   const { nom } = useCataleg(), segur = segurQue(vist)
   const [especie, setEspecie] = useState(segur ? vist.especie : null)
@@ -21,6 +23,7 @@ export function Detall({ vist, lloc, cameres, camera, onCanvi, onNoHoEs, onTanca
             <button key={e} type="button" aria-pressed={especie === e} onClick={() => setEspecie(e)} className={`flex min-h-11 items-center justify-between gap-3 rounded-lg border px-3.5 text-left ${especie === e ? 'border-accent bg-accent-clar font-semibold' : 'border-vora'}`}>
               <span>{nom(e)}</span><span className="text-gris tabular-nums">{percentatge(Math.round(100 * valor) / 100)}</span></button>))}</div>
         </div>}
+        {especie && <DesaVist key={`desa ${especie}`} especie={especie} presa={presa} />}
         {especie ? <CosFitxa key={especie} especie={especie} lloc={lloc} /> : vist.descripcio ? <p>{vist.descripcio}</p> : !vist.podria_ser.length && <p className="text-gris">No en sabem res més.</p>}
         {!!cameres?.length && vist.mena !== 'persona' && <Ordres vist={vist} especie={especie} cameres={cameres} camera={camera} onCanvi={onCanvi} />}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-linia pt-4"><span className="text-gris">No és això, o no hi ha el que és?</span><Boto icona="mes" onClick={onNoHoEs}>Afegeix-ho</Boto></div>

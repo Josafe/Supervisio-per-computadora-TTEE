@@ -213,7 +213,7 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
   una proposta, per confirmar.
   - S'hi entra amb un enllaç, sense contrasenya, que val 1, 7 o 30 dies i per a 10 aparells. Qui l'ha creat el pot treure, i
     llavors els que hi havien entrat queden fora.
-  - Un convidat només pot fer la prova en viu, sense les regles de cap càmera, veure les fitxes i proposar coses noves (RF-36). Tota la resta li queda tancada, també el que
+  - Un convidat només pot fer la prova en viu, sense les regles de cap càmera, veure les fitxes, tenir la seva col·lecció (RF-37) i proposar coses noves (RF-36). Tota la resta li queda tancada, també el que
     s'hi afegeixi més endavant.
   - Abans d'entrar se li diu que les imatges van a l'ordinador de qui convida i que no es desen, menys la foto d'una cosa nova si
     la vol desar.
@@ -245,6 +245,16 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
   - Es pot desar la foto del tros marcat, amb la gent tapada (RF-13). Encara no serveix perquè el model n'aprengui.
   - Un convidat pot proposar coses, fins a 20 esperant. No es busquen fins que un usuari les accepta.
   - Des de la prova en viu es pot dir a una càmera que avisi d'una cosa o que no li interessa.
+- **RF-37** Una col·lecció amb els animals que cadascú ha vist. Forma part de la idea del propietari d'una guia de butxaca, del
+  2026-12-24. Els detalls són una proposta, per confirmar.
+  - Es desa a mà, tocant l'animal a la prova en viu. Si l'aplicació no n'està segura, primer cal triar quin és.
+  - De cada animal se'n guarda el primer dia, l'últim, quants dies s'ha vist i, si es vol, la foto, amb la gent tapada (RF-13).
+  - No es guarda on era, per no assenyalar on hi ha espècies amenaçades.
+  - És de cada usuari: no la veuen els altres, no compta com a observació ni avisa ningú. Si s'esborra l'usuari, s'esborra.
+  - Compara el que es té amb el que s'observa a cada delta i proposa què es pot buscar aquest mes. No proposa espècies invasores.
+  - Els convidats també en tenen, demanat pel propietari el 2026-12-25. És de cada navegador, no de l'enllaç, que el fan servir
+    uns quants. Si es torna a entrar amb una altra invitació, es retroba. S'esborra 90 dies després de l'últim cop, i el convidat la pot
+    esborrar quan vulgui. Hi caben 100 col·leccions de convidats, de 300 animals cada una.
 - **RF-30** No enviar a Repàs el que no és un ocell. Demanat pel propietari el 2026-12-24, després de provar-ho amb un vídeo
   seu. Un ocell dubtós es torna a mirar de prop, si el retall és prou gros, i es descarta si no ho sembla o si queda tapat.
   Els límits són una proposta (docs/resultats.md, 29).

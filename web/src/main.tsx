@@ -8,6 +8,7 @@ import { Afegits } from './pantalles/Afegits.tsx'
 import { Analisis } from './pantalles/Analisis.tsx'
 import { Camera } from './pantalles/Camera.tsx'
 import { Cameres } from './pantalles/Cameres.tsx'
+import { Colleccio } from './pantalles/Colleccio.tsx'
 import { Compte } from './pantalles/Compte.tsx'
 import { Porta } from './pantalles/Entrada.tsx'
 import { Especies } from './pantalles/Especies.tsx'
@@ -49,6 +50,7 @@ const camins = createBrowserRouter([{
     { path: '/analisis/:id', element: <UnaAnalisi /> },
     { path: '/especies', element: <Especies /> },
     { path: '/afegits', element: <Afegits /> },
+    { path: '/colleccio', element: <Colleccio /> },
     { path: '/compte', element: <Compte /> },
     { path: '/convidat', element: <JaDins /> },
     { path: '*', element: <Perduda /> },
@@ -57,7 +59,7 @@ const camins = createBrowserRouter([{
 
 function Aplicacio() {
   const convidat = useSessio()?.convidat
-  const [nomes] = useState(() => convidat && createBrowserRouter([{ path: '*', element: <MarcConvidat><Viu /></MarcConvidat> }]))
+  const [nomes] = useState(() => convidat && createBrowserRouter([{ path: '/colleccio', element: <MarcConvidat><Colleccio /></MarcConvidat> }, { path: '*', element: <MarcConvidat><Viu /></MarcConvidat> }]))
   return <RouterProvider router={nomes || camins} />
 }
 

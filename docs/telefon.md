@@ -52,7 +52,8 @@ Els avisos arriben sense Tailscale, però per obrir-los sí que ha d'estar conne
 
 ## Provar-ho en viu
 
-A «Càmeres», toca **Prova en viu** i **Engega la càmera**. Diu el que té al davant la càmera del telèfon, sense desar res. A
+A «Càmeres», toca **Prova en viu** i **Engega la càmera**. Diu el que té al davant la càmera del telèfon, sense desar res si no ho demanes.
+Per posar un animal a la teva col·lecció, toca'n el nom i després **Desa'l**. A
 «Què busca» pots afegir-hi roba, eines o altres coses. A «Regles» pots triar una càmera i veure què en farien les seves zones
 i filtres. Amb «Canvia les regles» els edites; quan els has desat, torna enrere i ja valen.
 
@@ -61,7 +62,7 @@ pas… Toca un grup per amagar-lo. Amb «Com viu» pots veure només les gregàr
 
 ## Convidar algú
 
-Un convidat fa la prova en viu amb la seva càmera, veu les fitxes i pot proposar coses noves, que tu acceptes a «Afegits». Res més: no veu les teves càmeres, ni els avisos, ni el que hi ha desat.
+Un convidat fa la prova en viu amb la seva càmera, veu les fitxes, té la seva col·lecció i pot proposar coses noves, que tu acceptes a «Afegits». Res més: no veu les teves càmeres, ni els avisos, ni el que hi ha desat.
 Li calen dues coses.
 
 **1. Poder arribar a aquest ordinador.** Es comparteix només aquest ordinador, no tota la xarxa:

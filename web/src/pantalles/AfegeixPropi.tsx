@@ -72,7 +72,9 @@ export function AfegeixPropi({ presa, propi, mena: inicial = 'animal', convidat 
   )
 }
 
-export const enviaFoto = (id: number, imatge: Blob, [x1, y1, x2, y2]: Tros) => demana(`/propis/${id}/fotos?${new URLSearchParams({ x1: String(x1), y1: String(y1), x2: String(x2), y2: String(y2) })}`, { metode: 'POST', cos: imatge })
+/** S'envia la imatge sencera, perquè el servidor hi trobi la gent, i en desa el tros. */
+export const enviaTros = (cami: string, metode: 'POST' | 'PUT', { imatge, tros: [x1, y1, x2, y2] }: Presa) => demana(`${cami}?${new URLSearchParams({ x1: String(x1), y1: String(y1), x2: String(x2), y2: String(y2) })}`, { metode, cos: imatge })
+export const enviaFoto = (id: number, imatge: Blob, tros: Tros) => enviaTros(`/propis/${id}/fotos`, 'POST', { imatge, tros })
 
 /** La foto, amb un requadre que es torna a fer arrossegant. */
 function TriaTros({ imatge, tros: [x1, y1, x2, y2], canvia }: { imatge: Blob; tros: Tros; canvia: (tros: Tros) => void }) {

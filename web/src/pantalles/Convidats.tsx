@@ -48,6 +48,7 @@ export function Convidats() {
     <section aria-label="Convidats" className="caixa flex max-w-140 flex-col gap-4 p-6">
       <h2 className="text-[17px]">Convidats</h2>
       <p>Amb un enllaç, altres persones poden fer la prova en viu amb la seva càmera, sense contrasenya. No veuen les teves càmeres, ni els avisos, ni res del que hi ha desat.</p>
+      <p className="text-sm text-gris">Cada aparell té la seva col·lecció d'animals. Queda en aquest ordinador fins a 90 dies després de l'últim cop, i la poden esborrar ells mateixos.</p>
       <p className="text-sm text-gris">També han de poder arribar a aquest ordinador: abans, comparteix-los-el amb Tailscale. Els passos són a docs/telefon.md.</p>
       {!dades ? (errorDades ? <ErrorServidor error={errorDades} torna={refresca} /> : <Carregant que="els convidats" />) : <>
         {!dades.adreca && <p className="text-cua">Ara l'aplicació només s'obre en aquest ordinador. Perquè hi entri algú, engega-la amb --telefon.</p>}

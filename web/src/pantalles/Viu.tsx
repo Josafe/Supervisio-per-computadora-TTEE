@@ -23,7 +23,7 @@ function perQueNo(e: unknown): string {
   return `No s'ha pogut obrir la càmera: ${missatge(e)}.`
 }
 
-/** Reconèixer el que té al davant la càmera d'aquest aparell (RF-29). Només se'n desa la foto d'una cosa que s'afegeix (RF-36). */
+/** Reconèixer el que té al davant la càmera d'aquest aparell (RF-29). Només se'n desa la foto del que s'afegeix (RF-36) o es posa a la col·lecció (RF-37). */
 export function Viu() {
   const video = useRef<HTMLVideoElement>(null)
   const [mirant, setMirant] = useState(false), [davant, setDavant] = useState(false), [busca, setBusca] = useState('')
@@ -112,7 +112,7 @@ export function Viu() {
   return (
     <div className={PAGINA}>
       <title>Prova en viu · Fauna del Delta</title>
-      <Capcalera titol="Prova en viu" sota="Reconeix el que té al davant la càmera d'aquest aparell. No s'avisa ningú, i només es desa la foto d'una cosa si l'afegeixes i ho demanes." />
+      <Capcalera titol="Prova en viu" sota="Reconeix el que té al davant la càmera d'aquest aparell. No s'avisa ningú, i només es desa la foto d'una cosa si ho demanes." />
       {error && <Avis>{error}</Avis>}
       {fet && <p role="status" className="rounded-lg bg-be-clar px-4 py-3 text-be">{fet}</p>}
       <div className="flex flex-wrap items-center gap-2">
@@ -120,6 +120,7 @@ export function Viu() {
         {mirant && <Boto onClick={() => setDavant(!davant)}>Canvia de càmera</Boto>}
         {mirant && llum !== null && <Boto aria-pressed={llum} onClick={canviaLlum}>{llum ? 'Apaga el llum' : 'Encén el llum'}</Boto>}
         {mirant && vistos && <Boto icona="mes" onClick={() => afegeix()}>Afegeix una cosa nova</Boto>}
+        {!mirant && <Enllac a="/colleccio">La meva col·lecció</Enllac>}
         {!mirant && !convidat && <Enllac a="/afegits">El que heu afegit</Enllac>}
       </div>
       <div className={mirant ? 'flex flex-col gap-4 lg:flex-row' : 'hidden'}>
@@ -188,7 +189,7 @@ export function Viu() {
       )}
       {camera && <p className="max-w-150 text-sm text-gris">Es veu què en faria {camera.nom} ara mateix, sense avisar ningú. Les zones es posen sobre la imatge d'aquest aparell. {comprova(camera)}</p>}
       {!mirant && !camera && <p className="max-w-150 text-gris">Coneix persones, vehicles, mobles i altres coses corrents. Dels ocells en diu l'espècie, entre les del Delta. Per a granotes, tortugues o rates, tria «També qualsevol animal».</p>}
-      {tocat && <Detall vist={tocat} lloc={lloc} cameres={cameres} camera={camera} onCanvi={refrescaCameres} onNoHoEs={() => afegeix(tocat)} onTanca={() => setTocat(null)} />}
+      {tocat && <Detall vist={tocat} presa={imatge.current && { imatge: imatge.current, tros: tocat.caixa }} lloc={lloc} cameres={cameres} camera={camera} onCanvi={refrescaCameres} onNoHoEs={() => afegeix(tocat)} onTanca={() => setTocat(null)} />}
       {nova && <AfegeixPropi {...nova} convidat={!!convidat} onTanca={() => setNova(null)} onFet={(p) => {
         setNova(null)
         setFet(!p.acceptat ? `Gràcies. «${p.nom}» es buscarà quan l'acceptin.` : `«${p.nom}» ja està afegit. ${SEGUENT(p, !!camera)}`)

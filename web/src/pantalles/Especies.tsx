@@ -37,7 +37,7 @@ export function Especies() {
     <div className={PAGINA}>
       <title>Espècies · Fauna del Delta</title>
       <Capcalera titol="Espècies" sota={`${dades ? `${quants(dades.length, 'espècie trobada', 'espècies trobades')}. ` : ''}«Trobats» compta animals que es veuen o se senten: el mateix animal hi pot sortir més d'una vegada.`}>
-        <div className="flex flex-wrap gap-2"><Enllac a="/afegits">Afegits</Enllac><Boto icona="baixa" disabled={!veu.length} onClick={baixa}>Baixa-ho en CSV</Boto></div>
+        <div className="flex flex-wrap gap-2"><Enllac a="/colleccio">La meva col·lecció</Enllac><Enllac a="/afegits">Afegits</Enllac><Boto icona="baixa" disabled={!veu.length} onClick={baixa}>Baixa-ho en CSV</Boto></div>
       </Capcalera>
       <div className="flex flex-wrap items-end gap-3.5">
         <label className="etiqueta-camp max-w-90 flex-[1_1_220px]">Cerca una espècie<input type="search" value={text} onChange={(e) => setText(e.target.value)} className="camp mt-1" /></label>

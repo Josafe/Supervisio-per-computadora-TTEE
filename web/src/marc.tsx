@@ -61,7 +61,7 @@ export function Marc() {
 /** L'espai de totes les pantalles menys el configurador, que ocupa tota l'amplada. */
 export const PAGINA = 'mx-auto flex max-w-[1240px] flex-col gap-6 px-4 pt-5 pb-8 md:px-9 md:pt-7 md:pb-12'
 
-/** El que veu un convidat: només la prova en viu (RF-31). */
+/** El que veu un convidat: només la prova en viu (RF-31) i la seva col·lecció (RF-37). */
 export function MarcConvidat({ children }: { children: ReactNode }) {
   const [error, setError] = useState('')
   const surt = async () => { try { await demana('/sortida', { metode: 'POST' }); haSortit() } catch (e) { setError(`No s'ha pogut sortir. ${missatge(e)}.`) } }

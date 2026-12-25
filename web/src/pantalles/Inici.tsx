@@ -3,7 +3,7 @@ import { fotoCamera, retall, type Analisi, type Camera, type EspecieVista, type 
 import { useCataleg } from '../cataleg.tsx'
 import { useDades } from '../dades.ts'
 import { PAGINA } from '../marc.tsx'
-import { deMes, ETIQUETES, MESOS, percentatge, quants, sIdentifica } from '../text.ts'
+import { CONNEXIO, deMes, ETIQUETES, MESOS, percentatge, quants, sIdentifica, LLOCS } from '../text.ts'
 import { Barra, Capcalera, Carregant, Enllac, ErrorServidor, Etiqueta, Miniatura, TiraMesos } from '../ui.tsx'
 
 const CADA = () => 10_000
@@ -50,7 +50,7 @@ function resum(total: number, primers: Objecte[], cameres: Camera[] | null): str
 /** La targeta d'un avís, d'un dubte o d'un grup de dubtes, amb la imatge del més clar. */
 function Targeta({ objecte: o, grup }: { objecte: Objecte; grup: number }) {
   const { nom, info } = useCataleg()
-  const etiqueta = ETIQUETES[o.resultat], especie = info(o.proposada), to = etiqueta?.to ?? 'cua'
+  const etiqueta = ETIQUETES[o.resultat], especie = info(o.proposada, o.lloc), to = etiqueta?.to ?? 'cua'
   const alMes = o.mes && especie ? especie.mesos[o.mes - 1] : undefined
   if (grup > 1) return (
     <Link to={`/repas?objecte=${o.id}`} className="caixa flex flex-col overflow-hidden hover:border-camp">
@@ -72,13 +72,13 @@ function Targeta({ objecte: o, grup }: { objecte: Objecte; grup: number }) {
         <span className="text-sm text-gris">
           {o.resultat === 'dubtosa' ? `El model no n'està prou segur: ${percentatge(o.confianca)}`
             : o.resultat === 'sense_data' ? 'No se sap de quin mes és'
-              : o.resultat === 'poc_vista' ? 'Poques observacions al Delta per saber si és rar'
+              : o.resultat === 'poc_vista' ? `Poques observacions al ${LLOCS[o.lloc]} per saber si és rar`
                 : o.resultat === 'nomes_sentida' ? "Ningú no l'ha vist: només s'ha sentit"
               : !sIdentifica(o.tipus) ? `Càmera ${o.camera_nom ?? o.analisi_nom}`
-                : alMes === 0 ? `Cap observació al Delta el mes ${deMes(o.mes!)}`
-                  : alMes ? `${quants(alMes, 'observació', 'observacions')} al Delta, mes ${deMes(o.mes!)}` : 'Fora de la llista del Delta'}
+                : alMes === 0 ? `Cap observació al ${LLOCS[o.lloc]} el mes ${deMes(o.mes!)}`
+                  : alMes ? `${quants(alMes, 'observació', 'observacions')} al ${LLOCS[o.lloc]}, mes ${deMes(o.mes!)}` : `Fora de la llista del ${LLOCS[o.lloc]}`}
         </span>
-        {especie && <div className="mt-auto"><TiraMesos mesos={especie.mesos} ara={o.mes} to={to} /></div>}
+        {especie && <div className="mt-auto"><TiraMesos lloc={o.lloc} mesos={especie.mesos} ara={o.mes} to={to} /></div>}
       </div>
     </Link>
   )
@@ -93,6 +93,7 @@ function LesCameres({ cameres }: { cameres: Camera[] | null }) {
       {cameres?.map((c) => (
         <Link key={c.id} to={`/cameres/${c.id}`} className={FILA}>
           <Foto camera={c} /><b className="min-w-0 flex-1 font-semibold wrap-anywhere">{c.nom}</b>
+          {c.connexio && <Etiqueta to={CONNEXIO[c.connexio.estat][1]}>{CONNEXIO[c.connexio.estat][0]}</Etiqueta>}
           <span className="text-sm text-gris">{c.avisos ? quants(c.avisos, 'avís', 'avisos') : 'Cap avís'}</span>
         </Link>
       ))}

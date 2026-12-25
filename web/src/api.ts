@@ -8,6 +8,8 @@ export type TipusTrobat = Tipus | 'cant'
 export type Accio = 'identifica' | 'avisa' | 'registra' | 'ignora'
 /** Què mira una càmera: només ocells, o tots els animals (només a les fotos). */
 export type Mira = 'ocells' | 'animals'
+/** On és una càmera. Diu quines espècies hi són normals (RF-33). */
+export type Lloc = 'ebre' | 'llobregat'
 export type Punt = [number, number]
 export type Veredicte = 'confirmada' | 'corregida' | 'no_ocell' | 'no_se'
 
@@ -33,12 +35,61 @@ export interface Filtres {
   ignorades: string[]
   mira?: Mira // les càmeres d'abans no ho diuen: ocells
   so?: boolean // ni això: escolten
+  lloc?: Lloc // ni això: són a l'Ebre
 }
 
 export interface Especie {
   especie: string
   nom: string
   grup: string
+  llocs: Record<Lloc, AlLloc>
+  // El que no se sap és '' (RF-34).
+  origen: 'autòctona' | 'introduïda' | 'invasora' | ''
+  presencia: "tot l'any" | 'estival' | 'hivernant' | 'de pas' | 'accidental' | '' // al delta de l'Ebre
+  social: 'gregària' | 'en parella' | 'solitària' | ''
+  cria: 'en colònia' | 'en colònia laxa' | 'sola' | ''
+  /** Si algú l'ha afegit des de l'aplicació, com l'ha descrit (RF-36). */
+  propi: string | null
+  fitxa: boolean
+}
+
+/** El que se'n diu, d'on surt i de qui és la foto (RF-35). El que no se sap és ''. */
+export interface Fitxa {
+  resum: string
+  com_es: string
+  on_viu: string
+  menja: string
+  cria: string
+  llargada: string // cm
+  pes: string // g
+  menu: string
+  conservacio: string
+  article: string
+  revisio: string
+  foto: boolean
+  foto_autor: string
+  foto_llicencia: string
+  foto_pagina: string
+}
+
+export type Mena = 'animal' | 'planta' | 'objecte'
+/** Una cosa afegida des de l'aplicació (RF-36). cerca: el nom científic o, d'un objecte, el nom en anglès. */
+export interface Propi {
+  id: number
+  mena: Mena
+  nom: string
+  cerca: string
+  grup: string
+  descripcio: string
+  avisa: boolean
+  acceptat: boolean
+  qui: string
+  creat: string
+  fotos: number[]
+}
+
+/** El que se sap d'una espècie en un lloc. */
+export interface AlLloc {
   vigilada: boolean
   recents: number
   mesos: number[]
@@ -67,6 +118,21 @@ export interface Camera {
   avisos: number
   per_repassar: number
   ultima: { id: number; nom: string; data: string | null; acabada: string } | null
+  directe: boolean
+  font: string | null // l'adreça, sense la contrasenya
+  connexio: Connexio | null
+}
+
+/** Com va una càmera en directe. segons: el vídeo que ha arribat. mirats: el que s'ha passat a analitzar. */
+export interface Connexio {
+  estat: 'connectant' | 'connectada' | 'tallada'
+  error: string | null
+  des_de: string | null
+  ultim: string | null
+  segons: number
+  mirats: number
+  /** El que li passa a la imatge, si ja fa estona (RF-28). */
+  problema: { titol: string; text: string; des_de: string } | null
 }
 
 export type EstatAnalisi = 'preparant' | 'pendent' | 'en_marxa' | 'feta' | 'fallada' | 'cancellada'
@@ -92,10 +158,11 @@ export interface Analisi {
   avisos: number
   cua: number
   per_repassar: number
+  directe: boolean
 }
 
 export interface AnalisiSencera extends Analisi {
-  fitxers: { numero: number; nom: string; rebut: boolean; error: string | null }[]
+  fitxers: { numero: number; nom: string; rebut: boolean; error: string | null; te_video: boolean }[]
 }
 
 export interface Objecte {
@@ -104,6 +171,7 @@ export interface Objecte {
   analisi_nom: string
   camera: number | null
   camera_nom: string | null
+  lloc: Lloc
   fitxer: string
   tipus: TipusTrobat
   data: string | null
@@ -120,6 +188,9 @@ export interface Objecte {
   veredicte: Veredicte | null
   especie: string | null
   resultat_repas: string | null
+  /** D'una càmera en directe: en quants trossos més ha sortit, i l'últim cop. */
+  repeticions: number
+  ultim_cop: string | null
 }
 
 /** El que falta per repassar. Un cas és un objecte sol o, si en surten molts de dubtosos alhora, un grup. */
@@ -138,6 +209,7 @@ export interface EspecieVista {
   primera: string | null
   ultima: string | null
   objecte: number | null
+  lloc: Lloc // el de l'última vegada
 }
 
 export interface Decisio {
@@ -204,4 +276,23 @@ export async function demana<T>(
 
 export const retall = (id: number) => `/api/objectes/${id}/retall`
 export const so = (id: number) => `/api/objectes/${id}/so`
+export const fotoFitxa = (especie: string) => `/api/fitxes/${encodeURIComponent(especie)}/foto`
+export const fotoPropia = (id: number) => `/api/propis/fotos/${id}`
 export const fotoCamera = (c: Camera) => (c.foto.versio ? `/api/cameres/${c.id}/foto?v=${c.foto.versio}` : null)
+
+/** Una cosa que es veu en una imatge de la prova en viu (RF-29). La caixa va de 0 a 1. */
+export interface Vist {
+  nom: string
+  mena: Mena | 'persona'
+  caixa: [number, number, number, number]
+  confianca: number
+  especie: string | null
+  seguretat: number | null
+  /** Les més probables, amb la seguretat de cada una. */
+  podria_ser: [string, number][]
+  vigilada: boolean
+  /** Què en farien les regles de la càmera triada. null si no se'n tria cap, o si cap regla no ho pot mirar. */
+  regla: Decisio | null
+  /** Dels objectes, què són. */
+  descripcio: string | null
+}

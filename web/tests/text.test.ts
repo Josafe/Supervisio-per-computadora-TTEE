@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { avui, csv, deMes, dia, noHoEs, nomLliure, percentatge, perQue, pla, propostes, quants, queHiFaElSo } from '../src/text.ts'
+import { avui, csv, deMes, dia, durada, encaraHiEra, noHoEs, nomLliure, percentatge, perQue, pla, propostes, quants, queHiFaElSo, queEnFan, queEs, queSHaMirat } from '../src/text.ts'
 
 test('dates en català', () => {
   assert.equal(dia('2026-05-14'), '14 de maig de 2026')
@@ -28,16 +28,31 @@ test('un CSV que un full de càlcul no pot prendre per una fórmula', () => {
 test('comparar sense accents', () => assert.equal(pla(' Capó Reial'), 'capo reial'))
 
 test('per què avisa', () => {
-  const info = { especie: 'x', nom: '', grup: 'ocell', vigilada: true, recents: 20, mesos: [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0] }
-  assert.match(perQue({ resultat: 'vigilada', tipus: 'ocell', mes: 5 }, info), /llista d'espècies vigilades\. Al Delta no consta cap observació al maig\.$/)
-  assert.match(perQue({ resultat: 'vigilada', tipus: 'ocell', mes: 6 }, info), /1 observació al juny/)
-  assert.match(perQue({ resultat: 'inesperada', tipus: 'ocell', mes: 4 }, undefined), /no hi ha observacions recents/)
-  assert.match(perQue({ resultat: 'objecte', tipus: 'gos', mes: null }, undefined), /gos\.$/)
+  const lloc = 'ebre' as const, info = { vigilada: true, recents: 20, mesos: [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0] }
+  assert.match(perQue({ resultat: 'vigilada', tipus: 'ocell', mes: 5, lloc }, info), /llista d'espècies vigilades\. Al delta de l'Ebre no consta cap observació al maig\.$/)
+  assert.match(perQue({ resultat: 'vigilada', tipus: 'ocell', mes: 6, lloc: 'llobregat' }, info), /Al delta del Llobregat hi ha 1 observació al juny/)
+  assert.match(perQue({ resultat: 'inesperada', tipus: 'ocell', mes: 4, lloc }, undefined), /no hi ha observacions recents/)
+  assert.match(perQue({ resultat: 'objecte', tipus: 'gos', mes: null, lloc }, undefined), /gos\.$/)
+})
+
+test('com va una càmera en directe', () => {
+  assert.deepEqual([0, 45, 59.6, 90, 3600, 12_000].map(durada), ['0 s', '45 s', '1 min', '2 min', '1 h', '3 h 20 min'])
+  const c = { estat: 'connectada' as const, error: null, des_de: null, ultim: null, segons: 0, mirats: 0, problema: null }
+  assert.equal(queSHaMirat(c), "S'està gravant el primer tros.")
+  assert.equal(queSHaMirat({ ...c, segons: 120, mirats: 40 }), "S'ha mirat el 33 % del que ha enviat: 40 s de 2 min.")
+})
+
+test('un animal que es queda davant de la càmera', () => {
+  const un = (repeticions: number, hora: string | null, tipus: 'ocell' | 'cant' = 'ocell') => ({ tipus, repeticions, ultim_cop: hora && `2026-05-03T${hora}:09+02:00` })
+  assert.equal(encaraHiEra([un(0, null)]), '')
+  assert.equal(encaraHiEra([un(1, '07:42')]), "S'ha tornat a veure en 1 tros més. L'últim, a les 07:42.")
+  assert.equal(encaraHiEra([un(9, '07:42'), un(0, null), un(12, '08:01')]), "S'ha tornat a veure en 12 trossos més. L'últim, a les 08:01.")
+  assert.match(encaraHiEra([un(3, '07:42', 'cant')]), /tornat a sentir en 3/)
 })
 
 test('el que se sent', () => {
   assert.equal(noHoEs('cant'), "No s'hi sent cap animal")
-  assert.match(perQue({ resultat: 'nomes_sentida', tipus: 'cant', mes: null }, undefined), /només s'ha sentit, i al Delta no hi ha observacions recents/)
+  assert.match(perQue({ resultat: 'nomes_sentida', tipus: 'cant', mes: null, lloc: 'ebre' }, undefined), /només s'ha sentit, i al delta de l'Ebre no hi ha observacions recents/)
   const ajuda = { abans: ['a', 0.45] as [string, number], sentides: [['b', 0.9], ['c', 0.3]] as [string, number][] }
   assert.equal(queHiFaElSo({ ajuda }, (e) => e.toUpperCase()),
     'En aquell moment se sent B (90 %) i C (30 %). Amb la imatge sola, el model deia A (45 %).')
@@ -45,9 +60,9 @@ test('el que se sent', () => {
 })
 
 test('els animals que no són ocells', () => {
-  const info = { especie: 'x', nom: '', grup: 'peix', vigilada: false, recents: 1, mesos: Array<number>(12).fill(0) }
-  assert.match(perQue({ resultat: 'poc_vista', tipus: 'animal', mes: 5 }, info), /molt poques observacions recents \(1\)\. /)
-  assert.match(perQue({ resultat: 'poc_vista', tipus: 'animal', mes: 5 }, { ...info, recents: 0 }), /cap observació recent/)
+  const lloc = 'ebre' as const, info = { vigilada: false, recents: 1, mesos: Array<number>(12).fill(0) }
+  assert.match(perQue({ resultat: 'poc_vista', tipus: 'animal', mes: 5, lloc }, info), /molt poques observacions recents \(1\)\. /)
+  assert.match(perQue({ resultat: 'poc_vista', tipus: 'animal', mes: 5, lloc }, { ...info, recents: 0 }), /cap observació recent/)
   assert.deepEqual([noHoEs('ocell'), noHoEs('animal', true), noHoEs('gos')], ['No és cap ocell', 'Cap no és un animal', 'No hi és'])
 })
 
@@ -55,4 +70,16 @@ test('les espècies que més es repeteixen en un grup', () => {
   const grup = ['Bubo bubo', 'Gavia immer', 'Bubo bubo'].map((proposada) => ({ proposada }))
   assert.deepEqual(propostes(grup), [['Bubo bubo', 2], ['Gavia immer', 1]])
   assert.deepEqual(propostes(grup, 1), [['Bubo bubo', 2]])
+})
+
+test('el nom del que es veu en viu', () => {
+  const nom = (e: string) => ({ 'Fulica atra': 'Fotja' })[e] ?? e
+  assert.equal(queEs({ nom: 'tassa', especie: null, seguretat: null, regla: null }, nom), 'Tassa')
+  assert.equal(queEs({ nom: 'ocell', especie: 'Fulica atra', seguretat: 0.7, regla: null }, nom), 'Fotja')
+  assert.equal(queEs({ nom: 'ocell', especie: 'Fulica atra', seguretat: 0.4, regla: null }, nom), 'Ocell, potser fotja')
+  assert.equal(queEs({ nom: 'animal', especie: 'Bubo bubo', seguretat: 0.4, regla: null }, nom), 'Animal, potser Bubo bubo')
+  const amb = (resultat: string, grup: string, motiu: string | null = null) => ({ resultat, grup, motiu })
+  assert.equal(queEs({ nom: 'ocell', especie: 'Fulica atra', seguretat: 0.65, regla: amb('habitual', 'habitual') }, nom), 'Fotja') // la càmera en té prou
+  assert.deepEqual([null, amb('vigilada', 'avis'), amb('dubtosa', 'cua'), amb('descartat', 'descartat', 'massa petit'), amb('habitual', 'habitual'), amb('registrat', 'registrat')]
+    .map((r) => queEnFan(r).text), ['Cap regla no ho mira', 'Avisaria', 'Per confirmar: dubtosa', 'No compta: massa petit', 'Habitual, no avisa', 'Es compta, no avisa'])
 })

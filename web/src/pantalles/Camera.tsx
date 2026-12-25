@@ -10,12 +10,13 @@ import { Icona } from '../icones.tsx'
 import { PAGINA } from '../marc.tsx'
 import { deMes } from '../text.ts'
 import { Avis, Boto, Carregant, Dialeg, ErrorServidor } from '../ui.tsx'
+import { Directe } from './Directe.tsx'
 import { TriaFoto } from './NovaCamera.tsx'
 
 export function Camera() {
   const { id } = useParams()
   // Mentre es mira la foto, es va preguntant si ja està.
-  const { dades, error, refresca } = useDades<DadesCamera>(`/cameres/${id}`, (c) => (c?.foto.estat === 'pendent' ? 1000 : null))
+  const { dades, error, refresca } = useDades<DadesCamera>(`/cameres/${id}`, (c) => (c?.foto.estat === 'pendent' ? 1000 : c?.directe ? 3000 : null))
   if (!dades) return <div className={PAGINA}>{error ? <ErrorServidor error={error} torna={refresca} /> : <Carregant que="la càmera" />}</div>
   return <Configurador key={dades.id} camera={dades} refresca={refresca} />
 }
@@ -72,7 +73,7 @@ function Configurador({ camera, refresca }: { camera: DadesCamera; refresca: () 
         ) : (
           <div className="caixa flex min-h-70 flex-col items-center justify-center gap-3 p-6 text-center">
             {camera.foto.estat === 'pendent' ? <p role="status">S'està mirant la foto. El primer cop triga més, perquè s'han de carregar els models.</p>
-              : <p className="max-w-100 text-gris">Aquesta càmera encara no té cap foto del lloc. Cal per dibuixar-hi zones i provar les regles.</p>}
+              : <p className="max-w-100 text-gris">Aquesta càmera encara no té cap foto del lloc. Cal per dibuixar-hi zones i provar les regles. Puja'n una o connecta la càmera: llavors surt sola.</p>}
           </div>
         )}
         {(edicio.zones.length > 0 || edicio.linia.length > 0) && foto && (
@@ -95,6 +96,7 @@ function Configurador({ camera, refresca }: { camera: DadesCamera; refresca: () 
         {malament && <Avis>{malament}.</Avis>}
         {foto && <p className="text-sm text-gris">{notaFoto(camera)}</p>}
         {foto && edicio.mira === 'animals' && !camera.foto.tots && <Avis>En aquesta foto només s'hi van buscar ocells. Torna-la a pujar per provar-hi tots els animals.</Avis>}
+        <Directe camera={camera} refresca={refresca} />
         <Lloc camera={camera} refresca={refresca} abansDeSortir={() => { sortint.current = true }} />
       </section>
       <div className="min-w-0 min-[1160px]:w-96 min-[1160px]:flex-none"><PanellRegles edicio={edicio} canvia={canvia} tipus={tipus} obre={setTipus} tria={setTriada} /></div>

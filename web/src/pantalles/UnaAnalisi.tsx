@@ -3,7 +3,7 @@ import { retall, so, type AnalisiSencera, type Objecte } from '../api.ts'
 import { useCataleg } from '../cataleg.tsx'
 import { useDades } from '../dades.ts'
 import { PAGINA } from '../marc.tsx'
-import { dia, esVideo, ETIQUETES, noHoEs, percentatge, quants, queHiFaElSo } from '../text.ts'
+import { dia, encaraHiEra, esVideo, ETIQUETES, noHoEs, percentatge, quants, queHiFaElSo } from '../text.ts'
 import { Barra, Capcalera, Carregant, Enllac, ErrorServidor, Etiqueta, Miniatura, Reproductor } from '../ui.tsx'
 import { ESTATS, queHiHa, trobat } from './Analisis.tsx'
 import { progres } from './Inici.tsx'
@@ -19,7 +19,7 @@ export function UnaAnalisi() {
   const objectes = useDades<{ total: number; objectes: Objecte[] }>(a?.estat === 'feta' ? `/objectes?analisi=${id}&limit=${VISTOS}` : null)
   if (!a) return <div className={PAGINA}>{error ? <ErrorServidor error={error} torna={refresca} /> : <Carregant que="l'anàlisi" />}</div>
 
-  const videos = a.estat === 'feta' ? a.fitxers.filter((f) => !f.error && esVideo(f.nom)) : []
+  const videos = a.estat === 'feta' ? a.fitxers.filter((f) => !f.error && esVideo(f.nom) && (f.te_video || !a.directe)) : []
   const dolents = a.fitxers.filter((f) => f.error)
   return (
     <div className={PAGINA}>
@@ -36,6 +36,7 @@ export function UnaAnalisi() {
         <section className="caixa p-5"><h2 className="text-[17px]">Fitxers que no s'han pogut mirar</h2>
           <ul className="mt-2 list-disc pl-5">{dolents.map((f) => <li key={f.numero} className="wrap-anywhere"><b className="font-semibold">{f.nom}</b>: {f.error}</li>)}</ul></section>
       )}
+      {a.directe && a.estat === 'feta' && !videos.length && <p className="text-sm text-gris">D'aquest tros ja no se'n guarda el vídeo.</p>}
       {videos.length > 0 && (
         <section className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] gap-4.5">
           {videos.map((f) => (
@@ -61,6 +62,7 @@ export function UnaAnalisi() {
                       <span><b className="font-semibold">{nom(corregit || o.proposada)}</b>
                         {o.tipus === 'cant' && <span className="block text-sm text-gris">Només s'ha sentit</span>}
                         {o.ajuda && <span className="block text-sm text-gris">{queHiFaElSo(o, nom)}</span>}
+                        {o.repeticions > 0 && <span className="block text-sm text-gris">{encaraHiEra([o])}</span>}
                         {o.veredicte && <span className="block text-sm text-gris">{resposta(o) ?? (corregit ? `Corregit: el model deia ${nom(o.proposada)}` : 'Confirmat')}</span>}</span>
                     </div></th>
                     <td>{e ? <Etiqueta to={e.to}>{e.curta}</Etiqueta> : { habitual: 'Habitual', registrat: 'Comptat', descartat: 'Descartat' }[o.resultat] ?? o.resultat}</td>

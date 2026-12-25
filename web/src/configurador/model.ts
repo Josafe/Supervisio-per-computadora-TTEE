@@ -1,7 +1,7 @@
 // El que s'edita a la pantalla d'una càmera i com es passa als filtres del motor, i al revés.
 // Sense React, perquè es pugui provar. Qui decideix què es descarta és sempre fauna/filtres.py.
-import type { Accio, Filtres, Mira, Punt, Regla, Tipus } from '../api.ts'
-import { MESOS, sIdentifica } from '../text.ts'
+import type { Accio, Filtres, Lloc, Mira, Punt, Regla, Tipus } from '../api.ts'
+import { esTipus, MESOS, sIdentifica } from '../text.ts'
 
 export type Us = 'dins' | 'fora'
 
@@ -20,6 +20,7 @@ export interface Edicio extends Omit<Filtres, 'objectes' | 'zones'> {
   regles: Partial<Record<Tipus, ReglaEdicio>>
   mira: Mira
   so: boolean
+  lloc: Lloc
 }
 
 const accioInicial = (tipus: Tipus): Accio => (sIdentifica(tipus) ? 'identifica' : 'registra')
@@ -40,7 +41,7 @@ export function edicioDe(filtres: Filtres): Edicio {
       fins: hores[1] ?? null,
     }
   }
-  return { ...resta, mira: filtres.mira ?? 'ocells', so: filtres.so ?? true, zones: llista, regles }
+  return { ...resta, mira: filtres.mira ?? 'ocells', so: filtres.so ?? true, lloc: filtres.lloc ?? 'ebre', zones: llista, regles }
 }
 
 /** El tipus del qual es diu l'espècie. Un ocell també és un animal: no es miren mai alhora. */
@@ -50,6 +51,21 @@ export const principal = (mira: Mira): Tipus => (mira === 'animals' ? 'animal' :
 export const escolta = ({ so = true, mira = 'ocells', objectes }: Filtres) => {
   const regla = objectes[principal(mira)]
   return so && !!regla && regla.accio !== 'ignora'
+}
+
+/**
+ * Els filtres d'una càmera quan, des de la prova en viu, es diu què se n'ha de fer d'una cosa (RF-36).
+ * especie: si se sap. Si no, el tipus. null: les regles d'una càmera no ho saben mirar.
+ */
+export function ambOrdre(filtres: Filtres, que: { especie?: string | null; nom: string }, ordre: 'avisa' | 'ignora', base: Regla): Filtres | null {
+  const { especie, nom } = que
+  if (especie) {
+    const sense = (llista: string[]) => llista.filter((e) => e !== especie)
+    const vigilades = sense(filtres.vigilades), ignorades = sense(filtres.ignorades)
+    return { ...filtres, vigilades: ordre === 'avisa' ? [...vigilades, especie] : vigilades, ignorades: ordre === 'ignora' ? [...ignorades, especie] : ignorades }
+  }
+  if (!esTipus(nom) || sIdentifica(nom) || nom === 'persona') return null
+  return { ...filtres, objectes: { ...filtres.objectes, [nom]: { ...(filtres.objectes[nom] ?? base), accio: ordre } } }
 }
 
 /** Els tipus que hi pinten alguna cosa: l'altre dels dos principals no es mira. */

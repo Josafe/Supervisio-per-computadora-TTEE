@@ -24,8 +24,8 @@ export const queHiHa = (a: Analisi) => {
 }
 
 export function Analisis() {
-  const [limit, setLimit] = useState(50)
-  const { dades, error, refresca } = useDades<{ total: number; analisis: Analisi[] }>(`/analisis?limit=${limit}`,
+  const [limit, setLimit] = useState(50), [params, setParams] = useSearchParams(), directe = params.has('directe')
+  const { dades, error, refresca } = useDades<{ total: number; analisis: Analisi[] }>(`/analisis?limit=${limit}${directe ? '&directe=true' : ''}`,
     (d) => (d?.analisis.some((a) => VIVES.includes(a.estat)) ? 1500 : 15_000))
   const [avis, setAvis] = useState('')
   const [torna, setTorna] = useState<Analisi | null>(null)
@@ -75,10 +75,14 @@ export function Analisis() {
         </section>
       </div>
       <section className="flex flex-col gap-3">
-        <h2 className="text-[17px]">Acabades</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-[17px]">Acabades</h2>
+          <div role="group" aria-label="Quines anàlisis" className="flex gap-2">{([['Pujades', false], ['Càmeres en directe', true]] as const).map(([text, si]) => (
+            <button key={text} type="button" aria-pressed={directe === si} onClick={() => { setLimit(50); setParams(si ? { directe: '' } : {}, { replace: true }) }}
+              className={`inline-flex min-h-11 items-center rounded-lg border px-3.5 text-sm font-semibold ${directe === si ? 'border-accent bg-accent-clar' : 'border-vora bg-white'}`}>{text}</button>))}</div></div>
+        {directe && <p className="text-sm text-gris">Dels trossos on no surt res no se'n guarda res. El vídeo es guarda 30 dies, i només si hi ha un avís o alguna cosa per confirmar.</p>}
         {error && dades && <Avis>La llista no s'actualitza: {missatge(error).toLowerCase()}.</Avis>}
         {!dades ? (error ? <ErrorServidor error={error} torna={refresca} /> : <Carregant que="les anàlisis" />)
-          : fetes.length === 0 ? <p className="caixa p-6 text-gris">Encara no n'hi ha cap. Quan n'acabi una, sortirà aquí.</p> : (
+          : fetes.length === 0 ? <p className="caixa p-6 text-gris">{directe ? 'Les càmeres en directe encara no han trobat res.' : "Encara no n'hi ha cap. Quan n'acabi una, sortirà aquí."}</p> : (
             <div className="caixa relative overflow-x-auto px-5 pt-3.5 pb-1">
               <table className="w-full min-w-[720px] text-left">
                 <thead><tr className="text-sm text-gris [&>th]:pr-3.5 [&>th]:pb-2 [&>th]:font-semibold">
@@ -93,7 +97,7 @@ export function Analisis() {
                       <td>{a.estat === 'feta' ? trobat(a) : a.estat === 'fallada' ? a.error : "No s'ha desat res"}</td>
                       <td className="font-semibold text-accent">
                         {a.estat === 'fallada' ? <button type="button" className="inline-flex min-h-11 items-center" onClick={() => { setTorna(a); scrollTo({ top: 0, behavior: 'smooth' }) }}>Torna-la a pujar</button>
-                          : a.estat === 'feta' && <Link className="inline-flex min-h-11 items-center" to={a.per_repassar ? `/repas?analisi=${a.id}` : `/analisis/${a.id}`}>{a.per_repassar ? 'Repassa-la' : a.videos ? 'Mira el vídeo' : 'Mira-la'}</Link>}
+                          : a.estat === 'feta' && <Link className="inline-flex min-h-11 items-center" to={a.per_repassar ? `/repas?analisi=${a.id}` : `/analisis/${a.id}`}>{a.per_repassar ? 'Repassa-la' : a.videos && !a.directe ? 'Mira el vídeo' : 'Mira-la'}</Link>}
                       </td>
                     </tr>
                   ))}

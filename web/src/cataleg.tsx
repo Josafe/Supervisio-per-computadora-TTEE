@@ -1,5 +1,5 @@
 import { createContext, use, useMemo, type ReactNode } from 'react'
-import type { Cataleg, Especie, Tipus } from './api.ts'
+import type { AlLloc, Cataleg, Especie, Lloc, Tipus } from './api.ts'
 import { useDades } from './dades.ts'
 import { esTipus, NOMS_TIPUS, pla, sIdentifica } from './text.ts'
 import { Carregant, ErrorServidor } from './ui.tsx'
@@ -7,9 +7,12 @@ import { Carregant, ErrorServidor } from './ui.tsx'
 interface Ajuda extends Cataleg {
   /** El nom que es llegeix: en català si se sap, i si no el científic. */
   nom: (especie: string) => string
-  info: (especie: string) => Especie | undefined
+  info: (especie: string, lloc: Lloc) => AlLloc | undefined
+  fitxa: (especie: string) => Especie | undefined
   /** L'espècie d'un text escrit a mà, sigui el nom català o el científic. Si no la coneix, undefined. */
   troba: (text: string) => string | undefined
+  /** Quan s'hi ha afegit alguna cosa (RF-36). */
+  refresca: () => void
 }
 
 const Context = createContext<Ajuda | null>(null)
@@ -29,20 +32,24 @@ export function ProveidorCataleg({ children }: { children: ReactNode }) {
     for (const [tipus, { un }] of Object.entries(NOMS_TIPUS)) if (!sIdentifica(tipus as Tipus)) noms.set(pla(un), tipus)
     for (const e of dades.especies) {
       noms.set(pla(e.especie), e.especie)
-      // Dos noms científics poden tenir el mateix nom català: mana el que es veu més al Delta.
-      if (e.nom && (per.get(noms.get(pla(e.nom)) ?? '')?.recents ?? -1) < e.recents) noms.set(pla(e.nom), e.especie)
+      // Dos noms científics poden tenir el mateix nom català: mana el que es veu més.
+      if (e.nom && vegades(per.get(noms.get(pla(e.nom)) ?? '')) < vegades(e)) noms.set(pla(e.nom), e.especie)
     }
     return {
       ...dades,
       nom: (especie: string) => (esTipus(especie) ? NOMS_TIPUS[especie].un : per.get(especie)?.nom || especie),
-      info: (especie: string) => per.get(especie),
+      info: (especie: string, lloc: Lloc) => per.get(especie)?.llocs[lloc],
+      fitxa: (especie: string) => per.get(especie),
       troba: (text: string) => noms.get(pla(text)),
+      refresca,
     }
-  }, [dades])
+  }, [dades, refresca])
 
   if (valor) return <Context value={valor}>{children}</Context>
   return <main className="mx-auto max-w-lg p-6 pt-20">{error ? <ErrorServidor error={error} torna={refresca} /> : <Carregant que="l'aplicació" />}</main>
 }
+
+const vegades = (e: Especie | undefined) => (e ? e.llocs.ebre.recents + e.llocs.llobregat.recents : -1)
 
 /** La llista de noms que surt en escriure. Una per pantalla. */
 export function LlistaNoms({ id, tipus = false }: { id: string; tipus?: boolean }) {

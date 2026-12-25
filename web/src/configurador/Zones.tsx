@@ -1,5 +1,5 @@
-import type { Punt } from '../api.ts'
-import type { Us } from './model.ts'
+import type { Filtres, Punt } from '../api.ts'
+import { edicioDe, principal, type Us } from './model.ts'
 
 export const COLOR: Record<Us | 'res', string> = { dins: '#5CC8FF', fora: '#FFA24A', res: '#D5DEE4' }
 
@@ -24,4 +24,11 @@ export function DibuixZones({ zones, linia = [], esborrany = [] }: {
       {esborrany.length > 0 && <polyline {...igual} points={punts(esborrany)} fill="rgba(92,200,255,0.2)" stroke="#5CC8FF" strokeWidth="3" />}
     </svg>
   )
+}
+
+/** Les zones d'una càmera, com les fa servir la regla dels ocells o dels animals o, si no se'n miren, la primera activa. */
+export function ZonesDe({ filtres }: { filtres: Filtres }) {
+  const { zones, regles, linia, mira } = edicioDe(filtres), seva = regles[principal(mira)]
+  const us = (seva?.activa ? seva : Object.values(regles).find((r) => r.activa))?.us ?? {}
+  return <DibuixZones linia={linia} zones={zones.map((z) => ({ ...z, us: us[z.id] }))} />
 }

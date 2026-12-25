@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Filtres, Regla } from '../src/api.ts'
-import { afegeixZona, dinsHorari, edicioDe, escolta, errorNom, esTria, filtresDe, frase, mouPunt, posaMira, punt, reglaNova, treuZona } from '../src/configurador/model.ts'
+import { ambOrdre, afegeixZona, dinsHorari, edicioDe, escolta, errorNom, esTria, filtresDe, frase, mouPunt, posaMira, punt, reglaNova, treuZona } from '../src/configurador/model.ts'
 
 const BASE: Regla = { accio: 'ignora', confianca: 0.5, mida_minima: 0, mida_maxima: 1, zones: [], zones_fora: [], mesos: [], hores: [], segons_minims: 0 }
 const quadrat = (x: number): [number, number][] => [[x, 0], [x + 0.1, 0], [x + 0.1, 0.1]]
@@ -11,7 +11,7 @@ const FILTRES: Filtres = {
     gos: { ...BASE, accio: 'avisa', mesos: [4, 5] }, cotxe: BASE,
   },
   zones: { aigua: quadrat(0), "vora l'illa": quadrat(0.5) }, linia: [0, 0, 1, 1], confianca_minima: 0.7, minim_recents: 3,
-  vigilades: ['Ardea alba'], ignorades: ['Pica pica'], mira: 'ocells', so: true,
+  vigilades: ['Ardea alba'], ignorades: ['Pica pica'], mira: 'ocells', so: true, lloc: 'llobregat',
 }
 
 test('obrir i desar sense tocar res no canvia cap filtre', () => {
@@ -88,4 +88,15 @@ test('la frase de cada regla', () => {
   assert.equal(frase('gos', e.regles.gos!, e.zones), 'Avisa · abril, maig')
   assert.equal(frase('cotxe', e.regles.cotxe!, e.zones), 'No es mira')
   assert.equal(frase('persona', reglaNova('persona', BASE), []), 'Només compta')
+})
+
+test('dir a una càmera què ha de fer amb una cosa vista en viu', () => {
+  const ibis = 'Threskiornis aethiopicus', avisa = ambOrdre(FILTRES, { especie: ibis, nom: 'ocell' }, 'avisa', BASE)!
+  assert.ok(avisa.vigilades.includes(ibis) && !avisa.ignorades.includes(ibis))
+  const ignora = ambOrdre(avisa, { especie: ibis, nom: 'ocell' }, 'ignora', BASE)!
+  assert.ok(ignora.ignorades.includes(ibis) && !ignora.vigilades.includes(ibis))
+  assert.deepEqual(ambOrdre(ignora, { especie: ibis, nom: 'ocell' }, 'ignora', BASE)!.ignorades, ignora.ignorades)
+  assert.deepEqual(ambOrdre(FILTRES, { nom: 'barca' }, 'avisa', BASE)!.objectes.barca, { ...BASE, accio: 'avisa' })
+  assert.deepEqual(ambOrdre(FILTRES, { nom: 'gos' }, 'ignora', BASE)!.objectes.gos, { ...FILTRES.objectes.gos, accio: 'ignora' })
+  for (const nom of ['persona', 'tassa', 'ocell']) assert.equal(ambOrdre(FILTRES, { nom }, 'avisa', BASE), null, nom)
 })

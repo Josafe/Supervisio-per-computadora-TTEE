@@ -5,7 +5,7 @@ import { LlistaNoms, useCataleg } from '../cataleg.tsx'
 import { useDades } from '../dades.ts'
 import { Icona } from '../icones.tsx'
 import { PAGINA, useRefrescaPendents } from '../marc.tsx'
-import { dia, ETIQUETES, MESOS, noHoEs, percentatge, perQue, propostes, queHiFaElSo, sIdentifica } from '../text.ts'
+import { dia, encaraHiEra, ETIQUETES, MESOS, noHoEs, percentatge, perQue, propostes, queHiFaElSo, sIdentifica, LLOCS } from '../text.ts'
 import { Avis, Barra, Boto, Capcalera, Carregant, Enllac, ErrorServidor, Etiqueta, Reproductor, TiraMesos } from '../ui.tsx'
 
 const LIMIT = 200
@@ -44,10 +44,11 @@ function Casos({ inicials, primer, mes, torna }: { inicials: Objecte[][]; primer
   const [error, setError] = useState('')
   // «clau» no canvia mentre no es respon: és el primer del cas.
   const n = casos.length, cas = casos[i]!, clau = cas[0]!.id, o = cas[triat] ?? cas[0]!, grup = cas.length > 1
-  const resposta = fets[clau], especie = info(o.proposada), dins = cas.filter((c) => !fora.has(c.id))
+  const resposta = fets[clau], especie = info(o.proposada, o.lloc), dins = cas.filter((c) => !fora.has(c.id))
   const quants = Object.keys(fets).length, acabat = quants === n, etiqueta = ETIQUETES[o.resultat]
 
   const opcions: [string, number][] = grup ? propostes(dins) : o.altres.map((a) => [a, 1])
+  const repetit = encaraHiEra(cas)
   const origen = [o.camera_nom ? `Càmera ${o.camera_nom}` : o.analisi_nom, dia(o.data) || (o.mes && MESOS[o.mes - 1]), o.fitxer].filter(Boolean).join(' · ')
 
   const ves = useCallback((k: number) => { setI((k + n) % n); setTriat(0); setFora(new Set()); setAltra(''); setError('') }, [n])
@@ -157,8 +158,9 @@ function Casos({ inicials, primer, mes, torna }: { inicials: Objecte[][]; primer
           <p className="hidden md:block">{perQue(o, especie)}</p>
           {o.ajuda && <p>{queHiFaElSo(o, nom)}</p>}
           </>}
+          {repetit && <p>{repetit}</p>}
         </div>
-        {!grup && especie && <div className="max-md:order-2"><TiraMesos mesos={especie.mesos} ara={o.mes} to={etiqueta?.to ?? 'cua'} alt={48} /><p className="mt-[3px] text-[13px] text-gris">Observacions al Delta per mes</p></div>}
+        {!grup && especie && <div className="max-md:order-2"><TiraMesos lloc={o.lloc} mesos={especie.mesos} ara={o.mes} to={etiqueta?.to ?? 'cua'} alt={48} /><p className="mt-[3px] text-[13px] text-gris">Observacions al {LLOCS[o.lloc]} per mes</p></div>}
         {error && <Avis>{error}</Avis>}
         {resposta && (
           <div role="status" className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 rounded-lg bg-accent-clar py-2 pr-2 pl-3.5">

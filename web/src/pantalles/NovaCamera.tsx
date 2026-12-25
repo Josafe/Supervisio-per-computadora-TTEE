@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
-import { demana, fotoCamera, missatge, type Camera, type Filtres, type ObjecteProvat, type Regla, type Tipus } from '../api.ts'
+import { Link, useNavigate } from 'react-router'
+import { demana, fotoCamera, missatge, type Camera, type Filtres, type Lloc, type ObjecteProvat, type Regla, type Tipus } from '../api.ts'
 import { useCataleg } from '../cataleg.tsx'
+import { TriaLloc } from '../configurador/PanellRegles.tsx'
 import { useDades } from '../dades.ts'
 import { PAGINA } from '../marc.tsx'
 import { NOMS_TIPUS, quants, sIdentifica } from '../text.ts'
@@ -23,11 +24,17 @@ const PLANTILLES: { tipus: Tipus; accio: Regla['accio']; nom: string; text: stri
   { tipus: 'barca', accio: 'avisa', nom: 'Barques massa a prop', text: 'Avisa quan surt una barca. Després dibuixes la zona on no ha d\'entrar.', frase: 'Barques: avisa' },
   { tipus: 'persona', accio: 'registra', nom: 'Quanta gent hi passa', text: 'Compta persones, sempre tapades. No genera avisos.', frase: 'Persones: només les compta' },
 ]
+const ORIGENS = [
+  { connectada: false, nom: 'Fotos i vídeos que puges', text: "De la targeta d'una càmera de camp, per exemple." },
+  { connectada: true, nom: 'Càmera connectada en directe', text: "Una càmera de la xarxa, que es va mirant sola. Aquest ordinador ha d'estar engegat." },
+]
 const PASSOS = ['Imatge', 'Què vols vigilar', 'Comprova-ho']
 
 export function NovaCamera() {
   const { regla } = useCataleg(), navega = useNavigate()
   const [pas, setPas] = useState(1), [nom, setNom] = useState(''), [tria, setTria] = useState<Tipus[]>(['ocell'])
+  const [lloc, setLloc] = useState<Lloc>('ebre')
+  const [connectada, setConnectada] = useState(false), [adreca, setAdreca] = useState('')
   const [foto, setFoto] = useState<File | null>(null), [mostra, setMostra] = useState('')
   const [id, setId] = useState<number | null>(null) // un cop creada
   const pujada = useRef<File | null>(null)
@@ -44,6 +51,7 @@ export function NovaCamera() {
   const canviaTria = (tipus: Tipus) => setTria(tria.includes(tipus) ? tria.filter((t) => t !== tipus)
     : [...tria.filter((t) => !(sIdentifica(t) && sIdentifica(tipus))), tipus])
   const filtres = (): Partial<Filtres> => ({
+    lloc,
     mira: tria.includes('animal') ? 'animals' : 'ocells',
     objectes: Object.fromEntries(PLANTILLES.filter((p) => tria.includes(p.tipus) || p.tipus === 'ocell').map((p) => [p.tipus, {
       ...regla, accio: tria.includes(p.tipus) ? p.accio : 'ignora', confianca: sIdentifica(p.tipus) ? 0.3 : regla.confianca,
@@ -54,17 +62,18 @@ export function NovaCamera() {
     setError('')
     try { await que() } catch (e) { setError(`${missatge(e)}.`) } finally { setOcupat(false) }
   }
-  // La càmera es crea en sortir del primer pas: així, mentre es tria què vigilar, ja es mira la foto.
+  // La càmera es crea en sortir del primer pas: així, mentre es tria què vigilar, ja es mira la foto. Una de connectada
+  // no s'engega fins al segon: abans analitzaria amb unes regles que encara no s'han triat. La foto la fa ella.
   const continua = () => fes(async () => {
     if (pas === 1) {
       let quina = id
       if (quina === null) setId(quina = (await demana<Camera>('/cameres', { metode: 'POST', dades: { nom } })).id)
-      else await demana(`/cameres/${quina}`, { metode: 'PATCH', dades: { nom } })
-      if (foto && pujada.current !== foto) {
+      await demana(`/cameres/${quina}`, { metode: 'PATCH', dades: { nom, font: connectada ? adreca.trim() : '' } })
+      if (!connectada && foto && pujada.current !== foto) {
         await demana(`/cameres/${quina}/foto`, { metode: 'PUT', cos: foto })
         pujada.current = foto
       }
-    } else await demana(`/cameres/${id}`, { metode: 'PATCH', dades: { filtres: filtres() } })
+    } else await demana(`/cameres/${id}`, { metode: 'PATCH', dades: { filtres: filtres(), directe: connectada } })
     setPas(pas + 1)
   })
   const cancella = () => fes(async () => {
@@ -84,24 +93,33 @@ export function NovaCamera() {
         {pas === 1 && (
           <section className="caixa flex flex-col gap-5.5 p-5 md:p-6">
             <label className="max-w-95 font-semibold">Nom de la càmera<input type="text" maxLength={60} value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Llacuna nord" className="camp mt-1.5 font-normal" /></label>
+            <div className="max-w-95"><p className="mb-1.5 font-semibold">On és</p><TriaLloc lloc={lloc} tria={setLloc} />
+              <p className="mt-1.5 text-gris">Diu quines espècies hi són normals i quines no.</p></div>
             <fieldset><legend className="font-semibold">D'on venen les imatges</legend>
               <div className="mt-2.5 grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-3">
-                <label className="flex cursor-pointer gap-3 rounded-xl bg-accent-clar p-4 ring-2 ring-accent"><input type="radio" name="origen" defaultChecked className="mt-0.5 size-5 flex-none accent-accent" />
-                  <span><b className="font-semibold">Fotos i vídeos que puges</b><br /><span className="text-gris">De la targeta d'una càmera de camp, per exemple.</span></span></label>
-                <label className="flex cursor-not-allowed gap-3 rounded-xl bg-[#f0f3f5] p-4 ring-1 ring-linia"><input type="radio" name="origen" disabled className="mt-0.5 size-5 flex-none" />
-                  <span><b className="font-semibold">Càmera connectada en directe</b><br /><span className="text-gris">Encara no es pot triar.</span></span></label>
+                {ORIGENS.map((o) => (
+                  <label key={o.nom} className={`flex cursor-pointer gap-3 rounded-xl p-4 ${connectada === o.connectada ? 'bg-accent-clar ring-2 ring-accent' : 'bg-white ring-1 ring-vora'}`}>
+                    <input type="radio" name="origen" checked={connectada === o.connectada} onChange={() => { setConnectada(o.connectada); if (o.connectada && tria.includes('animal')) setTria(['ocell', ...tria.filter((t) => !sIdentifica(t))]); setError('') }} className="mt-0.5 size-5 flex-none accent-accent" />
+                    <span><b className="font-semibold">{o.nom}</b><br /><span className="text-gris">{o.text}</span></span></label>))}
               </div></fieldset>
-            <div><h2 className="mb-2 text-[15px] tracking-normal">Una foto del lloc</h2>
+            {connectada ? (
+              <div className="flex flex-col gap-2.5">
+                <label className="font-semibold">Adreça de la càmera<input type="text" inputMode="url" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={500} value={adreca}
+                  placeholder="rtsp://usuari:contrasenya@192.168.1.50:554/…" onChange={(e) => setAdreca(e.target.value)} className="camp mt-1.5 font-normal placeholder:text-gris" /></label>
+                <p className="text-gris">És al manual de la càmera, a l'apartat RTSP. Es desa en aquest ordinador, i la contrasenya no es torna a ensenyar. La foto del lloc la farà la mateixa càmera.</p>
+                <p className="text-gris">Per fer servir la càmera d'aquest telèfon o ordinador no cal cap adreça: ves a <Link to="/viu" className="font-semibold text-accent underline">Prova en viu</Link>.</p>
+              </div>
+            ) : <div><h2 className="mb-2 text-[15px] tracking-normal">Una foto del lloc</h2>
               <div className="flex flex-wrap items-center gap-4">
                 {mostra && <img src={mostra} alt="La foto triada" className="aspect-3/2 w-60 rounded-lg object-cover" />}
                 <div className="flex-[1_1_220px]"><p className="mb-2.5 text-gris">Serveix per dibuixar-hi les zones i provar les regles. Si hi surt algú, es tapa.</p>
                   <TriaFoto text={foto ? 'Canvia la foto' : 'Tria una foto'} tria={setFoto} /></div>
-              </div></div>
+              </div></div>}
           </section>
         )}
         {pas === 2 && (
           <section className="flex flex-col gap-3.5"><p className="text-gris">Tria'n tantes com vulguis. Després ho podràs ajustar tot.</p>
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-3.5">{PLANTILLES.map((p) => {
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-3.5">{PLANTILLES.filter((p) => !(connectada && p.tipus === 'animal')).map((p) => {
               const on = tria.includes(p.tipus)
               return (
                 <label key={p.tipus} className={`flex cursor-pointer gap-3.5 rounded-xl p-4.5 ${on ? 'bg-accent-clar ring-2 ring-accent' : 'bg-white ring-1 ring-vora'}`}>
@@ -114,7 +132,7 @@ export function NovaCamera() {
         {error && <Avis>{error}</Avis>}
         <div className="flex flex-wrap gap-2.5">
           {pas > 1 && <Boto className="min-h-12 px-5" disabled={ocupat} onClick={() => { setPas(pas - 1); setError('') }}>Enrere</Boto>}
-          {pas < 3 ? <Boto estil="ple" className="min-h-12 px-7" disabled={ocupat || !nom.trim() || !foto} onClick={continua}>{ocupat ? 'Un moment…' : 'Continua'}</Boto>
+          {pas < 3 ? <Boto estil="ple" className="min-h-12 px-7" disabled={ocupat || !nom.trim() || !(connectada ? adreca.trim() : foto)} onClick={continua}>{ocupat ? 'Un moment…' : 'Continua'}</Boto>
             : <Boto estil="ple" className="min-h-12" onClick={() => navega(`/cameres/${id}`)}>Acaba i dibuixa les zones</Boto>}
           <Boto className="ml-auto min-h-12" disabled={ocupat} onClick={cancella}>Cancel·la</Boto>
         </div>
@@ -126,7 +144,7 @@ export function NovaCamera() {
 /** L'últim pas: què trobaria a la foto del lloc. */
 function Comprova({ id, frases }: { id: number; frases: string[] }) {
   const { nom } = useCataleg()
-  const { dades: camera, error } = useDades<Camera>(`/cameres/${id}`, (c) => (!c || c.foto.estat === 'pendent' ? 1000 : null))
+  const { dades: camera, error } = useDades<Camera>(`/cameres/${id}`, (c) => (!c || c.foto.estat === 'pendent' || (c.directe && c.foto.estat === 'cap') ? 1000 : null))
   const [objectes, setObjectes] = useState<ObjecteProvat[] | null>(null), [falla, setFalla] = useState('')
   useEffect(() => {
     if (camera?.foto.estat !== 'feta') return
@@ -136,6 +154,10 @@ function Comprova({ id, frases }: { id: number; frases: string[] }) {
 
   if (error || falla || camera?.foto.estat === 'fallada') return <Avis>{falla || (error ? `${error.message}.` : `La foto no serveix: ${camera?.foto.error}. Torna enrere i tria'n una altra.`)}</Avis>
   const src = camera && fotoCamera(camera)
+  if (camera?.directe && camera.foto.estat === 'cap') return <>
+    {camera.connexio?.error && <Avis>{camera.connexio.error[0]!.toUpperCase() + camera.connexio.error.slice(1)}. Es torna a provar sol; si l'adreça no és bona, torna enrere i canvia-la.</Avis>}
+    <p role="status" className="caixa p-7">{camera.connexio?.estat === 'connectada' ? "Connectada. S'està esperant la primera imatge: triga prop de mig minut." : "S'està connectant amb la càmera…"} Pots acabar ara i dibuixar les zones quan arribi.</p>
+  </>
   if (!src || !objectes || !camera.foto.mida) return <p role="status" className="caixa p-7">S'està mirant la foto. El primer cop triga més, perquè s'han de carregar els models.</p>
   return (
     <section className="caixa overflow-hidden">

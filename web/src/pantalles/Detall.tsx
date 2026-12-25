@@ -1,0 +1,59 @@
+import { useState } from 'react'
+import { demana, missatge, type Camera, type Lloc, type Vist } from '../api.ts'
+import { useCataleg } from '../cataleg.tsx'
+import { ambOrdre } from '../configurador/model.ts'
+import { percentatge, queEs, segurQue } from '../text.ts'
+import { Avis, Boto, Finestra } from '../ui.tsx'
+import { CosFitxa } from './Fitxa.tsx'
+
+/** Què és una cosa que s'ha tocat a la prova en viu, i què se'n pot fer. */
+export function Detall({ vist, lloc, cameres, camera, onCanvi, onNoHoEs, onTanca }: {
+  vist: Vist; lloc: Lloc; cameres: Camera[] | null; camera: Camera | undefined; onCanvi: () => void; onNoHoEs: () => void; onTanca: () => void
+}) {
+  const { nom } = useCataleg(), segur = segurQue(vist)
+  const [especie, setEspecie] = useState(segur ? vist.especie : null)
+  return (
+    <Finestra titol={especie ? nom(especie) : queEs(vist, nom)} onTanca={onTanca}>
+      <div className="flex flex-col gap-5">
+        {!segur && vist.podria_ser.length > 0 && <div>
+          <p>No n'està prou segur. El que més s'hi assembla:</p>
+          <div className="mt-2 flex flex-col gap-1.5">{vist.podria_ser.map(([e, valor]) => (
+            <button key={e} type="button" aria-pressed={especie === e} onClick={() => setEspecie(e)} className={`flex min-h-11 items-center justify-between gap-3 rounded-lg border px-3.5 text-left ${especie === e ? 'border-accent bg-accent-clar font-semibold' : 'border-vora'}`}>
+              <span>{nom(e)}</span><span className="text-gris tabular-nums">{percentatge(Math.round(100 * valor) / 100)}</span></button>))}</div>
+        </div>}
+        {especie ? <CosFitxa key={especie} especie={especie} lloc={lloc} /> : vist.descripcio ? <p>{vist.descripcio}</p> : !vist.podria_ser.length && <p className="text-gris">No en sabem res més.</p>}
+        {!!cameres?.length && vist.mena !== 'persona' && <Ordres vist={vist} especie={especie} cameres={cameres} camera={camera} onCanvi={onCanvi} />}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-linia pt-4"><span className="text-gris">No és això, o no hi ha el que és?</span><Boto icona="mes" onClick={onNoHoEs}>Afegeix-ho</Boto></div>
+      </div>
+    </Finestra>
+  )
+}
+
+/** Dir a una càmera què n'ha de fer a partir d'ara. */
+function Ordres({ vist, especie, cameres, camera, onCanvi }: { vist: Vist; especie: string | null; cameres: Camera[]; camera: Camera | undefined; onCanvi: () => void }) {
+  const { regla, nom, fitxa } = useCataleg()
+  const [quina, setQuina] = useState(camera?.id ?? cameres[0]!.id), [ocupat, setOcupat] = useState(false), [fet, setFet] = useState(''), [error, setError] = useState('')
+  const seva = cameres.find((c) => c.id === quina) ?? cameres[0]!, que = { especie, nom: vist.nom }, com = especie ? nom(especie) : queEs(vist, nom)
+  if (!ambOrdre(seva.filtres, que, 'avisa', regla)) return <p className="border-t border-linia pt-4 text-sm text-gris">Les regles de les càmeres encara no saben mirar això: només es busca a la prova en viu.</p>
+  const nomesOcells = especie && (seva.filtres.mira ?? 'ocells') === 'ocells' && fitxa(especie)?.grup !== 'ocell'
+  const mana = async (ordre: 'avisa' | 'ignora') => {
+    setOcupat(true)
+    setFet('')
+    setError('')
+    try {
+      await demana(`/cameres/${seva.id}`, { metode: 'PATCH', dades: { filtres: ambOrdre(seva.filtres, que, ordre, regla) } })
+      setFet(ordre === 'avisa' ? `«${seva.nom}» avisarà quan hi surti: ${com}.` : `«${seva.nom}» ja no en dirà res: ${com}.`)
+      onCanvi()
+    } catch (e) { setError(`${missatge(e)}.`) } finally { setOcupat(false) }
+  }
+  return (
+    <div className="flex flex-col gap-2.5 border-t border-linia pt-4">
+      <h3 className="text-base">Què n'ha de fer la càmera</h3>
+      <select aria-label="Càmera" value={seva.id} onChange={(e) => { setQuina(Number(e.target.value)); setFet('') }} className="camp">{cameres.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}</select>
+      <div className="flex flex-wrap gap-2"><Boto disabled={ocupat} onClick={() => mana('avisa')}>Avisa quan surti</Boto><Boto disabled={ocupat} onClick={() => mana('ignora')}>No m'interessa</Boto></div>
+      {nomesOcells && <p className="text-sm text-gris">Aquesta càmera només mira ocells. Perquè el trobi, tria «Tots els animals» a les seves regles.</p>}
+      {fet && <p role="status" className="rounded-lg bg-be-clar px-3.5 py-2.5 text-be">{fet}</p>}
+      {error && <Avis>{error}</Avis>}
+    </div>
+  )
+}

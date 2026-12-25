@@ -1,10 +1,10 @@
-import { createContext, use, useEffect } from 'react'
+import { createContext, use, useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
-import type { PerRepassar } from './api.ts'
+import { demana, missatge, type PerRepassar } from './api.ts'
 import { useDades } from './dades.ts'
 import { Icona, Logo, type NomIcona } from './icones.tsx'
 import { usePujada } from './pujades.ts'
-import { useSessio } from './sessio.ts'
+import { haSortit, useSessio } from './sessio.ts'
 
 const PANTALLES: [string, string, NomIcona][] = [
   ['/', 'Inici', 'inici'], ['/repas', 'Repàs', 'repas'], ['/cameres', 'Càmeres', 'cameres'],
@@ -60,3 +60,19 @@ export function Marc() {
 
 /** L'espai de totes les pantalles menys el configurador, que ocupa tota l'amplada. */
 export const PAGINA = 'mx-auto flex max-w-[1240px] flex-col gap-6 px-4 pt-5 pb-8 md:px-9 md:pt-7 md:pb-12'
+
+/** El que veu un convidat: només la prova en viu (RF-31). */
+export function MarcConvidat({ children }: { children: ReactNode }) {
+  const [error, setError] = useState('')
+  const surt = async () => { try { await demana('/sortida', { metode: 'POST' }); haSortit() } catch (e) { setError(`No s'ha pogut sortir. ${missatge(e)}.`) } }
+  return (
+    <main className="min-h-dvh">
+      <div className="flex items-center justify-between border-b border-linia bg-white py-1.5 pr-2 pl-4">
+        <span className="flex items-center gap-2.5 font-semibold tracking-[-0.02em]"><Logo />Fauna del Delta</span>
+        <button type="button" onClick={surt} className="min-h-11 rounded-lg px-3 font-medium text-gris hover:bg-[#f0f4f7]">Surt</button>
+      </div>
+      {error && <p role="alert" className="px-4 pt-4 text-avis">{error}</p>}
+      {children}
+    </main>
+  )
+}

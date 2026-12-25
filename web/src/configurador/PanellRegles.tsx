@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react'
-import type { Accio, Mira, Tipus } from '../api.ts'
+import type { Accio, Lloc, Mira, Tipus } from '../api.ts'
 import { LlistaNoms, useCataleg } from '../cataleg.tsx'
 import { Icona, ICONA_TIPUS } from '../icones.tsx'
-import { MESOS, NOMS_TIPUS, sIdentifica } from '../text.ts'
+import { LLOCS, majuscula, menaDe, MESOS, NOMS_TIPUS, sIdentifica } from '../text.ts'
 import { Boto } from '../ui.tsx'
 import { dinsHorari, esTria, frase, posaMira, principal, reglaNova, type Edicio, type ReglaEdicio, type Us } from './model.ts'
 import { COLOR } from './Zones.tsx'
@@ -16,7 +16,21 @@ interface Props {
 }
 
 const TITOL = 'text-sm tracking-normal'
+const A_PART = [['animal', 'Animals'], ['objecte', 'Objectes'], ['persona', 'Persones']] as const
 const MIRADES: [Mira, string][] = [['ocells', 'Ocells'], ['animals', 'Tots els animals']]
+const QUE_CANVIA: Record<Lloc, string> = {
+  ebre: "Avisa de les espècies que no són habituals al delta de l'Ebre, i de totes les invasores.",
+  llobregat: 'Avisa de les espècies que no són habituals al delta del Llobregat, i de les invasores. El bec de corall senegalès, la cotorreta de pit gris i la cotorra de Kramer ja hi són comunes: només es registren.',
+}
+
+/** On és la càmera (RF-33). */
+export function TriaLloc({ lloc, tria }: { lloc: Lloc; tria: (lloc: Lloc) => void }) {
+  return (
+    <div role="group" aria-label="On és la càmera" className="segment">{(Object.keys(LLOCS) as Lloc[]).map((l) => (
+      <button key={l} type="button" aria-pressed={lloc === l} onClick={() => tria(l)}>{majuscula(LLOCS[l])}</button>))}</div>
+  )
+}
+
 const USOS: [Us | undefined, string][] = [['dins', 'Només aquí'], ['fora', 'Mai aquí'], [undefined, 'Tant és']]
 
 export function PanellRegles({ edicio, canvia, tipus, obre, tria }: Props) {
@@ -31,9 +45,14 @@ export function PanellRegles({ edicio, canvia, tipus, obre, tria }: Props) {
         {falten.length > 0 && (
           <select aria-label="Afegeix un tipus" value="" className="min-h-11 rounded-lg border border-vora bg-white px-2.5 font-semibold"
             onChange={(e) => { const t = e.target.value as Tipus; canvia((x) => ({ ...x, regles: { ...x.regles, [t]: reglaNova(t, base) } })); obre(t) }}>
-            <option value="" disabled>Afegeix…</option>{falten.map((t) => <option key={t} value={t}>{NOMS_TIPUS[t].molts}</option>)}
+            <option value="" disabled>Afegeix…</option>{A_PART.map(([mena, titol]) => falten.some((t) => menaDe(t) === mena) && (
+              <optgroup key={mena} label={titol}>{falten.filter((t) => menaDe(t) === mena).map((t) => <option key={t} value={t}>{NOMS_TIPUS[t].molts}</option>)}</optgroup>))}
           </select>
         )}
+      </div>
+      <div>
+        <TriaLloc lloc={edicio.lloc} tria={(lloc) => canvia((e) => ({ ...e, lloc }))} />
+        <p className="mt-1.5 text-sm text-gris">{QUE_CANVIA[edicio.lloc]}</p>
       </div>
       <div>
         <div role="group" aria-label="Quins animals mira" className="segment">{MIRADES.map(([mira, text]) => (
@@ -46,8 +65,10 @@ export function PanellRegles({ edicio, canvia, tipus, obre, tria }: Props) {
         <span><b className="block font-semibold">Escolta el so</b><span className="block text-[13px] leading-snug text-gris">A les gravacions i als vídeos. Reconeix ocells, granotes i altres animals, i ajuda quan un ocell es veu malament.
           {!edicio.regles[principal(edicio.mira)]?.activa && ' Ara no escolta, perquè la regla dels animals està apagada.'}</span></span>
       </label>
-      <div className="caixa divide-y divide-linia overflow-hidden">
-        {hiSon.map((t) => {
+      {A_PART.map(([mena, titol]) => hiSon.some((t) => menaDe(t) === mena) && <div key={mena} role="group" aria-label={titol}>
+        <h3 className="mb-1.5 text-sm tracking-normal text-gris">{titol}</h3>
+        <div className="caixa divide-y divide-linia overflow-hidden">
+        {hiSon.filter((t) => menaDe(t) === mena).map((t) => {
           const regla = edicio.regles[t]!, obert = t === tipus
           return (
             <div key={t}>
@@ -65,7 +86,8 @@ export function PanellRegles({ edicio, canvia, tipus, obre, tria }: Props) {
             </div>
           )
         })}
-      </div>
+        </div>
+      </div>)}
       <p className="text-sm text-gris">Les anàlisis ja fetes no canvien quan deses.</p>
     </section>
   )
@@ -157,9 +179,9 @@ function OpcionsEspecie({ edicio, canvia }: Pick<Props, 'edicio' | 'canvia'>) {
   return <>
     <Lliscador nom="Com de segura ha de ser l'espècie" text={`${percent} %`} min={5} max={95} valor={percent} canvia={(v) => canvia((e) => ({ ...e, confianca_minima: v / 100 }))}>
       Per sota, va a confirmar i no avisa</Lliscador>
-    <label className="block text-sm font-semibold">Observacions recents al Delta per ser habitual
+    <label className="block text-sm font-semibold">Observacions recents al {LLOCS[edicio.lloc]} per ser habitual
       <input type="number" min={0} value={edicio.minim_recents} onChange={(e) => canvia((x) => ({ ...x, minim_recents: Math.max(0, Math.round(Number(e.target.value) || 0)) }))} className="camp mt-1.5 font-normal" /></label>
-    <LlistaEspecies titol="Avisen sempre" nota="A més de les del catàleg d'espècies invasores i del cranc blau." valor={edicio.vigilades} altra={edicio.ignorades} canvia={(vigilades) => canvia((e) => ({ ...e, vigilades }))} />
+    <LlistaEspecies titol="Avisen sempre" nota={`A més de les del catàleg d'espècies invasores i del cranc blau${edicio.lloc === 'llobregat' ? ', sense les tres que ja hi són comunes' : ''}.`} valor={edicio.vigilades} altra={edicio.ignorades} canvia={(vigilades) => canvia((e) => ({ ...e, vigilades }))} />
     <LlistaEspecies titol="No interessen" nota="No avisen mai, ni que siguin invasores." valor={edicio.ignorades} altra={edicio.vigilades} canvia={(ignorades) => canvia((e) => ({ ...e, ignorades }))} />
     <LlistaNoms id="especies" />
   </>
@@ -170,7 +192,7 @@ function LlistaEspecies({ titol, nota, valor, altra, canvia }: { titol: string; 
   const [text, setText] = useState(''), [error, setError] = useState('')
   const afegeix = () => {
     const especie = troba(text)
-    if (!especie || !info(especie)) return setError('No és a la llista: tria un dels noms que surten en escriure.')
+    if (!especie || !info(especie, 'ebre')) return setError('No és a la llista: tria un dels noms que surten en escriure.')
     if (altra.includes(especie)) return setError("Ja és a l'altra llista.")
     setError('')
     setText('')

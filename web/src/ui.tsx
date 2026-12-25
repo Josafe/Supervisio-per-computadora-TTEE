@@ -1,8 +1,9 @@
 import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import type { ErrorApi } from './api.ts'
+import type { ErrorApi, Lloc } from './api.ts'
+import { GRUPS, type Grup } from './grups.ts'
 import { Icona, type NomIcona } from './icones.tsx'
-import { MESOS } from './text.ts'
+import { LLOCS, MESOS } from './text.ts'
 
 type Estil = 'ple' | 'buit' | 'fosc' | 'perill'
 const ESTILS: Record<Estil, string> = {
@@ -48,16 +49,21 @@ export function Etiqueta({ to, children }: { to: To; children: ReactNode }) {
   )
 }
 
+/** El color d'un grup d'animals. Al costat sempre s'hi ha de llegir quin és. */
+export function Punt({ grup }: { grup: Grup }) {
+  return <span aria-hidden className="h-3 w-3 shrink-0 rounded-full border border-tinta/30" style={{ background: GRUPS[grup][1] }} />
+}
+
 const VIU: Record<'avis' | 'cua' | 'ok', [string, string]> = {
   avis: ['bg-[#fad6e0]', 'bg-avis'], cua: ['bg-[#f6e3bc]', 'bg-cua'], ok: ['bg-[#c6e6df]', 'bg-be'],
 }
 
-/** Les observacions al Delta de cada mes. ara: el mes que es destaca, d'1 a 12. */
-export function TiraMesos({ mesos, ara, to = 'ok', alt = 26 }:
-  { mesos: number[]; ara: number | null; to?: 'avis' | 'cua' | 'ok'; alt?: number }) {
+/** Les observacions de cada mes en un lloc. ara: el mes que es destaca, d'1 a 12. */
+export function TiraMesos({ lloc, mesos, ara, to = 'ok', alt = 26 }:
+  { lloc: Lloc; mesos: number[]; ara: number | null; to?: 'avis' | 'cua' | 'ok'; alt?: number }) {
   const maxim = Math.max(1, ...mesos), total = mesos.reduce((a, b) => a + b, 0)
   const [fons, barra] = VIU[to]
-  const text = `Observacions al Delta: ${total} en total${ara ? `, ${mesos[ara - 1]} al mes ${ara === 4 || ara === 8 || ara === 10 ? "d'" : 'de '}${MESOS[ara - 1]}` : ''}`
+  const text = `Observacions al ${LLOCS[lloc]}: ${total} en total${ara ? `, ${mesos[ara - 1]} al mes ${ara === 4 || ara === 8 || ara === 10 ? "d'" : 'de '}${MESOS[ara - 1]}` : ''}`
   return (
     <div role="img" aria-label={text} className="grid grid-cols-12 gap-0.5">
       {mesos.map((n, i) => {
@@ -132,6 +138,20 @@ export function Capcalera({ titol, sota, children }: { titol: string; sota?: Rea
       <div className="min-w-0 flex-[1_1_300px]"><h1 className="text-[26px] leading-tight">{titol}</h1>{sota && <p className="mt-1 text-gris">{sota}</p>}</div>
       {children}
     </div>
+  )
+}
+
+/** Una finestra amb el que calgui a dins. Al mòbil ocupa gairebé tota la pantalla. */
+export function Finestra({ titol, onTanca, children }: { titol: string; onTanca: () => void; children: ReactNode }) {
+  const dialeg = useRef<HTMLDialogElement>(null)
+  useEffect(() => { dialeg.current?.showModal() }, [])
+  return (
+    <dialog ref={dialeg} aria-label={titol} onCancel={(e) => { e.preventDefault(); onTanca() }}
+      className="m-auto max-h-[92dvh] w-[min(560px,calc(100vw-20px))] overflow-y-auto rounded-xl text-tinta shadow-xl backdrop:bg-tinta/50">
+      <div className="sticky top-0 z-1 flex items-center justify-between gap-3 border-b border-linia bg-white py-2 pr-2 pl-5"><h2 className="min-w-0 text-xl wrap-anywhere">{titol}</h2>
+        <button type="button" aria-label="Tanca" onClick={onTanca} className="flex size-11 flex-none items-center justify-center rounded-lg text-gris hover:bg-[#f0f4f7]"><Icona nom="treu" /></button></div>
+      <div className="p-5">{children}</div>
+    </dialog>
   )
 }
 

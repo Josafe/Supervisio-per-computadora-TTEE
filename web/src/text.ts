@@ -1,5 +1,5 @@
 // Textos i dates. Sense React, perquè es pugui provar.
-import type { Especie, Objecte, Tipus, TipusTrobat } from './api.ts'
+import type { AlLloc, Connexio, Lloc, Mena, Objecte, Tipus, TipusTrobat, Vist } from './api.ts'
 
 export const MESOS = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre',
   'novembre', 'desembre']
@@ -11,6 +11,22 @@ export const NOMS_TIPUS: Record<Tipus, { un: string; molts: string }> = {
   gat: { un: 'Gat', molts: 'Gats' }, gos: { un: 'Gos', molts: 'Gossos' }, cavall: { un: 'Cavall', molts: 'Cavalls' },
   ovella: { un: 'Ovella', molts: 'Ovelles' }, vaca: { un: 'Vaca', molts: 'Vaques' },
 }
+
+export const MENES: Record<Mena, { un: string; molts: string }> = {
+  animal: { un: 'Animal', molts: 'Animals' }, planta: { un: 'Planta', molts: 'Plantes' }, objecte: { un: 'Objecte', molts: 'Objectes' },
+}
+
+/** De quina mena és un tipus que miren les càmeres. */
+export const menaDe = (tipus: Tipus): Mena | 'persona' =>
+  tipus === 'persona' ? 'persona' : ['ocell', 'animal', 'gat', 'gos', 'cavall', 'ovella', 'vaca'].includes(tipus) ? 'animal' : 'objecte'
+
+export const GRUPS_ANIMAL: Record<string, string> = {
+  ocell: 'Ocell', mamífer: 'Mamífer', rèptil: 'Rèptil', amfibi: 'Amfibi', peix: 'Peix', crustaci: 'Cranc, gamba o un altre crustaci',
+  cargol: 'Cargol, musclo o un altre mol·lusc', altres: 'Insecte o un altre animal',
+}
+
+/** «190» → «190 g», «2750» → «2,8 kg». */
+export const pes = (grams: string) => (!grams ? '' : Number(grams) >= 1000 ? `${(Number(grams) / 1000).toLocaleString('ca', { maximumFractionDigits: 1 })} kg` : `${grams.replace('.', ',')} g`)
 
 /** D'aquests se'n diu l'espècie. */
 export const sIdentifica = (tipus: TipusTrobat) => tipus === 'ocell' || tipus === 'animal' || tipus === 'cant'
@@ -42,26 +58,44 @@ export function dia(data: string | null): string {
 
 export const mesDe = (data: string | null) => (data ? Number(data.slice(5, 7)) : null)
 
+/** «45 s», «12 min» o «3 h 20 min». */
+export function durada(segons: number): string {
+  const minuts = Math.round(segons / 60)
+  if (Math.round(segons) < 60) return `${Math.round(segons)} s`
+  return minuts < 60 ? `${minuts} min` : `${Math.floor(minuts / 60)} h${minuts % 60 ? ` ${minuts % 60} min` : ''}`
+}
+
+/** Quina part del que envia la càmera s'ha arribat a mirar. */
+export const queSHaMirat = ({ segons, mirats }: Connexio) =>
+  !mirats ? "S'està gravant el primer tros." : `S'ha mirat el ${Math.round((100 * mirats) / segons)} % del que ha enviat: ${durada(mirats)} de ${durada(segons)}.`
+
+export const CONNEXIO: Record<Connexio['estat'], [string, 'ok' | 'neutre' | 'avis']> = {
+  connectada: ['En directe', 'ok'], connectant: ['Connectant…', 'neutre'], tallada: ['Sense connexió', 'avis'],
+}
+
 /** Avui, com el vol un camp de data. */
 export function avui(ara = new Date()): string {
   return `${ara.getFullYear()}-${String(ara.getMonth() + 1).padStart(2, '0')}-${String(ara.getDate()).padStart(2, '0')}`
 }
 
-/** Per què aquest animal és aquí, amb paraules. */
-export function perQue(o: Pick<Objecte, 'resultat' | 'tipus' | 'mes'>, info: Especie | undefined): string {
+export const LLOCS: Record<Lloc, string> = { ebre: "delta de l'Ebre", llobregat: 'delta del Llobregat' }
+
+/** Per què aquest animal és aquí, amb paraules. info: el que se'n sap al lloc on s'ha vist. */
+export function perQue(o: Pick<Objecte, 'resultat' | 'tipus' | 'mes' | 'lloc'>, info: AlLloc | undefined): string {
+  const aqui = `al ${LLOCS[o.lloc]}`
   const alMes = o.mes && info ? info.mesos[o.mes - 1] ?? 0 : null
   const observacions = alMes === null || !o.mes ? ''
-    : alMes === 0 ? ` Al Delta no consta cap observació ${alMesDe(o.mes)}.`
-      : ` Al Delta hi ha ${quants(alMes, 'observació', 'observacions')} ${alMesDe(o.mes)}.`
+    : alMes === 0 ? ` Al ${LLOCS[o.lloc]} no consta cap observació ${alMesDe(o.mes)}.`
+      : ` Al ${LLOCS[o.lloc]} hi ha ${quants(alMes, 'observació', 'observacions')} ${alMesDe(o.mes)}.`
   switch (o.resultat) {
     case 'vigilada': return `Avisa sempre, perquè és a la llista d'espècies vigilades.${observacions}`
     case 'inesperada':
-      return `El model n'està prou segur, i ${!info?.recents ? 'al Delta no hi ha observacions recents d\'aquesta espècie.'
-        : alMes ? 'al Delta s\'hi ha vist molt poc.' : 'no és habitual al Delta en aquesta època.'}${observacions}`
+      return `El model n'està prou segur, i ${!info?.recents ? `${aqui} no hi ha observacions recents d'aquesta espècie.`
+        : alMes ? `${aqui} s'hi ha vist molt poc.` : `no és habitual ${aqui} en aquesta època.`}${observacions}`
     case 'poc_vista':
-      return `El model n'està prou segur, però al Delta ${info?.recents ? `hi ha molt poques observacions recents (${info.recents})` : 'no hi consta cap observació recent'}. D'aquests animals se'n publiquen poques: no vol dir que sigui rar.`
+      return `El model n'està prou segur, però ${aqui} ${info?.recents ? `hi ha molt poques observacions recents (${info.recents})` : 'no hi consta cap observació recent'}. D'aquests animals se'n publiquen poques: no vol dir que sigui rar.`
     case 'nomes_sentida':
-      return `Ningú no l'ha vist: només s'ha sentit, i ${!info?.recents ? 'al Delta no hi ha observacions recents d\'aquesta espècie' : 'no és habitual al Delta en aquesta època'}. No avisa fins que algú ho confirmi.${observacions}`
+      return `Ningú no l'ha vist: només s'ha sentit, i ${!info?.recents ? `${aqui} no hi ha observacions recents d'aquesta espècie` : `no és habitual ${aqui} en aquesta època`}. No avisa fins que algú ho confirmi.${observacions}`
     case 'dubtosa': return 'El model no n\'està prou segur. No avisa fins que algú ho miri.'
     case 'sense_data': return 'No se sap de quin mes és la imatge, i segons el mes seria habitual o no.'
     case 'objecte': return `La càmera està configurada per avisar quan surt: ${NOMS_TIPUS[o.tipus as Tipus].un.toLowerCase()}.`
@@ -75,6 +109,13 @@ export function queHiFaElSo(o: Pick<Objecte, 'ajuda'>, nom: (especie: string) =>
   const { abans: [especie, confianca], sentides } = o.ajuda
   const llista = new Intl.ListFormat('ca').format(sentides.map(([e, c]) => `${nom(e)} (${percentatge(c)})`))
   return `En aquell moment se sent ${llista}. Amb la imatge sola, el model deia ${nom(especie)} (${percentatge(confianca)}).`
+}
+
+/** Un animal que es queda davant d'una càmera en directe surt un sol cop. D'un grup, mana l'últim que s'ha vist. */
+export function encaraHiEra(cas: Pick<Objecte, 'tipus' | 'repeticions' | 'ultim_cop'>[]): string {
+  const o = cas.filter((c) => c.ultim_cop).sort((a, b) => Date.parse(b.ultim_cop!) - Date.parse(a.ultim_cop!))[0]
+  if (!o) return ''
+  return `S'ha tornat a ${o.tipus === 'cant' ? 'sentir' : 'veure'} en ${quants(o.repeticions, 'tros', 'trossos')} més. L'últim, a les ${o.ultim_cop!.slice(11, 16)}.`
 }
 
 /** Les espècies que el model proposa més vegades en un grup, amb quantes. */
@@ -116,3 +157,24 @@ export function csv(files: (string | number | null)[][]): string {
 
 /** Sense accents ni majúscules, per comparar el que algú escriu. */
 export const pla = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
+
+export const majuscula = (text: string) => (text[0] ?? '').toUpperCase() + text.slice(1)
+/** El nom d'una cosa vista en viu. Una espècie només s'afirma si n'està prou segur: ho diuen les regles o, si no n'hi ha, val el 70 %. */
+export function queEs(o: Pick<Vist, 'nom' | 'especie' | 'seguretat' | 'regla'>, nom: (especie: string) => string): string {
+  if (!o.especie) return majuscula(o.nom)
+  const es = nom(o.especie)
+  if (segurQue(o)) return majuscula(es)
+  return `${majuscula(o.nom)}, potser ${es === o.especie ? es : es[0]!.toLowerCase() + es.slice(1)}` // el nom científic sí que va amb majúscula
+}
+
+/** Si se sap prou bé quina espècie és una cosa vista en viu. */
+export const segurQue = (o: Pick<Vist, 'especie' | 'seguretat' | 'regla'>) => !!o.especie && (o.regla ? o.regla.resultat !== 'dubtosa' : o.seguretat! >= 0.7)
+
+/** Què farien les regles d'una càmera amb una cosa vista en viu. */
+export function queEnFan(regla: Vist['regla']): { text: string; to: 'avis' | 'cua' | 'ok' | 'neutre' } {
+  if (!regla) return { text: 'Cap regla no ho mira', to: 'neutre' }
+  if (regla.grup === 'avis') return { text: 'Avisaria', to: 'avis' }
+  if (regla.grup === 'cua') return { text: `Per confirmar: ${ETIQUETES[regla.resultat]?.curta.toLowerCase() ?? regla.resultat}`, to: 'cua' }
+  if (regla.grup === 'descartat') return { text: `No compta: ${regla.motiu}`, to: 'neutre' }
+  return regla.resultat === 'habitual' ? { text: 'Habitual, no avisa', to: 'ok' } : { text: 'Es compta, no avisa', to: 'ok' }
+}

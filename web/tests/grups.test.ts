@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { descriu, grupDe, grupDeVist, GRUPS, GRUPS_ANIMALS } from '../src/grups.ts'
+import { descriu, grupDe, grupDeVist, GRUPS, GRUPS_ANIMALS, teHabit } from '../src/grups.ts'
 
 const e = (origen: string, presencia = '', social = '', cria = '') => ({ origen, presencia, social, cria }) as Parameters<typeof grupDe>[0]
 
@@ -20,6 +20,14 @@ test("quan hi és només es diu del delta de l'Ebre", () => {
   assert.equal(descriu(e('autòctona', 'hivernant', 'gregària'), 'llobregat'), 'Autòctona. Gregària.')
   assert.equal(descriu(e('', '', '', 'sola'), 'ebre'), 'Cria sola.')
   assert.equal(descriu(e(''), 'ebre'), '')
+  assert.equal(descriu({ ...e('autòctona', '', 'gregària')!, mida: 'molt petita' }, 'ebre'), 'Autòctona. Gregària. Mida molt petita.')
+})
+
+test('els hàbits es llegeixen i es poden triar', () => {
+  const bernat = { ...e('autòctona')!, activitat: 'diürna', on_menja: "a l'aigua, a terra" } as const
+  assert.equal(descriu(bernat, 'ebre'), "Autòctona. Diürna, menja a l'aigua i a terra.")
+  assert.ok(teHabit(bernat, "a l'aigua") && teHabit(bernat, 'a terra') && teHabit(bernat, 'diürna'))
+  assert.ok(!teHabit(bernat, 'volant') && !teHabit(e(''), 'nocturna') && !teHabit(undefined, 'diürna'))
 })
 
 test('la lletra es llegeix bé sobre el color de cada grup', () => {

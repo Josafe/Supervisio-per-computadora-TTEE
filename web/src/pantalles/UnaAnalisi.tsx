@@ -1,11 +1,13 @@
-import { useParams } from 'react-router'
-import { retall, so, type AnalisiSencera, type Objecte } from '../api.ts'
+import { useState } from 'react'
+import { useNavigate, useParams } from 'react-router'
+import { demana, missatge, retall, so, type AnalisiSencera, type Objecte } from '../api.ts'
 import { useCataleg } from '../cataleg.tsx'
 import { useDades } from '../dades.ts'
-import { PAGINA } from '../marc.tsx'
+import { PAGINA, useRefrescaPendents } from '../marc.tsx'
 import { dia, encaraHiEra, esVideo, ETIQUETES, noHoEs, percentatge, quants, queHiFaElSo } from '../text.ts'
-import { Barra, Capcalera, Carregant, Enllac, ErrorServidor, Etiqueta, Miniatura, Reproductor } from '../ui.tsx'
-import { ESTATS, queHiHa, trobat } from './Analisis.tsx'
+import { Avis, Barra, Boto, Capcalera, Carregant, Dialeg, Enllac, ErrorServidor, Etiqueta, Miniatura, Reproductor } from '../ui.tsx'
+import { useElimina } from './Elimina.tsx'
+import { ESTATS, VIVES, queHiHa, trobat } from './Analisis.tsx'
 import { progres } from './Inici.tsx'
 
 const VISTOS = 200
@@ -17,6 +19,17 @@ export function UnaAnalisi() {
   const { dades: a, error, refresca } = useDades<AnalisiSencera>(`/analisis/${id}`,
     (d) => (d && ['preparant', 'pendent', 'en_marxa'].includes(d.estat) ? 1500 : null))
   const objectes = useDades<{ total: number; objectes: Objecte[] }>(a?.estat === 'feta' ? `/objectes?analisi=${id}&limit=${VISTOS}` : null)
+  const { casella, barra } = useElimina(objectes.dades?.objectes.map((o) => o.id) ?? [], () => { objectes.refresca(); refresca() })
+  const vesA = useNavigate(), refrescaPendents = useRefrescaPendents(), [pregunta, setPregunta] = useState(false), [falla, setFalla] = useState('')
+  const elimina = async () => {
+    setPregunta(false)
+    setFalla('')
+    try {
+      await demana(`/analisis/${id}`, { metode: 'DELETE' })
+      refrescaPendents()
+      void vesA(a?.directe ? '/analisis?directe' : '/analisis', { replace: true })
+    } catch (e) { setFalla(`No s'ha pogut eliminar: ${missatge(e)}.`) }
+  }
   if (!a) return <div className={PAGINA}>{error ? <ErrorServidor error={error} torna={refresca} /> : <Carregant que="l'anàlisi" />}</div>
 
   const videos = a.estat === 'feta' ? a.fitxers.filter((f) => !f.error && esVideo(f.nom) && (f.te_video || !a.directe)) : []
@@ -49,15 +62,17 @@ export function UnaAnalisi() {
       )}
       {a.estat === 'feta' && (!objectes.dades ? (objectes.error ? <ErrorServidor error={objectes.error} torna={objectes.refresca} /> : <Carregant que="el que s'ha trobat" />)
         : objectes.dades.total === 0 ? <p className="caixa p-6 text-gris">No s'ha trobat res del que mira aquesta càmera.</p> : (
-          <section className="caixa overflow-x-auto px-5 pt-3.5 pb-1">
-            <table className="w-full min-w-[640px] text-left">
+          <section className="caixa px-5 pt-1.5 pb-1">
+            {barra}
+            <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-left">
               <thead><tr className="text-sm text-gris [&>th]:pr-3.5 [&>th]:pb-2 [&>th]:font-semibold">
                 <th scope="col" className="w-[38%]">Què és</th><th scope="col">Resultat</th><th scope="col">Seguretat</th><th scope="col">On surt</th></tr></thead>
               <tbody>{objectes.dades.objectes.map((o) => {
                 const e = ETIQUETES[o.resultat], corregit = o.veredicte === 'corregida' && o.especie
                 return (
                   <tr key={o.id} className="border-t border-linia [&>*]:py-2.5 [&>*]:pr-3.5">
-                    <th scope="row" className="font-normal"><div className="flex items-center gap-3">
+                    <th scope="row" className="font-normal"><div className="flex items-center gap-2">
+                      {casella(o.id, `${nom(corregit || o.proposada)}, ${o.fitxer}`)}
                       <Miniatura src={o.te_retall ? retall(o.id) : null} className="h-10.5 w-14" />
                       <span><b className="font-semibold">{nom(corregit || o.proposada)}</b>
                         {o.tipus === 'cant' && <span className="block text-sm text-gris">Només s'ha sentit</span>}
@@ -73,10 +88,13 @@ export function UnaAnalisi() {
                   </tr>
                 )
               })}</tbody>
-            </table>
+            </table></div>
             {objectes.dades.total > VISTOS && <p className="border-t border-linia py-3 text-sm text-gris">Es veuen els primers {VISTOS} de {objectes.dades.total.toLocaleString('ca')}.</p>}
           </section>
         ))}
+      {falla && <Avis>{falla}</Avis>}
+      {!VIVES.includes(a.estat) && <Boto estil="perill" className="self-start" onClick={() => setPregunta(true)}>Elimina l'anàlisi sencera</Boto>}
+      {pregunta && <Dialeg titol={`Vols eliminar «${a.nom}»?`} perill accio="Elimina-la" onTanca={() => setPregunta(false)} onAccio={() => void elimina()}>S'esborra tot el que s'hi ha trobat, amb les imatges i els vídeos. No es pot desfer.</Dialeg>}
     </div>
   )
 }

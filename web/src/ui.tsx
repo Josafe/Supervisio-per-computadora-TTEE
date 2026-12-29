@@ -1,7 +1,7 @@
-import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import type { ErrorApi, Lloc } from './api.ts'
-import { GRUPS, type Grup } from './grups.ts'
+import type { ErrorApi, Lloc, Mida } from './api.ts'
+import { GRUPS, HABITS, MIDES, type Grup, type Habit } from './grups.ts'
 import { Icona, type NomIcona } from './icones.tsx'
 import { LLOCS, MESOS } from './text.ts'
 
@@ -58,6 +58,26 @@ const VIU: Record<'avis' | 'cua' | 'ok', [string, string]> = {
   avis: ['bg-[#fad6e0]', 'bg-avis'], cua: ['bg-[#f6e3bc]', 'bg-cua'], ok: ['bg-[#c6e6df]', 'bg-be'],
 }
 
+/** Triar per mida. Només se sap dels ocells: si se'n tria una, la resta d'animals no surt. */
+export function TriaMida({ mida, canvia, className = '' }: { mida: Mida | ''; canvia: (mida: Mida | '') => void; className?: string }) {
+  return (
+    <label className={`etiqueta-camp max-w-full ${className}`}>Mida de l'au
+      <select className="camp mt-1" value={mida} onChange={(e) => canvia(e.target.value as Mida | '')}>
+        <option value="">Tant és</option>{Object.entries(MIDES).map(([m, text]) => <option key={m} value={m}>{text}</option>)}
+      </select></label>
+  )
+}
+
+/** Triar per hàbits. També només d'ocells. */
+export function TriaHabit({ habit, canvia, className = '' }: { habit: Habit | ''; canvia: (habit: Habit | '') => void; className?: string }) {
+  return (
+    <label className={`etiqueta-camp max-w-full ${className}`}>Hàbits de l'au
+      <select className="camp mt-1" value={habit} onChange={(e) => canvia(e.target.value as Habit | '')}>
+        <option value="">Tant és</option>{Object.entries(HABITS).map(([h, text]) => <option key={h} value={h}>{text}</option>)}
+      </select></label>
+  )
+}
+
 /** Les observacions de cada mes en un lloc. ara: el mes que es destaca, d'1 a 12. */
 export function TiraMesos({ lloc, mesos, ara, to = 'ok', alt = 26 }:
   { lloc: Lloc; mesos: number[]; ara: number | null; to?: 'avis' | 'cua' | 'ok'; alt?: number }) {
@@ -81,9 +101,10 @@ export function TiraMesos({ lloc, mesos, ara, to = 'ok', alt = 26 }:
   )
 }
 
-/** Una imatge de l'ocell o, si no se'n va desar cap retall, un dibuix. */
-export function Miniatura({ src, className = '' }: { src: string | null; className?: string }) {
-  if (src) return <img src={src} alt="" loading="lazy" className={`flex-none rounded-md bg-tinta object-cover ${className}`} />
+/** Una imatge de l'ocell o, si no n'hi ha cap, un dibuix. Si se'n diuen unes quantes, la primera que es pugui obrir. */
+export function Miniatura({ src: fotos, className = '' }: { src: string | string[] | null; className?: string }) {
+  const [fallen, setFallen] = useState<string[]>([]), src = [fotos ?? []].flat().find((f) => !fallen.includes(f))
+  if (src) return <img src={src} alt="" loading="lazy" onError={() => setFallen([...fallen, src])} className={`flex-none rounded-md bg-tinta object-cover ${className}`} />
   return <span className={`flex flex-none items-center justify-center rounded-md bg-[#e7ecef] text-gris ${className}`}><Icona nom="especies" /></span>
 }
 
@@ -155,14 +176,14 @@ export function Finestra({ titol, onTanca, children }: { titol: string; onTanca:
   )
 }
 
-/** Una pregunta que s'ha de respondre abans de continuar. Esc és el mateix que tanca. */
+/** Una pregunta que s'ha de respondre abans de continuar. Esc és el mateix que tanca, i no tanca la finestra on s'ha obert. */
 export function Dialeg({ titol, children, accio, onAccio, onTanca, perill = false, tanca = 'Cancel·la' }: {
   titol: string; children: ReactNode; accio: string; onAccio: () => void; onTanca: () => void; perill?: boolean; tanca?: string
 }) {
   const dialeg = useRef<HTMLDialogElement>(null)
   useEffect(() => { dialeg.current?.showModal() }, [])
   return (
-    <dialog ref={dialeg} aria-label={titol} onCancel={(e) => { e.preventDefault(); onTanca() }}
+    <dialog ref={dialeg} aria-label={titol} onCancel={(e) => { e.preventDefault(); e.stopPropagation(); onTanca() }}
       className="m-auto w-[min(440px,calc(100vw-32px))] rounded-xl p-6 text-tinta shadow-xl backdrop:bg-tinta/50">
       <h2 className="text-xl">{titol}</h2>
       <div className="mt-2 text-gris">{children}</div>

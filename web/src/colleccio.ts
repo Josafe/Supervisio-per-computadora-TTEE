@@ -1,5 +1,8 @@
 // La col·lecció de cadascú (RF-37): quants en té de cada grup i què pot buscar ara.
-import type { Especie, Lloc } from './api.ts'
+import { fotoFitxa, type Especie, type Lloc } from './api.ts'
+
+/** Quines fotos es proven a les llistes: primer la de la fitxa, que és bona segur, i si no n'hi ha, la que s'ha fet de l'animal. */
+export const fotosDe = (especie: string, fitxa: Especie | undefined, feta: string | null): string[] => [...(fitxa?.fitxa ? [fotoFitxa(especie)] : []), ...(feta ? [feta] : [])]
 
 /** El que la gent veu més en aquesta època i encara no es té. Les invasores no es proposen: no són cap premi. */
 export const perBuscar = (especies: Especie[], tinc: ReadonlySet<string>, lloc: Lloc, mes: number, grup = ''): Especie[] => {

@@ -1,5 +1,5 @@
 // De quin grup és cada animal, amb el seu color (RF-34).
-import type { Especie, Lloc, Vist } from './api.ts'
+import type { Especie, Lloc, Mida, Vist } from './api.ts'
 import { majuscula } from './text.ts'
 
 /** [com es diu, color, color de la lletra a sobre]. L'ordre és el del filtre. */
@@ -27,12 +27,26 @@ const DOMESTICS: ReadonlySet<string> = new Set(['gat', 'gos', 'cavall', 'ovella'
 
 /** El grup d'una cosa de la prova en viu. segur: si se sap prou bé quina espècie és. */
 export function grupDeVist(o: Pick<Vist, 'nom' | 'mena' | 'especie'>, segur: boolean, fitxa: Classe | undefined, lloc: Lloc): Grup {
+  const seu = segur && o.especie ? grupDe(fitxa, lloc) : 'desconeguda'
+  if (o.mena === 'planta') return seu === 'invasora' || seu === 'introduida' ? seu : 'planta'
   if (o.mena !== 'animal') return o.mena
   if (DOMESTICS.has(o.nom)) return 'domestica'
-  return segur && o.especie ? grupDe(fitxa, lloc) : 'desconeguda'
+  return seu
 }
 
-type Classe = Pick<Especie, 'origen' | 'presencia' | 'social' | 'cria'>
+type Classe = Pick<Especie, 'origen' | 'presencia' | 'social' | 'cria'> & Partial<Pick<Especie, 'mida' | 'activitat' | 'on_menja'>>
+/** Com es diu cada mida al filtre. Els pesos són els de fauna/fitxes.py. */
+export const MIDES: Record<Mida, string> = {
+  'molt petita': 'Molt petites, com un pit-roig: fins a 30 g', petita: 'Petites, com una merla: fins a 200 g',
+  mitjana: 'Mitjanes, com una gavina: fins a 1 kg', gran: "Grans, com un bernat: d'1 kg en amunt",
+}
+/** Com es diu cada hàbit al filtre. */
+export const HABITS = {
+  'diürna': 'Van de dia', crepuscular: 'Van al capvespre i a l\'alba', nocturna: 'Van de nit',
+  "a l'aigua": "Mengen a l'aigua", 'a terra': 'Mengen a terra', 'entre la vegetació': 'Mengen entre la vegetació', volant: 'Mengen volant',
+} as const
+export type Habit = keyof typeof HABITS
+export const teHabit = (e: Classe | undefined, habit: Habit) => e?.activitat === habit || !!e?.on_menja?.split(', ').includes(habit)
 const PRESENCIES: Record<Exclude<Classe['presencia'], ''>, [Grup, string]> = {
   "tot l'any": ['resident', "hi és tot l'any"],
   estival: ['estival', "migratòria, hi és a l'estiu"],
@@ -49,9 +63,9 @@ export function grupDe(e: Classe | undefined, lloc: Lloc): Grup {
   return e?.origen ? 'autoctona' : 'desconeguda'
 }
 
-/** Per exemple: «Autòctona, migratòria, hi passa l'hivern. Gregària, cria en colònia.» Buit si no se'n sap res. */
+/** Per exemple: «Autòctona, migratòria, hi passa l'hivern. Gregària, cria en colònia. Diürna, menja a l'aigua. Mida gran.» Buit si no se'n sap res. */
 export function descriu(e: Classe | undefined, lloc: Lloc): string {
   if (!e) return ''
-  const viu = [e.origen, lloc === 'ebre' && e.presencia && PRESENCIES[e.presencia][1]], fa = [e.social, e.cria && `cria ${e.cria}`]
-  return [viu, fa].map((parts) => parts.filter(Boolean).join(', ')).filter(Boolean).map((frase) => `${majuscula(frase)}.`).join(' ')
+  const viu = [e.origen, lloc === 'ebre' && e.presencia && PRESENCIES[e.presencia][1]], fa = [e.social, e.cria && `cria ${e.cria}`], habits = [e.activitat, e.on_menja && `menja ${e.on_menja.replace(/, ([^,]*)$/, ' i $1')}`], mida = [e.mida && `mida ${e.mida}`]
+  return [viu, fa, habits, mida].map((parts) => parts.filter(Boolean).join(', ')).filter(Boolean).map((frase) => `${majuscula(frase)}.`).join(' ')
 }

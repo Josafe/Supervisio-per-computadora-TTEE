@@ -60,7 +60,7 @@ function Targeta({ propi: p, obre, treu, foto }: { propi: Propi; obre: () => voi
       {p.descripcio && <p className="wrap-anywhere">{p.descripcio}</p>}
       <div className="flex flex-wrap gap-1.5">
         {p.avisa && <Etiqueta to="avis">Avisa sempre</Etiqueta>}
-        <Etiqueta to={!p.acceptat || !p.cerca || p.mena === 'planta' ? 'neutre' : 'ok'}>{!p.acceptat ? 'Per acceptar' : p.mena === 'planta' ? 'Apuntada' : p.cerca ? (p.mena === 'animal' ? 'Ja es pot reconèixer' : 'Es busca a la prova en viu') : p.mena === 'animal' ? 'Falta el nom científic' : 'Falta el nom en anglès'}</Etiqueta>
+        <Etiqueta to={!p.acceptat || !p.cerca ? 'neutre' : 'ok'}>{!p.acceptat ? 'Per acceptar' : p.cerca ? (p.mena === 'animal' ? 'Ja es pot reconèixer' : 'Es busca a la prova en viu') : p.mena === 'objecte' ? 'Falta el nom en anglès' : 'Falta el nom científic'}</Etiqueta>
       </div>
       <div className="mt-auto flex flex-wrap gap-2">
         <Boto onClick={obre} estil={p.acceptat ? 'buit' : 'ple'}>{p.acceptat ? 'Canvia' : 'Mira-ho'}</Boto>

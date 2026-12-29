@@ -10,7 +10,7 @@ export interface Presa { imatge: Blob; tros: Tros }
 
 const CERCA: Record<Mena, [string, string]> = {
   animal: ['Nom científic', 'Amb el nom científic, l\'aplicació el pot reconèixer. Si no el saps, deixa-ho buit i es completa després.'],
-  planta: ['Nom científic', 'De moment les plantes queden apuntades, però encara no es reconeixen.'],
+  planta: ['Nom científic', 'Amb el nom científic, la prova en viu la pot reconèixer. Si no el saps, deixa-ho buit i es completa després.'],
   objecte: ['Nom en anglès', 'El cercador només entén l\'anglès. Si no el saps, deixa-ho buit i es completa després.'],
 }
 

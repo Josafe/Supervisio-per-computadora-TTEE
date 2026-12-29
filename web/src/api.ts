@@ -38,6 +38,8 @@ export interface Filtres {
   lloc?: Lloc // ni això: són a l'Ebre
 }
 
+export type Mida = 'molt petita' | 'petita' | 'mitjana' | 'gran'
+
 export interface Especie {
   especie: string
   nom: string
@@ -48,9 +50,13 @@ export interface Especie {
   presencia: "tot l'any" | 'estival' | 'hivernant' | 'de pas' | 'accidental' | '' // al delta de l'Ebre
   social: 'gregària' | 'en parella' | 'solitària' | ''
   cria: 'en colònia' | 'en colònia laxa' | 'sola' | ''
+  // Els hàbits, només d'ocells (RF-45).
+  activitat: 'diürna' | 'crepuscular' | 'nocturna' | ''
+  on_menja: string // un o més de HABITS (grups.ts), separats per ", "
   /** Si algú l'ha afegit des de l'aplicació, com l'ha descrit (RF-36). */
   propi: string | null
   fitxa: boolean
+  mida: Mida | '' // només se sap d'ocells
 }
 
 /** El que se'n diu, d'on surt i de qui és la foto (RF-35). El que no se sap és ''. */
@@ -294,6 +300,8 @@ export const fotoCamera = (c: Camera) => (c.foto.versio ? `/api/cameres/${c.id}/
 export interface Vist {
   nom: string
   mena: Mena | 'persona'
+  /** Si es busca a cada imatge. El que no, només quan toca. */
+  rapid: boolean
   caixa: [number, number, number, number]
   confianca: number
   especie: string | null

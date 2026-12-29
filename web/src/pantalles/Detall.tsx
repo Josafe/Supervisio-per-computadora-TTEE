@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { demana, missatge, type Camera, type Lloc, type Vist } from '../api.ts'
 import { useCataleg } from '../cataleg.tsx'
 import { ambOrdre } from '../configurador/model.ts'
-import { percentatge, queEs, segurQue } from '../text.ts'
+import { esPlanta, percentatge, queEs, segurQue } from '../text.ts'
 import { Avis, Boto, Finestra } from '../ui.tsx'
 import type { Presa } from './AfegeixPropi.tsx'
 import { DesaVist } from './Colleccio.tsx'
@@ -37,7 +37,7 @@ function Ordres({ vist, especie, cameres, camera, onCanvi }: { vist: Vist; espec
   const { regla, nom, fitxa } = useCataleg()
   const [quina, setQuina] = useState(camera?.id ?? cameres[0]!.id), [ocupat, setOcupat] = useState(false), [fet, setFet] = useState(''), [error, setError] = useState('')
   const seva = cameres.find((c) => c.id === quina) ?? cameres[0]!, que = { especie, nom: vist.nom }, com = especie ? nom(especie) : queEs(vist, nom)
-  if (!ambOrdre(seva.filtres, que, 'avisa', regla)) return <p className="border-t border-linia pt-4 text-sm text-gris">Les regles de les càmeres encara no saben mirar això: només es busca a la prova en viu.</p>
+  if ((especie ? esPlanta(fitxa(especie)?.grup) : vist.mena === 'planta') || !ambOrdre(seva.filtres, que, 'avisa', regla)) return <p className="border-t border-linia pt-4 text-sm text-gris">Les regles de les càmeres encara no saben mirar això: només es busca a la prova en viu.</p>
   const nomesOcells = especie && (seva.filtres.mira ?? 'ocells') === 'ocells' && fitxa(especie)?.grup !== 'ocell'
   const mana = async (ordre: 'avisa' | 'ignora') => {
     setOcupat(true)

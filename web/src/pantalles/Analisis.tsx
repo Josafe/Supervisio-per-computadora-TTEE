@@ -14,7 +14,7 @@ export const ESTATS: Record<EstatAnalisi, [string, To]> = {
   preparant: ['Rebent fitxers', 'neutre'], pendent: ['Espera el seu torn', 'neutre'], en_marxa: ['En marxa', 'neutre'],
   feta: ['Feta', 'ok'], fallada: ['Fallada', 'avis'], cancellada: ['Cancel·lada', 'neutre'],
 }
-const VIVES: EstatAnalisi[] = ['preparant', 'pendent', 'en_marxa']
+export const VIVES: EstatAnalisi[] = ['preparant', 'pendent', 'en_marxa']
 
 /** «10 fotos, 1 vídeo i 2 gravacions» */
 export const queHiHa = (a: Analisi) => {

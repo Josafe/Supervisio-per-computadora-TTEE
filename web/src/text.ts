@@ -22,8 +22,11 @@ export const menaDe = (tipus: Tipus): Mena | 'persona' =>
 
 export const GRUPS_ANIMAL: Record<string, string> = {
   ocell: 'Ocell', mamífer: 'Mamífer', rèptil: 'Rèptil', amfibi: 'Amfibi', peix: 'Peix', crustaci: 'Cranc, gamba o un altre crustaci',
-  cargol: 'Cargol, musclo o un altre mol·lusc', altres: 'Insecte o un altre animal',
+  cargol: 'Cargol o llimac', bivalve: 'Musclo, cloïssa o un altre bivalve', medusa: 'Medusa, anemone o corall', altres: 'Insecte, pop, estrella de mar o un altre animal',
 }
+
+/** Si un grup del catàleg no és d'animals. Les càmeres encara no miren plantes: només la prova en viu. */
+export const esPlanta = (grup: string | undefined) => grup === 'planta' || grup === 'alga'
 
 /** «190» → «190 g», «2750» → «2,8 kg». */
 export const pes = (grams: string) => (!grams ? '' : Number(grams) >= 1000 ? `${(Number(grams) / 1000).toLocaleString('ca', { maximumFractionDigits: 1 })} kg` : `${grams.replace('.', ',')} g`)

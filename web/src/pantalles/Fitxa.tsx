@@ -6,13 +6,13 @@ import { descriu, grupDe, GRUPS } from '../grups.ts'
 import { LLOCS, pes } from '../text.ts'
 import { Finestra, Punt, TiraMesos } from '../ui.tsx'
 
-/** La fitxa d'una espècie (RF-35). children: el que s'hi pot fer des d'on s'ha obert. */
+/** La fitxa d'una espècie (RF-35). children: el que s'hi pot fer des d'on s'ha obert, sota la foto. */
 export function FinestraFitxa({ especie, lloc, onTanca, children }: { especie: string; lloc: Lloc; onTanca: () => void; children?: ReactNode }) {
   const { nom } = useCataleg()
-  return <Finestra titol={nom(especie)} onTanca={onTanca}>{children}<CosFitxa especie={especie} lloc={lloc} /></Finestra>
+  return <Finestra titol={nom(especie)} onTanca={onTanca}><CosFitxa especie={especie} lloc={lloc}>{children}</CosFitxa></Finestra>
 }
 
-export function CosFitxa({ especie, lloc }: { especie: string; lloc: Lloc }) {
+export function CosFitxa({ especie, lloc, children }: { especie: string; lloc: Lloc; children?: ReactNode }) {
   const { fitxa, info } = useCataleg(), e = fitxa(especie), ara = info(especie, lloc)
   const { dades: f, error } = useDades<Fitxa>(e?.fitxa ? `/fitxes/${encodeURIComponent(especie)}` : null)
   const grup = grupDe(e, lloc)
@@ -26,6 +26,7 @@ export function CosFitxa({ especie, lloc }: { especie: string; lloc: Lloc }) {
           <figcaption className="text-[13px] text-gris">Imatge: {f.foto_autor}, <a href={f.foto_pagina} target="_blank" rel="noreferrer" className="underline">{f.foto_llicencia}, Wikimedia Commons</a></figcaption>
         </figure>
       )}
+      {children}
       <div>
         <i className="text-gris">{especie}</i>
         <p className="mt-1 flex items-center gap-2"><Punt grup={grup} />{GRUPS[grup][0]}</p>

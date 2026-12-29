@@ -7,3 +7,4 @@ entrades/
 web/node_modules/
 web/dist/
 documents/
+*.tsbuildinfo

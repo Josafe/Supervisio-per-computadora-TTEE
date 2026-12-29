@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { fotoCamera, retall, type Analisi, type Camera, type EspecieVista, type Objecte, type PerRepassar } from '../api.ts'
 import { useCataleg } from '../cataleg.tsx'
+import { fotosDe } from '../colleccio.ts'
 import { useDades } from '../dades.ts'
 import { PAGINA } from '../marc.tsx'
 import { CONNEXIO, deMes, ETIQUETES, MESOS, percentatge, quants, sIdentifica, LLOCS } from '../text.ts'
@@ -108,14 +109,14 @@ function Foto({ camera }: { camera: Camera }) {
 }
 
 function Vistes() {
-  const { nom } = useCataleg(), { dades } = useDades<EspecieVista[]>('/especies', () => 30_000)
+  const { nom, fitxa } = useCataleg(), { dades } = useDades<EspecieVista[]>('/especies', () => 30_000)
   const ultimes = [...(dades ?? [])].sort((a, b) => (b.ultima ?? '').localeCompare(a.ultima ?? '') || b.vegades - a.vegades).slice(0, 4)
   return (
     <section className="caixa min-w-0 px-5 pt-4.5 pb-2">
       <h2 className="pb-3 text-[17px]">Vist últimament</h2>
       {ultimes.map((e) => (
         <div key={e.especie} className={FILA}>
-          <Miniatura src={e.objecte ? retall(e.objecte) : null} className="h-10.5 w-16" />
+          <Miniatura src={fotosDe(e.especie, fitxa(e.especie), e.objecte ? retall(e.objecte) : null)} className="h-10.5 w-16" />
           <span className="min-w-0 flex-1 font-semibold">{nom(e.especie)}</span>
           <span className="text-sm text-gris">{quants(e.vegades, 'trobat', 'trobats')}</span>
         </div>

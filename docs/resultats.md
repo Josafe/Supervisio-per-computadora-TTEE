@@ -855,3 +855,171 @@ El que s'afegeix des de l'aplicació (RF-36), provat amb els models de veritat i
 La col·lecció (RF-37), provada al navegador de l'ordinador amb els models de veritat i la mateixa imatge de quatre fotos: es toca el
 camallarga, es desa amb la foto del seu tros i surt a la col·lecció. També es pot treure, i la foto s'esborra. També s'ha provat com a
 convidat: desar, sortir, tornar a entrar amb l'enllaç, retrobar-la i esborrar-la tota. **Falta** provar-la amb un telèfon, al camp.
+
+## 35. Espècies aquàtiques de fora, plantes i més objectes (2026-12-25)
+
+**El recull** (RF-38) és a [invasores_aquatiques.md](invasores_aquatiques.md): 274 espècies, 89 amb observacions a GBIF al delta de
+l'Ebre. Surt del catàleg espanyol, de la llista de la Unió Europea i del catàleg català (ICHN). L'únic que s'ha triat a mà és
+quines són aquàtiques. 52 són d'un sol gènere de peixos, *Channa*, que el catàleg espanyol inclou sencer.
+
+Ara es poden proposar 3.376 noms: 611 ocells, 1.115 altres animals i 1.650 plantes i algues.
+
+**Afegir noms no ha empitjorat els d'abans**, amb les mateixes fotos (l'espècie que surt primera):
+
+| Fotos | Abans | Ara |
+|---|---|---|
+| Ocells, 263 | 234 | 234 |
+| Altres animals, 160 | 134 | 134 |
+
+En els altres animals n'hi ha 121 que l'encerten amb prou seguretat, i eren 123. Amb set espècies de la llista europea quasi iguals a
+d'altres de vigilades (*Gambusia affinis*, *Procambarus virginalis*...) baixaven de 134 a 128. Per això aquestes set no es
+proposen: en sortiria la semblant, que també avisa.
+
+**Fotos noves**: 259 d'iNaturalist, de 53 espècies aquàtiques, unes 5 de cada una. Pel camí de la prova en viu:
+
+| | L'espècie que toca |
+|---|---|
+| Animals aquàtics, 125 fotos | 87 (70 %) |
+| Plantes i algues, 134 fotos | 105 (78 %) |
+| Mostra d'ocells, 88 | 85 |
+| Mostra d'altres animals, 80 | 68 |
+
+- **Fallen més**: silur (2 de 5), cloïssa japonesa (2 de 5), l'alga *Rugulopteryx okamurae* (2 de 5, la confon amb *Dictyota*) i
+  *Ludwigia grandiflora* (1 de 5, la confon amb *L. hexapetala*, que també avisa). Amb 5 fotos per espècie, són només una pista.
+- **Avisos falsos en aquestes fotos**: una *Cymodocea nodosa*, que és d'aquí, surt com a *Zostera japonica* amb un 95 %. La tortuga
+  de rierol pot sortir com una altra *Mauremys*, amb un 70 %.
+- Són fotos de prop, i moltes fora de l'aigua. No diuen res de com aniria amb un animal submergit en aigua tèrbola. Les plantes de terra
+  no s'han mesurat.
+- En una foto d'un sol animal o planta no es veu si n'hi ha més: la d'un jacint d'aigua que es va comptar com a error té també *Myriophyllum
+  aquaticum*, una altra invasora, i és la que ocupa més lloc.
+
+**Més objectes** (RF-39). El mode ràpid només coneix 80 noms, i era el que sortia si no es triava res. Ara cada imatge en busca una
+part, en 13 torns, i la natura surt en 3. En quatre moments del vídeo de la terrassa del propietari, el mode ràpid no hi veia cap
+objecte bo: deia televisor i teclat d'uns terrats. Amb els torns hi surten l'antena, l'arbre, la tanca, el test, la xemeneia i la bombona.
+
+- A canvi, inventa noms. Amb el llindar del 35 % que hi havia, 59 en 40 fotos de natura, on gairebé no hi ha objectes. Amb el
+  40 %, 29. Al 50 % en quedarien 5, però també es perdrien el test, l'arbre i la tanca. S'ha deixat el 40 %.
+- Tornar a preguntar-ho tot junt una segona vegada només en treia un de cada deu: no s'ha fet.
+- «Trencaclosques» i «piscina» eren els que més s'inventava. S'han tret. Se n'han afegit 76, de menjar, bany i neteja, i oci.
+- Al navegador de l'ordinador, com a convidat, unes 4 imatges per segon. Una volta sencera són de 3 a 4 segons, més el que trigui la
+  xarxa. **Falta** provar-ho amb un telèfon.
+
+**Les fotos de les fitxes noves.** Se n'han baixat 1.457 més i Claude les ha mirat totes en petit, i les dubtoses en gran. Se n'han tret
+16: set d'una altra espècie, com ara un card que deia ser *Echinops ritro*, i la resta paisatges, esquemes, fulls d'herbari on no
+es veu l'alga i coses així. Són a `dades/fotos_tretes.csv`, amb el motiu. BioCLIP 2 hi posa l'espècie que
+toca en primer lloc en 1.115 (77 %), i entre les cinc primeres en 1.346 (92 %). Bastants són làmines antigues. Una planta molt semblant a
+la bona hi pot haver quedat: això ho hauria de mirar una persona que hi entengui.
+
+Després se n'han baixat les 239 que faltaven, mirades igual: BioCLIP 2 posa l'espècie en primer lloc en 176 (74 %) i entre les cinc
+primeres en 223 (93 %). De les 16 tretes, 14 ja tenen una altra foto. Les de *Polysiphonia setigera* i *Dasya rigidula* no s'han
+trobat. A Commons també hi ha errors: unes fotos etiquetades *Echinops ritro* són d'un panical (*Eryngium*).
+
+De la revisió n'han sortit 11 fotos més per treure, 7 de les noves i 4 d'abans: una *Stachys maritima* que és una altra *Stachys*, i 10
+làmines antigues que ensenyen dues espècies o més. Totes menys *Acetabularia caliculus* ja tenen una altra foto. Ara hi ha 2.901
+fotos en 3.000 fitxes.
+
+## 36. Desar sols els animals descoberts (2026-12-27)
+
+A la prova en viu, un nom s'ensenya com a segur a partir del 70 %. Per desar-lo sense preguntar cal més cura. Amb les fotos ja
+mesurades (651 retalls d'ocells i 160 fotos d'altres animals que tenen nom):
+
+| Seguretat | Noms que es desarien | Equivocats |
+|---|---|---|
+| 70 % | 599 | 36 |
+| 80 % | 575 | 26 |
+| 90 % | 534 | 18 |
+
+S'ha triat el 80 %, i en dues imatges. Una part dels equivocats no ho són: en un estol barrejat, el retall pot ser d'un altre ocell que també hi
+era, i la foto només diu una espècie. Que calguin dues imatges treu els errors d'un instant, però no els d'un ocell que sempre s'assembla a un
+altre. Quant hi ajuda no s'ha mesurat: per això es pot treure amb un toc.
+
+Provat al navegador de l'ordinador amb una càmera simulada, dues fotos i els models de veritat, com a usuari i com a convidat alhora: el bernat
+pescaire i el flamenc es desen sols en menys de 4 segons amb la seva foto, el que es treu no torna, cadascú té la seva col·lecció i, desactivat, no es desa
+res. **Falta** provar-ho amb un telèfon i animals de veritat.
+
+## 37. El zoom, i com de petit pot ser un animal (2026-12-27)
+
+En provar el zoom amb un ocell molt lluny, de 23 píxels, l'aplicació va dir «agró roig» amb un 89 % i el va desar sol. Era un bernat pescaire.
+S'ha mesurat amb 385 fotos d'ocells: el més gran de cada una es retalla, es redueix i es torna a identificar entre tots els noms.
+
+| Llarg de l'ocell | Fotos | Noms amb un 80 % o més | Equivocats |
+|---|---|---|---|
+| 16 píxels | 385 | 10 | 1 |
+| 24 píxels | 384 | 83 | 8 (10 %) |
+| 32 píxels | 382 | 151 | 7 (5 %) |
+| 48 píxels | 379 | 242 | 9 (4 %) |
+| 64 píxels | 369 | 270 | 7 (3 %) |
+| 128 píxels | 306 | 253 | 5 (2 %) |
+| 300 píxels | 149 | 132 | 1 (1 %) |
+
+Amb més píxels s'encerta més i, sobretot, se sap el nom de molts més ocells. Per desar-lo sol en calen 48. No compta tampoc una caixa que
+en té a dins una altra de la mateixa espècie: era tot el camp, amb el nom de l'ocell que hi havia al mig.
+
+Provat al navegador de l'ordinador, amb una càmera simulada de 1.920 x 1.080 i els models de veritat:
+
+- Un bernat pescaire que fa 35 píxels a la imatge normal surt com a dubtós. Amb zoom de 4, retallant, surt amb un 87 % i es desa.
+- Amb un objectiu simulat, primer es mou l'objectiu i després es retalla. El llum no s'apaga. Amb dos dits s'amplia la càmera i no la pàgina.
+- L'ocell de 23 píxels ja no es desa, i s'avisa que es veu massa petit.
+
+**Falta** provar-ho amb un telèfon. Fins on arriba l'objectiu, i si el navegador el deixa moure, depèn de cada aparell.
+
+De passada s'ha trobat un error: si dos aparells engegaven la prova en viu alhora just després d'obrir l'aplicació, el detector d'animals es
+carregava dos cops i fallava fins que es reiniciava. Ara només es carrega un cop.
+
+## 38. Trobar les aus d'entrada (2026-12-27)
+
+La prova en viu busca aus si no es tria res més (RF-42). S'ha mirat si n'hi ha prou amb el detector ràpid, RF-DETR, amb 87 fotos reduïdes
+perquè l'ocell més gran faci 60 o 120 píxels de llarg, dins d'una imatge de 1.280 x 720:
+
+| Llarg | Detector | Surt algun ocell | Espècie bona | Alguna de dolenta | Temps |
+|---|---|---|---|---|---|
+| 60 | RF-DETR | 60 | 45 | 5 | 38 ms |
+| 60 | RF-DETR i Grounding DINO | 82 | 70 | 8 | 199 ms |
+| 120 | RF-DETR | 82 | 72 | 7 | 42 ms |
+| 120 | RF-DETR i Grounding DINO | 86 | 76 | 8 | 207 ms |
+
+Compta com a espècie la que surt amb un 70 % o més. Per a les aus es fan servir els dos a cada imatge: troba moltes més aus llunyanes, a
+canvi d'algun nom equivocat més i de mirar unes 4 imatges per segon. Abans, buscant-ho tot, la natura només es buscava en 3 de cada 13.
+Les fotos són de les que RF-DETR ja hi trobava un ocell a mida normal: amb d'altres, la diferència podria ser més gran.
+
+Grounding DINO de vegades marca tot un camp amb el nom de l'ocell que hi ha a dins. Si a dins ja es veu millor, el camp no s'ensenya.
+Provat al navegador de l'ordinador amb una càmera simulada i els models de veritat. **Falta** provar-ho amb un telèfon.
+
+## 39. La mida i els hàbits de les aus (2026-12-28)
+
+El pes surt de Storchová i Hořák (2018, CC0) i, si no hi és, d'EltonTraits 1.0 (Wilman i altres, 2014, CC0). Els hàbits, d'EltonTraits.
+De les 377 aus vistes al Delta des del 2016, 369 tenen mida (abans, 327) i 368 se sap on mengen; de les 611 de totes les llistes, 563 i 580.
+El medi de Storchová i Hořák no s'ha fet servir: és on crien, i del territ de tres dits només diu «tundra».
+
+- **Els noms han canviat des del 2014.** Els que només han canviat de gènere s'han relacionat; una espècie que llavors era part d'una altra
+  queda en blanc, com la tallareta *Curruca iberiae*. També queda en blanc el que la taula dedueix d'espècies semblants.
+- **De nit.** La taula només hi posa òlibes, mussols i enganyapastors, i dona per diürns el martinet de nit i el torlit. S'han llegit els
+  articles de la Viquipèdia que parlen de la nit i s'han corregit sis espècies. «Diürna» vol dir que no menja sobretot de nit: molts ànecs
+  i limícoles també ho fan de nit.
+- **Volant.** La taula mira l'alçada, i posava les orenetes i l'abellerol «entre la vegetació». Les famílies que cacen insectes al vol, el
+  falcó pelegrí i la perdiu de mar s'han corregit (`CACEN_AL_VOL` a `scripts/classifica_fauna.py`).
+- **La gallina no té mida**: el pes de la taula és el del gall salvatge de l'Àsia.
+- Hi pot haver més errors d'aquesta mena: ho hauria de repassar una persona que hi entengui.
+
+## 40. Zoom, qualitat i requadres fluids (2026-12-28)
+
+**El zoom.** L'especificació diu que, si la pàgina no demana permís per moure l'objectiu quan obre la càmera, el navegador ha de fer veure que no
+es pot moure. No es demanava, i això explicaria que en un telèfon només s'arribés a 4x, que és el que es fa retallant. Ara es demana.
+
+**Els requadres.** A cada imatge de la càmera es busca, en una de 320 píxels, cap on ha anat cada tros marcat i cap on s'ha mogut tota la
+imatge (`web/src/rastre.ts`). Quan arriba una resposta, que és d'una imatge d'abans, primer es porta fins a on és ara. Mesurat al Chrome de
+l'ordinador amb els models de veritat i una càmera simulada de 1.920 x 1.080 que es mou, amb un ocell que també es mou. L'error és quant se
+separa el requadre del seu lloc, la meitat de les vegades com a molt:
+
+| Aparell | Imatges per segon | Reconegudes per segon | Error seguint-lo | Error com abans |
+|---|---|---|---|---|
+| Ordinador | 30 | 5,0 | 5 píxels | 97 píxels |
+| Processador 4 cops més lent | 26 | 2,5 | 7 píxels | 166 píxels |
+
+A la imatge simulada hi havia dos requadres, i quan canviaven d'ordre l'error mesurat puja a uns 60 píxels: és de la mesura. Moure deu
+requadres costa entre 1 i 2 ms per imatge a l'ordinador.
+
+**Per què no es reconeix a 24 per segon.** Amb els dos detectors i l'identificador, l'ordinador triga uns 200 ms per imatge, i amb dues alhora en
+treu unes 5 per segon. A més, cada imatge ha de viatjar.
+
+**Falta** provar-ho amb un telèfon: fins on hi arriba l'objectiu, si dona 4K i si s'escalfa.

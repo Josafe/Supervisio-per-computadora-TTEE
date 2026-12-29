@@ -52,9 +52,11 @@ Els avisos arriben sense Tailscale, però per obrir-los sí que ha d'estar conne
 
 ## Provar-ho en viu
 
-A «Càmeres», toca **Prova en viu** i **Engega la càmera**. Diu el que té al davant la càmera del telèfon, sense desar res si no ho demanes.
-Per posar un animal a la teva col·lecció, toca'n el nom i després **Desa'l**. A
-«Què busca» pots afegir-hi roba, eines o altres coses. A «Regles» pots triar una càmera i veure què en farien les seves zones
+A «Càmeres», toca **Prova en viu** i **Engega la càmera**. Diu el que té al davant la càmera del telèfon. Els animals que descobreixes es desen sols a la teva col·lecció, amb una foto; es pot desactivar. A la llista surten amb la foto de la fitxa; la teva es veu en obrir-los.
+Si l'animal és lluny, fes zoom amb dos dits sobre la imatge o amb els botons − i +. Toca el número per tornar a la mida normal.
+Si no n'hi ha prou, «Foto amb la càmera del telèfon» obre la càmera de l'aparell amb tot el seu zoom i després diu què hi ha a la foto.
+Per posar un animal a la teva col·lecció, toca'n el nom i després **Desa'l**. D'entrada
+reconeix aus. A «Què vols reconèixer?» pots afegir-hi altres animals, plantes, vehicles, objectes o persones. A «Regles» pots triar una càmera i veure què en farien les seves zones
 i filtres. Amb «Canvia les regles» els edites; quan els has desat, torna enrere i ja valen.
 
 Cada animal surt amb el color del seu grup: invasora, introduïda, autòctona que hi és tot l'any, migratòria d'estiu, d'hivern o de

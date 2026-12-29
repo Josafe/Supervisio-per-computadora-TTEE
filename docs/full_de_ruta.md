@@ -231,10 +231,10 @@ què fa, com una pokèdex d'animals de veritat. Primer la fauna del Delta, despr
 - [ ] Materials: cal un model que compari imatges en general. Candidat: SigLIP 2 base (Apache 2.0, 1,5 GB).
 - [x] D'on és cada espècie, quan és al Delta i si és gregària, amb colors i filtre a la prova en viu (RF-34).
 - [ ] Que una persona que hi entengui repassi aquesta classificació.
-- [x] Una fitxa per a cada espècie (RF-35), amb text de 946 de les 1.417.
+- [x] Una fitxa per a cada espècie (RF-35), amb text de 1.860 de les 3.000.
 - [ ] El text de les que no tenen article en català.
-- [x] Baixar les fotos lliures i comprovar que a cada una hi surt l'animal (1.208 de bones).
-- [x] Buscar una altra foto per a les 18 tretes (`dades/fotos_tretes.csv`): se n'han trobat 14.
+- [x] Baixar les fotos lliures i comprovar que a cada una hi surt l'espècie (2.901 de bones).
+- [x] Buscar una altra foto per a les 45 tretes (`dades/fotos_tretes.csv`): se n'han trobat 38.
 - [ ] Foto de *Hippeutis complanatus*, *Inachus communissimus*, *Jujubinus gravinae* i *Rissoa paradoxa*: a Commons no n'hi ha cap de lliure que serveixi.
 - [x] Treure de la llista del Delta les espècies que GBIF només té com a fòssil: una foca i un liró del Pliocè.
 - [x] La pantalla: tocar el que es veu i obrir la fitxa. Si no n'està segur, les tres més probables.
@@ -243,7 +243,27 @@ què fa, com una pokèdex d'animals de veritat. Primer la fauna del Delta, despr
 - [ ] Que les regles de les càmeres també mirin els objectes afegits. El detector que els troba és massa lent per al vídeo.
 - [x] Una col·lecció amb els animals que cadascú ha vist, i què pot buscar aquest mes (RF-37).
 - [x] Que els convidats també en puguin tenir una, que es retroba si se'ls torna a convidar.
-- [ ] Plantes: la llista del Delta surt de GBIF, i BioCLIP 2 també en coneix. Falta mesurar-ho.
+- [x] Plantes i algues a la prova en viu: 1.650, de GBIF, del catàleg i de la llista europea (RF-38).
+- [x] Recull de les espècies aquàtiques de fora ([invasores_aquatiques.md](invasores_aquatiques.md)), i mesurar-les amb 259 fotos.
+- [x] Que la prova en viu busqui de tot, per torns (RF-39), i 76 objectes més.
+- [x] Que els animals descoberts es desin sols a la col·lecció de cada usuari i convidat (RF-40).
+- [x] Zoom a la prova en viu, amb dos dits o amb botons (RF-41). Falta provar-lo amb un telèfon.
+- [x] Triar què es reconeix a la prova en viu, amb les aus d'entrada (RF-42).
+- [x] A la col·lecció, la foto de la fitxa per defecte, i la pròpia a dins (RF-37).
+- [x] Eliminar el que no es vol del que ha trobat una anàlisi, o l'anàlisi sencera (RF-43).
+- [x] La mida de les aus en quatre grups (RF-44), i *Gallus gallus* es diu «Gall i gallina».
+
+Demanat pel propietari el 2026-12-28, per fer:
+
+- [x] Hàbits de cada au: de dia, al capvespre o de nit, i on busca el menjar (RF-45). I la mida de gairebé totes, de la mateixa taula.
+- [x] El zoom de la càmera nativa (RF-46): es demana moure l'objectiu, i també es pot fer una foto amb l'aplicació de càmera. **Falta** provar-ho amb
+      telèfons.
+- [x] Que els requadres es moguin a 24-30 imatges per segon, seguint l'animal al telèfon entre una resposta i la següent (RF-46).
+- [ ] Races de gallina, mascle o femella, color del plomatge, i jove o adult: primer mesurar-ho amb fotos. Si no es veu clar, «no se sap».
+- [ ] Mesurar les plantes de terra: només s'ha fet amb les aquàtiques.
+- [ ] Que les càmeres i els vídeos també mirin plantes, per vigilar si un canal s'omple de jacint d'aigua o d'azolla.
+- [ ] Que una persona que hi entengui repassi quines espècies del catàleg català haurien d'avisar.
+- [ ] Més fotos de les que fallen: silur, cloïssa japonesa, *Rugulopteryx okamurae* i *Ludwigia grandiflora*.
 - [ ] Que hi pugui entrar tothom: ara només s'hi arriba per la xarxa privada i un sol ordinador. Cal un servidor públic, límits
       d'ús i dir què es fa amb les fotos. **No ensenyar mai on s'ha vist una espècie amenaçada.**
 

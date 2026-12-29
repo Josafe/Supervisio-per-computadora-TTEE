@@ -4,18 +4,21 @@ Identificar ocells i altres animals en fotos, vídeos i gravacions de so del Del
 
 - [Especificació](docs/especificacio.md): què ha de fer i com es mesura.
 - `dades/ocells_delta.csv`: 454 espècies, amb observacions totals, recents i per mes.
-- `dades/ocells_llobregat.csv` i `dades/altres_llobregat.csv`: les mateixes llistes per al delta del Llobregat, 408 ocells i 397
+- `dades/ocells_llobregat.csv` i `dades/altres_llobregat.csv`: les mateixes llistes per al delta del Llobregat, 408 ocells i 529
   altres animals. Cada càmera diu en quin dels dos llocs és.
-- `dades/classificacio.csv`: 1.306 espècies, amb si són autòctones, introduïdes o invasores, quan són al delta de l'Ebre i si
+- `dades/classificacio.csv`: 3.053 espècies, amb si són autòctones, introduïdes o invasores, quan són al delta de l'Ebre i si
   són gregàries. De documents publicats: [d'on surt](docs/resultats.md).
-- `dades/fitxes.csv`: la fitxa de 1.284 espècies. El text és de la Viquipèdia en català, escurçat, i conserva la llicència
+- `dades/fitxes.csv`: la fitxa de 3.000 espècies, 1.860 amb text. El text és de la Viquipèdia en català, escurçat, i conserva la llicència
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ca); cada fila diu l'article i la revisió.
 - `dades/fotos_tretes.csv`: les fotos de Commons que no serveixen per a una fitxa, per què, i quina hi va en lloc seu.
 - `dades/ocells_vigilats.csv`: 135 espècies del catàleg espanyol d'exòtiques invasores.
-- `dades/objectes.csv`: 277 objectes i materials, amb el nom en català i en anglès, el grup, de què solen ser i una
+- `dades/objectes.csv`: 353 objectes i materials, amb el nom en català i en anglès, el grup, de què solen ser i una
   descripció. Escrit per l'assistent, per revisar. La prova en viu en busca els objectes.
-- `dades/altres_delta.csv` i `dades/altres_vigilats.csv`: el mateix per als animals que no són ocells, 582 i
-  128 espècies. De les vigilades, el cranc blau no és al catàleg: s'hi ha afegit a part.
+- `dades/altres_delta.csv` i `dades/altres_vigilats.csv`: el mateix per als animals que no són ocells, 815 i
+  146 espècies. De les vigilades, el cranc blau no és al catàleg: s'hi ha afegit a part. N'hi ha que són de la llista de la Unió Europea.
+- `dades/plantes_delta.csv`, `dades/plantes_llobregat.csv` i `dades/plantes_vigilades.csv`: plantes i algues, 1.237, 1.022 i 117.
+- `dades/aquatiques_arribades.csv`: 19 espècies aquàtiques de fora que ja són a Catalunya i no surten a les altres llistes.
+- [Espècies aquàtiques de fora](docs/invasores_aquatiques.md), 274, i `dades/invasores_aquatiques.csv`: el recull de tot això.
 
 - [Full de ruta](docs/full_de_ruta.md): què ve després i en quin ordre.
 - [Resultats](docs/resultats.md): què s'ha mesurat i què falla.
@@ -131,7 +134,10 @@ Tornar a crear les llistes (Python 3, sense instal·lar res):
 
 ```powershell
 python scripts/llista_especies.py
+python scripts/llista_especies.py --plantes
 python scripts/llista_vigilades.py
+python scripts/llista_vigilades.py --plantes
+python scripts/llista_vigilades.py --arribades
 python scripts/noms_catalans.py
 ```
 
@@ -139,6 +145,7 @@ I la classificació, que baixa els documents a `documents/` i en llegeix les tau
 
 ```powershell
 .venv/Scripts/python scripts/classifica_fauna.py
+.venv/Scripts/python scripts/recull_aquatiques.py
 ```
 
 I les fitxes. Amb `--fotos` baixa també les fotos, a `imatges/fitxes/`:
@@ -157,8 +164,9 @@ I els de les pantalles, dins de `web`: `npm test`.
 
 Dades d'observacions: [GBIF.org](https://www.gbif.org), consultades el 2026-12-23.
 Origen de les espècies: [Catàleg de la biodiversitat de Catalunya](https://ichn.iec.cat/cataleg-de-la-biodiversitat-de-catalunya/)
-(Institució Catalana d'Història Natural). Quan hi són els ocells: D. Bigas i A. Curcó, *Llista Patró dels ocells del delta de
+(Institució Catalana d'Història Natural). Espècies que preocupen a la Unió: [Reglament (UE) 1143/2014](https://eur-lex.europa.eu/eli/reg/2014/1143/oj) i les seves llistes. Quan hi són els ocells: D. Bigas i A. Curcó, *Llista Patró dels ocells del delta de
 l'Ebre*, 2015 (Parc Natural del Delta de l'Ebre). Vida en grup: [Storchová i Hořák, 2018](https://doi.org/10.5061/dryad.n6k3n) (CC0).
+Hàbits de les aus: [EltonTraits 1.0](https://doi.org/10.6084/m9.figshare.3559887), Wilman i altres, 2014 (CC0).
 Text de les fitxes: [Viquipèdia](https://ca.wikipedia.org) (CC BY-SA 4.0). Fotos: [Wikimedia Commons](https://commons.wikimedia.org), amb l'autor i la llicència a cada fitxa.
 Noms en català: [Wikidata](https://www.wikidata.org) (CC0), amb alguns corregits a mà.
 Foto de l'entrada: [Dario Taraborelli](https://www.inaturalist.org/photos/712053840) (CC0).

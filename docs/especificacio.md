@@ -206,8 +206,7 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
   - Les imatges van a aquest ordinador, es miren i no es desen. No avisa ningú.
   - Es poden triar les regles d'una càmera: es veuen les seves zones i, de cada cosa, si avisaria, si aniria a la cua o per què
     no compta. Un canvi desat a les regles es nota a la imatge següent. Els segons mínims i la línia no s'hi comproven.
-  - Dels ocells en diu l'espècie. Per a la resta d'animals cal triar-ho, perquè és més lent.
-  - Es pot triar un grup d'objectes més (roba, eines, cuina, casa, escriptori, carrer), i de cada un en diu què és. Surten de
+  - D'entrada busca aus, i es pot triar què més (RF-42). De cada objecte en diu què és. Surten de
     `dades/objectes.csv`: per ampliar-ho només cal afegir-hi files. Demanat pel propietari el 2026-12-24.
 - **RF-31** Convidats per a la prova en viu, per provar-la amb més càmeres. Demanat pel propietari el 2026-12-24. Els detalls són
   una proposta, per confirmar.
@@ -240,14 +239,15 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
   2026-12-25. Els detalls són una proposta, per confirmar.
   - Els animals, les plantes i els objectes van separats: en afegir-los, a les llistes, als filtres i a les regles de les càmeres.
   - Un animal amb el nom científic es pot reconèixer de seguida. Un objecte es busca a la prova en viu pel nom en anglès. Una
-    planta només queda apuntada.
+    planta amb el nom científic es reconeix a la prova en viu.
   - Un animal afegit no avisa si no es demana.
   - Es pot desar la foto del tros marcat, amb la gent tapada (RF-13). Encara no serveix perquè el model n'aprengui.
   - Un convidat pot proposar coses, fins a 20 esperant. No es busquen fins que un usuari les accepta.
   - Des de la prova en viu es pot dir a una càmera que avisi d'una cosa o que no li interessa.
-- **RF-37** Una col·lecció amb els animals que cadascú ha vist. Forma part de la idea del propietari d'una guia de butxaca, del
+- **RF-37** Una col·lecció amb els animals i les plantes que cadascú ha vist. Forma part de la idea del propietari d'una guia de butxaca, del
   2026-12-24. Els detalls són una proposta, per confirmar.
-  - Es desa a mà, tocant l'animal a la prova en viu. Si l'aplicació no n'està segura, primer cal triar quin és.
+  - Els animals es desen sols (RF-40). També es pot fer a mà, tocant-los a la prova en viu, i les plantes només així. Si l'aplicació
+    no n'està segura, primer cal triar quin és.
   - De cada animal se'n guarda el primer dia, l'últim, quants dies s'ha vist i, si es vol, la foto, amb la gent tapada (RF-13).
   - No es guarda on era, per no assenyalar on hi ha espècies amenaçades.
   - És de cada usuari: no la veuen els altres, no compta com a observació ni avisa ningú. Si s'esborra l'usuari, s'esborra.
@@ -255,6 +255,66 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
   - Els convidats també en tenen, demanat pel propietari el 2026-12-25. És de cada navegador, no de l'enllaç, que el fan servir
     uns quants. Si es torna a entrar amb una altra invitació, es retroba. S'esborra 90 dies després de l'últim cop, i el convidat la pot
     esborrar quan vulgui. Hi caben 100 col·leccions de convidats, de 300 animals cada una.
+  - A la llista surt la foto de la fitxa (RF-35), demanat pel propietari el 2026-12-27: «Vull que els animals que registres tinguen la
+    foto de Viquipèdia per defecte». La de qui l'ha vist es veu en obrir-lo, i a la llista només si la fitxa no en té.
+- **RF-38** Les espècies aquàtiques de fora. Demanat pel propietari el 2026-12-25: «el pes és meneja molt més cap a espècies
+  aquàtiques, fes un recull d'aquestes, afegeix-les i fem proves».
+  - Un recull de peixos, crustacis, mol·luscs, meduses, amfibis, tortugues, mamífers, plantes i algues de fora, amb qui les hi té
+    per introduïdes o invasores i si s'han observat al Delta: [invasores_aquatiques.md](invasores_aquatiques.md).
+  - Avisen les del catàleg espanyol, les de la llista de la Unió Europea i el cranc blau. Les que només són al catàleg català es
+    reconeixen i es marquen, però no avisen: és una proposta, per confirmar.
+  - Les plantes i les algues es reconeixen a la prova en viu, comparades amb les de la zona. Les càmeres encara no en miren.
+- **RF-39** Que a la prova en viu surtin més coses. Des del 2026-12-27 cal triar «Objectes» o «Tot» (RF-42). Demanat pel propietari el 2026-12-25. Els detalls són una
+  proposta, per confirmar.
+  - Cada imatge busca el més corrent i una part de la resta, per torns. El que troba un torn es recorda mentre la càmera mira el
+    mateix. Els convidats també ho tenen.
+- **RF-40** Que a cada usuari i a cada convidat se li vagin desant els ocells que descobreix. Demanat pel propietari el 2026-12-27.
+  Els detalls són una proposta, per confirmar.
+  - Passa sol a la prova en viu, i val per a tots els animals, no només els ocells. Va a la col·lecció de cadascú (RF-37), a la base de
+    dades: la d'un usuari la troba a tots els seus aparells, i la d'un convidat, al mateix navegador.
+  - Cal que l'espècie surti amb un 80 % o més en dues imatges en 20 segons. El que les regles de la càmera triada descarten no es desa.
+  - L'animal ha de fer 48 píxels de llarg o més a la imatge: si és més petit, el nom falla massa (docs/resultats.md, 37). S'avisa que es
+    veu massa petit.
+  - Es guarda el dia i, el primer cop, una foto amb la gent tapada. Si aquell cop no es pot fer la foto, es torna a provar.
+  - S'avisa del que és nou i es pot treure amb un toc. El que s'ha tret no torna fins que es torna a obrir la pantalla.
+  - Es pot desactivar a cada aparell. Als convidats se'ls diu abans d'entrar.
+- **RF-41** Zoom a la prova en viu. Demanat pel propietari el 2026-12-27: «que es pugue fer zoom a la càmera quan enfoco alguna au».
+  Els detalls són una proposta, per confirmar.
+  - Amb dos dits sobre la imatge, o amb els botons − i +. Tocar el número torna a la mida normal.
+  - Primer es mou l'objectiu de l'aparell, si el navegador ho permet. La resta es fa retallant el mig de la imatge, fins a 4 cops més.
+  - Es reconeix i es desa el que es veu a la pantalla, no la imatge sencera.
+- **RF-42** A la prova en viu, d'entrada només aus. Demanat pel propietari el 2026-12-27: «Fica per defecte les aus i al seleccionador que
+  deixi triar també les plantes, vehicles, objectes etc...». Els detalls són una proposta, per confirmar.
+  - Es poden triar unes quantes alhora: aus, altres animals, plantes i algues, vehicles, objectes, persones, o tot. Sempre n'hi ha una
+    de triada, i cada cop que s'obre la pantalla torna a ser aus.
+  - Només s'ensenya i es desa a la col·lecció el que s'ha triat. Dels objectes es pot triar un sol grup, com la roba o les eines.
+  - Amb les regles d'una càmera no es tria: ja diuen què miren.
+- **RF-43** Eliminar el que no es vol del que ha trobat una anàlisi. Demanat pel propietari el 2026-12-27: «fes que es puguen eliminar els
+  que no vulgue l'usuari». Els detalls són una proposta, per confirmar.
+  - A la pantalla d'una anàlisi, i a la fitxa que s'obre des d'«Espècies», se'n trien uns quants o tots i s'eliminen de cop. També es pot
+    eliminar una anàlisi sencera, si ja s'ha acabat.
+  - Es demana abans i no es pot desfer: se n'esborren els resultats i els retalls, i de tota una anàlisi, també els vídeos. Si és una
+    carpeta importada dels scripts, els seus fitxers no es toquen.
+  - El que s'ha eliminat deixa de comptar per a tothom. Al vídeo de l'anàlisi, si no s'elimina sencera, encara s'hi veu el requadre.
+  - Ho pot fer qualsevol usuari. Els convidats no.
+  - A «Espècies» i a l'inici surt la foto de la fitxa (RF-35). A l'anàlisi i al repàs surt el retall, que és el que s'ha de jutjar.
+- **RF-44** La mida de cada au, en quatre grups. Demanat pel propietari el 2026-12-28. Els límits són una proposta, per confirmar.
+  - Pel pes: molt petita, fins a 30 g; petita, fins a 200 g; mitjana, fins a 1 kg; gran, d'1 kg en amunt. La llargada enganya, perquè
+    compta la cua i el coll. És la mida de l'espècie, no la de l'animal que es veu.
+  - Es llegeix a la descripció de cada au i s'hi pot filtrar a la prova en viu i a «Espècies». Si no se'n sap el pes, no se'n diu cap.
+- **RF-45** Els hàbits de cada au. Demanat pel propietari el 2026-12-28.
+  - Si va de dia, al capvespre o de nit, i on busca el menjar: a l'aigua, a terra, entre la vegetació o volant. Pot ser a més d'un lloc.
+  - Es llegeix i s'hi pot filtrar als mateixos llocs que la mida. El que cap font no diu queda en blanc.
+- **RF-46** Més zoom, més qualitat i requadres fluids a la prova en viu. Demanat pel propietari el 2026-12-28: «La cámara segueix sense
+  agafar el zoom que té el meu dispositiu, es veu amb pitjor qualitat, i segueix detectant el filtre a 1-2 fps, es podria augmentar a 24?»
+  Els detalls són una proposta, per confirmar.
+  - Es demana la càmera en 4K i amb permís per moure l'objectiu. Si l'aparell no arriba a 20 imatges per segon, es baixa a 1.920 x 1.080.
+  - Si el navegador deixa triar entre uns quants objectius de darrere, es poden triar.
+  - Els requadres segueixen el que marquen a cada imatge de la càmera, al mateix telèfon. Reconèixer què és continua sent cosa de
+    l'ordinador, unes quantes vegades per segon.
+  - «Foto amb la càmera del telèfon» obre l'aplicació de càmera de l'aparell, amb tot el seu zoom, i diu què hi ha a la foto. No es desa sola.
+  - «Dades de la càmera» diu la mida de la imatge, fins on arriba l'objectiu i quant triga cada resposta.
+  - Per desar un animal sol, les dues imatges han d'estar separades 0,4 segons o més.
 - **RF-30** No enviar a Repàs el que no és un ocell. Demanat pel propietari el 2026-12-24, després de provar-ho amb un vídeo
   seu. Un ocell dubtós es torna a mirar de prop, si el retall és prou gros, i es descarta si no ho sembla o si queda tapat.
   Els límits són una proposta (docs/resultats.md, 29).

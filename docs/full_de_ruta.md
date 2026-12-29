@@ -213,6 +213,9 @@ Com es pot mirar cada grup:
 - [x] Que el cant ajudi a decidir un ocell dubtós d'un vídeo (RF-24). Provat amb una simulació
       ([resultats.md](resultats.md), 21).
 - [x] Mesurar-ho amb gravacions dels ocells que la imatge confon ([resultats.md](resultats.md), 22).
+- [x] Escoltar amb el micròfon del telèfon a la prova en viu, amb vent i soroll (RF-48; [resultats.md](resultats.md), 44). **Falta** provar-ho amb un
+      telèfon, a fora.
+- [ ] Repetir la prova del soroll amb vent, onades i trànsit gravats de debò: els d'ara són inventats.
 - [ ] Mesurar-ho amb vídeos reals d'ocells dubtosos que cantin.
 - [ ] Una detecció de veus millor que la de BirdNET, que no en sent moltes sota un cant fort.
 - [ ] Provar el so amb gravacions llargues de nit d'un micròfon fix, amb vent i sense ningú a prop.

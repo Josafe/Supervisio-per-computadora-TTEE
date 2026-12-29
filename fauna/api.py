@@ -25,6 +25,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from fauna import animals as detector_animals
 from fauna import filtres as motor
 from fauna import propis, viu
+from fauna import so as oida
 from fauna.analisi import prova
 from fauna.basedades import CANCELLADA, DIES_COLLECCIO, EN_MARXA, PENDENT, PREPARANT, Conflicte, NoExisteix
 from fauna.classificacio import CAMPS
@@ -48,7 +49,7 @@ GALETA_COLLECCIO = "fauna_colleccio"  # la d'un convidat: ha de durar més que l
 # Tota la resta demana haver entrat: una adreça nova queda tancada encara que ningú hi pensi.
 SENSE_ENTRAR = {"/api/entrada", "/api/convidat", "/{cami:path}"}
 # L'únic que pot fer un convidat (RF-31). El mateix: una adreça nova li queda tancada.
-PER_CONVIDATS = {"/api/sessio", "/api/sortida", "/api/cataleg", "/api/viu", "/api/fitxes/{especie}", "/api/fitxes/{especie}/foto",
+PER_CONVIDATS = {"/api/sessio", "/api/sortida", "/api/cataleg", "/api/viu", "/api/viu/so", "/api/fitxes/{especie}", "/api/fitxes/{especie}/foto",
                  "/api/propis", "/api/propis/{id_propi}/fotos", "/api/colleccio", "/api/colleccio/{especie}", "/api/colleccio/{especie}/foto"}
 COSTAT_COLLECCIO = 640  # píxels de les fotos de la col·lecció: van a la base de dades
 PENDENTS_CONVIDAT = 20  # quantes coses pot proposar una invitació abans que ningú se les miri (RF-36)
@@ -143,6 +144,7 @@ class NouTelefon(BaseModel):
 
 
 MIDA_VIU, COSTAT_VIU, SEGONS_VIU = 4_000_000, 1920, 15
+MIDA_SO_VIU = 1_000_000  # deu segons del que grava un telèfon
 
 
 def nom_video(numero):
@@ -185,7 +187,7 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
     noms, classificacio, fitxes = dict(noms or {}), classificacio or {}, fitxes or {}
     de_base, fotos_propies = llistes, treballador.resultats / "propis"
     porter, directe = Porter(bd), Directe(bd, treballador)
-    lloc_de_convidat = BoundedSemaphore(CONVIDATS_ALHORA)
+    lloc_de_convidat, orella_de_convidat = BoundedSemaphore(CONVIDATS_ALHORA), BoundedSemaphore(CONVIDATS_ALHORA)
     missatger = Missatger(bd, noms)
     treballador.avisa, directe.avisa = missatger.analisi_feta, missatger.camera_canvia
 
@@ -402,17 +404,48 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
                 lloc_de_convidat.release()
         return await mira_en_viu(request, animals, coses, camera)
 
-    async def rep_imatge(request):
-        """La imatge que envia el navegador, sense desar-la enlloc."""
+    @app.post("/api/viu/so")
+    async def en_viu_so(request: Request):
+        """Quins animals se senten en uns segons de so, en un WAV d'un canal i 16 bits (RF-48). No se'n desa res.
+
+        «trossos»: una llista per cada 3 segons, començant cada segon, amb l'espècie i la seguretat. Qui ho ensenya les va sumant.
+        """
+        if not oida.hi_es():
+            raise Conflicte("falta el model per escoltar: el README diu com baixar-lo")
+        if request.state.convidat and not orella_de_convidat.acquire(blocking=False):
+            raise HTTPException(429, "ara hi ha massa convidats escoltant alhora")
+        try:
+            dades = await rep_cos(request, MIDA_SO_VIU, "el so")
+
+            def escolta():
+                tros = oida.del_telefon(dades)
+                analitzador = treballador.models()
+                return analitzador.escolta_en_viu(tros), analitzador.jutgen(motor.Filtres())[1]
+
+            try:
+                trossos, vigilats = await run_in_threadpool(escolta)
+            except ValueError as error:
+                raise HTTPException(422, str(error)) from None
+            return {"trossos": [list(tros.items()) for tros in trossos], "vigilades": sorted({nom for tros in trossos for nom in tros} & vigilats)}
+        finally:
+            if request.state.convidat:
+                orella_de_convidat.release()
+
+    async def rep_cos(request, maxim, que):
+        """El que envia el navegador, a la memòria i sense desar-ho enlloc."""
         dades = bytearray()
         try:
             async with asyncio.timeout(SEGONS_VIU):  # qui l'enviés a poc a poc ocuparia el lloc d'un altre
                 async for tros in request.stream():
                     dades += tros
-                    if len(dades) > MIDA_VIU:
-                        raise HTTPException(413, "la imatge és massa gran")
+                    if len(dades) > maxim:
+                        raise HTTPException(413, f"{que} és massa gran")
         except TimeoutError:
-            raise HTTPException(408, "la imatge ha trigat massa a arribar") from None
+            raise HTTPException(408, f"{que} ha trigat massa a arribar") from None
+        return dades
+
+    async def rep_imatge(request):
+        dades = await rep_cos(request, MIDA_VIU, "la imatge")
 
         def obre():
             try:

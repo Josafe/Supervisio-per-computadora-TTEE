@@ -3,6 +3,7 @@
 El so es mira a trossos de 3 segons, sense carregar-lo mai sencer: una nit de gravació no cabria a la memòria.
 """
 import csv
+import io
 import wave
 from pathlib import Path
 
@@ -22,6 +23,9 @@ MINIM = 0.25  # per sota, no s'apunta
 PERSONA = "Homo sapiens"
 VEU = 0.02  # tan baix perquè un cant fort amaga la veu (docs/resultats.md, 21)
 UN_ALTRE = 0.2  # com de possible és que el que canta no sigui el que es veu (docs/resultats.md, 21)
+
+
+MAXIM_VIU = 10  # segons que es poden enviar de cop a la prova en viu
 
 
 class SenseSo(Exception):
@@ -127,6 +131,15 @@ class Oient:
         self.noms = [nom for nom in noms if nom in columna and nom != PERSONA]
         self.columnes, self.persona = [columna[nom] for nom in self.noms], columna[PERSONA]
 
+    def en_viu(self, tros):
+        """Què se sent en cada 3 segons d'un tros, començant cada segon: [{espècie: seguretat}], a partir de MINIM (RF-48).
+
+        No es neteja el so abans: treure'n els greus o el soroll de fons fa que se sentin menys animals (docs/resultats.md, 44).
+        """
+        inicis = range(0, len(tros) - TROS + 1, MOSTRES)
+        notes = self.sessio.run(["predictions"], {"input": np.stack([tros[i:i + TROS] for i in inicis])})[0][:, self.columnes]
+        return [{self.noms[k]: float(fila[k]) for k in np.argsort(-fila) if fila[k] >= MINIM} for fila in notes]
+
     def escolta(self, cami, avanca=lambda: None):
         """avanca: es crida un cop cada LOT trossos."""
         notes, veus, lot = [np.zeros((0, len(self.noms)), np.float32)], [np.zeros(0, np.float32)], []
@@ -161,6 +174,30 @@ def ajuda(vots, sentides):
     cap = max(0, 1 - sum(vots.values())) * UN_ALTRE  # el que la imatge reparteix entre totes les altres
     especie = max(pes, key=pes.get)
     return especie, pes[especie] / (sum(pes.values()) + cap)
+
+
+def del_telefon(dades):
+    """El so d'un WAV que arriba de la prova en viu, a MOSTRES per segon (RF-48). Un ValueError si no és el que envia la pantalla.
+
+    Es llegeix sense FFmpeg: ho pot enviar qualsevol convidat, i com menys codi ho toqui, millor.
+    """
+    try:
+        with wave.open(io.BytesIO(dades)) as fitxer:
+            canals, mida, ritme, quantes = fitxer.getnchannels(), fitxer.getsampwidth(), fitxer.getframerate(), fitxer.getnframes()
+            if (canals, mida) != (1, 2) or not 16_000 <= ritme <= 48_000 or not SEGONS * ritme <= quantes <= MAXIM_VIU * ritme:
+                raise ValueError("el so no té la mida o el format que toca")
+            tros = np.frombuffer(fitxer.readframes(quantes), "<i2").astype(np.float32) / 32768
+    except (wave.Error, EOFError) as error:
+        raise ValueError("no és una gravació") from error
+    if len(tros) < SEGONS * ritme:  # deia que n'hi havia més
+        raise ValueError("la gravació és tallada")
+    if ritme == MOSTRES:
+        return tros
+    quadre = av.AudioFrame.from_ndarray(tros[None], format="fltp", layout="mono")
+    quadre.sample_rate = ritme
+    canvia = av.AudioResampler(format="fltp", layout="mono", rate=MOSTRES)
+    tros = np.concatenate([q.to_ndarray()[0] for quin in (quadre, None) for q in canvia.resample(quin)])
+    return np.pad(tros, (0, max(0, TROS - len(tros))))  # el conversor en pot perdre un pessic
 
 
 def desa(tros, cami, dibuix=True):

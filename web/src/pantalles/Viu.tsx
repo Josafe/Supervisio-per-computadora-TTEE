@@ -11,7 +11,7 @@ import { PAGINA } from '../marc.tsx'
 import { curt, frase, Plomatges } from '../plomatge.ts'
 import { AMPLADA, hiEs, Rastre } from '../rastre.ts'
 import { useSessio } from '../sessio.ts'
-import { queEnFan, queEs, segurQue as segur } from '../text.ts'
+import { queEnFan, queEs, quiCanta, segurQue as segur } from '../text.ts'
 import { ajunta, ALT, AMPLE, grisos, haCanviat, type Passada } from '../torns.ts'
 import { canvia, classeDe, CLASSES, D_ENTRADA, TOTES, TOTS, tornsDe, type Classe } from '../tria.ts'
 import { Lent, limita, PAS, retall } from '../zoom.ts'
@@ -20,6 +20,7 @@ import { AfegeixPropi, enviaTros, type Presa } from './AfegeixPropi.tsx'
 import { cami } from './Colleccio.tsx'
 import { Detall } from './Detall.tsx'
 import { FotoTelefon } from './FotoTelefon.tsx'
+import { Orella } from './Orella.tsx'
 import { avisa, Requadres, type VistAqui } from './Requadres.tsx'
 
 const DESA_SOL = 'desa-descobriments', ENSENYA = 2 // dels nous, els últims: que no empenyin massa la imatge
@@ -69,6 +70,7 @@ export function Viu() {
   const volen = vistos && senseFons(vistos).filter((o) => triades.current.has(classeDe(o)))
   for (const o of volen ?? []) quants.set(grup(o), (quants.get(grup(o)) ?? 0) + 1)
   const veu = volen?.filter((o) => o.mena !== 'animal' || (!amagats.has(grup(o)) && (!viuen || (segur(o) && fitxa(o.especie!)?.social === viuen)) && (!midaAu || (segur(o) && fitxa(o.especie!)?.mida === midaAu)) && (!habit || (segur(o) && teHabit(fitxa(o.especie!), habit)))))
+  const [escolta, setEscolta] = useState(false), [sents, setSents] = useState<ReadonlySet<string>>(new Set()), [sord, setSord] = useState('')
   const afegeix = (o?: VistAqui) => {
     const presa = o?.presa ?? (imatge.current && { imatge: imatge.current, tros: [0, 0, 1, 1] })
     if (!presa) return
@@ -277,12 +279,14 @@ export function Viu() {
   return (
     <div className={PAGINA}>
       <title>Prova en viu · Fauna del Delta</title>
-      <Capcalera titol="Prova en viu" sota="Reconeix el que té al davant la càmera d'aquest aparell. No s'avisa ningú." />
+      <Capcalera titol="Prova en viu" sota="Reconeix el que té al davant la càmera d'aquest aparell, i els animals que sent el micròfon. No s'avisa ningú." />
       {error && <Avis>{error}</Avis>}
       {falla && <Avis>{falla}</Avis>}
+      {sord && <Avis>{sord}</Avis>}
       {fet && <p role="status" className="rounded-lg bg-be-clar px-4 py-3 text-be">{fet}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <Boto estil={mirant ? 'buit' : 'ple'} onClick={() => { setError(''); setMirant(!mirant) }}>{mirant ? 'Atura' : 'Engega la càmera'}</Boto>
+        <Boto estil={escolta || mirant ? 'buit' : 'ple'} onClick={() => { setSord(''); setEscolta(!escolta) }}>{escolta ? "Deixa d'escoltar" : 'Escolta els animals'}</Boto>
         <Boto onClick={() => { deixaCamera(); entrada.current!.click() }}>Foto amb la càmera del telèfon</Boto>
         <input ref={entrada} type="file" accept="image/*" capture="environment" onChange={rep} className="hidden" aria-label="Foto amb la càmera del telèfon" />
         {mirant && <Boto onClick={() => setDavant(!davant)}>Canvia de càmera</Boto>}
@@ -302,6 +306,7 @@ export function Viu() {
           <video ref={video} muted playsInline className="h-full w-full" style={{ transform: `scale(${retall(zoom, posada)})` }} onResize={(e) => { const v = e.currentTarget; if (v.videoWidth) setMida([v.videoWidth, v.videoHeight]) }} />
           {camera && <ZonesDe filtres={camera.filtres} />}
           {veu && <Requadres vistos={veu} nom={nomDe} grup={grup} segueix={{ rastre, zoom: volgut, clau: (o) => o.presa }} />}
+          {sents.size > 0 && <p aria-hidden className="absolute inset-x-2 top-2 mx-auto w-fit max-w-[95%] truncate rounded-full bg-tinta/75 px-3 py-1 text-sm text-white">Se sent: {[...sents].map(anomena).join(', ')}</p>}
           {vistos && <div role="group" aria-label="Zoom" className="absolute inset-x-0 bottom-2 mx-auto flex w-fit items-center rounded-full bg-tinta/75 text-white">
             <button type="button" aria-label="Allunya" disabled={zoom <= 1} onClick={() => posaZoom(zoom / PAS)} className="size-11 rounded-full text-2xl leading-none disabled:opacity-40">−</button>
             <button type="button" aria-label="Torna a la mida normal" disabled={zoom <= 1} onClick={() => posaZoom(1)} className="min-h-11 min-w-12 font-semibold tabular-nums">{MIDA.format(zoom)}×</button>
@@ -316,6 +321,7 @@ export function Viu() {
               <button type="button" onClick={() => setTocat(o)} className={`min-h-9 flex-1 text-left underline-offset-2 after:absolute after:inset-0 hover:underline ${avisa(o) ? 'font-semibold text-avis' : 'text-accent'}`}>{nomDe(o)}</button>
               <span className="text-gris tabular-nums">{Math.round(100 * (o.seguretat ?? o.confianca))} %</span>
               {o.especie && <span className="w-full text-sm text-gris">{segur(o) ? descriu(fitxa(o.especie), lloc) || 'No en sabem res més.' : 'No es veu prou bé per dir de quin grup és.'}</span>}
+              {quiCanta(o, sents, anomena) && <span className="w-full text-sm text-be">{quiCanta(o, sents, anomena)}</span>}
               {frase(o) && <span className="w-full text-sm text-gris">{frase(o)}</span>}
               {o.especie && o.mena === 'animal' && massaPetit(o, feta) && <span className="w-full text-sm text-gris">Es veu massa petit i el nom pot fallar: fes zoom o acosta-t'hi.</span>}
               {!camera && o.descripcio && <span className="w-full text-sm text-gris">{o.descripcio}</span>}
@@ -331,6 +337,7 @@ export function Viu() {
             </ul></details>}
         </section>
       </div>
+      {escolta && <Orella lloc={lloc} onSent={setSents} onFalla={(p) => { setSord(p); setEscolta(false) }} />}
       {!camera && (
         <fieldset>
           <legend className="font-semibold">Què vols reconèixer?</legend>
@@ -387,7 +394,7 @@ export function Viu() {
         </div>
       )}
       {camera && <p className="max-w-150 text-sm text-gris">Es veu què en faria {camera.nom} ara mateix, sense avisar ningú. Les zones es posen sobre la imatge d'aquest aparell. {comprova(camera)}</p>}
-      {!mirant && !camera && <p className="max-w-150 text-gris">Diu l'espècie dels animals, les plantes i les algues, entre les del Delta i les invasores que hi poden arribar, i el nom de moltes coses.</p>}
+      {!mirant && !camera && <p className="max-w-150 text-gris">Diu l'espècie dels animals, les plantes i les algues, entre les del Delta i les invasores que hi poden arribar, i el nom de moltes coses. Escoltant, coneix ocells, granotes, gripaus i alguns mamífers.</p>}
       {foto && <FotoTelefon fitxer={foto} torns={que.split(' ')} nom={nomDe} grup={grup} onToca={setTocat} onTanca={torna}
         tria={(tots) => senseFons(tots).filter((o) => triades.current.has(classeDe(o)))}
         detall={(o, mida) => o.especie ? (segur(o) ? `${descriu(fitxa(o.especie), lloc)} ${frase(o)}`.trim() : '') + (o.mena === 'animal' && massaPetit(o, mida) ? ' Es veu petit i el nom pot fallar: fes més zoom.' : '') : o.descripcio ?? ''} />}

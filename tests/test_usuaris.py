@@ -11,13 +11,15 @@ from unittest import mock
 from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
-from fauna import api, usuaris, viu
+from fauna import api, so, usuaris, viu
+from fauna.analisi import Analitzador
 from fauna.basedades import Conflicte, NoExisteix
 from fauna.proteccio import COS_MAXIM, REBEN_FITXERS, fitxer_web
 from fauna.usuaris import ERRORS, ESPERA, MassaErrors, Porter, clau_correcta, resum_clau, resum_sessio
 from scripts.serveix import nom_de_tailscale, nom_valid
 from scripts.usuaris import fes
 from tests.test_api import DetectorFals, ProvaAPI, foto
+from tests.test_so import gravacio
 
 CLAU = "una frase de prova"
 
@@ -217,6 +219,9 @@ class TestConvidats(ProvaAPI):
                     self.assertEqual(client.request(metode, re.sub(r"\{\w+\}", "1", ruta.path)).status_code, 403)
         with mock.patch.object(DetectorFals, "numeros", lambda _, imatges, llindar: [[(47, (0, 0, 10, 10), 0.6)]], create=True):
             self.assertEqual(client.post("/api/viu", content=foto()).json()["objectes"][0]["nom"], "tassa")
+        with mock.patch.object(so, "hi_es", lambda: True), mock.patch.object(Analitzador, "escolta_en_viu", lambda *_: [{"Egretta garzetta": 0.6}]):
+            for _ in range(api.CONVIDATS_ALHORA + 1):  # cada un deixa el lloc en acabar
+                self.assertEqual(client.post("/api/viu/so", content=gravacio(3, canals=1)).json()["trossos"], [[["Egretta garzetta", 0.6]]])
         for dolent in ("camera=1", "coses=tot"):
             self.assertEqual(client.post(f"/api/viu?{dolent}", content=foto()).status_code, 403)
 

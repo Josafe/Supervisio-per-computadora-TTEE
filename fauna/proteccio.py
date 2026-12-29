@@ -7,11 +7,11 @@ from starlette.responses import JSONResponse
 
 COS_MAXIM = 1024 ** 2  # 1 MB: cap formulari no s'hi acosta
 # Les que reben fitxers. Compten elles mateixes el que arriba, i només després de saber qui l'envia.
-REBEN_FITXERS = re.compile(r"/api/(viu|propis/\d+/fotos|cameres/\d+/foto|analisis/\d+/fitxers/[^/]+)")
+REBEN_FITXERS = re.compile(r"/api/(viu|viu/so|propis/\d+/fotos|cameres/\d+/foto|analisis/\d+/fitxers/[^/]+)")
 CAPCALERES = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
-    "Permissions-Policy": "camera=(self), microphone=(), geolocation=()",
+    "Permissions-Policy": "camera=(self), microphone=(self), geolocation=()",
     # Només codi, imatges i dades d'aquí mateix, i cap altra web no la pot posar dins d'una pàgina seva.
     "Content-Security-Policy": "default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; object-src 'none'; "
                                "base-uri 'none'; form-action 'self'; frame-ancestors 'none'",

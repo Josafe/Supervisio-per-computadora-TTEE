@@ -1127,3 +1127,62 @@ vector que ja es calculava per dir el nom: no fan anar més a poc a poc.
   dues aus iguals molt juntes i RF-DETR només en veu una, ara en pot sortir una de sola.
 - **Límits:** els de la secció 42. A més, a l'estiu els ànecs mascle muden i s'assemblen a les femelles, i les fotos de femella de collverd eren
   totes de gener a març.
+
+## 44. Escoltar amb el telèfon, amb vent i soroll (2026-12-29)
+
+**El vent molesta poc, i netejar el so abans de reconèixer-lo ho empitjora (RF-48).** El que ajuda és escoltar cada segon i sumar el que se sent. Els
+sorolls d'aquesta prova són inventats, i falta provar-ho a fora amb un telèfon.
+
+**Netejar el so** (`python scripts/mesura_soroll.py --cada 1`). De les 124 gravacions de les seccions 20 i 22, 109 trossos de 3 segons on l'animal se sent
+amb un 50 % o més. S'hi barreja soroll tan fort com la gravació (+0 dB) o més. Quants se'n senten encara:
+
+| Soroll | Sense tocar | Sense greus (200 Hz) | Sense greus (600 Hz) | Traient el soroll de fons |
+|---|---|---|---|---|
+| Cap | 109 | 107 | 102 | 99 |
+| Cap, molt fluix (−40 dB) | 107 | 106 | 101 | 98 |
+| Vent +10 dB | 101 | 98 | 96 | 93 |
+| Vent +20 dB | 86 | 84 | 80 | 75 |
+| Vent +20 dB, retallat | 82 | 80 | 79 | 71 |
+| Fulles i trànsit de lluny, +0 dB | 61 | 56 | 48 | 52 |
+| Fulles i trànsit de lluny, +10 dB | 19 | 18 | 17 | 7 |
+| Aigua, +0 dB | 52 | 51 | 48 | 50 |
+| Aigua, +10 dB | 23 | 21 | 15 | 12 |
+
+- El model ja ha après a sentir amb soroll. Un so netejat li és més estrany que un so brut.
+- El vent és molt greu i deixa lliures els aguts, on canten gairebé tots. L'aigua i les fulles els tapen de debò, i cap neteja d'aquestes no ho arregla.
+- Escoltar-ho dos cops, net i brut, i quedar-se el millor només en guanya 15 de 1.526, i costa el doble.
+
+**La cancel·lació de soroll del navegador.** Vint cants reals, amb el Chrome i un fitxer fent de micròfon. Quants se'n senten amb un 50 % o més:
+
+| Soroll | Apagada | Engegada |
+|---|---|---|
+| Cap | 20 | 18 |
+| Vent +10 dB | 16 | 14 |
+| Fulles i trànsit, −3 dB | 13 | 11 |
+
+Per això s'apaga. Un telèfon en pot tenir una altra que el navegador no deixi apagar.
+
+**Quan s'ha de dir un nom** (`python scripts/mesura_soroll.py --regla --cada 3`). 42 gravacions de 15 segons. Quantes en diu bé i, després del +, quants
+noms surten que sense soroll no hi eren:
+
+| Soroll | Un tros de 0,5, cada 3 s | Un de 0,5, cada segon | Un de 0,5 o dos de 0,25 | Un de 0,25 |
+|---|---|---|---|---|
+| Cap | 38 | 39 | **39** | 40 |
+| Vent +15 dB | 34 | 35 +2 | **39 +2** | 40 +4 |
+| Fulles i trànsit +0 dB | 27 | 28 +1 | **28 +1** | 29 +7 |
+| Aigua +0 dB | 22 | 27 +1 | **27 +2** | 28 +9 |
+
+Amb soroll sol, sense cap animal, no surt cap nom.
+
+**De punta a punta**, amb el Chrome, els models de debò i vint cants seguits de 3 segons, de 16 espècies:
+
+- Sense soroll, a la pantalla surten les 16. Amb vent +10 dB, 15, i a la vegada amb la càmera engegada: falta la gavina vulgar.
+- També surten quatre noms que la fitxa de la gravació no diu: merla, oca, griva i tallarol de casquet. Poden ser al fons: no s'ha comprovat.
+- Cada petició triga uns 0,4 segons i en porta 5 de so (320 kB). El nom surt entre 2 i 6 segons després de sentir-se.
+
+### Límits
+
+- El vent, les fulles i l'aigua són inventats, i sempre iguals. Els de veritat canvien.
+- Són gravacions fetes a prop. D'un animal lluny n'arriba menys so, i més ecos.
+- La regla s'ha triat amb aquestes mateixes gravacions.
+- No s'ha provat amb gent parlant a prop ni amb cap telèfon. El vent que toca el micròfon també pot fer sorolls que aquí no hi són.

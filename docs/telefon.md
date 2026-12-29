@@ -54,6 +54,8 @@ Els avisos arriben sense Tailscale, però per obrir-los sí que ha d'estar conne
 
 A «Càmeres», toca **Prova en viu** i **Engega la càmera**. Diu el que té al davant la càmera del telèfon. Els animals que descobreixes es desen sols a la teva col·lecció, amb una foto; es pot desactivar. A la llista surten amb la foto de la fitxa; la teva es veu en obrir-los.
 Si l'animal és lluny, fes zoom amb dos dits sobre la imatge o amb els botons − i +. Toca el número per tornar a la mida normal.
+**Escolta els animals** diu quins ocells, granotes i altres animals sent el micròfon, amb la càmera o sense. El primer cop el telèfon demana permís per al micròfon. El so s'envia a l'ordinador, amb el que parleu a prop, i no es desa. Amb un iPhone, si al Centre de control hi ha «Mode del micròfon», tria «Espectre ampli» o «Estàndard»: «Aïllament de veu» esborra els cants.
+
 Si no n'hi ha prou, «Foto amb la càmera del telèfon» obre la càmera de l'aparell amb tot el seu zoom i després diu què hi ha a la foto.
 Per posar un animal a la teva col·lecció, toca'n el nom i després **Desa'l**. D'entrada
 reconeix aus. A «Què vols reconèixer?» pots afegir-hi altres animals, plantes, vehicles, objectes o persones. A «Regles» pots triar una càmera i veure què en farien les seves zones

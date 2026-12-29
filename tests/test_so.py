@@ -3,11 +3,12 @@ import tempfile
 import unittest
 import wave
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 from PIL import Image
 
-from fauna.so import LOT, MOSTRES, SEGONS, TROS, Escolta, SenseSo, ajuda, desa, quants_lots, talla, trossos
+from fauna.so import LOT, MOSTRES, SEGONS, TROS, Escolta, Oient, SenseSo, ajuda, del_telefon, desa, quants_lots, talla, trossos
 
 IBIS, MARTINET = "Threskiornis aethiopicus", "Egretta garzetta"
 
@@ -22,6 +23,36 @@ def gravacio(segons, freq=440, mostres=44_100, canals=2):
         fitxer.setframerate(mostres)
         fitxer.writeframes(np.repeat(to, canals).tobytes())
     return sortida.getvalue()
+
+
+class TestEnViu(unittest.TestCase):
+    def test_el_que_envia_el_telefon(self):
+        for ritme in (16_000, MOSTRES, 44_100, 48_000):
+            with self.subTest(ritme=ritme):
+                tros = del_telefon(gravacio(5, mostres=ritme, canals=1))
+                self.assertEqual(tros.dtype, np.float32)
+                self.assertAlmostEqual(len(tros) / MOSTRES, 5, delta=0.01)
+                self.assertAlmostEqual(np.abs(np.fft.rfft(tros[:MOSTRES])).argmax(), 440, delta=1)
+                self.assertAlmostEqual(float(np.abs(tros[1000:-1000]).max()), 0.49, places=1)
+        self.assertGreaterEqual(len(del_telefon(gravacio(3, mostres=44_100, canals=1))), TROS)
+
+    def test_el_que_no_ho_es(self):
+        bo = gravacio(5, mostres=MOSTRES, canals=1)
+        for nom, dolent in {"buit": b"", "text": b"hola" * 100, "dos canals": gravacio(5, canals=2), "massa curt": gravacio(2, canals=1),
+                            "massa llarg": gravacio(11, canals=1), "massa lent": gravacio(5, mostres=8000, canals=1), "tallat": bo[:len(bo) // 2]}.items():
+            with self.subTest(nom), self.assertRaises(ValueError):
+                del_telefon(dolent)
+
+    def test_un_tros_cada_segon(self):
+        oient, vistos = object.__new__(Oient), []
+        def mira(_, entrada):
+            vistos.append(entrada["input"])
+            return [np.array([[0.9, 0.2, 0.3], [0, 0, 0], [0.24, 0, 0.6]], np.float32)]
+        oient.sessio, oient.noms, oient.columnes = mock.Mock(run=mira), [IBIS, MARTINET], [0, 2]
+        so = np.arange(5 * MOSTRES, dtype=np.float32)
+        trossos_dits = oient.en_viu(so)
+        self.assertEqual([list(t) for t in trossos_dits], [[IBIS, MARTINET], [], [MARTINET]])
+        self.assertEqual((vistos[0].shape, vistos[0][:, 0].tolist()), ((3, TROS), [0, MOSTRES, 2 * MOSTRES]))
 
 
 class TestTrossos(unittest.TestCase):

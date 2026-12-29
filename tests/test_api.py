@@ -15,7 +15,7 @@ import numpy as np
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from fauna import api, filtres
+from fauna import api, filtres, so
 from fauna.analisi import Analitzador
 from fauna.basedades import BaseDades, Conflicte
 from fauna.cua import Treballador
@@ -837,6 +837,38 @@ class TestLlocs(ProvaAPI):
                 with mock.patch.object(DetectorFals, "numeros", lambda _, imatges, llindar: [[(16, (0, 0, 90, 90), 0.9)]], create=True):
                     vist = self.demana("POST", f"/api/viu?camera={cas['camera']}", content=foto())["objectes"][0]
                 self.assertEqual((vist["regla"]["grup"], vist["vigilada"]), (grup, lloc == "ebre"))
+
+
+class TestEscoltaEnViu(ProvaAPI):
+    """RF-48"""
+
+    def setUp(self):
+        super().setUp()
+        for canvi in (mock.patch.object(so, "hi_es", lambda: True), mock.patch.object(Analitzador, "escolta_en_viu", self.escolta)):
+            canvi.start()
+            self.addCleanup(canvi.stop)
+
+    def escolta(self, tros):
+        self.assertEqual(len(tros), 5 * so.MOSTRES)
+        return [{"Threskiornis aethiopicus": 0.9, "Egretta garzetta": 0.3}, {}, {"Egretta garzetta": 0.6}]
+
+    def test_diu_que_se_sent_i_no_desa_res(self):
+        abans = {f for f in self.arrel.rglob("*") if f.is_file()}
+        resposta = self.demana("POST", "/api/viu/so", content=gravacio(5, mostres=so.MOSTRES, canals=1))
+        self.assertEqual(resposta, {"trossos": [[["Threskiornis aethiopicus", 0.9], ["Egretta garzetta", 0.3]], [], [["Egretta garzetta", 0.6]]],
+                                    "vigilades": ["Threskiornis aethiopicus"]})
+        self.assertEqual({f for f in self.arrel.rglob("*") if f.is_file()}, abans)
+
+    def test_el_que_no_val(self):
+        self.demana("POST", "/api/viu/so", 422, content=b"hola")
+        self.demana("POST", "/api/viu/so", 413, content=b"x" * (api.MIDA_SO_VIU + 1))
+        with mock.patch.object(so, "hi_es", lambda: False):
+            self.demana("POST", "/api/viu/so", 409, content=b"hola")
+        self.client.cookies.clear()
+        self.demana("POST", "/api/viu/so", 401, content=b"hola")
+
+    def test_el_navegador_deixa_fer_servir_el_microfon_nomes_aqui(self):
+        self.assertIn("microphone=(self)", self.client.get("/api/sessio").headers["Permissions-Policy"])
 
 
 class TestSeguretat(ProvaAPI):

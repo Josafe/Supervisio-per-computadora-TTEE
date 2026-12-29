@@ -173,6 +173,13 @@ export function queEs(o: Pick<Vist, 'nom' | 'especie' | 'seguretat' | 'regla'>, 
 /** Si se sap prou bé quina espècie és una cosa vista en viu. */
 export const segurQue = (o: Pick<Vist, 'especie' | 'seguretat' | 'regla'>) => !!o.especie && (o.regla ? o.regla.resultat !== 'dubtosa' : o.seguretat! >= 0.7)
 
+/** Si el que es veu també se sent. No canvia el nom: el que canta pot ser un altre. */
+export function quiCanta(o: Pick<Vist, 'especie' | 'seguretat' | 'regla' | 'podria_ser'>, sents: ReadonlySet<string>, nom: (especie: string) => string): string {
+  if (segurQue(o)) return sents.has(o.especie!) ? 'Ara també se sent.' : ''
+  const canten = o.podria_ser.filter(([e]) => sents.has(e)).map(([e]) => nom(e))
+  return canten.length ? `Ara se sent ${new Intl.ListFormat('ca').format(canten)}: potser és això.` : ''
+}
+
 /** Què farien les regles d'una càmera amb una cosa vista en viu. */
 export function queEnFan(regla: Vist['regla']): { text: string; to: 'avis' | 'cua' | 'ok' | 'neutre' } {
   if (!regla) return { text: 'Cap regla no ho mira', to: 'neutre' }

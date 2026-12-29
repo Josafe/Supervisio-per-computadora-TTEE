@@ -323,6 +323,17 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
     segura al 80 %. En viu, a més, ho han de dir dues imatges de la mateixa au i hi han d'estar d'acord vuit de cada deu.
   - Quan diu femella, avisa que un de jove o un mascle que muda la ploma s'hi pot assemblar molt.
   - No es desa enlloc, i les càmeres i les anàlisis encara no ho diuen.
+- **RF-48** Escoltar els animals amb el micròfon del telèfon, a la prova en viu, encara que hi hagi vent o soroll de fons. Demanat pel propietari el
+  2026-12-29. Els detalls són una proposta, per confirmar.
+  - Es pot escoltar amb la càmera engegada o sense. Coneix els ocells, amfibis i mamífers de la llista de l'Ebre i els vigilats que coneix BirdNET+.
+  - Escolta tota l'estona, a trossos de 3 segons que comencen cada segon. Diu un animal si un tros n'està segur al 50 %, o si dos trossos dels últims 15
+    segons ho estan al 25 %. Si només és això segon, diu «Potser» i que el nom pot fallar. Es queda a la llista dos minuts des de l'últim cop que se sent.
+  - El so no es neteja abans de mirar-lo, i es demana al navegador que apagui la seva cancel·lació de soroll: totes dues coses fan que se sentin menys
+    animals (docs/resultats.md, 44).
+  - Avisa si no arriba cap so, i si arriba retallat, com quan el vent bufa al micròfon.
+  - Si un ocell que es veu també se sent, ho diu al costat. No en canvia el nom: el que canta pot ser un altre.
+  - No es desa cap so ni cap resultat, i no s'avisa ningú. El so sí que s'envia a l'ordinador que el reconeix, amb el que es parli a prop, i la
+    pantalla ho diu. A la col·lecció, el que se sent només s'hi afegeix a mà.
 - **RF-30** No enviar a Repàs el que no és un ocell. Demanat pel propietari el 2026-12-24, després de provar-ho amb un vídeo
   seu. Un ocell dubtós es torna a mirar de prop, si el retall és prou gros, i es descarta si no ho sembla o si queda tapat.
   Els límits són una proposta (docs/resultats.md, 29).

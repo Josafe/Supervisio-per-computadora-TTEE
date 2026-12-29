@@ -67,9 +67,17 @@ class Analitzador:
 
     def escolta(self, cami, avanca=lambda: None):
         """Què se sent en un fitxer. Un so.SenseSo si no en té."""
-        if self.oient is None:
-            self.oient = so.Oient([*self.llistes[EBRE].ocells, *self.llistes[EBRE].altres])
-        return self.oient.escolta(cami, avanca)
+        return self._oient().escolta(cami, avanca)
+
+    def escolta_en_viu(self, tros):
+        """Què se sent en un tros que acaba d'arribar del micròfon d'un telèfon, com a so.Oient.en_viu (RF-48)."""
+        return self._oient().en_viu(tros)
+
+    def _oient(self):
+        with PANY:  # una anàlisi i un telèfon el poden demanar alhora
+            if self.oient is None:
+                self.oient = so.Oient([*self.llistes[EBRE].ocells, *self.llistes[EBRE].altres])
+            return self.oient
 
     def posa_propis(self, propis):
         """Els animals afegits des de l'aplicació (RF-36). Els objectes no: aquells només els busca la prova en viu."""

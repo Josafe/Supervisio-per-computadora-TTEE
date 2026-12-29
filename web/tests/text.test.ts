@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { avui, csv, deMes, dia, durada, encaraHiEra, noHoEs, nomLliure, percentatge, perQue, pla, propostes, quants, queHiFaElSo, queEnFan, queEs, queSHaMirat } from '../src/text.ts'
+import { avui, csv, deMes, dia, durada, encaraHiEra, noHoEs, nomLliure, percentatge, perQue, pla, propostes, quants, queHiFaElSo, queEnFan, queEs, queSHaMirat, quiCanta } from '../src/text.ts'
 
 test('dates en català', () => {
   assert.equal(dia('2026-05-14'), '14 de maig de 2026')
@@ -82,4 +82,12 @@ test('el nom del que es veu en viu', () => {
   assert.equal(queEs({ nom: 'ocell', especie: 'Fulica atra', seguretat: 0.65, regla: amb('habitual', 'habitual') }, nom), 'Fotja') // la càmera en té prou
   assert.deepEqual([null, amb('vigilada', 'avis'), amb('dubtosa', 'cua'), amb('descartat', 'descartat', 'massa petit'), amb('habitual', 'habitual'), amb('registrat', 'registrat')]
     .map((r) => queEnFan(r).text), ['Cap regla no ho mira', 'Avisaria', 'Per confirmar: dubtosa', 'No compta: massa petit', 'Habitual, no avisa', 'Es compta, no avisa'])
+})
+
+test('el que es veu i també se sent', () => {
+  const nom = (e: string) => e, vist = { especie: 'Merla', seguretat: 0.9, regla: null, podria_ser: [['Merla', 0.9], ['Tord', 0.05]] as [string, number][] }
+  assert.equal(quiCanta(vist, new Set(['Merla']), nom), 'Ara també se sent.')
+  assert.equal(quiCanta(vist, new Set(['Tord']), nom), '')
+  assert.equal(quiCanta({ ...vist, seguretat: 0.5 }, new Set(['Tord']), nom), 'Ara se sent Tord: potser és això.')
+  assert.equal(quiCanta({ ...vist, especie: null, seguretat: null, podria_ser: [] }, new Set(['Tord']), nom), '')
 })

@@ -1,6 +1,8 @@
 """El camí comú de les fotos, el vídeo i el panell: trobar, filtrar, identificar i decidir."""
 import hashlib
+from functools import cached_property
 from importlib.metadata import version
+from threading import Lock
 
 from fauna import animals, so
 from fauna.detector import ANIMAL, IDENTIFICABLES, OCELL, PERSONA, TROS, Detector, de_gran_a_petit, quadrat, solapament
@@ -11,6 +13,7 @@ from fauna.revisio import A_LA_CUA, AVISEN, INESPERADA, NOMES_SENTIDA
 
 SEGUR_QUE_NO = 0.5  # seguretat de RF-DETR per creure que una caixa d'«animal» és una persona
 MATEIX = 0.7  # solapament perquè siguin la mateixa cosa
+PANY = Lock()
 RES = 0.15  # si cap nom d'animal hi arriba, segurament no n'hi ha cap (docs/resultats.md, 19)
 
 
@@ -28,9 +31,17 @@ class Analitzador:
     def __init__(self, llindar):
         self.de_base = self.llistes = {lloc: carrega_llistes(lloc) for lloc in LLOCS}
         self.especies, altres = self.llistes[EBRE].ocells, self.llistes[EBRE].altres  # els noms són els mateixos a tots els llocs
-        self.detector, self.identificador = Detector(llindar), Identificador(self.especies, altres)
-        self.detector_animals = self.oient = None  # només es carreguen si es fan servir
+        self.detector, self.identificador = Detector(llindar), Identificador(self.especies, altres, self.llistes[EBRE].plantes)
+        self.oient = None  # només es carrega si es fa servir
         self.models = empremta()
+
+    @cached_property
+    def detector_animals(self):
+        """Només es carrega si es fa servir. D'un en un: si dos mòbils el demanen alhora per primer cop, es trenca."""
+        with PANY:
+            if "detector_animals" not in self.__dict__:  # potser l'altre ja l'ha carregat mentre s'esperava
+                self.__dict__["detector_animals"] = animals.DetectorAnimals()
+            return self.__dict__["detector_animals"]
 
     def mira(self, imatge, per_que_no=lambda objectes: [None] * len(objectes), tots=False):
         """Retorna (objectes, caixes de persones), del més gran al més petit.
@@ -41,8 +52,6 @@ class Analitzador:
         """
         trobats = self.detector.deteccions(imatge)
         if tots:
-            if self.detector_animals is None:
-                self.detector_animals = animals.DetectorAnimals()
             trobats = trobats + animals.ajunta_animals(
                 self.detector_animals.deteccions(imatge, self.detector.llindar), trobats)
         trobats = de_gran_a_petit(trobats)
@@ -66,7 +75,7 @@ class Analitzador:
         """Els animals afegits des de l'aplicació (RF-36). Els objectes no: aquells només els busca la prova en viu."""
         self.llistes = amplia(self.de_base, propis)
         self.especies = self.llistes[EBRE].ocells
-        self.identificador.posa(self.especies, self.llistes[EBRE].altres)
+        self.identificador.posa(self.especies, self.llistes[EBRE].altres, self.llistes[EBRE].plantes)
         self.oient = None  # el so també ha de buscar els nous
 
     def jutgen(self, filtres):

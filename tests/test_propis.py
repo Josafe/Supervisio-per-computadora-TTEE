@@ -1,6 +1,7 @@
 import io
 import re
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from PIL import Image
@@ -22,7 +23,7 @@ class TestPropis(ProvaAPI):
     def setUp(self):
         self.posats = []
         super().setUp()
-        for que in (mock.patch.object(IdentificadorFals, "posa", lambda _, noms, altres: self.posats.append((noms, altres)), create=True),
+        for que in (mock.patch.object(IdentificadorFals, "posa", lambda _, noms, altres, plantes: self.posats.append((noms, altres, plantes)), create=True),
                     mock.patch.object(DetectorFals, "numeros", lambda _, imatges, llindar: [[]] * len(imatges), create=True),
                     mock.patch.object(animals, "hi_es", lambda: True)):
             que.start()
@@ -131,10 +132,24 @@ class TestPropis(ProvaAPI):
         self.assertEqual((len(LLISTES["ebre"].llista), len(noves["ebre"].llista)), (abans, abans + 1))
         self.assertEqual([resultat("Ara macao", 5, c, *noves["llobregat"][:2]) for c in (0.3, 0.9)], [DUBTOSA, HABITUAL])
 
+    def test_una_planta_tambe_es_reconeix(self):
+        self.afegeix(mena="planta", nom="Senill", cerca="phragmites australis")
+        self.demana("POST", "/api/viu", content=foto())
+        self.assertEqual(self.posats[-1][2], ["Phragmites australis"])
+        seva = next(e for e in self.demana("GET", "/api/cataleg")["especies"] if e["especie"] == "Phragmites australis")
+        self.assertEqual((seva["nom"], seva["grup"]), ("Senill", "planta"))
+        self.afegeix(409, mena="planta", nom="Canyís", cerca="Phragmites australis")
+        self.demana("PUT", "/api/colleccio/Phragmites australis", 204)
+
+    def test_els_torns_de_la_pantalla_son_els_grups(self):
+        """web/src/torns.ts diu què es busca cada vegada: que no hi falti cap grup nou."""
+        text = (Path(__file__).resolve().parent.parent / "web" / "src" / "torns.ts").read_text(encoding="utf-8")
+        self.assertEqual(set(re.findall(r"'coses=(\w+)'", text)), {*viu.grups(), "propis"})
+
     def test_de_quina_mena_es_cada_cosa(self):
         self.assertEqual([viu.MENES.get(n, "objecte") for n in ("gos", "ocell", "planta", "persona", "tassa", "ós de peluix")],
                          ["animal", "animal", "planta", "persona", "objecte", "objecte"])
-        noms = {*viu.NOMS.values(), *viu.objectes(), "animal"}
+        noms = {*viu.NOMS.values(), *viu.objectes(), *viu.NATURALS}
         self.assertEqual(set(viu.MENES) - noms, set())
 
 

@@ -74,12 +74,16 @@ class DetectorAnimalsFals:
         return [("animal", (w * 0.1, h * 0.1, w * 0.4, h * 0.42), 0.5), ("animal", (0, h * 0.7, w * 0.2, h * 0.9), 0.4),
                 ("animal", (w * 0.6, 0, w * 0.9, h * 0.9), 0.6)]
 
+    def natura(self, imatge):
+        return self.deteccions(imatge, 0.3)
+
 
 class IdentificadorFals:
     tots = [("Lithobates catesbeianus", 0.9), ("Pelophylax perezi", 0.05)]
+    junts = IBIS[:]  # entre animals i plantes: el que fa servir la prova en viu
 
-    def identifica(self, imatges, tots=False):
-        return [self.tots if tots else IBIS for _ in imatges]
+    def identifica(self, imatges, tots=False, plantes=False):
+        return [self.junts if plantes else self.tots if tots else IBIS for _ in imatges]
 
 
 def analitzador_fals(detector):
@@ -514,6 +518,64 @@ class TestRepas(ProvaAPI):
         self.demana("PUT", f"/api/objectes/{self.ids[0]}/repas", json={"veredicte": "no_ocell"})
         self.demana("PUT", f"/api/objectes/{self.ids[1]}/repas", json={"veredicte": "corregida", "especie": "gos"})
         self.assertEqual(self.demana("GET", "/api/especies"), [])
+
+
+class TestElimina(ProvaAPI):
+    """El que l'usuari no vol (RF-43)."""
+
+    def fitxers(self):
+        return {f.name for f in self.arrel.glob("resultats/analisi_*/*/*.jpg")}
+
+    def test_uns_quants_objectes(self):
+        una = self.espera(self.nova({"a.jpg": foto("2026:05:03 07:45:00"), "b.jpg": foto("2025:05:03 07:45:00")}))["id"]
+        vistos = self.demana("GET", "/api/objectes?especie=Threskiornis aethiopicus&vistes=true")["objectes"]
+        self.assertEqual((len(vistos), len(self.fitxers())), (2, 2))
+        for _ in range(2):  # el segon cop ja no hi és, i no passa res
+            self.demana("POST", "/api/objectes/elimina", 204, json={"objectes": [vistos[0]["id"], 999]})
+        self.demana("GET", f"/api/objectes/{vistos[0]['id']}", 404)
+        self.demana("GET", f"/api/objectes/{vistos[1]['id']}/retall")
+        self.assertEqual((len(self.fitxers()), self.demana("GET", "/api/especies")[0]["vegades"]), (1, 1))
+        self.demana("POST", "/api/objectes/elimina", 204, json={"objectes": [vistos[1]["id"]]})
+        self.assertEqual((self.fitxers(), self.demana("GET", "/api/especies")), (set(), []))
+        analisi = self.demana("GET", f"/api/analisis/{una}")
+        self.assertEqual((analisi["estat"], analisi["objectes"], analisi["avisos"], analisi["per_repassar"]), ("feta", 0, 0, 0))
+        self.demana("POST", "/api/objectes/elimina", 422, json={"objectes": []})
+
+    def test_vistes_son_els_que_compten(self):
+        self.espera(self.nova({"a.jpg": foto("2026:05:03 07:45:00"), "b.jpg": foto("2025:05:03 07:45:00")}))
+        cami = "/api/objectes?especie=Threskiornis aethiopicus&vistes=true"
+        primer = self.demana("GET", cami)["objectes"][0]["id"]
+        self.demana("PUT", f"/api/objectes/{primer}/repas", json={"veredicte": "no_ocell"})
+        self.assertEqual((self.demana("GET", cami)["total"], self.demana("GET", "/api/especies")[0]["vegades"]), (1, 1))
+
+    def test_una_analisi_sencera(self):
+        una, altra = (self.espera(self.nova({"a.jpg": foto()}))["id"] for _ in range(2))
+        self.demana("DELETE", f"/api/analisis/{una}", 204)
+        self.demana("DELETE", f"/api/analisis/{una}", 404)
+        self.assertEqual([a["id"] for a in self.demana("GET", "/api/analisis")["analisis"]], [altra])
+        self.assertEqual({o["analisi"] for o in self.demana("GET", "/api/objectes")["objectes"]}, {altra})
+        self.assertEqual([f.name for f in self.arrel.glob("resultats/analisi_*")], [f"analisi_{altra:06d}"])
+
+    def test_la_que_s_esta_fent_s_ha_de_cancellar_abans(self):
+        self.detector.porta.clear()
+        una = self.nova({"a.jpg": foto(), "b.jpg": foto()})
+        self.assertTrue(self.detector.ha_entrat.wait(10))
+        self.demana("DELETE", f"/api/analisis/{una}", 409)
+        self.demana("POST", f"/api/analisis/{una}/cancella")
+        self.demana("DELETE", f"/api/analisis/{una}", 204)  # encara hi ha qui la fa
+        self.detector.porta.set()
+        self.assertEqual(self.espera(self.nova({"a.jpg": foto()}))["estat"], "feta")
+        self.assertEqual(len(list(self.arrel.glob("resultats/analisi_*"))), 1)
+
+    def test_els_fitxers_dels_scripts_no_es_toquen(self):
+        una = self.espera(self.nova({"a.jpg": foto()}))["id"]
+        with self.bd._obre() as con:  # com si l'hagués fet un script
+            con.execute("UPDATE analisis SET carpeta = 'video_script' WHERE id = ?", (una,))
+        (self.arrel / "resultats" / f"analisi_{una:06d}").rename(self.arrel / "resultats" / "video_script")
+        abans = sorted(self.arrel.glob("resultats/video_script/**/*"))
+        self.demana("POST", "/api/objectes/elimina", 204, json={"objectes": [o["id"] for o in self.demana("GET", "/api/objectes")["objectes"]]})
+        self.demana("DELETE", f"/api/analisis/{una}", 204)
+        self.assertEqual(sorted(self.arrel.glob("resultats/video_script/**/*")), abans)
 
 
 class TestGrups(ProvaAPI):

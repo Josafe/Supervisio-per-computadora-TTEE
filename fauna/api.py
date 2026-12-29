@@ -12,6 +12,7 @@ from datetime import date, datetime
 from pathlib import Path
 from secrets import token_urlsafe
 from threading import BoundedSemaphore
+from time import perf_counter
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
@@ -30,7 +31,7 @@ from fauna.classificacio import CAMPS
 from fauna.cua import cami_entrada
 from fauna.detector import ANIMAL, TIPUS
 from fauna.directe import Directe, valida
-from fauna.fitxes import fitxer_foto
+from fauna.fitxes import fitxer_foto, mida
 from fauna.fotos import AUDIOS, EXTENSIONS, VIDEOS
 from fauna.identificador import amplia
 from fauna.proteccio import Proteccio, fitxer_web
@@ -94,6 +95,10 @@ class Resposta(BaseModel):
 class RespostaDeMolts(Resposta):
     objectes: list[int] = Field(min_length=1, max_length=5000)
     veredicte: Literal[VEREDICTES] | None = Field(description="null esborra la resposta que hi hagi.")
+
+
+class Tria(BaseModel):
+    objectes: list[int] = Field(min_length=1, max_length=5000)
 
 
 NomCamera = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
@@ -188,7 +193,7 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
         """Posa els animals afegits a les llistes i als noms que fa servir tota l'aplicació."""
         nonlocal llistes
         acceptats = bd.propis(acceptats=True)
-        noms.update({p["cerca"]: p["nom"] for p in acceptats if p["cerca"] and p["mena"] == ANIMAL})
+        noms.update({p["cerca"]: p["nom"] for p in acceptats if p["cerca"] and p["mena"] != propis.OBJECTE})
         llistes = amplia(de_base, acceptats)
 
     llegeix_propis()
@@ -345,14 +350,14 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
 
     @app.get("/api/cataleg")
     def cataleg():
-        """El que cal per omplir formularis: tipus d'objecte, accions, espècies i veredictes."""
+        """El que cal per omplir formularis: tipus d'objecte, accions, espècies (també de plantes) i veredictes."""
         primer = llistes[motor.EBRE]  # els noms i els grups són els mateixos a tots els llocs
         return {"accions": {tipus: motor.accions(tipus) for tipus in TIPUS}, "regla": asdict(motor.Regla()),
                 "especies": [{"especie": e, "nom": noms.get(e, ""), "grup": primer.llista.get(e, {}).get("grup", "ocell"),
-                              **classificacio.get(e, SENSE_CLASSIFICAR), "propi": primer.llista.get(e, {}).get("propi"), "fitxa": e in fitxes,
+                              **classificacio.get(e, SENSE_CLASSIFICAR), "propi": primer.llista.get(e, {}).get("propi"), "fitxa": e in fitxes, "mida": mida(fitxes.get(e, {}).get("pes")),
                               "llocs": {lloc: {"vigilada": e in ll.vigilats, "recents": ll.llista.get(e, {}).get("recents", 0),
                                                "mesos": ll.llista.get(e, {}).get("mesos", [0] * 12)} for lloc, ll in llistes.items()}}
-                             for e in [*primer.ocells, *primer.altres]],
+                             for e in [*primer.ocells, *primer.altres, *primer.plantes]],
                 "altres_tipus": ALTRES_TIPUS, "veredictes": VEREDICTES,
                 "extensions": sorted(EXTENSIONS | VIDEOS | AUDIOS)}
 
@@ -430,7 +435,9 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
             return viu.mira(treballador.models(), imatge, animals and detector_animals.hi_es(), filtres, datetime.now(),
                             coses if detector_animals.hi_es() else None, propis.per_buscar(bd.propis(acceptats=True)) if coses else None)
 
-        return {"objectes": await run_in_threadpool(mira)}
+        abans = perf_counter()
+        objectes = await run_in_threadpool(mira)
+        return {"objectes": objectes, "ms": round(1000 * (perf_counter() - abans))}
 
     # --- les fitxes (RF-35)
 
@@ -549,7 +556,7 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
 
     @app.put("/api/colleccio/{especie}", status_code=204)
     def apunta_vist(especie: str, request: Request):
-        if especie not in (primer := llistes[motor.EBRE]).ocells and especie not in primer.altres:
+        if all(especie not in noms_de for noms_de in llistes[motor.EBRE][2:]):  # ocells, altres animals i plantes
             raise NoExisteix("no coneixem aquesta espècie")
         resposta, seu = Response(status_code=204), amo(request)
         if request.state.convidat:
@@ -728,6 +735,12 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
             treballador.oblida(id_analisi)
         return bd.analisi(id_analisi)
 
+    @app.delete("/api/analisis/{id_analisi}", status_code=204)
+    def elimina_analisi(id_analisi: int):
+        """Amb tot el que s'hi va trobar. Si encara s'està fent, primer s'ha de cancel·lar."""
+        treballador.elimina_analisi(id_analisi)
+        return Response(status_code=204)
+
     @app.get("/api/analisis/{id_analisi}/videos/{numero}")
     def video(id_analisi: int, numero: int):
         """El vídeo amb les caixes dibuixades i les persones tapades."""
@@ -747,10 +760,16 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
     @app.get("/api/objectes")
     def objectes(analisi: int | None = None, camera: int | None = None, 
                  grup: Literal["avis", "cua", "repas"] | None = None, tipus: Literal[(*TIPUS, CANT)] | None = None, especie: str | None = None,
-                 repassat: bool | None = None, limit: Limit = 50, salta: Salta = 0):
-        """Per repassar: grup=repas i repassat=false."""
-        total, files = bd.objectes(analisi, grup, tipus, especie, repassat, limit, salta, camera)
+                 repassat: bool | None = None, limit: Limit = 50, salta: Salta = 0, vistes: bool = False):
+        """Per repassar: grup=repas i repassat=false. vistes: només els que compten a /api/especies."""
+        total, files = bd.objectes(analisi, grup, tipus, especie, repassat, limit, salta, camera, vistes)
         return {"total": total, "objectes": files}
+
+    @app.post("/api/objectes/elimina", status_code=204)
+    def elimina_objectes(tria: Tria):
+        """Els que l'usuari no vol: deixen de comptar i se n'esborra el retall. No es pot desfer."""
+        treballador.elimina(tria.objectes)
+        return Response(status_code=204)
 
     @app.get("/api/objectes/{id_objecte}")
     def un_objecte(id_objecte: int):

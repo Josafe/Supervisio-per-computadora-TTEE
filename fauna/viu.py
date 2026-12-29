@@ -8,9 +8,10 @@ from functools import cache
 from pathlib import Path
 
 from fauna.analisi import motius, prova
-from fauna.animals import DetectorAnimals, ajunta_animals
+from fauna.animals import ajunta_animals
 from fauna.detector import ANIMAL, IDENTIFICABLES, OCELL, PERSONA, TIPUS, de_gran_a_petit, quadrat, sense_repetits, solapament
 from fauna.filtres import ANIMALS, DESCARTAT, Filtres
+from fauna.identificador import ALGA, PLANTA
 
 LLINDAR = 0.4
 IDENTIFICA_MAXIM = 6  # de cada imatge, els més grans: identificar és la part lenta
@@ -32,11 +33,12 @@ NOMS = {
 OBJECTES = Path(__file__).resolve().parent.parent / "dades" / "objectes.csv"
 # Sense aquestes dues, d'un animal o d'una persona en diria el nom d'una cosa.
 A_PART = ["animal", "person"]
-LLINDAR_COSES = 0.35
+LLINDAR_COSES = 0.4  # a 0,35, el doble de noms inventats (docs/resultats.md, 35)
 MAXIM_PARAULES = 40  # els noms que se li demanen d'un cop
+NATURALS = (OCELL, ANIMAL, PLANTA, ALGA)  # si se'n sap l'espècie, és ella qui diu quin dels quatre és
 # De quina mena és cada cosa, perquè no es barregin a la pantalla. La resta són objectes.
 MENES = {**{NOMS[numero]: ANIMAL for numero in range(16, 26)}, ANIMAL: ANIMAL, PERSONA: PERSONA,
-         **dict.fromkeys(("planta", "arbre", "arbust", "flor", "fulla", "branca", "cactus", "bolet"), "planta")}
+         **dict.fromkeys((PLANTA, ALGA, "arbre", "arbust", "flor", "fulla", "branca", "cactus", "bolet"), "planta")}
 
 
 @cache
@@ -67,9 +69,10 @@ def _coses(detector, imatge, quins):
 
 
 def mira(analitzador, imatge, tots=False, filtres=None, quan=None, coses=None, propis=None):
-    """[{"nom", "mena", "caixa", "confianca", "especie", "seguretat", "podria_ser", "vigilada", "regla"}], de gran a petit. La caixa va de 0 a 1.
+    """[{"nom", "mena", "rapid", "caixa", "confianca", "especie", "seguretat", "podria_ser", "vigilada", "regla"}], de gran a petit. La caixa va de 0 a 1.
 
-    tots: busca també els animals que RF-DETR no coneix. És més lent. Amb filtres, ho diuen ells.
+    tots: busca també els animals que RF-DETR no coneix, i les plantes. És més lent. Amb filtres ho diuen ells, i només hi ha animals.
+    rapid: si ho ha trobat RF-DETR, que mira totes les imatges. El que és lent depèn del que s'hagi demanat.
     coses: un dels grups(), «propis» o «tot». És més lent, i amb filtres no val.
     propis: els objectes afegits des de l'aplicació (RF-36), {nom en anglès: la seva fila}. També els mira «tot».
     filtres: els d'una càmera. «regla» és llavors què en farien ara mateix, com a prova(): {"resultat", "grup", "motiu"}.
@@ -79,9 +82,8 @@ def mira(analitzador, imatge, tots=False, filtres=None, quan=None, coses=None, p
     trobats = [(NOMS[numero], caixa, confianca) for numero, caixa, confianca in analitzador.detector.numeros([imatge], llindar)[0]
                if numero in NOMS]
     trobats = [trobats[i] for i in sense_repetits(trobats)]
+    rapids = {caixa for _, caixa, _ in trobats}
     coses = coses if not filtres else None
-    if (tots or coses) and analitzador.detector_animals is None:
-        analitzador.detector_animals = DetectorAnimals()
     if coses:
         # Si RF-DETR ja diu què és, mana ell. Però un abric fa gairebé la mateixa caixa que qui el porta.
         parells = [(angles, propi["nom"]) for angles, propi in (propis or {}).items()]
@@ -91,33 +93,48 @@ def mira(analitzador, imatge, tots=False, filtres=None, quan=None, coses=None, p
         trobats += [cosa for cosa in _coses(analitzador.detector_animals, imatge, quins)
                     if all(t[0] == PERSONA or solapament(cosa[1], t[1]) < 0.6 for t in trobats)]
     if tots:
-        nous = analitzador.detector_animals.deteccions(imatge, llindar)
-        if filtres:
-            trobats += ajunta_animals(nous, trobats)  # com a les anàlisis: les regles trien quin val
+        if filtres:  # com a les anàlisis: les regles trien quin val
+            trobats += ajunta_animals(analitzador.detector_animals.deteccions(imatge, llindar), trobats)
         else:
-            trobats += [nou for nou in ajunta_animals(nous, []) if all(solapament(nou[1], t[1]) < 0.6 for t in trobats)]
+            trobats += [nou for nou in analitzador.detector_animals.natura(imatge) if all(solapament(nou[1], t[1]) < 0.6 for t in trobats)]
     trobats = [{"tipus": tipus, "caixa": caixa, "confianca": confianca, "propostes": []}
                for tipus, caixa, confianca in de_gran_a_petit(trobats)]
     if filtres:
         amb_regla = [o for o in trobats if o["tipus"] in TIPUS]
         context = imatge.size, quan.month, quan.hour, filtres
         miren = [o for o, motiu in zip(amb_regla, motius(amb_regla, *context)) if not motiu]
-    else:
-        miren = trobats
-    _identifica(analitzador, imatge, [o for o in miren if o["tipus"] in IDENTIFICABLES][:None if filtres else IDENTIFICA_MAXIM], tots)
-    if filtres:
+        _identifica(analitzador, imatge, [o for o in miren if o["tipus"] in IDENTIFICABLES], tots=tots)
         for objecte, regla in zip(amb_regla, prova(amb_regla, *context, *analitzador.jutgen(filtres))):
             objecte["regla"] = regla
         trobats = _els_que_diuen_alguna_cosa(trobats)
+    else:
+        # Es compara amb tots els noms: un «ocell» pot ser una granota, i una «planta», un musclo. Un test de casa no cal mirar-lo.
+        _identifica(analitzador, imatge, [o for o in trobats if o["tipus"] in (NATURALS if tots else IDENTIFICABLES)][:IDENTIFICA_MAXIM], plantes=True)
+        grups_de = analitzador.jutgen(Filtres())[0]
+        for objecte in trobats:
+            _posa_tipus(objecte, grups_de)
+        trobats = [o for o in trobats if o["confianca"] >= (LLINDAR if o["tipus"] in NATURALS else 0) or _especie(o)[0]]
     vigilats = analitzador.jutgen(filtres or Filtres())[1] | set(filtres.vigilades if filtres else ())
     descripcions = {propi["nom"]: propi["descripcio"] or None for propi in (propis or {}).values()}
-    return [_resum(o, imatge.size, vigilats, descripcions) for o in trobats]
+    return [_resum(o, imatge.size, vigilats, descripcions, o["caixa"] in rapids) for o in trobats]
 
 
-def _identifica(analitzador, imatge, objectes, tots):
-    # Quan es busquen tots, un «ocell» pot ser una granota: es compara amb tots els noms.
+def _especie(objecte):
+    """(espècie, seguretat), o (None, None) si no s'assembla prou a cap."""
+    especie, seguretat = next(iter(objecte["propostes"]), (None, 0))
+    return (especie, seguretat) if seguretat >= SEMBLA else (None, None)
+
+
+def _posa_tipus(objecte, llista):
+    especie, _ = _especie(objecte)
+    if especie and objecte["tipus"] in NATURALS:
+        grup = llista.get(especie, {}).get("grup", OCELL)
+        objecte["tipus"] = grup if grup in NATURALS else ANIMAL
+
+
+def _identifica(analitzador, imatge, objectes, **entre):
     retalls = [imatge.crop(quadrat(o["caixa"], *imatge.size)) for o in objectes]
-    for objecte, propostes in zip(objectes, analitzador.identificador.identifica(retalls, tots=tots)):
+    for objecte, propostes in zip(objectes, analitzador.identificador.identifica(retalls, **entre)):
         objecte["propostes"] = propostes
 
 
@@ -128,13 +145,11 @@ def _els_que_diuen_alguna_cosa(objectes):
         o["confianca"] >= LLINDAR and all(solapament(o["caixa"], v["caixa"]) < 0.6 for v in valen))]
 
 
-def _resum(objecte, mida, vigilats, descripcions):
+def _resum(objecte, mida, vigilats, descripcions, rapid):
     (x1, y1, x2, y2), (ample, alt) = objecte["caixa"], mida
-    especie, seguretat = next(iter(objecte["propostes"]), (None, 0))
-    if seguretat < SEMBLA:
-        especie = seguretat = None
+    especie, seguretat = _especie(objecte)
     podria_ser = [[nom, valor] for nom, valor in objecte["propostes"][:3] if valor >= POTSER]
     nom = objecte["tipus"]
-    return {"nom": nom, "mena": MENES.get(nom, "objecte"), "caixa": [x1 / ample, y1 / alt, x2 / ample, y2 / alt], "confianca": objecte["confianca"],
+    return {"nom": nom, "mena": MENES.get(nom, "objecte"), "rapid": rapid, "caixa": [x1 / ample, y1 / alt, x2 / ample, y2 / alt], "confianca": objecte["confianca"],
             "especie": especie, "seguretat": seguretat, "podria_ser": podria_ser, "vigilada": especie in vigilats, "regla": objecte.get("regla"),
-            "descripcio": descripcions.get(nom) or objectes().get(nom, {}).get("descripcio")}
+            "descripcio": None if especie else descripcions.get(nom) or objectes().get(nom, {}).get("descripcio")}

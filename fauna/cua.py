@@ -12,7 +12,7 @@ from threading import Event, Lock, Thread
 from time import monotonic
 
 from fauna import animals, so
-from fauna.basedades import EN_MARXA, FALLADA
+from fauna.basedades import EN_MARXA, FALLADA, NoExisteix
 from fauna.filtres import Filtres, escriu
 from fauna.fotos import AUDIOS, ERRORS, VIDEOS, obre_foto
 from fauna.passada import Illegible, info_video, mira_foto, mira_so, mira_video, prepara, so_de
@@ -76,6 +76,17 @@ class Treballador:
     def oblida(self, id_analisi):
         """Esborra els fitxers pujats d'una anàlisi que ja no es farà."""
         _esborra(self.entrades / str(id_analisi))
+
+    def elimina(self, ids):
+        """Treu de les anàlisis els objectes que algú no vol, amb els seus retalls i el seu so."""
+        for id_analisi, carpeta, retall in self.bd.elimina(ids):
+            if retall and carpeta == nom_carpeta(id_analisi):  # les carpetes dels scripts són d'ells: no es toquen
+                _treu_retall(self.resultats / carpeta, retall)
+
+    def elimina_analisi(self, id_analisi):
+        """Amb tot el que en va quedar: resultats, retalls i vídeos."""
+        if self.bd.elimina_analisi(id_analisi) == nom_carpeta(id_analisi):
+            _esborra(self.resultats / nom_carpeta(id_analisi))
 
     # --- la foto d'una càmera
 
@@ -183,8 +194,7 @@ class Treballador:
                 repetides = self.bd.acaba(id_analisi, files, errors, self.analitzador.models, carpeta)
                 feta = repetides is not None
                 for retall in (f["retall"] for f in repetides or () if f["retall"]):
-                    for nom in (retall, so_de(retall)):
-                        (desti / nom).unlink(missing_ok=True)
+                    _treu_retall(desti, retall)
             except Exception as motiu:
                 error = self._ha_fallat(id_analisi, motiu)
         if not feta:
@@ -197,7 +207,10 @@ class Treballador:
 
     def _endreca_directe(self, id_analisi, desti, error):
         """Una càmera en directe fa un tros rere l'altre: només en queda el que ensenya alguna cosa (RF-25)."""
-        analisi = self.bd.analisi(id_analisi)
+        try:
+            analisi = self.bd.analisi(id_analisi)
+        except NoExisteix:  # l'han cancel·lada i eliminada mentre es feia
+            return
         if not analisi["directe"]:
             return
         self.fallades.pop(analisi["camera"], None)
@@ -312,3 +325,12 @@ def _esborra(carpeta):
     shutil.rmtree(carpeta, ignore_errors=True)
     if carpeta.exists():
         registre.warning("no s'ha pogut esborrar %s", carpeta)
+
+
+def _treu_retall(carpeta, retall):
+    """El retall d'un objecte i, si en té, el seu so. Si algú el té obert, Windows no deixa: l'objecte ja no hi és igualment."""
+    for nom in (retall, so_de(retall)):
+        try:
+            (carpeta / nom).unlink(missing_ok=True)
+        except OSError:
+            registre.warning("no s'ha pogut esborrar %s", nom)

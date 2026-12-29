@@ -1,19 +1,20 @@
 """Els animals, les plantes i els objectes que s'afegeixen des de l'aplicació (RF-36).
 
   animal   es reconeix pel nom científic: s'afegeix als noms que es poden proposar
-  planta   de moment només queda apuntada: no s'ha mesurat si se'n reconeix cap
+  planta   també pel nom científic, però només a la prova en viu
   objecte  es busca pel nom en anglès, a la prova en viu
 """
 import io
 import re
 
 from fauna.detector import ANIMAL, OCELL
+from fauna.identificador import PLANTA
 from fauna.persones import part_tapada, persones, tapa
 from fauna.viu import objectes
 
-PLANTA, OBJECTE = "planta", "objecte"
+OBJECTE = "objecte"
 MENES = (ANIMAL, PLANTA, OBJECTE)
-GRUPS = (OCELL, "mamífer", "rèptil", "amfibi", "peix", "crustaci", "cargol", "altres")
+GRUPS = (OCELL, "mamífer", "rèptil", "amfibi", "peix", "crustaci", "cargol", "bivalve", "medusa", "altres")
 FOTOS_MAXIM = 10  # de cada cosa
 CIENTIFIC, ANGLES = re.compile(r"[A-Z][a-z-]+ [a-z-]{2,}( [a-z-]{2,})?"), re.compile(r"[a-z][a-z '-]{1,39}")
 COSTAT, PETIT = 1000, 40  # píxels de la foto que es desa
@@ -38,10 +39,8 @@ def ja_es_coneix(mena, nom, cerca, llistes, noms):
     """Com es diu el que ja hi ha, o None."""
     if mena == OBJECTE:
         return next((catala for catala, fila in objectes().items() if nom.casefold() == catala or (cerca and cerca == fila["angles"])), None)
-    if mena == ANIMAL:
-        primer = next(iter(llistes.values()))
-        return next((noms.get(e) or e for e in (*primer.ocells, *primer.altres) if e == cerca), None)
-    return None
+    primer = next(iter(llistes.values()))
+    return next((noms.get(e) or e for e in ((*primer.ocells, *primer.altres) if mena == ANIMAL else primer.plantes) if e == cerca), None)
 
 
 def per_buscar(propis):

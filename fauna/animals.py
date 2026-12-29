@@ -10,6 +10,8 @@ from fauna.detector import ANIMAL, COCO_ANIMALS, solapament
 
 MODEL = Path(__file__).resolve().parent.parent / "models" / "grounding-dino-tiny"
 FRASE = "animal."
+NATURA = {"animal": ANIMAL, "plant": "planta", "seaweed": "alga"}
+LLINDAR_NATURA = 0.3  # de les plantes aquàtiques, a 0,4 se'n perden moltes (docs/resultats.md, 35)
 MINIM = 0.15  # més avall ja no es demana res al model
 MATEIX = 0.6  # solapament a partir del qual dues caixes són el mateix animal
 
@@ -60,6 +62,13 @@ class DetectorAnimals:
             target_sizes=[imatge.size[::-1]])[0]
         return [(ANIMAL, tuple(caixa), confianca)
                 for caixa, confianca in zip(trobats["boxes"].tolist(), trobats["scores"].tolist())]
+
+    def natura(self, imatge):
+        """Els animals, les plantes i les algues alhora: [(tipus, caixa, confiança)], la més segura primer.
+
+        El tipus és poc de fiar: d'una petxina en diu planta. Val més el que digui l'espècie.
+        """
+        return [(NATURA[nom], caixa, confianca) for nom, caixa, confianca in self.paraules(imatge, list(NATURA), LLINDAR_NATURA)]
 
     def paraules(self, imatge, noms, llindar):
         """Busca unes quantes coses alhora. noms: en anglès. Retorna [(nom, caixa, confiança)], la més segura primer i sense repetits.

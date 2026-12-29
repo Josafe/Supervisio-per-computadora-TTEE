@@ -1,8 +1,11 @@
+import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from unittest import mock
 
 from fauna import animals, viu
-from tests.test_api import DetectorAnimalsFals, DetectorFals, ProvaAPI, foto
+from fauna.analisi import Analitzador
+from tests.test_api import IBIS, LLISTES, DetectorAnimalsFals, DetectorFals, IdentificadorFals, ProvaAPI, foto
 
 
 class TestViu(ProvaAPI):
@@ -18,6 +21,9 @@ class TestViu(ProvaAPI):
     def mira(self, dades=None, codi=200, **opcions):
         return self.demana("POST", "/api/viu", codi, content=foto() if dades is None else dades, params=opcions).get("objectes")
 
+    def test_diu_quant_ha_trigat(self):
+        self.assertGreaterEqual(self.demana("POST", "/api/viu", content=foto())["ms"], 0)
+
     def test_ho_diu_tot_i_no_desa_res(self):
         abans = sorted(self.arrel.rglob("*"))
         persona, ocell, tassa = self.mira()
@@ -27,11 +33,30 @@ class TestViu(ProvaAPI):
         self.assertEqual(self.demana("GET", "/api/analisis")["total"], 0)
 
     def test_qualsevol_animal(self):
-        tots = self.mira(animals=True)
-        self.assertEqual(sorted(o["nom"] for o in tots), ["animal", "animal", "ocell", "persona", "tassa"])
-        self.assertEqual({o["especie"] for o in tots if o["nom"] in ("animal", "ocell")}, {"Lithobates catesbeianus"})
+        with mock.patch.object(IdentificadorFals, "junts", IdentificadorFals.tots):
+            tots = self.mira(animals=True)
+            # El que RF-DETR en diu ocell és una granota: el nom el posa l'espècie.
+            self.assertEqual(sorted((o["nom"], o["rapid"]) for o in tots),
+                             [("animal", False), ("animal", False), ("animal", True), ("persona", True), ("tassa", True)])
+            self.assertEqual({o["especie"] for o in tots if o["nom"] == "animal"}, {"Lithobates catesbeianus"})
+            self.assertEqual([o["nom"] for o in self.mira() if o["especie"]], ["animal"])
         with mock.patch.object(animals, "hi_es", lambda: False):
             self.assertEqual(len(self.mira(animals=True)), 3)
+
+    def test_plantes_i_algues(self):
+        def natura(_, imatge):
+            return [("alga", (90, 0, 110, 90), 0.32), ("planta", (0, 60, 30, 100), 0.31), ("animal", (150, 95, 200, 100), 0.7)]
+        posades = {"Azolla filiculoides": 0.8, "Mytilus galloprovincialis": 0.5, "Ulva rigida": 0.2}
+        llista = {"Azolla filiculoides": {"grup": "planta"}, "Mytilus galloprovincialis": {"grup": "bivalve"}, "Ulva rigida": {"grup": "alga"}}
+        def identifica(_, imatges, tots=False, plantes=False):
+            self.assertTrue(plantes)
+            return [IBIS, *([(e, v)] for e, v in posades.items())][:len(imatges)]
+        with (mock.patch.object(DetectorAnimalsFals, "natura", natura), mock.patch.object(IdentificadorFals, "identifica", identifica),
+              mock.patch.dict(LLISTES["ebre"].llista, llista)):
+            vistos = {o["especie"]: (o["nom"], o["mena"]) for o in self.mira(animals=True) if o["nom"] not in ("persona", "tassa")}
+        # Dels petits que el detector gairebé no veu, només queda el que s'assembla a alguna espècie.
+        self.assertEqual(vistos, {"Threskiornis aethiopicus": ("ocell", "animal"), "Azolla filiculoides": ("planta", "planta"),
+                                  "Mytilus galloprovincialis": ("animal", "animal"), None: ("animal", "animal")})
 
     def test_l_enciclopedia_d_objectes(self):
         fitxes = viu.objectes()
@@ -89,6 +114,19 @@ class TestViu(ProvaAPI):
         self.mira(b"0" * 4_000_001, 413)
         self.client.cookies.clear()
         self.mira(codi=401)
+
+    def test_dos_alhora_el_primer_cop_nomes_el_carreguen_una_vegada(self):
+        carregats = []
+
+        def carrega():
+            time.sleep(0.05)
+            carregats.append(DetectorAnimalsFals())
+            return carregats[-1]
+
+        analitzador = object.__new__(Analitzador)
+        with mock.patch.object(animals, "DetectorAnimals", carrega), ThreadPoolExecutor(4) as fils:
+            seus = list(fils.map(lambda _: analitzador.detector_animals, range(4)))
+        self.assertEqual((len(carregats), {id(s) for s in seus}), (1, {id(carregats[0])}))
 
 
 if __name__ == "__main__":

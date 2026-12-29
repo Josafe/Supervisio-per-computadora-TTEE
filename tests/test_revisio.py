@@ -72,9 +72,13 @@ class TestNoms(unittest.TestCase):
     def test_les_llistes_de_debo(self):
         llistes = carrega_llistes()
         self.assertFalse(set(llistes.ocells) & set(llistes.altres))
-        self.assertLessEqual(set(llistes.llista) | llistes.vigilats, set(llistes.ocells) | set(llistes.altres))
+        self.assertLessEqual(set(llistes.llista) | llistes.vigilats, set(llistes.ocells) | set(llistes.altres) | set(llistes.plantes))
+        self.assertFalse(set(llistes.plantes) & {*llistes.ocells, *llistes.altres})
         self.assertNotIn("grup", llistes.llista["Egretta garzetta"])
         self.assertEqual(llistes.llista["Anguilla anguilla"]["grup"], "peix")
+        # Les que ja són a Catalunya però a cap de les dues llistes legals es reconeixen i no avisen.
+        self.assertEqual([(llistes.llista[e]["grup"], e in llistes.vigilats) for e in ("Arcuatula senhousia", "Caulerpa cylindracea", "Mnemiopsis leidyi", "Azolla filiculoides")],
+                         [("bivalve", False), ("alga", False), ("medusa", True), ("planta", True)])
         self.assertEqual({e: e in llistes.vigilats for e in
                           ("Lithobates catesbeianus", "Trachemys scripta", "Callinectes sapidus", "Mauremys leprosa")},
                          {"Lithobates catesbeianus": True, "Trachemys scripta": True, "Callinectes sapidus": True,
@@ -82,7 +86,7 @@ class TestNoms(unittest.TestCase):
 
     def test_cada_lloc_te_les_seves(self):
         ebre, llobregat = carrega_llistes("ebre"), carrega_llistes("llobregat")
-        self.assertEqual((ebre.ocells, ebre.altres), (llobregat.ocells, llobregat.altres))  # els noms, els mateixos
+        self.assertEqual(ebre[2:], llobregat[2:])  # els noms, els mateixos
         def que(especie, llistes, confianca=0.9):
             return resultat(especie, 5, confianca, llistes.llista, llistes.vigilats)
         for especie, a_l_ebre, al_llobregat in (("Corvus cornix", INESPERADA, HABITUAL), ("Calandrella rufescens", HABITUAL, INESPERADA),

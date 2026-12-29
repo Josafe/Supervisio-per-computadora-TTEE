@@ -31,6 +31,7 @@ from fauna.so import CANT
 
 PREPARANT, PENDENT, EN_MARXA, FETA, FALLADA, CANCELLADA = (
     "preparant", "pendent", "en_marxa", "feta", "fallada", "cancellada")
+VIVES = PREPARANT, PENDENT, EN_MARXA  # encara s'han de fer o s'estan fent
 VERSIO = 11
 DIES_COLLECCIO = 90  # el que es guarda la d'un convidat des de l'últim cop que l'ha fet servir
 COLLECCIONS_CONVIDAT, VISTOS_CONVIDAT = 100, 300  # quantes n'hi pot haver, i quants animals a cada una
@@ -226,6 +227,9 @@ CREATE INDEX objectes_resultat ON objectes(resultat, veredicte);
 # Un objecte amb el que cal saber de la seva anàlisi.
 OBJECTES = f"""(SELECT o.*, a.nom analisi_nom, a.camera, c.nom camera_nom, coalesce(json_extract(a.filtres, '$.lloc'), '{EBRE}') lloc FROM objectes o
     JOIN analisis a ON a.id = o.analisi LEFT JOIN cameres c ON c.id = a.camera)"""
+# El que compta com a espècie vista: ni els descartats, ni els dubtosos que ningú no ha repassat, ni el que algú ha dit que no ho és.
+VISTES = f"""CASE WHEN veredicte IS NULL THEN tipus IN {AMB_ESPECIE} AND resultat NOT IN ('{DESCARTAT}', '{REGISTRAT}', '{DUBTOSA}')
+                  ELSE veredicte NOT IN ('{NO_OCELL}', '{NO_SE}') END"""
 # Un grup es repassa com un sol cas (RF-22): dubtosos que surten a la mateixa foto o al mateix tram de vídeo.
 GRUP_MINIM, SEGONS_GRUP = 5, 10
 # D'una càmera en directe, un animal que continua al davant és el mateix cas (RF-26): si fa menys de MINUTS_FORA que
@@ -601,6 +605,17 @@ class BaseDades:
         with self._obre() as con:
             con.execute("DELETE FROM analisis WHERE id = ?", (id_analisi,))
 
+    def elimina_analisi(self, id_analisi):
+        """La que algú ja no vol, si no s'està fent. Retorna la seva carpeta de resultats, o None si no en té."""
+        with self._obre() as con:
+            fila = con.execute(f"DELETE FROM analisis WHERE id = ? AND estat NOT IN ({_marques(VIVES)}) RETURNING carpeta",
+                               (id_analisi, *VIVES)).fetchone()
+            if fila:
+                return fila["carpeta"]
+            if con.execute("SELECT 1 FROM analisis WHERE id = ?", (id_analisi,)).fetchone():
+                raise Conflicte("aquesta anàlisi encara no s'ha acabat: cancel·la-la abans")
+            raise NoExisteix("aquesta anàlisi no existeix")
+
     def directes_antigues(self, dies):
         """Les carpetes de les càmeres en directe acabades fa més d'aquests dies."""
         limit = (datetime.now().astimezone() - timedelta(days=dies)).isoformat(timespec="seconds")
@@ -786,8 +801,11 @@ class BaseDades:
 
     # --- objectes i repàs
 
-    def objectes(self, analisi=None, grup=None, tipus=None, especie=None, repassat=None, limit=50, salta=0, camera=None):
-        """Retorna (quants n'hi ha, els demanats): primer els avisos i, dins de cada grup, els més segurs."""
+    def objectes(self, analisi=None, grup=None, tipus=None, especie=None, repassat=None, limit=50, salta=0, camera=None, vistes=False):
+        """Retorna (quants n'hi ha, els demanats): primer els avisos i, dins de cada grup, els més segurs.
+
+        vistes: només els que compten a especies().
+        """
         on, valors = [], []
 
         def filtra(condicio, *nous):
@@ -807,6 +825,8 @@ class BaseDades:
             filtra("CASE WHEN veredicte IS NULL THEN proposada ELSE especie END = ?", especie)
         if repassat is not None:
             filtra("veredicte IS NOT NULL" if repassat else "veredicte IS NULL")
+        if vistes:
+            filtra(VISTES)
         condicio = " WHERE " + " AND ".join(on) if on else ""
         with self._obre() as con:
             total = con.execute(f"SELECT count(*) FROM {OBJECTES}{condicio}", valors).fetchone()[0]
@@ -869,6 +889,17 @@ class BaseDades:
                 [(veredicte, especie, resultat, veredicte and ara(), id_objecte)
                  for id_objecte, veredicte, especie, resultat in respostes])
 
+    def elimina(self, ids):
+        """Treu aquests objectes, tot o res. Retorna [(anàlisi, carpeta, retall)]. Els que ja no hi són no fan nosa."""
+        with self._obre() as con:
+            con.execute("BEGIN IMMEDIATE")
+            tretes = []
+            for id_objecte in ids:
+                tretes += con.execute("SELECT a.id, a.carpeta, o.retall FROM objectes o JOIN analisis a ON a.id = o.analisi "
+                                      "WHERE o.id = ?", (id_objecte,)).fetchall()
+                con.execute("DELETE FROM objectes WHERE id = ?", (id_objecte,))
+            return [tuple(f) for f in tretes]
+
     def especies(self, des_de=None, fins_a=None):
         """Les espècies vistes. No hi compten les dubtoses que ningú no ha repassat.
 
@@ -877,7 +908,6 @@ class BaseDades:
         «objecte» és el que es pot ensenyar: el que té el retall més segur, o None.
         «lloc» és el de l'última vegada. Amb dates, no hi surt el que no se sap de quin dia és.
         """
-        fora = (NO_OCELL, NO_SE)
         with self._obre() as con:
             return [dict(f) for f in con.execute(f"""
                 SELECT nom especie, count(*) vegades, sum(tipus = '{CANT}') sentides, sum(veredicte IS NOT NULL) confirmades,
@@ -887,12 +917,10 @@ class BaseDades:
                         ORDER BY f.tipus = '{CANT}', f.confianca DESC LIMIT 1) objecte
                 FROM (SELECT id, tipus, lloc, veredicte, data, coalesce(resultat_repas, resultat) que, CASE WHEN veredicte IS NULL THEN proposada ELSE especie END nom
                       FROM {OBJECTES}
-                      WHERE CASE WHEN veredicte IS NULL
-                                 THEN tipus IN {AMB_ESPECIE} AND resultat NOT IN (?, ?, 'dubtosa')
-                                 ELSE veredicte NOT IN (?, ?) END)
+                      WHERE {VISTES})
                 WHERE nom NOT IN ({_marques(ALTRES_TIPUS)}) AND (? IS NULL OR data >= ?) AND (? IS NULL OR data <= ?)
                 GROUP BY nom ORDER BY vegades DESC, nom""", (
-                    *AVISEN, DESCARTAT, REGISTRAT, *fora, *ALTRES_TIPUS, des_de, des_de, fins_a, fins_a))]
+                    *AVISEN, *ALTRES_TIPUS, des_de, des_de, fins_a, fins_a))]
 
     # --- càmeres (RF-18)
 

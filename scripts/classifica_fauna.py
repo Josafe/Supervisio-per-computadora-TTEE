@@ -1,4 +1,4 @@
-"""Escriu dades/classificacio.csv: d'on és cada espècie, quan és al delta de l'Ebre i si viu en grup (RF-34).
+"""Escriu dades/classificacio.csv: d'on és cada espècie, quan és al delta de l'Ebre si viu en grup (RF-34) i quins hàbits té (RF-45).
 
 Llegeix documents publicats, que es baixen a documents/ si no hi són. Cal el programa pdftotext, que ja ve amb Git.
   origen     Catàleg de la biodiversitat de Catalunya, Institució Catalana d'Història Natural (ICHN), 2019-2026.
@@ -6,6 +6,8 @@ Llegeix documents publicats, que es baixen a documents/ si no hi són. Cal el pr
              D'un ocell que no hi surt, també el document següent: les seves categories A i B són les que hi arriben soles.
   presencia  Bigas, D. i Curcó, A. (2015). Llista Patró dels ocells del delta de l'Ebre, edició 2.0. Parc Natural.
   social     Storchová, L. i Hořák, D. (2018). Life-history characteristics of European birds. doi 10.5061/dryad.n6k3n (CC0).
+  activitat  Wilman, H. et al. (2014). EltonTraits 1.0. doi 10.6084/m9.figshare.3559887 (CC0). De dia o de nit, on busquen el menjar i el pes.
+  on_menja   Cada lloc on hi passen com a mínim 3 de cada 10 estones. Només ocells.
 El que cap document no diu queda en blanc: aquí no s'endevina res.
 """
 import csv
@@ -19,9 +21,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ARREL = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ARREL))
+sys.path[:0] = [str(ARREL), str(ARREL / "scripts")]  # els tests el carreguen des de fora
 from fauna.classificacio import CAMPS, FITXER  # noqa: E402
-from fauna.identificador import carrega_llistes, carrega_vigilats, ALTRES_VIGILATS, VIGILATS  # noqa: E402
+from fauna.identificador import carrega_llistes, carrega_vigilats, ALTRES_VIGILATS, PLANTES_VIGILADES, VIGILATS  # noqa: E402
 from llista_especies import demana  # noqa: E402
 
 DOCUMENTS = ARREL / "documents"
@@ -35,10 +37,15 @@ CATALEG = ("2019/12/Ocells.pdf", "2025/09/Vertebrats_ocells_alloctons_no_estable
            "2026/05/Molluscs_marins-c2605.pdf", "2026/05/Crustacis_decapodes-a2603.pdf",
            "2022/02/Crustacis_isopodes_continentals.pdf", "2022/02/Crustacis_branquiopodes.pdf",
            "2024/03/Crustacis_amfipodes_continentals.pdf", "2024/03/Crustacis_amfipodes_marins-c2401.pdf",
-           "2026/05/Crustacis_estomatopodes-a2603.pdf", "2026/12/Crustacis_misidacis-c2611.pdf")
+           "2026/05/Crustacis_estomatopodes-a2603.pdf", "2026/12/Crustacis_misidacis-c2611.pdf",
+           "2026/09/Cnidaris-c2607.pdf", "2021/12/Ctenofors.pdf", "2024/09/Cordats_no_vertebrats_tunicats-c2407.pdf",
+           "2023/01/Poliquets.pdf", "2020/11/Briozous.pdf", "2022/07/Esponges-c2204.pdf", "2025/05/Hirudinis.pdf",
+           "2026/12/Plantes_vasculars-c2610.pdf", "2022/02/Algues_marines_rodofits.pdf",
+           "2023/02/Algues_marines_feofits-c2301.pdf", "2025/07/Algues_marines_clorofits.pdf")
 PARC = ("https://parcsnaturals.gencat.cat/web/.content/Xarxa-de-parcs/delta_de_lebre/coneix_nostra_feina/centre_documentacio/"
         "publicacions/revistes_i_butlletins/noticiari_ornitologic/Nova_Edicio_llista_patro_ocells_Delta2015_web.pdf")
 TRETS = "https://zenodo.org/records/4935784/files/Life-history%20characteristics%20of%20European%20birds.txt?download=1"
+HABITS = "https://ndownloader.figshare.com/files/5631081"
 NOM = re.compile(r"\b([A-Z][a-z]+)(?: \([A-Z][a-z]+\))? ([a-z][a-z-]{2,})\b")
 # El que diu la columna de l'origen, amb les maneres d'escriure-ho que surten als documents.
 ORIGENS = (("invasora", r"invasora"), ("introduïda", r"a[l·]*[òo]cton\w*|introd[uü][iï]d[ao]|exòtic[ao]?"),
@@ -50,9 +57,30 @@ FILA_PARC = re.compile(r"([A-Z][a-z]+ [a-z]+) .*?\s((?:Ab|AC|Ac|C|U|S|R),? ?(?:B
 ABUNDANCIES = ("ac", "r", "s", "u", "c", "ab")  # d'accidental a abundant
 # Noms que GBIF no relaciona, o que un document escriu malament.
 ALTRES_NOMS = {"Mareca strepera": "Anas strepera", "Curruca melanocephala": "Sylvia melanocephala",
-               "Hydroprogne caspia": "Hydropogne caspia", "Phylloscopus sibillatrix": "Phylloscopus sibilatrix"}
+               "Hydroprogne caspia": "Hydropogne caspia", "Phylloscopus sibillatrix": "Phylloscopus sibilatrix",
+               "Saxicola rubicola": "Saxicola torquatus"}  # abans que se separessin, el d'Europa es deia així
 EN_GRUP = {"GR": "gregària", "PA": "en parella", "SO": "solitària"}
 CRIA = {"C": "en colònia", "SC": "en colònia laxa", "S": "sola"}
+
+# Els noms del 2014 que GBIF no relaciona: només canvien de gènere, l'espècie és la mateixa.
+NOMS_HABITS = {
+    "Aquila fasciata": "Hieraaetus fasciatus", "Ardea alba": "Casmerodius albus", "Calidris falcinellus": "Limicola falcinellus",
+    "Calidris pugnax": "Philomachus pugnax", "Cecropis daurica": "Hirundo daurica", "Chloris chloris": "Carduelis chloris",
+    "Curruca cantillans": "Sylvia cantillans", "Cyanistes caeruleus": "Parus caeruleus", "Emberiza calandra": "Miliaria calandra",
+    "Gelochelidon nilotica": "Sterna nilotica", "Hydrocoloeus minutus": "Larus minutus", "Leucophaeus atricilla": "Larus atricilla",
+    "Linaria cannabina": "Carduelis cannabina", "Lophophanes cristatus": "Parus cristatus", "Microcarbo pygmaeus": "Phalacrocorax pygmeus",
+    "Onychoprion anaethetus": "Sterna anaethetus", "Onychoprion fuscatus": "Sterna fuscata", "Pastor roseus": "Sturnus roseus",
+    "Periparus ater": "Parus ater", "Ploceus ocularius": "Ploceus ocularis", "Ptyonoprogne rupestris": "Hirundo rupestris",
+    "Spatula cyanoptera": "Anas cyanoptera", "Spinus spinus": "Carduelis spinus", "Sternula albifrons": "Sterna albifrons",
+    "Thalasseus bengalensis": "Sterna bengalensis"}
+ON_MENJA = {"a l'aigua": ("watbelowsurf", "wataroundsurf"), "a terra": ("ground",),
+            "entre la vegetació": ("understory", "midhigh", "canopy"), "volant": ("aerial",)}
+# La taula mira a quina alçada mengen: una oreneta que vola baix hi surt «entre la vegetació». Aquestes famílies i espècies cacen al vol.
+CACEN_AL_VOL = {"Hirundinidae", "Apodidae", "Meropidae", "Caprimulgidae", "Falco peregrinus", "Glareola pratincola"}
+# La taula només diu de nit les òlibes, els mussols i els enganyapastors. D'aquests, l'article de la Viquipèdia en català la contradiu.
+ACTIVITATS = {"Nycticorax nycticorax": "crepuscular", "Scolopax rusticola": "crepuscular", "Burhinus oedicnemus": "nocturna",
+              "Dendrocygna bicolor": "nocturna", "Dendrocygna viduata": "nocturna", "Dendrocygna autumnalis": ""}  # aquesta, a qualsevol hora
+SENSE_PES = {"Gallus gallus"}  # el de la taula és el del gall salvatge de l'Àsia; una gallina en pesa el doble o més
 
 
 def baixa(url, nom=None):
@@ -135,6 +163,30 @@ def trets(cami):
                                    CRIA.get(f["Association during nesting"], "")) for f in files}
 
 
+def sinonims_segurs(especie, sinonims):
+    """Dels sinònims de GBIF, només els que canvien de gènere: els altres poden ser una espècie veïna, i no valdria per a la mida ni els hàbits."""
+    return [nom for nom in sinonims.get(especie, ()) if nom.split()[-1][:5] == especie.split()[-1][:5]]
+
+
+def busca_segur(font, especie, sinonims):
+    """El que en diu la font, o None."""
+    return next((font[nom] for nom in (especie, ALTRES_NOMS.get(especie), NOMS_HABITS.get(especie), *sinonims_segurs(especie, sinonims)) if nom in font), None)
+
+
+def habits(cami):
+    """{espècie: {"activitat", "on_menja", "pes"}}, amb els noms de la taula. El que hi és deduït d'espècies semblants queda en blanc."""
+    fets = {}
+    for fila in csv.DictReader(cami.read_text("latin-1").splitlines(), delimiter="\t"):
+        if nom := fila["Scientific"].strip():
+            llocs = [lloc for lloc, estrats in ON_MENJA.items() if sum(int(fila[f"ForStrat-{e}"] or 0) for e in estrats) >= 30]
+            if CACEN_AL_VOL & {nom, fila["BLFamilyLatin"]}:
+                llocs = ["volant"]
+            fets[nom] = {"activitat": {"0": "diürna", "1": "nocturna"}.get(fila["Nocturnal"], ""),
+                         "on_menja": ", ".join(llocs) if fila["ForStrat-SpecLevel"] == "1" else "",
+                         "pes": fila["BodyMass-Value"] if fila["BodyMass-SpecLevel"] == "1" else ""}
+    return fets
+
+
 def altres_noms(especies, claus):
     """{espècie: [sinònims]}, de GBIF: cada document fa servir els noms del seu any. Es guarden per no tornar-los a demanar."""
     cami = DOCUMENTS / "sinonims.json"
@@ -154,8 +206,8 @@ def altres_noms(especies, claus):
 def main():
     DOCUMENTS.mkdir(exist_ok=True)
     llistes = carrega_llistes()
-    especies = sorted({*llistes.ocells, *llistes.altres})
-    claus = {f["especie"]: f["clau_gbif"] for cami in (ARREL / "dades").glob("*.csv") if cami.stem.startswith(("ocells_", "altres_"))
+    especies = sorted({*llistes.ocells, *llistes.altres, *llistes.plantes})
+    claus = {f["especie"]: f["clau_gbif"] for cami in (ARREL / "dades").glob("*.csv") if cami.stem.startswith(("ocells_", "altres_", "plantes_", "aquatiques_"))
              for f in csv.DictReader(cami.open(encoding="utf-8", newline=""))}
     del_cataleg = {}
     for cami in CATALEG:  # els no establerts van després: si surt als dos llocs, mana la llista de debò
@@ -166,10 +218,11 @@ def main():
     for especie in soles:  # el catàleg es deixa algun ocell, com el pardal comú
         del_cataleg.setdefault(especie, "autòctona")
     socials = trets(baixa(TRETS, "ocells_europa.txt"))
+    dels_habits = habits(baixa(HABITS, "BirdFuncDat.txt"))
     fonts = (del_cataleg, del_parc, socials)
     ocells = set(llistes.ocells)
     sinonims = altres_noms([e for e in especies if any(e not in f for f in (fonts if e in ocells else fonts[:1]))], claus)
-    vigilats = carrega_vigilats(VIGILATS) | carrega_vigilats(ALTRES_VIGILATS)
+    vigilats = carrega_vigilats(VIGILATS) | carrega_vigilats(ALTRES_VIGILATS) | carrega_vigilats(PLANTES_VIGILADES)
 
     def busca(font, especie, si_no):
         return next((font[nom] for nom in (especie, ALTRES_NOMS.get(especie), *sinonims.get(especie, ())) if nom in font), si_no)
@@ -178,8 +231,10 @@ def main():
     for especie in especies:
         origen = "invasora" if especie in vigilats else busca(del_cataleg, especie, "")
         quan, (en_grup, cria) = busca(del_parc, especie, ""), busca(socials, especie, ("", ""))
-        if origen or quan or en_grup or cria:
-            files.append(dict(zip(CAMPS, (especie, origen, quan, en_grup, cria))))
+        seus = especie in ocells and busca_segur(dels_habits, especie, sinonims) or {"activitat": "", "on_menja": ""}
+        activitat = ACTIVITATS.get(especie, seus["activitat"])
+        if any(valors := (origen, quan, en_grup, cria, activitat, seus["on_menja"])):
+            files.append(dict(zip(CAMPS, (especie, *valors))))
     with FITXER.open("w", encoding="utf-8", newline="") as sortida:
         escriptor = csv.DictWriter(sortida, CAMPS, lineterminator="\n")
         escriptor.writeheader()

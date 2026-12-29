@@ -2,6 +2,7 @@ clau_gbif,especie,grup,entrada_cataleg
 2362925,Alburnus alburnus,peix,Alburnus alburnus
 2340977,Ameiurus melas,peix,Ameiurus melas
 2441005,Ammotragus lervia,mamífer,Ammotragus lervia
+5187508,Asterias amurensis,altres,llista de la Unió Europea
 2437140,Atelerix albiventris,mamífer,Atelerix albiventris
 2370771,Australoheros facetus,peix,Australoheros facetus
 2225646,Callinectes sapidus,crustaci,fora del catàleg
@@ -59,14 +60,19 @@ clau_gbif,especie,grup,entrada_cataleg
 11165120,Channa torsaensis,peix,Channa spp.
 4417558,Cherax destructor,crustaci,Cherax destructor
 2443133,Chrysemys picta,rèptil,Chrysemys picta
+8190231,Corbicula fluminea,bivalve,Corbicula fluminea
+2266009,Cordylophora caspia,medusa,Cordylophora caspia
 5192789,Crepidula fornicata,cargol,Crepidula fornicata
 4286975,Cyprinus carpio,peix,Cyprinus carpio
 4315705,Dikerogammarus villosus,crustaci,Dikerogammarus villosus
+2287073,Dreissena bugensis,bivalve,Dreissena bugensis
+2287072,Dreissena polymorpha,bivalve,Dreissena polymorpha
 2422538,Duttaphrynus melanostictus,amfibi,Duttaphrynus melanostictus
 2227670,Dyspanopeus sayi,crustaci,Dyspanopeus sayi
 2225776,Eriocheir sinensis,crustaci,Eriocheir sinensis
 2346633,Esox lucius,peix,Esox lucius
 8909595,Faxonius limosus,crustaci,Orconectes limosus
+2327735,Ficopomatus enigmaticus,altres,Ficopomatus enigmaticus
 5712056,Fundulus heteroclitus,peix,Fundulus heteroclitus
 2350570,Gambusia holbrooki,peix,Gambusia holbrooki
 2437125,Hemiechinus auritus,mamífer,Hemiechinus auritus
@@ -74,8 +80,10 @@ clau_gbif,especie,grup,entrada_cataleg
 5202178,Hypostomus plecostomus,peix,Hypostomus plecostomus
 5202520,Ictalurus punctatus,peix,Ictalurus punctatus
 2394486,Lepomis gibbosus,peix,Lepomis gibbosus
+5855350,Limnoperna fortunei,bivalve,llista de la Unió Europea
 8790531,Lissachatina fulica,cargol,Achatina fulica
 2427091,Lithobates catesbeianus,amfibi,Lithobates catesbeianus
+2292586,Marisa cornuarietis,cargol,llista de la Unió Europea
 2443412,Mauremys annamensis,rèptil,Mauremys spp.
 2443374,Mauremys caspica,rèptil,Mauremys spp.
 2443368,Mauremys japonica,rèptil,Mauremys spp.
@@ -87,8 +95,12 @@ clau_gbif,especie,grup,entrada_cataleg
 4362965,Melanoides tuberculata,cargol,Melanoides tuberculata
 2394563,Micropterus salmoides,peix,Micropterus salmoides
 2367919,Misgurnus anguillicaudatus,peix,Misgurnus anguillicaudatus
+2501248,Mnemiopsis leidyi,medusa,Mnemiopsis leidyi
+2394604,Morone americana,peix,llista de la Unió Europea
+2286388,Mulinia lateralis,bivalve,llista de la Unió Europea
 5218823,Mustela vison,mamífer,Neovison vison
 4264680,Myocastor coypus,mamífer,Myocastor coypus
+2287076,Mytilopsis leucophaeata,bivalve,Mytilopsis leucophaeata
 2433531,Nasua narica,mamífer,Nasua spp.
 2433536,Nasua nasua,mamífer,Nasua spp.
 8618720,Nasua olivacea,mamífer,Nasua spp.
@@ -98,8 +110,11 @@ clau_gbif,especie,grup,entrada_cataleg
 2226990,Pacifastacus leniusculus,crustaci,Pacifastacus leniusculus
 2368319,Paramisgurnus dabryanus,peix,Paramisgurnus dabryanus
 8140485,Perca fluviatilis,peix,Perca fluviatilis
+2390064,Perccottus glenii,peix,llista de la Unió Europea
 2225783,Percnon gibbesi,crustaci,Percnon gibbesi
+7965247,Plotosus lineatus,peix,llista de la Unió Europea
 7532642,Pomacea maculata,cargol,Pomacea maculata
+2288926,Potamocorbula amurensis,bivalve,Potamocorbula amurensis
 5192470,Potamopyrgus antipodarum,cargol,Potamopyrgus antipodarum
 2227300,Procambarus clarkii,crustaci,Procambarus clarkii
 5218786,Procyon lotor,mamífer,Procyon lotor
@@ -117,13 +132,16 @@ clau_gbif,especie,grup,entrada_cataleg
 2465380,Python regius,rèptil,Python regius
 5216933,Rhinella marina,amfibi,Rhinella marina
 2227663,Rhithropanopeus harrisii,crustaci,Rhithropanopeus harrisii
+2264597,Rhopilema nomadica,medusa,Rhopilema nomadica
 2432953,Rousettus aegyptiacus,mamífer,Rousettus aegyptiacus
 2359706,Rutilus rutilus,peix,Rutilus rutilus
 2351271,Salvelinus fontinalis,peix,Salvelinus fontinalis
 2382155,Sander lucioperca,peix,Sander lucioperca
 2362635,Scardinius erythrophthalmus,peix,Scardinius erythrophthalmus
 2337607,Silurus glanis,peix,Silurus glanis
+4559541,Sinanodonta woodiana,bivalve,Sinanodonta woodiana
 2443002,Trachemys scripta,rèptil,Trachemys scripta
 2235060,Triops longicaudatus,crustaci,Triops longicaudatus
 2470729,Varanus exanthematicus,rèptil,Varanus exanthematicus
 5217334,Xenopus laevis,amfibi,Xenopus laevis
+5188827,Xenostrobus securis,bivalve,Limnoperna securis

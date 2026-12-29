@@ -12,15 +12,18 @@ import classifica_fauna  # noqa: E402
 import llista_especies  # noqa: E402
 
 VALORS = {"origen": {"autòctona", "introduïda", "invasora", ""}, "presencia": {"tot l'any", "estival", "hivernant", "de pas", "accidental", ""},
-          "social": {"gregària", "en parella", "solitària", ""}, "cria": {"en colònia", "en colònia laxa", "sola", ""}}
+          "social": {"gregària", "en parella", "solitària", ""}, "cria": {"en colònia", "en colònia laxa", "sola", ""}, "activitat": {"diürna", "crepuscular", "nocturna", ""}}
 
 
 class TestTaula(unittest.TestCase):
     def test_la_taula_de_debo(self):
         taula, llistes = carrega_classificacio(), carrega_llistes()
-        self.assertLessEqual(set(taula), {*llistes.ocells, *llistes.altres})
-        for camp in CAMPS[1:]:
-            self.assertEqual({fila[camp] for fila in taula.values()}, VALORS[camp])
+        self.assertLessEqual(set(taula), {*llistes.ocells, *llistes.altres, *llistes.plantes})
+        for camp, valors in VALORS.items():
+            self.assertEqual({fila[camp] for fila in taula.values()}, valors)
+        self.assertEqual({lloc for fila in taula.values() for lloc in fila["on_menja"].split(", ") if lloc}, set(classifica_fauna.ON_MENJA))
+        ocells = set(llistes.ocells)
+        self.assertFalse([e for e, fila in taula.items() if e not in ocells and (fila["activitat"] or fila["on_menja"])])
         for especie, esperat in {
             "Phoenicopterus roseus": ("autòctona", "tot l'any", "gregària", "en colònia"),
             "Hirundo rustica": ("autòctona", "estival", "gregària", "sola"),
@@ -28,11 +31,24 @@ class TestTaula(unittest.TestCase):
             "Pandion haliaetus": ("autòctona", "de pas", "gregària", "sola"),
             "Threskiornis aethiopicus": ("invasora", "", "", ""),
             "Pelophylax perezi": ("autòctona", "", "", ""),
+            "Dreissena polymorpha": ("invasora", "", "", ""), "Magallana gigas": ("introduïda", "", "", ""),
+            "Pontederia crassipes": ("invasora", "", "", ""), "Phragmites australis": ("autòctona", "", "", ""),
         }.items():
             with self.subTest(especie=especie):
-                self.assertEqual(tuple(taula[especie].values()), esperat)
+                self.assertEqual(tuple(taula[especie].values())[:4], esperat)
         # Totes les vigilades de l'Ebre són invasores.
         self.assertEqual({taula[e]["origen"] for e in llistes.vigilats}, {"invasora"})
+
+    def test_els_habits(self):
+        """RF-45. Hi ha noms que han canviat de gènere, i coses que la taula d'origen diu malament."""
+        taula = carrega_classificacio()
+        for especie, esperat in {
+            "Ardea alba": ("diürna", "a l'aigua, a terra"), "Tyto alba": ("nocturna", "a terra"), "Apus apus": ("diürna", "volant"),
+            "Nycticorax nycticorax": ("crepuscular", "a l'aigua, a terra"), "Hirundo rustica": ("diürna", "volant"),
+            "Merops apiaster": ("diürna", "volant"), "Gallus gallus": ("diürna", "a terra"), "Curruca iberiae": ("", ""),
+        }.items():
+            with self.subTest(especie=especie):
+                self.assertEqual((taula[especie]["activitat"], taula[especie]["on_menja"]), esperat)
 
 
 class TestDocuments(unittest.TestCase):

@@ -276,3 +276,79 @@ sorra,sand,material,,Grans molt petits de roca.,no
 tela,fabric,material,,"Fils teixits, tova i que es plega.",no
 vidre,glass,material,,"Dur, transparent i fràgil.",no
 vímet,wicker,material,,Branques primes trenades.,no
+arròs,rice,menjar,gra,"Gra blanc que creix a l'aigua, com el del Delta.",no
+amanida,salad,menjar,verdura,Fulles i verdures crues.,no
+sopa,soup,menjar,brou,Plat líquid i calent.,no
+pasta,pasta,menjar,blat,"Macarrons, espaguetis i semblants.",no
+carn,raw meat,menjar,carn,Tros d'animal per cuinar.,no
+peix cuinat,cooked fish,menjar,peix,Peix a punt de menjar.,no
+raïm,grapes,menjar,fruita,Fruita en penjolls.,no
+maduixa,strawberry,menjar,fruita,Fruita vermella petita.,no
+pera,pear,menjar,fruita,"Fruita dolça, més ampla de baix.",no
+síndria,watermelon,menjar,fruita,"Fruita grossa, verda per fora i vermella per dins.",no
+meló,melon,menjar,fruita,Fruita grossa i dolça.,no
+pinya,pineapple,menjar,fruita,Fruita amb escates i fulles a dalt.,no
+alvocat,avocado,menjar,fruita,Fruita verda amb un pinyol gros.,no
+ceba,onion,menjar,verdura,Bulb amb capes que fa plorar.,no
+all,garlic,menjar,verdura,Bulb de grans amb gust fort.,no
+patata,potato,menjar,verdura,Tubercle que es cuina de moltes maneres.,no
+pebrot,bell pepper,menjar,verdura,"Verdura buida, vermella, verda o groga.",no
+albergínia,eggplant,menjar,verdura,Verdura morada i llarga.,no
+carbassa,pumpkin,menjar,verdura,Verdura grossa i taronja.,no
+carbassó,zucchini,menjar,verdura,Verdura verda i llarga.,no
+cogombre,cucumber,menjar,verdura,Verdura verda que es menja crua.,no
+enciam,lettuce,menjar,verdura,Fulles verdes per a l'amanida.,no
+galeta,cookie,menjar,farina,Dolç pla i cruixent.,no
+xocolata,chocolate bar,menjar,cacau,Dolç fet de cacau.,no
+croissant,croissant,menjar,farina,Pasta de full en forma de lluna.,no
+gelat,ice cream,menjar,llet,Dolç gelat.,no
+iogurt,yogurt,menjar,llet,"Llet fermentada, en pot petit.",no
+caixa de cereals,cereal box,menjar,cartó,Capsa amb l'esmorzar.,no
+cartró de llet,milk carton,menjar,cartó,Envàs de llet o de suc.,no
+llauna de refresc,soda can,menjar,metall,Beguda en una llauna.,no
+fruits secs,nuts,menjar,llavor,"Nous, ametlles i semblants.",no
+xampú,shampoo bottle,bany,plàstic,Sabó per als cabells.,no
+pasta de dents,toothpaste,bany,plàstic,Tub per rentar-se les dents.,no
+pinta,comb,bany,plàstic,Pues per pentinar-se.,no
+raspall de cabells,hairbrush,bany,plàstic,Raspall per pentinar-se.,no
+maquineta d'afaitar,razor,bany,metall,Fulla per afaitar-se.,no
+sabó,soap bar,bany,sabó,Pastilla per rentar-se.,no
+perfum,perfume bottle,bany,vidre,Ampolla petita amb bona olor.,no
+pintallavis,lipstick,bany,cera,Barra de color per als llavis.,no
+crema,lotion bottle,bany,plàstic,Envàs de crema per a la pell.,no
+desodorant,deodorant,bany,metall,Treu la mala olor de la suor.,no
+detergent,detergent bottle,bany,plàstic,Sabó per a la roba o els plats.,no
+esprai,spray bottle,bany,plàstic,Ampolla que ruixa.,no
+aspiradora,vacuum cleaner,bany,plàstic,Xucla la pols de terra.,no
+pala de recollir,dustpan,bany,plàstic,Recull el que s'ha escombrat.,no
+cistell de la roba,laundry basket,bany,plàstic,On es posa la roba per rentar.,no
+caixa de pastilles,pill bottle,bany,plàstic,Envàs de medicaments.,no
+termòmetre,thermometer,bany,vidre,Mesura la temperatura.,no
+bena,bandage,bany,tela,Tira per tapar una ferida.,no
+mascareta,face mask,bany,tela,Tapa la boca i el nas.,no
+bàscula,bathroom scale,bany,vidre,Diu quant peses.,no
+guitarra,guitar,oci,fusta,Instrument de cordes.,no
+piano,piano,oci,fusta,Instrument de tecles.,no
+tambor,drum,oci,fusta,Instrument que es pica.,no
+violí,violin,oci,fusta,Instrument de corda amb arquet.,no
+flauta,flute,oci,fusta,Instrument de vent.,no
+dau,dice,oci,plàstic,Cub amb punts per jugar.,no
+cartes,playing cards,oci,paper,Baralla per jugar.,no
+escacs,chess board,oci,fusta,Tauler de quadres blancs i negres.,no
+nina,doll,oci,plàstic,Joguina amb forma de persona.,no
+cotxe de joguina,toy car,oci,plàstic,Cotxe petit per jugar.,no
+globus,balloon,oci,goma,Bossa plena d'aire.,no
+regal,gift box,oci,paper,Caixa embolicada.,no
+arbre de Nadal,christmas tree,oci,vegetal,Arbre amb llums i boles.,no
+estàtua,statue,oci,pedra,Figura d'una persona o un animal.,no
+trofeu,trophy,oci,metall,Copa per a qui guanya.,no
+peses,dumbbell,oci,metall,Per fer exercici.,no
+estora d'exercici,yoga mat,oci,goma,Estora per fer exercici a terra.,no
+casc de bicicleta,bicycle helmet,oci,plàstic,Protegeix el cap.,no
+patinet,scooter,oci,metall,Planxa amb rodes i manillar.,no
+patins,roller skates,oci,plàstic,Sabates amb rodes.,no
+drona,drone,oci,plàstic,Aparell petit que vola.,no
+encenedor,lighter,oci,plàstic,Fa una flama petita.,no
+cigarret,cigarette,oci,paper,Paper amb tabac.,no
+cendrer,ashtray,oci,vidre,On s'apaguen els cigarrets.,no
+para-sol,beach umbrella,oci,tela,Fa ombra a la platja.,no

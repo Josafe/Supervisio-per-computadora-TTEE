@@ -1,0 +1,275 @@
+especie,nom,grup,estat,observacions_ebre,recents_ebre,observacions_llobregat,avisa,es_reconeix
+Gambusia holbrooki,Gambúsia,peix,catàleg espanyol,105,14,50,sí,sí
+Cyprinus carpio,Carpa,peix,catàleg espanyol,58,6,23,sí,sí
+Carassius auratus,Carpí daurat,peix,introduïda a Catalunya (ICHN),37,1,3,no,sí
+Misgurnus anguillicaudatus,,peix,catàleg espanyol,37,3,0,sí,sí
+Micropterus salmoides,Perca americana,peix,catàleg espanyol,26,1,0,sí,sí
+Silurus glanis,Silur,peix,catàleg espanyol,23,2,1,sí,sí
+Gobio lozanoi,,peix,introduïda a Catalunya (ICHN),17,0,1,no,sí
+Esox lucius,Lluç de riu,peix,catàleg espanyol,16,0,0,sí,sí
+Solea senegalensis,,peix,introduïda a Catalunya (ICHN),16,15,1,no,sí
+Carassius carassius,Carpí,peix,introduïda a Catalunya (ICHN),13,0,0,no,sí
+Alburnus alburnus,Alburn,peix,catàleg espanyol,12,1,2,sí,sí
+Lepomis gibbosus,Peix sol,peix,catàleg espanyol,12,0,0,sí,sí
+Pseudorasbora parva,,peix,catàleg espanyol,11,0,2,sí,sí
+Rutilus rutilus,Madrilleta vera,peix,catàleg espanyol,11,1,0,sí,sí
+Ameiurus melas,Peix gat negre,peix,catàleg espanyol,9,0,0,sí,sí
+Perca fluviatilis,Perca de riu,peix,catàleg espanyol,8,0,0,sí,sí
+Pomadasys incisus,Roncador,peix,introduïda a Catalunya (ICHN),7,6,12,no,sí
+Scardinius erythrophthalmus,Gardí,peix,catàleg espanyol,6,1,0,sí,sí
+Squalius cephalus,,peix,introduïda a Catalunya (ICHN),6,0,0,no,sí
+Sander lucioperca,,peix,catàleg espanyol,4,0,0,sí,sí
+Aphanius fasciatus,,peix,introduïda a Catalunya (ICHN),2,1,0,no,sí
+Hypostomus plecostomus,,peix,catàleg espanyol,2,0,0,sí,sí
+Acipenser baerii,Esturió siberià,peix,introduïda a Catalunya (ICHN),1,0,0,no,sí
+Blicca bjoerkna,,peix,introduïda a Catalunya (ICHN),1,0,0,no,sí
+Ictalurus punctatus,Peix gat americà,peix,catàleg espanyol,1,0,0,sí,sí
+Parablennius pilicornis,Bavosa de plomall,peix,introduïda a Catalunya (ICHN),1,1,0,no,sí
+Tinca tinca,,peix,introduïda a Catalunya (ICHN),1,0,0,no,sí
+Abramis brama,Brema,peix,introduïda a Catalunya (ICHN),0,0,0,no,sí
+Australoheros facetus,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa amphibeus,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa andrao,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa ara,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa argus,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa aristonei,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa asiatica,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa aurantimaculata,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa aurantipectoralis,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa auroflammea,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa bankanensis,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa baramensis,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa barca,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa bipuli,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa bleheri,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa brahmacharyi,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa brunnea,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa burmanica,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa cocnhayia,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa cyanospilos,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa diplogramma,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa elliptica,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa gachua,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa harcourtbutleri,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa hoaluensis,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa kelaartii,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa lipor,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa longistomata,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa lucius,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa maculata,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa marulioides,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa marulius,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa melanoptera,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa melanostigma,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa melasoma,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa micropeltes,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa ninhbinhensis,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa nox,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa orientalis,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa ornatipinnis,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa panaw,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa pardalis,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa pleurophthalma,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa pomanensis,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa pulchra,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa punctata,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa quinquefasciata,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa rara,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa shingon,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa stewartii,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa stiktos,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa striata,,peix,catàleg espanyol,0,0,0,sí,sí
+Channa torsaensis,,peix,catàleg espanyol,0,0,0,sí,sí
+Ctenopharyngodon idella,,peix,introduïda a Catalunya (ICHN),0,0,0,no,sí
+Fistularia commersonii,,peix,introduïda a Catalunya (ICHN),0,0,0,no,sí
+Fundulus heteroclitus,Fúndul,peix,catàleg espanyol,0,0,0,sí,sí
+Gambusia affinis,,peix,llista de la Unió Europea,0,0,0,no,en diria Gambusia holbrooki
+Leuciscus aspius,,peix,introduïda a Catalunya (ICHN),0,0,0,no,sí
+Misgurnus bipartitus,,peix,llista de la Unió Europea,0,0,0,no,en diria Misgurnus anguillicaudatus
+Morone americana,,peix,llista de la Unió Europea,0,0,0,sí,sí
+Oncorhynchus mykiss,Truita arc de Sant Martí,peix,catàleg espanyol,0,0,0,sí,sí
+Paramisgurnus dabryanus,,peix,catàleg espanyol,0,0,0,sí,sí
+Perccottus glenii,,peix,llista de la Unió Europea,0,0,0,sí,sí
+Plotosus lineatus,Peix gat llistat,peix,llista de la Unió Europea,0,0,0,sí,sí
+Pterois volitans,Peix escorpí,peix,catàleg espanyol,0,0,0,sí,sí
+Salvelinus fontinalis,Truita de rierol,peix,catàleg espanyol,0,0,0,sí,sí
+Xiphophorus maculatus,,peix,introduïda a Catalunya (ICHN),0,0,0,no,sí
+Callinectes sapidus,Cranc blau,crustaci,triada per al projecte,206,200,54,sí,sí
+Procambarus clarkii,Cranc de riu americà,crustaci,catàleg espanyol,143,121,34,sí,sí
+Carcinus maenas,,crustaci,introduïda a Catalunya (ICHN),7,3,0,no,sí
+Dyspanopeus sayi,,crustaci,catàleg espanyol,6,0,0,sí,sí
+Laticorophium baconi,,crustaci,invasora a Catalunya (ICHN),5,1,0,no,sí
+Rhithropanopeus harrisii,,crustaci,catàleg espanyol,1,1,0,sí,sí
+Artemia monica,,crustaci,introduïda a Catalunya (ICHN),0,0,0,no,sí
+Caprella scaura,,crustaci,invasora a Catalunya (ICHN),0,0,1,no,sí
+Cherax destructor,,crustaci,catàleg espanyol,0,0,0,sí,sí
+Dikerogammarus villosus,,crustaci,catàleg espanyol,0,0,0,sí,sí
+Eriocheir sinensis,Cranc pelut de Shangai,crustaci,catàleg espanyol,0,0,0,sí,sí
+Faxonius immunis,,crustaci,llista de la Unió Europea,0,0,0,no,en diria Faxonius limosus
+Faxonius limosus,,crustaci,catàleg espanyol,0,0,0,sí,sí
+Faxonius rusticus,,crustaci,llista de la Unió Europea,0,0,0,no,en diria Faxonius limosus
+Faxonius virilis,,crustaci,llista de la Unió Europea,0,0,0,no,en diria Faxonius limosus
+Pacifastacus leniusculus,,crustaci,catàleg espanyol,0,0,0,sí,sí
+Percnon gibbesi,,crustaci,catàleg espanyol,0,0,6,sí,sí
+Procambarus virginalis,,crustaci,llista de la Unió Europea,0,0,0,no,en diria Procambarus clarkii
+Triops longicaudatus,,crustaci,catàleg espanyol,0,0,0,sí,sí
+Pomacea maculata,Caragol poma tacat,cargol,catàleg espanyol,226,180,0,sí,sí
+Tritia nitida,,cargol,introduïda a Catalunya (ICHN),21,8,5,no,sí
+Physella acuta,,cargol,invasora a Catalunya (ICHN),18,7,32,no,sí
+Steromphala albida,,cargol,introduïda a Catalunya (ICHN),10,2,0,no,sí
+Steromphala umbilicaris,,cargol,introduïda a Catalunya (ICHN),7,1,0,no,sí
+Anteaeolidiella lurana,,cargol,introduïda a Catalunya (ICHN),3,1,0,no,sí
+Orientogalba viridis,,cargol,introduïda a Catalunya (ICHN),3,3,0,no,sí
+Steromphala adriatica,,cargol,introduïda a Catalunya (ICHN),2,0,0,no,sí
+Tritia unifasciata,,cargol,introduïda a Catalunya (ICHN),2,2,1,no,sí
+Colus jeffreysianus,,cargol,introduïda a Catalunya (ICHN),1,0,0,no,sí
+Gyraulus chinensis,,cargol,invasora a Catalunya (ICHN),1,1,0,no,sí
+Potamopyrgus antipodarum,,cargol,catàleg espanyol,1,0,16,sí,sí
+Cipangopaludina chinensis,,cargol,llista de la Unió Europea,0,0,0,no,en diria Pomacea maculata
+Crepidula fornicata,,cargol,catàleg espanyol,0,0,0,sí,sí
+Marisa cornuarietis,,cargol,llista de la Unió Europea,0,0,0,sí,sí
+Melanoides tuberculata,,cargol,catàleg espanyol,0,0,0,sí,sí
+Planorbella duryi,,cargol,introduïda a Catalunya (ICHN),0,0,0,no,sí
+Pseudosuccinea columella,,cargol,introduïda a Catalunya (ICHN),0,0,0,no,sí
+Corbicula fluminea,,bivalve,catàleg espanyol,30,7,4,sí,sí
+Ruditapes philippinarum,Cloïssa japonesa,bivalve,invasora a Catalunya (ICHN),9,4,0,no,sí
+Magallana gigas,,bivalve,introduïda a Catalunya (ICHN),7,7,3,no,sí
+Corbicula javanica,,bivalve,introduïda a Catalunya (ICHN),2,1,0,no,sí
+Anadara kagoshimensis,,bivalve,introduïda a Catalunya (ICHN),1,0,0,no,sí
+Anadara transversa,,bivalve,introduïda a Catalunya (ICHN),0,0,0,no,sí
+Arcuatula senhousia,,bivalve,introduïda a Catalunya (ICHN),0,0,0,no,sí
+Dreissena bugensis,,bivalve,catàleg espanyol,0,0,0,sí,sí
+Dreissena polymorpha,Musclo zebrat,bivalve,catàleg espanyol,0,0,0,sí,sí
+Limnoperna fortunei,,bivalve,llista de la Unió Europea,0,0,0,sí,sí
+Mulinia lateralis,,bivalve,llista de la Unió Europea,0,0,0,sí,sí
+Mytilopsis leucophaeata,,bivalve,catàleg espanyol,0,0,0,sí,sí
+Pinctada radiata,,bivalve,introduïda a Catalunya (ICHN),0,0,0,no,sí
+Potamocorbula amurensis,,bivalve,catàleg espanyol,0,0,0,sí,sí
+Sinanodonta woodiana,,bivalve,catàleg espanyol,0,0,12,sí,sí
+Xenostrobus securis,,bivalve,catàleg espanyol,0,0,0,sí,sí
+Phyllorhiza punctata,,medusa,introduïda a Catalunya (ICHN),9,5,0,no,sí
+Mnemiopsis leidyi,,medusa,catàleg espanyol,2,0,0,sí,sí
+Cordylophora caspia,,medusa,catàleg espanyol,0,0,0,sí,sí
+Craspedacusta sowerbii,,medusa,introduïda a Catalunya (ICHN),0,0,0,no,sí
+Rhizostoma luteum,,medusa,introduïda a Catalunya (ICHN),0,0,2,no,sí
+Rhopilema nomadica,,medusa,catàleg espanyol,0,0,0,sí,sí
+Styela plicata,,altres,introduïda a Catalunya (ICHN),3,1,0,no,sí
+Branchiomma luctuosum,,altres,introduïda a Catalunya (ICHN),2,2,0,no,sí
+Clavelina oblonga,,altres,invasora a Catalunya (ICHN),1,1,0,no,sí
+Polyandrocarpa zorritensis,,altres,introduïda a Catalunya (ICHN),1,1,0,no,sí
+Asterias amurensis,,altres,llista de la Unió Europea,0,0,0,sí,sí
+Botrylloides diegensis,,altres,introduïda a Catalunya (ICHN),0,0,0,no,sí
+Didemnum vexillum,,altres,invasora a Catalunya (ICHN),0,0,0,no,sí
+Ficopomatus enigmaticus,,altres,catàleg espanyol,0,0,0,sí,sí
+Hydroides dirampha,,altres,introduïda a Catalunya (ICHN),0,0,0,no,sí
+Microcosmus squamiger,,altres,invasora a Catalunya (ICHN),0,0,0,no,sí
+Paraleucilla magna,,altres,invasora a Catalunya (ICHN),0,0,0,no,sí
+Discoglossus pictus,Granota pintada,amfibi,introduïda a Catalunya (ICHN),1,0,27,no,sí
+Lithobates catesbeianus,Granota toro,amfibi,catàleg espanyol,1,1,0,sí,sí
+Duttaphrynus melanostictus,,amfibi,catàleg espanyol,0,0,0,sí,sí
+Rhinella marina,Gripau gegant,amfibi,catàleg espanyol,0,0,0,sí,sí
+Xenopus laevis,Granota amb ungles africana,amfibi,catàleg espanyol,0,0,1,sí,sí
+Trachemys scripta,Tortuga de Florida,rèptil,catàleg espanyol,90,53,526,sí,sí
+Graptemys pseudogeographica,,rèptil,introduïda a Catalunya (ICHN),3,0,3,no,sí
+Graptemys ouachitensis,,rèptil,introduïda a Catalunya (ICHN),1,1,1,no,sí
+Pseudemys rubriventris,,rèptil,catàleg espanyol,1,1,0,sí,sí
+Chelydra serpentina,Tortuga mossegadora,rèptil,introduïda a Catalunya (ICHN),0,0,2,no,sí
+Chrysemys picta,Tortuga pintada,rèptil,catàleg espanyol,0,0,3,sí,sí
+Mauremys annamensis,,rèptil,catàleg espanyol,0,0,0,sí,sí
+Mauremys caspica,,rèptil,catàleg espanyol,0,0,0,sí,sí
+Mauremys japonica,,rèptil,catàleg espanyol,0,0,0,sí,sí
+Mauremys mutica,,rèptil,catàleg espanyol,0,0,0,sí,sí
+Mauremys nigricans,,rèptil,catàleg espanyol,0,0,0,sí,sí
+Mauremys reevesii,,rèptil,catàleg espanyol,0,0,0,sí,sí
+Mauremys rivulata,,rèptil,catàleg espanyol,0,0,0,sí,sí
+Mauremys sinensis,,rèptil,catàleg espanyol,0,0,0,sí,sí
+Pseudemys alabamensis,,rèptil,catàleg espanyol,0,0,0,sí,sí
+Pseudemys concinna,,rèptil,catàleg espanyol,0,0,1,sí,sí
+Pseudemys gorzugi,,rèptil,catàleg espanyol,0,0,0,sí,sí
+Pseudemys idahoensis,,rèptil,catàleg espanyol,0,0,0,sí,sí
+Pseudemys nelsoni,,rèptil,catàleg espanyol,0,0,4,sí,sí
+Pseudemys peninsularis,,rèptil,catàleg espanyol,0,0,1,sí,sí
+Pseudemys taylori,,rèptil,catàleg espanyol,0,0,0,sí,sí
+Pseudemys texana,,rèptil,catàleg espanyol,0,0,0,sí,sí
+Trachemys emolli,,rèptil,introduïda a Catalunya (ICHN),0,0,5,no,sí
+Trachemys venusta,,rèptil,introduïda a Catalunya (ICHN),0,0,1,no,sí
+Mustela vison,Visó americà,mamífer,catàleg espanyol,0,0,9,sí,sí
+Myocastor coypus,Coipú,mamífer,catàleg espanyol,0,0,0,sí,sí
+Ondatra zibethicus,Rata mesquera,mamífer,catàleg espanyol,0,0,0,sí,sí
+Paspalum distichum,,planta,introduïda a Catalunya (ICHN),273,1,125,no,sí
+Paspalum vaginatum,,planta,catàleg espanyol,264,0,104,sí,sí
+Echinochloa oryzoides,,planta,introduïda a Catalunya (ICHN),234,8,17,no,sí
+Eclipta prostrata,,planta,introduïda a Catalunya (ICHN),183,0,0,no,sí
+Cyperus difformis,,planta,introduïda a Catalunya (ICHN),173,1,31,no,sí
+Ammannia coccinea,,planta,introduïda a Catalunya (ICHN),127,1,27,no,sí
+Lindernia dubia,,planta,introduïda a Catalunya (ICHN),102,1,0,no,sí
+Bergia capensis,,planta,introduïda a Catalunya (ICHN),95,0,0,no,sí
+Paspalum dilatatum,,planta,introduïda a Catalunya (ICHN),95,0,134,no,sí
+Echinochloa colonum,,planta,introduïda a Catalunya (ICHN),91,1,41,no,sí
+Azolla filiculoides,,planta,catàleg espanyol,86,1,30,sí,sí
+Ammannia robusta,,planta,introduïda a Catalunya (ICHN),80,0,23,no,sí
+Sporobolus pumilus,,planta,catàleg espanyol,74,1,49,sí,sí
+Bidens frondosa,,planta,introduïda a Catalunya (ICHN),60,0,36,no,sí
+Cyperus alternifolius,,planta,introduïda a Catalunya (ICHN),60,0,4,no,sí
+Cyperus eragrostis,,planta,introduïda a Catalunya (ICHN),59,1,21,no,sí
+Heteranthera reniformis,,planta,introduïda a Catalunya (ICHN),48,7,0,no,sí
+Ludwigia peploides,,planta,catàleg espanyol,48,5,33,sí,sí
+Pontederia crassipes,Jacint d'aigua,planta,catàleg espanyol,34,2,0,sí,sí
+Diplachne fusca,,planta,introduïda a Catalunya (ICHN),31,3,0,no,sí
+Azolla caroliniana,,planta,catàleg espanyol,27,0,37,sí,sí
+Heteranthera limosa,,planta,introduïda a Catalunya (ICHN),21,0,0,no,sí
+Najas gracillima,,planta,introduïda a Catalunya (ICHN),20,0,0,no,sí
+Cyperus papyrus,,planta,introduïda a Catalunya (ICHN),4,1,0,no,sí
+Lemna minuta,,planta,introduïda a Catalunya (ICHN),1,1,0,no,sí
+Ludwigia hexapetala,,planta,catàleg espanyol,1,1,0,sí,sí
+Alternanthera philoxeroides,,planta,catàleg espanyol,0,0,0,sí,sí
+Baccharis halimifolia,,planta,catàleg espanyol,0,0,0,sí,sí
+Baccharis salicifolia,,planta,introduïda a Catalunya (ICHN),0,0,7,no,sí
+Baccharis salicina,,planta,introduïda a Catalunya (ICHN),0,0,1,no,sí
+Cabomba caroliniana,,planta,catàleg espanyol,0,0,0,sí,sí
+Cotula coronopifolia,,planta,introduïda a Catalunya (ICHN),0,0,1,no,sí
+Crassula helmsii,,planta,catàleg espanyol,0,0,0,sí,sí
+Elodea canadensis,,planta,catàleg espanyol,0,0,25,sí,sí
+Elodea densa,,planta,catàleg espanyol,0,0,0,sí,sí
+Elodea nuttallii,,planta,catàleg espanyol,0,0,0,sí,sí
+Gymnocoronis spilanthoides,,planta,llista de la Unió Europea,0,0,0,sí,sí
+Hydrocharis laevigata,,planta,catàleg espanyol,0,0,0,sí,sí
+Hydrocotyle ranunculoides,,planta,catàleg espanyol,0,0,0,sí,sí
+Lagarosiphon major,,planta,llista de la Unió Europea,0,0,0,sí,sí
+Ludwigia arcuata,,planta,catàleg espanyol,0,0,0,sí,sí
+Ludwigia grandiflora,,planta,catàleg espanyol,0,0,0,sí,sí
+Ludwigia hyssopifolia,,planta,catàleg espanyol,0,0,0,sí,sí
+Ludwigia latifolia,,planta,catàleg espanyol,0,0,0,sí,sí
+Ludwigia leptocarpa,,planta,catàleg espanyol,0,0,0,sí,sí
+Ludwigia peruviana,,planta,catàleg espanyol,0,0,0,sí,sí
+Ludwigia repens,,planta,catàleg espanyol,0,0,0,sí,sí
+Lysichiton americanus,,planta,llista de la Unió Europea,0,0,0,sí,sí
+Myriophyllum aquaticum,,planta,catàleg espanyol,0,0,0,sí,sí
+Myriophyllum heterophyllum,,planta,llista de la Unió Europea,0,0,0,sí,sí
+Nymphaea mexicana,,planta,catàleg espanyol,0,0,0,sí,sí
+Pistia stratiotes,Pistia stratoides,planta,catàleg espanyol,0,0,0,sí,sí
+Sagittaria montevidensis,,planta,introduïda a Catalunya (ICHN),0,0,2,no,sí
+Salvinia auriculata,,planta,catàleg espanyol,0,0,0,sí,sí
+Salvinia minima,,planta,catàleg espanyol,0,0,0,sí,sí
+Salvinia molesta,,planta,catàleg espanyol,0,0,0,sí,sí
+Salvinia natans,,planta,catàleg espanyol,0,0,0,sí,sí
+Sporobolus alterniflorus,Spartina alterniflora,planta,catàleg espanyol,0,0,0,sí,sí
+Sporobolus montevidensis,,planta,catàleg espanyol,0,0,0,sí,sí
+Zostera japonica,,planta,llista de la Unió Europea,0,0,0,sí,sí
+Codium fragile,,alga,catàleg espanyol,2,0,0,sí,sí
+Acrothamnion preissii,,alga,catàleg espanyol,0,0,0,sí,sí
+Asparagopsis armata,,alga,catàleg espanyol,0,0,0,sí,sí
+Asparagopsis taxiformis,,alga,catàleg espanyol,0,0,2,sí,sí
+Caulerpa cylindracea,,alga,introduïda a Catalunya (ICHN),0,0,0,no,sí
+Caulerpa racemosa,,alga,catàleg espanyol,0,0,0,sí,sí
+Caulerpa taxifolia,,alga,catàleg espanyol,0,0,0,sí,sí
+Colpomenia peregrina,,alga,introduïda a Catalunya (ICHN),0,0,0,no,sí
+Didymosphenia geminatum,,alga,catàleg espanyol,0,0,0,sí,sí
+Gracilaria vermiculophylla,,alga,catàleg espanyol,0,0,0,sí,sí
+Grateloupia turuturu,,alga,catàleg espanyol,0,0,0,sí,sí
+Lophocladia lallemandii,,alga,catàleg espanyol,0,0,0,sí,sí
+Rugulopteryx okamurae,,alga,catàleg espanyol,0,0,0,sí,sí
+Sargassum muticum,,alga,catàleg espanyol,0,0,0,sí,sí
+Stypopodium schimperi,,alga,catàleg espanyol,0,0,0,sí,sí
+Undaria pinnatifida,,alga,catàleg espanyol,0,0,0,sí,sí
+Womersleyella setacea,,alga,catàleg espanyol,0,0,0,sí,sí

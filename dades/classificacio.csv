@@ -1,1307 +1,3076 @@
-especie,origen,presencia,social,cria
-Abida cylindrica,autòctona,,,
-Abida polyodon,autòctona,,,
-Acaeroplastes melanurus,autòctona,,,
-Acanthodactylus erythrurus,autòctona,,,
-Accipiter gentilis,autòctona,accidental,solitària,sola
-Accipiter nisus,autòctona,de pas,solitària,sola
-Acipenser baerii,introduïda,,,
-Acipenser sturio,autòctona,,,
-Acridotheres albocinctus,invasora,,,
-Acridotheres burmannicus,invasora,,,
-Acridotheres cinereus,invasora,,,
-Acridotheres cristatellus,invasora,,gregària,
-Acridotheres fuscus,invasora,,,
-Acridotheres ginginianus,invasora,,,
-Acridotheres grandis,invasora,,,
-Acridotheres javanicus,invasora,,,
-Acridotheres leucocephalus,invasora,,,
-Acridotheres melanopterus,invasora,,,
-Acridotheres tristis,invasora,,,
-Acrocephalus agricola,autòctona,accidental,solitària,sola
-Acrocephalus arundinaceus,autòctona,estival,solitària,sola
-Acrocephalus baeticatus,autòctona,estival,solitària,sola
-Acrocephalus dumetorum,autòctona,accidental,solitària,sola
-Acrocephalus melanopogon,autòctona,hivernant,solitària,sola
-Acrocephalus paludicola,autòctona,de pas,solitària,sola
-Acrocephalus palustris,autòctona,accidental,solitària,sola
-Acrocephalus schoenobaenus,autòctona,de pas,solitària,sola
-Acrocephalus scirpaceus,autòctona,estival,solitària,sola
-Acteon tornatilis,autòctona,,,
-Actitis hypoleucos,autòctona,hivernant,solitària,sola
-Actitis macularius,autòctona,accidental,,
-Aegaeon cataphractus,autòctona,,,
-Aegaeon lacazei,autòctona,,,
-Aegithalos caudatus,autòctona,hivernant,gregària,en colònia laxa
-Aegopinella nitidula,autòctona,,,
-Aegypius monachus,autòctona,accidental,,sola
-Agapornis fischeri,introduïda,,,
-Agapornis roseicollis,introduïda,,,
-Aix galericulata,introduïda,accidental,gregària,sola
-Aix sponsa,introduïda,,gregària,sola
-Alauda arvensis,autòctona,hivernant,,sola
-Albunea carabus,autòctona,,,
-Alburnus alburnus,invasora,,,
-Alca torda,autòctona,hivernant,gregària,en colònia
-Alcedo atthis,autòctona,hivernant,solitària,sola
-Alectoris rufa,autòctona,tot l'any,gregària,sola
-Alopochen aegyptiaca,invasora,,gregària,sola
-Alosa alosa,autòctona,,,
-Alosa fallax,autòctona,,,
-Alpheus glaber,autòctona,,,
-Alvania geryonia,autòctona,,,
-Alvania mamillata,autòctona,,,
-Alytes almogavarii,autòctona,,,
-Alytes obstetricans,autòctona,,,
-Amandava amandava,invasora,,gregària,sola
-Ambigolimax valentianus,autòctona,,,
-Ameiurus melas,invasora,,,
-Ammotragus lervia,invasora,,,
-Ampullaceana balthica,autòctona,,,
-Anapagurus laevis,autòctona,,,
-Anas acuta,autòctona,hivernant,gregària,sola
-Anas bahamensis,introduïda,,,
-Anas carolinensis,autòctona,hivernant,gregària,sola
-Anas crecca,autòctona,hivernant,gregària,sola
-Anas platyrhynchos,autòctona,tot l'any,gregària,sola
-Ancylus fluviatilis,autòctona,,,
-Anguilla anguilla,autòctona,,,
-Anguis fragilis,autòctona,,,
-Anisus leucostoma,autòctona,,,
-Anisus spirorbis,autòctona,,,
-Anser albifrons,autòctona,accidental,gregària,sola
-Anser anser,autòctona,hivernant,gregària,
-Anser brachyrhynchus,autòctona,accidental,gregària,en colònia
-Anser caerulescens,introduïda,accidental,,
-Anser cygnoides,introduïda,,,
-Anser fabalis,autòctona,accidental,gregària,sola
-Anser indicus,introduïda,accidental,,
-Anteaeolidiella lurana,introduïda,,,
-Anthropoides virgo,,,gregària,sola
-Anthus campestris,autòctona,de pas,,sola
-Anthus cervinus,autòctona,de pas,gregària,sola
-Anthus hodgsoni,,,gregària,sola
-Anthus petrosus,autòctona,accidental,,sola
-Anthus pratensis,autòctona,hivernant,gregària,sola
-Anthus richardi,autòctona,hivernant,,
-Anthus spinoletta,autòctona,hivernant,,sola
-Anthus trivialis,autòctona,de pas,solitària,sola
-Aphanius fasciatus,introduïda,,,
-Aplysia depilans,autòctona,,,
-Aplysia fasciata,autòctona,,,
-Apodemus sylvaticus,autòctona,,,
-Aporrhais pespelecani,autòctona,,,
-Aporrhais serresiana,autòctona,,,
-Apricaphanius iberus,autòctona,,,
-Aptyxis syracusana,autòctona,,,
-Apus apus,autòctona,estival,gregària,en colònia
-Apus pallidus,autòctona,de pas,gregària,en colònia
-Aquila adalberti,autòctona,,,sola
-Aquila chrysaetos,autòctona,accidental,,sola
-Aquila clanga,autòctona,accidental,,sola
-Aquila fasciata,autòctona,tot l'any,,sola
-Aquila pomarina,autòctona,,,sola
-Aratinga acuticaudata,introduïda,,,
-Aratinga mitrata,introduïda,,,
-Ardea alba,autòctona,tot l'any,,
-Ardea cinerea,autòctona,tot l'any,,en colònia
-Ardea purpurea,autòctona,estival,solitària,en colònia
-Ardeola ralloides,autòctona,estival,solitària,en colònia
-Arenaria interpres,autòctona,hivernant,gregària,sola
-Argentina sphyraena,autòctona,,,
-Ariosoma balearicum,autòctona,,,
-Armadillidium assimile,autòctona,,,
-Armadillidium granulatum,autòctona,,,
-Armadillidium vulgare,autòctona,,,
-Armadillo officinalis,autòctona,,,
-Armiger crista,autòctona,,,
-Arnoglossus imperialis,autòctona,,,
-Arnoglossus kessleri,autòctona,,,
-Arnoglossus laterna,autòctona,,,
-Arnoglossus rueppelii,autòctona,,,
-Arnoglossus thori,autòctona,,,
-Arvicola sapidus,autòctona,,,
-Asio flammeus,autòctona,de pas,solitària,sola
-Asio otus,autòctona,hivernant,solitària,sola
-Atelecyclus rotundatus,autòctona,,,
-Atelerix albiventris,invasora,,,
-Atelerix algirus,autòctona,,,
-Athanas nitescens,autòctona,,,
-Athene noctua,autòctona,tot l'any,,sola
-Atherina boyeri,autòctona,,,
-Australoheros facetus,invasora,,,
-Aythya affinis,autòctona,,,
-Aythya collaris,autòctona,accidental,,
-Aythya ferina,autòctona,hivernant,gregària,en colònia laxa
-Aythya fuligula,autòctona,hivernant,gregària,en colònia laxa
-Aythya marila,autòctona,hivernant,gregària,en colònia laxa
-Aythya nyroca,autòctona,hivernant,gregària,en colònia laxa
-Balistes capriscus,autòctona,,,
-Bela nebula,autòctona,,,
-Belgrandia boscae,autòctona,,,
-Belone belone,autòctona,,,
-Berthella perforata,autòctona,,,
-Bithynia tentaculata,autòctona,,,
-Bivetiella cancellata,autòctona,,,
-Bivetiella similis,autòctona,,,
-Blennius ocellaris,autòctona,,,
-Blicca bjoerkna,introduïda,,,
-Bolinus brandaris,autòctona,,,
-Bolma rugosa,autòctona,,,
-Boops boops,autòctona,,,
-Botaurus stellaris,autòctona,hivernant,solitària,sola
-Bothus podas,autòctona,,,
-Brachynotus sexdentatus,autòctona,,,
-Branta bernicla,autòctona,hivernant,gregària,en colònia
-Branta canadensis,invasora,accidental,gregària,en colònia
-Branta leucopsis,autòctona,accidental,gregària,en colònia
-Bubo bubo,autòctona,accidental,solitària,sola
-Bubulcus ibis,autòctona,tot l'any,gregària,en colònia
-Bucanetes githagineus,autòctona,,gregària,sola
-Buccinum humphreysianum,autòctona,,,
-Bucephala clangula,autòctona,hivernant,gregària,sola
-Bufo spinosus,autòctona,,,
-Buglossidium luteum,autòctona,,,
-Burhinus oedicnemus,autòctona,hivernant,gregària,sola
-Buteo buteo,autòctona,hivernant,solitària,sola
-Buteo lagopus,autòctona,accidental,,sola
-Buteo rufinus,,,,sola
-Bythinella batalleri,autòctona,,,
-Cabestana cutacea,autòctona,,,
-Cacatua galerita,introduïda,,,
-Caecum clarkii,autòctona,,,
-Cairina moschata,introduïda,,,
-Calandrella brachydactyla,autòctona,estival,gregària,sola
-Calandrella rufescens,autòctona,tot l'any,gregària,sola
-Calappa granulata,autòctona,,,
-Calidris alba,autòctona,hivernant,gregària,sola
-Calidris alpina,autòctona,hivernant,gregària,sola
-Calidris bairdii,autòctona,accidental,,
-Calidris canutus,autòctona,hivernant,gregària,sola
-Calidris falcinellus,autòctona,de pas,gregària,en colònia laxa
-Calidris ferruginea,autòctona,de pas,,
-Calidris fuscicollis,autòctona,accidental,,
-Calidris maritima,autòctona,accidental,gregària,sola
-Calidris melanotos,autòctona,de pas,gregària,sola
-Calidris minuta,autòctona,hivernant,gregària,sola
-Calidris minutilla,autòctona,accidental,,
-Calidris pugnax,autòctona,hivernant,gregària,sola
-Calidris subruficollis,autòctona,accidental,,
-Calidris temminckii,autòctona,de pas,gregària,sola
-Callinectes sapidus,invasora,,,
-Callionymus maculatus,autòctona,,,
-Callionymus pusillus,autòctona,,,
-Calliostoma granulatum,autòctona,,,
-Calonectris diomedea,autòctona,de pas,,
-Calyptraea chinensis,autòctona,,,
-Canis lupus,autòctona,,,
-Capra pyrenaica,autòctona,,,
-Caprella scaura,invasora,,,
-Capreolus capreolus,autòctona,,,
-Caprimulgus europaeus,autòctona,de pas,solitària,sola
-Caprimulgus ruficollis,autòctona,de pas,solitària,sola
-Capros aper,autòctona,,,
-Capulus ungaricus,autòctona,,,
-Caracollina lenticula,autòctona,,,
-Caranx crysos,autòctona,,,
-Caranx rhonchus,autòctona,,,
-Carapus acus,autòctona,,,
-Carassius auratus,introduïda,,,
-Carassius carassius,introduïda,,,
-Carcinus aestuarii,autòctona,,,
-Carcinus maenas,introduïda,,,
-Carduelis carduelis,autòctona,tot l'any,gregària,
-Carduelis citrinella,autòctona,,gregària,en colònia laxa
-Caretta caretta,autòctona,,,
-Carpodacus erythrinus,autòctona,accidental,gregària,sola
-Carychium minimum,autòctona,,,
-Cecilioides acicula,autòctona,,,
-Cecropis daurica,autòctona,de pas,gregària,
-Centrophorus granulosus,autòctona,,,
-Centrophorus uyato,autòctona,,,
-Cepaea nemoralis,autòctona,,,
-Cepola macrophthalma,autòctona,,,
-Ceratia proxima,autòctona,,,
-Cernuella virgata,autòctona,,,
-Certhia brachydactyla,autòctona,tot l'any,solitària,sola
-Certhia familiaris,autòctona,,solitària,sola
-Cervus elaphus,introduïda,,,
-Cettia cetti,autòctona,tot l'any,solitària,sola
-Chaetophiloscia elongata,autòctona,,,
-Chalcides bedriagai,autòctona,,,
-Channa amphibeus,invasora,,,
-Channa andrao,invasora,,,
-Channa ara,invasora,,,
-Channa argus,invasora,,,
-Channa aristonei,invasora,,,
-Channa asiatica,invasora,,,
-Channa aurantimaculata,invasora,,,
-Channa aurantipectoralis,invasora,,,
-Channa auroflammea,invasora,,,
-Channa bankanensis,invasora,,,
-Channa baramensis,invasora,,,
-Channa barca,invasora,,,
-Channa bipuli,invasora,,,
-Channa bleheri,invasora,,,
-Channa brahmacharyi,invasora,,,
-Channa brunnea,invasora,,,
-Channa burmanica,invasora,,,
-Channa cocnhayia,invasora,,,
-Channa cyanospilos,invasora,,,
-Channa diplogramma,invasora,,,
-Channa elliptica,invasora,,,
-Channa gachua,invasora,,,
-Channa harcourtbutleri,invasora,,,
-Channa hoaluensis,invasora,,,
-Channa kelaartii,invasora,,,
-Channa lipor,invasora,,,
-Channa longistomata,invasora,,,
-Channa lucius,invasora,,,
-Channa maculata,invasora,,,
-Channa marulioides,invasora,,,
-Channa marulius,invasora,,,
-Channa melanoptera,invasora,,,
-Channa melanostigma,invasora,,,
-Channa melasoma,invasora,,,
-Channa micropeltes,invasora,,,
-Channa ninhbinhensis,invasora,,,
-Channa nox,invasora,,,
-Channa orientalis,invasora,,,
-Channa ornatipinnis,invasora,,,
-Channa panaw,invasora,,,
-Channa pardalis,invasora,,,
-Channa pleurophthalma,invasora,,,
-Channa pomanensis,invasora,,,
-Channa pulchra,invasora,,,
-Channa punctata,invasora,,,
-Channa quinquefasciata,invasora,,,
-Channa rara,invasora,,,
-Channa shingon,invasora,,,
-Channa stewartii,invasora,,,
-Channa stiktos,invasora,,,
-Channa striata,invasora,,,
-Channa torsaensis,invasora,,,
-Charadrius alexandrinus,autòctona,tot l'any,gregària,sola
-Charadrius dubius,autòctona,de pas,,sola
-Charadrius hiaticula,autòctona,hivernant,gregària,sola
-Charadrius leschenaultii,autòctona,accidental,gregària,sola
-Charadrius morinellus,autòctona,de pas,gregària,sola
-Charonia lampas,autòctona,,,
-Cheilopogon heterurus,autòctona,,,
-Chelidonichthys cuculus,autòctona,,,
-Chelidonichthys lastoviza,autòctona,,,
-Chelidonichthys lucerna,autòctona,,,
-Chelidonichthys obscurus,autòctona,,,
-Chelon auratus,autòctona,,,
-Chelon labrosus,autòctona,,,
-Chelon ramada,autòctona,,,
-Chelon saliens,autòctona,,,
-Chelonia mydas,autòctona,,,
-Chelydra serpentina,introduïda,,,
-Cherax destructor,invasora,,,
-Chersophilus duponti,autòctona,,,sola
-Chlidonias hybrida,autòctona,tot l'any,gregària,en colònia
-Chlidonias leucopterus,autòctona,de pas,gregària,en colònia
-Chlidonias niger,autòctona,de pas,gregària,en colònia
-Chloris chloris,autòctona,tot l'any,gregària,sola
-Chlorophthalmus agassizi,autòctona,,,
-Chlorotocus crassicornis,autòctona,,,
-Chondrina farinesii,autòctona,,,
-Chroicocephalus genei,autòctona,tot l'any,gregària,en colònia
-Chroicocephalus ridibundus,autòctona,tot l'any,gregària,en colònia
-Chromis chromis,autòctona,,,
-Chrysemys picta,invasora,,,
-Ciconia ciconia,autòctona,hivernant,gregària,
-Ciconia nigra,autòctona,de pas,solitària,sola
-Cinclus cinclus,autòctona,,solitària,sola
-Circaetus gallicus,autòctona,de pas,,sola
-Circulus striatus,autòctona,,,
-Circus aeruginosus,autòctona,hivernant,solitària,
-Circus cyaneus,autòctona,de pas,solitària,
-Circus macrourus,autòctona,accidental,solitària,sola
-Circus pygargus,autòctona,de pas,,
-Cisticola juncidis,autòctona,tot l'any,solitària,sola
-Citharus linguatula,autòctona,,,
-Clamator glandarius,autòctona,de pas,solitària,
-Clangula hyemalis,autòctona,hivernant,gregària,sola
-Clausilia rugosa,autòctona,,,
-Clelandella miliaris,autòctona,,,
-Clibanarius erythropus,autòctona,,,
-Cobitis paludica,autòctona,,,
-Coccothraustes coccothraustes,autòctona,hivernant,gregària,
-Cochlicella acuta,autòctona,,,
-Cochlicella barbara,autòctona,,,
-Cochlicella conoidea,autòctona,,,
-Cochlicopa lubrica,autòctona,,,
-Coelorinchus caelorhincus,autòctona,,,
-Coloeus monedula,autòctona,tot l'any,gregària,en colònia
-Columba livia,introduïda,tot l'any,gregària,en colònia
-Columba oenas,autòctona,de pas,gregària,
-Columba palumbus,autòctona,tot l'any,gregària,sola
-Columbella rustica,autòctona,,,
-Colus jeffreysianus,introduïda,,,
-Conger conger,autòctona,,,
-Conus ventricosus,autòctona,,,
-Coracias garrulus,autòctona,de pas,solitària,sola
-Cornu aspersum,autòctona,,,
-Coronella girondica,autòctona,,,
-Corvus corax,autòctona,tot l'any,,sola
-Corvus cornix,autòctona,accidental,,
-Corvus corone,autòctona,accidental,,
-Corvus frugilegus,autòctona,,gregària,en colònia
-Corystes cassivelaunus,autòctona,,,
-Coturnix coturnix,autòctona,de pas,,sola
-Coturnix japonica,invasora,,,
-Crangon crangon,autòctona,,,
-Cratena peregrina,autòctona,,,
-Crepidula fornicata,invasora,,,
-Crepidula unguiformis,autòctona,,,
-Crex crex,autòctona,de pas,solitària,sola
-Crocidura russula,autòctona,,,
-Crystallogobius linearis,autòctona,,,
-Cuculus canorus,autòctona,estival,solitària,
-Curruca iberiae,autòctona,de pas,,sola
-Curruca melanocephala,autòctona,tot l'any,,sola
-Curruca subalpina,autòctona,de pas,,sola
-Cursorius cursor,autòctona,accidental,,
-Cyanistes caeruleus,autòctona,hivernant,gregària,sola
-Cyanistes cyanus,,,,sola
-Cyanoliseus patagonus,introduïda,,,
-Cyanopica cyanus,introduïda,,gregària,en colònia
-Cygnus atratus,introduïda,,,
-Cygnus columbianus,autòctona,accidental,gregària,sola
-Cygnus cygnus,autòctona,accidental,gregària,sola
-Cygnus olor,introduïda,accidental,gregària,sola
-Cylichna cylindracea,autòctona,,,
-Cyprinus carpio,invasora,,,
-Dactylopterus volitans,autòctona,,,
-Dalophis imberbis,autòctona,,,
-Dardanus arrosor,autòctona,,,
-Dardanus calidus,autòctona,,,
-Delichon urbicum,autòctona,estival,gregària,en colònia
-Delphinus delphis,autòctona,,,
-Deltentosteus quadrimaculatus,autòctona,,,
-Dendrocopos major,autòctona,,solitària,sola
-Dendrocygna autumnalis,introduïda,,,
-Dendrocygna bicolor,introduïda,accidental,,
-Dendrocygna viduata,introduïda,accidental,,
-Dendrodoris temarana,autòctona,,,
-Dentex dentex,autòctona,,,
-Dermochelys coriacea,autòctona,,,
-Deroceras laeve,autòctona,,,
-Deroceras reticulatum,autòctona,,,
-Dicentrarchus labrax,autòctona,,,
-Dikerogammarus villosus,invasora,,,
-Diodora gibberula,autòctona,,,
-Diodora graeca,autòctona,,,
-Diogenes pugilator,autòctona,,,
-Diplodus annularis,autòctona,,,
-Diplodus puntazzo,autòctona,,,
-Diplodus sargus,autòctona,,,
-Diplodus vulgaris,autòctona,,,
-Discoglossus pictus,introduïda,,,
-Discus rotundatus,autòctona,,,
-Doris pseudoargus,autòctona,,,
-Dryobates minor,autòctona,accidental,solitària,sola
-Duttaphrynus melanostictus,invasora,,,
-Dyspanopeus sayi,invasora,,,
-Echelus myrus,autòctona,,,
-Echiichthys vipera,autòctona,,,
-Echinolittorina punctata,autòctona,,,
-Ecrobia ventrosa,autòctona,,,
-Egretta garzetta,autòctona,tot l'any,,en colònia
-Egretta gularis,autòctona,estival,,
-Elanus caeruleus,autòctona,,,sola
-Eliomys quercinus,autòctona,,,
-Emberiza calandra,autòctona,hivernant,gregària,sola
-Emberiza cia,autòctona,,,sola
-Emberiza cirlus,autòctona,accidental,gregària,sola
-Emberiza citrinella,autòctona,accidental,gregària,sola
-Emberiza hortulana,autòctona,de pas,,
-Emberiza melanocephala,autòctona,accidental,gregària,
-Emberiza pusilla,autòctona,,gregària,sola
-Emberiza schoeniclus,autòctona,tot l'any,gregària,sola
-Emys orbicularis,autòctona,,,
-Enginella leucozona,autòctona,,,
-Engraulis encrasicolus,autòctona,,,
-Eobania vermiculata,autòctona,,,
-Epidalea calamita,autòctona,,,
-Episcomitra cornicula,autòctona,,,
-Episcomitra zonata,autòctona,,,
-Eptesicus serotinus,autòctona,,,
-Ercolania viridis,autòctona,,,
-Eremophila alpestris,,,gregària,sola
-Erinaceus europaeus,autòctona,,,
-Eriocheir sinensis,invasora,,,
-Eriphia verrucosa,autòctona,,,
-Erithacus rubecula,autòctona,hivernant,solitària,sola
-Erythropygia galactotes,autòctona,,solitària,sola
-Esox lucius,invasora,,,
-Estrilda astrild,invasora,,gregària,sola
-Estrilda atricapilla,invasora,,,
-Estrilda caerulescens,invasora,,,
-Estrilda charmosyna,invasora,,,
-Estrilda cinderella,invasora,,,
-Estrilda coerulescens,invasora,,,
-Estrilda erythronotos,invasora,,,
-Estrilda incana,invasora,,,
-Estrilda jamesoni,invasora,,,
-Estrilda kandti,invasora,,,
-Estrilda melanogenys,invasora,,,
-Estrilda melpoda,invasora,,gregària,
-Estrilda nigriloris,invasora,,,
-Estrilda nonnula,invasora,,,
-Estrilda ochrogaster,invasora,,,
-Estrilda paludicola,invasora,,,
-Estrilda perreini,invasora,,,
-Estrilda poliopareia,invasora,,,
-Estrilda rhodopyga,invasora,,,
-Estrilda rufibarba,invasora,,,
-Estrilda thomensis,invasora,,,
-Estrilda troglodytes,invasora,,,
-Ethusa mascarone,autòctona,,,
-Euconulus fulvus,autòctona,,,
-Eulimella acicula,autòctona,,,
-Euomphalia strigella,autòctona,,,
-Euplectes afer,invasora,,,
-Euplectes albonotatus,invasora,,,
-Euplectes ardens,invasora,,,
-Euplectes aureus,invasora,,,
-Euplectes axillaris,invasora,,,
-Euplectes capensis,invasora,,,
-Euplectes diadematus,invasora,,,
-Euplectes franciscanus,invasora,,,
-Euplectes gierowii,invasora,,,
-Euplectes hartlaubi,invasora,,,
-Euplectes hordeaceus,invasora,,,
-Euplectes jacksoni,invasora,,,
-Euplectes macroura,invasora,,,
-Euplectes nigroventris,invasora,,,
-Euplectes orix,invasora,,,
-Euplectes progne,invasora,,,
-Euplectes psammacromius,invasora,,,
-Euspira fusca,autòctona,,,
-Euspira guilleminii,autòctona,,,
-Euspira macilenta,autòctona,,,
-Euspira nitida,autòctona,,,
-Euthria cornea,autòctona,,,
-Euthynnus alletteratus,autòctona,,,
-Eutrigla gurnardus,autòctona,,,
-Falco biarmicus,autòctona,accidental,en parella,sola
-Falco columbarius,autòctona,de pas,solitària,sola
-Falco eleonorae,autòctona,,gregària,en colònia
-Falco naumanni,autòctona,accidental,gregària,en colònia
-Falco peregrinus,autòctona,hivernant,solitària,sola
-Falco subbuteo,autòctona,de pas,solitària,sola
-Falco tinnunculus,autòctona,tot l'any,solitària,sola
-Falco vespertinus,autòctona,de pas,gregària,en colònia
-Faxonius limosus,invasora,,,
-Ferussacia folliculum,autòctona,,,
-Ficedula albicollis,autòctona,accidental,gregària,sola
-Ficedula hypoleuca,autòctona,de pas,solitària,sola
-Ficedula parva,autòctona,accidental,solitària,sola
-Ficedula semitorquata,,,,sola
-Fissurella nubecula,autòctona,,,
-Francolinus francolinus,introduïda,,en parella,sola
-Fratercula arctica,autòctona,hivernant,solitària,en colònia
-Fringilla coelebs,autòctona,hivernant,gregària,sola
-Fringilla montifringilla,autòctona,hivernant,gregària,en colònia laxa
-Fulica atra,autòctona,tot l'any,gregària,sola
-Fulica cristata,autòctona,tot l'any,gregària,sola
-Fundulus heteroclitus,invasora,,,
-Gadiculus argenteus,autòctona,,,
-Gaidropsarus biscayensis,autòctona,,,
-Galathea intermedia,autòctona,,,
-Galathea strigosa,autòctona,,,
-Galba truncatula,autòctona,,,
-Galeodea echinophora,autòctona,,,
-Galeodea rugosa,autòctona,,,
-Galerida cristata,autòctona,tot l'any,en parella,sola
-Galerida theklae,autòctona,,en parella,sola
-Galeus melastomus,autòctona,,,
-Gallinago gallinago,autòctona,hivernant,gregària,sola
-Gallinago media,autòctona,accidental,solitària,sola
-Gallinula chloropus,autòctona,tot l'any,solitària,sola
-Gallus gallus,introduïda,,,
-Gambusia holbrooki,invasora,,,
-Gammarus aequicauda,autòctona,,,
-Garrulus glandarius,autòctona,,en parella,sola
-Gasterosteus aculeatus,autòctona,,,
-Gavia arctica,autòctona,hivernant,,sola
-Gavia immer,autòctona,hivernant,,sola
-Gavia stellata,autòctona,hivernant,,sola
-Gelochelidon nilotica,autòctona,estival,gregària,en colònia
-Genetta genetta,introduïda,,,
-Gibbula ardens,autòctona,,,
-Gibbula magus,autòctona,,,
-Glareola pratincola,autòctona,estival,gregària,en colònia
-Gobio lozanoi,introduïda,,,
-Gobius niger,autòctona,,,
-Gobius paganellus,autòctona,,,
-Goneplax rhomboides,autòctona,,,
-Graniberia braunii,autòctona,,,
-Granopupa granum,autòctona,,,
-Graptemys ouachitensis,introduïda,,,
-Graptemys pseudogeographica,introduïda,,,
-Grus grus,autòctona,de pas,gregària,sola
-Gymnura altavela,autòctona,,,
-Gypaetus barbatus,autòctona,,solitària,sola
-Gyps fulvus,autòctona,tot l'any,,en colònia
-Gyraulus chinensis,invasora,,,
-Haematopus ostralegus,autòctona,tot l'any,gregària,sola
-Haliaeetus albicilla,autòctona,accidental,,sola
-Haliotis tuberculata,autòctona,,,
-Haminoea exigua,autòctona,,,
-Haminoea hydatis,autòctona,,,
-Haminoea navicula,autòctona,,,
-Haminoea orbignyana,autòctona,,,
-Helicigona lapicida,autòctona,,,
-Helicolenus dactylopterus,autòctona,,,
-Hemidactylus turcicus,introduïda,,,
-Hemiechinus auritus,invasora,,,
-Hemimysis lamornae,autòctona,,,
-Hemorrhois hippocrepis,autòctona,,,
-Heptranchias perlo,autòctona,,,
-Herpestes javanicus,invasora,,,
-Hexanchus griseus,autòctona,,,
-Hexaplex trunculus,autòctona,,,
-Hieraaetus pennatus,autòctona,de pas,,sola
-Himantopus himantopus,autòctona,estival,gregària,en colònia
-Hippeutis complanatus,autòctona,,,
-Hippocampus hippocampus,autòctona,,,
-Hippolais icterina,autòctona,de pas,solitària,sola
-Hippolais polyglotta,autòctona,de pas,solitària,sola
-Hippolyte leptocerus,autòctona,,,
-Hirundo rustica,autòctona,estival,gregària,sola
-Hohenwartiana disparata,autòctona,,,
-Homalopoma sanguineum,autòctona,,,
-Hyala vitrea,autòctona,,,
-Hydrobates pelagicus,autòctona,de pas,,en colònia
-Hydrocoloeus minutus,autòctona,de pas,gregària,en colònia
-Hydroprogne caspia,autòctona,de pas,solitària,en colònia
-Hyla meridionalis,autòctona,,,
-Hypostomus plecostomus,invasora,,,
-Hypsugo savii,autòctona,,,
-Ichthyaetus audouinii,autòctona,tot l'any,gregària,en colònia
-Ichthyaetus melanocephalus,autòctona,tot l'any,gregària,en colònia
-Ictalurus punctatus,invasora,,,
-Idotea balthica,autòctona,,,
-Iduna opaca,autòctona,accidental,,
-Iduna pallida,,,solitària,en colònia laxa
-Ilia nucleus,autòctona,,,
-Inachus communissimus,autòctona,,,
-Inachus dorsettensis,autòctona,,,
-Islamia lagari,autòctona,,,
-Ixobrychus minutus,autòctona,estival,,sola
-Jaminia quadridens,autòctona,,,
-Jujubinus gravinae,autòctona,,,
-Jujubinus striatus,autòctona,,,
-Jynx torquilla,autòctona,de pas,solitària,sola
-Lampanyctus crocodilus,autòctona,,,
-Lamprotornis purpureus,introduïda,,,
-Lanius collurio,autòctona,accidental,solitària,sola
-Lanius cristatus,autòctona,accidental,,
-Lanius excubitor,,,solitària,sola
-Lanius isabellinus,autòctona,accidental,solitària,sola
-Lanius meridionalis,autòctona,hivernant,solitària,sola
-Lanius minor,autòctona,,solitària,en colònia laxa
-Lanius senator,autòctona,de pas,solitària,sola
-Larus argentatus,autòctona,hivernant,gregària,en colònia
-Larus cachinnans,autòctona,hivernant,gregària,en colònia
-Larus canus,autòctona,hivernant,gregària,
-Larus delawarensis,autòctona,accidental,,
-Larus fuscus,autòctona,tot l'any,gregària,en colònia
-Larus glaucoides,autòctona,accidental,gregària,en colònia
-Larus hyperboreus,,,gregària,
-Larus marinus,autòctona,accidental,,
-Larus michahellis,autòctona,tot l'any,gregària,en colònia
-Laticorophium baconi,invasora,,,
-Lauria cylindracea,autòctona,,,
-Lehmannia marginata,autòctona,,,
-Leiothrix lutea,invasora,,,
-Lepidopus caudatus,autòctona,,,
-Lepidorhombus boscii,autòctona,,,
-Lepidotrigla cavillone,autòctona,,,
-Lepidotrigla dieuzeidei,autòctona,,,
-Lepomis gibbosus,invasora,,,
-Leptoptilos crumeniferus,introduïda,,,
-Lepus europaeus,autòctona,,,
-Lepus granatensis,autòctona,,,
-Lesueurigobius friesii,autòctona,,,
-Lesueurigobius suerii,autòctona,,,
-Leucophaeus pipixcan,autòctona,,,
-Leucophytia bidentata,autòctona,,,
-Lichia amia,autòctona,,,
-Ligia italica,autòctona,,,
-Limacus flavus,autòctona,,,
-Limnodromus scolopaceus,autòctona,accidental,,
-Limosa lapponica,autòctona,hivernant,gregària,en colònia laxa
-Limosa limosa,autòctona,hivernant,gregària,en colònia
-Linaria cannabina,autòctona,hivernant,gregària,
-Liocarcinus depurator,autòctona,,,
-Liocarcinus maculatus,autòctona,,,
-Liocarcinus vernalis,autòctona,,,
-Lissachatina fulica,invasora,,,
-Lissotriton helveticus,autòctona,,,
-Lithobates catesbeianus,invasora,,,
-Lithognathus mormyrus,autòctona,,,
-Locustella fluviatilis,,,solitària,sola
-Locustella luscinioides,autòctona,estival,solitària,sola
-Locustella naevia,autòctona,de pas,solitària,sola
-Lonchura malacca,introduïda,,,
-Lonchura striata,introduïda,,,
-Lophius budegassa,autòctona,,,
-Lophius piscatorius,autòctona,,,
-Lophophanes cristatus,autòctona,accidental,gregària,sola
-Loxia curvirostra,autòctona,,gregària,sola
-Luciobarbus graellsii,autòctona,,,
-Lullula arborea,autòctona,,gregària,sola
-Luscinia cyane,autòctona,accidental,,
-Luscinia megarhynchos,autòctona,estival,solitària,sola
-Luscinia svecica,autòctona,hivernant,solitària,sola
-Lutra lutra,autòctona,,,
-Lymnocryptes minimus,autòctona,hivernant,solitària,sola
-Lysmata seticaudata,autòctona,,,
-Macropipus tuberculatus,autòctona,,,
-Macropodia longirostris,autòctona,,,
-Macropodia rostrata,autòctona,,,
-Macropodia tenuirostris,autòctona,,,
-Macroramphosus scolopax,autòctona,,,
-Malpolon monspessulanus,autòctona,,,
-Mangelia costulata,autòctona,,,
-Manzonia crassa,autòctona,,,
-Mareca falcata,introduïda,,,
-Mareca penelope,autòctona,hivernant,gregària,sola
-Mareca strepera,autòctona,tot l'any,gregària,sola
-Marmaronetta angustirostris,autòctona,hivernant,gregària,sola
-Martes foina,autòctona,,,
-Mauremys annamensis,invasora,,,
-Mauremys caspica,invasora,,,
-Mauremys japonica,invasora,,,
-Mauremys leprosa,autòctona,,,
-Mauremys mutica,invasora,,,
-Mauremys nigricans,invasora,,,
-Mauremys reevesii,invasora,,,
-Mauremys rivulata,invasora,,,
-Mauremys sinensis,invasora,,,
-Mediterranea hydatina,autòctona,,,
-Medorippe lanata,autòctona,,,
-Melanitta fusca,autòctona,hivernant,gregària,sola
-Melanitta nigra,autòctona,hivernant,gregària,sola
-Melanocorypha calandra,autòctona,accidental,gregària,sola
-Melanoides tuberculata,invasora,,,
-Melanopsis dufourii,autòctona,,,
-Melanopsis tricarinata,autòctona,,,
-Melarhaphe neritoides,autòctona,,,
-Meleagris gallopavo,introduïda,,gregària,sola
-Meles meles,autòctona,,,
-Melopsittacus undulatus,introduïda,,,
-Mercuria similis,autòctona,,,
-Mergellus albellus,autòctona,,gregària,en colònia laxa
-Mergus merganser,autòctona,accidental,gregària,en colònia laxa
-Mergus serrator,autòctona,hivernant,gregària,en colònia
-Merluccius merluccius,autòctona,,,
-Merops apiaster,autòctona,de pas,gregària,en colònia
-Merops persicus,autòctona,,gregària,en colònia
-Microcarbo pygmaeus,,,gregària,en colònia
-Microchirus variegatus,autòctona,,,
-Microlipophrys dalmatinus,autòctona,,,
-Micromesistius poutassou,autòctona,,,
-Micropterus salmoides,invasora,,,
-Microtus duodecimcostatus,autòctona,,,
-Microxeromagna lowei,autòctona,,,
-Milax gagates,autòctona,,,
-Milvus migrans,autòctona,de pas,gregària,sola
-Milvus milvus,autòctona,de pas,solitària,sola
-Miniopterus schreibersii,autòctona,,,
-Misgurnus anguillicaudatus,invasora,,,
-Monacha cartusiana,autòctona,,,
-Monochirus atlanticus,autòctona,,,
-Monochirus hispidus,autòctona,,,
-Monoplex corrugatus,autòctona,,,
-Monticola saxatilis,autòctona,de pas,solitària,sola
-Monticola solitarius,autòctona,,solitària,sola
-Morus bassanus,autòctona,hivernant,gregària,en colònia
-Motacilla alba,autòctona,hivernant,,sola
-Motacilla cinerea,autòctona,hivernant,,sola
-Motacilla citreola,autòctona,de pas,gregària,sola
-Motacilla flava,autòctona,estival,gregària,sola
-Motacilla tschutschensis,autòctona,estival,gregària,sola
-Mugil cephalus,autòctona,,,
-Mullus barbatus,autòctona,,,
-Mullus surmuletus,autòctona,,,
-Munida intermedia,autòctona,,,
-Mus musculus,introduïda,,,
-Mus spretus,autòctona,,,
-Muscicapa striata,autòctona,de pas,solitària,sola
-Mustela lutreola,autòctona,,,
-Mustela nivalis,autòctona,,,
-Mustela putorius,autòctona,,,
-Mustela vison,invasora,,,
-Mycteria ibis,introduïda,,,
-Myiopsitta monachus,invasora,,gregària,en colònia
-Myliobatis aquila,autòctona,,,
-Myocastor coypus,invasora,,,
-Myosotella myosotis,autòctona,,,
-Myotis blythii,autòctona,,,
-Myotis daubentonii,autòctona,,,
-Myotis escalerai,autòctona,,,
-Myotis myotis,autòctona,,,
-Nandayus nenday,introduïda,,,
-Nasua narica,invasora,,,
-Nasua nasua,invasora,,,
-Nasua olivacea,invasora,,,
-Naticarius hebraeus,autòctona,,,
-Naticarius stercusmuscarum,autòctona,,,
-Natrix astreptophora,autòctona,,,
-Natrix maura,autòctona,,,
-Necora puber,autòctona,,,
-Neophron percnopterus,autòctona,accidental,solitària,sola
-Netta rufina,autòctona,tot l'any,gregària,sola
-Neverita josephinia,autòctona,,,
-Nezumia aequalis,autòctona,,,
-Nodulus contortus,autòctona,,,
-Notoscopelus elongatus,autòctona,,,
-Numenius arquata,autòctona,hivernant,,sola
-Numenius phaeopus,autòctona,de pas,gregària,sola
-Nyctalus leisleri,autòctona,,,
-Nyctereutes procyonoides,invasora,,,
-Nycticorax nycticorax,autòctona,tot l'any,,en colònia
-Nymphicus hollandicus,introduïda,,,
-Obscurella martorelli,autòctona,,,
-Ocenebra edwardsii,autòctona,,,
-Ocenebra erinaceus,autòctona,,,
-Ocinebrina aciculata,autòctona,,,
-Oedalechilus labeo,autòctona,,,
-Oenanthe deserti,autòctona,,solitària,sola
-Oenanthe hispanica,autòctona,de pas,solitària,sola
-Oenanthe isabellina,,,solitària,sola
-Oenanthe leucura,autòctona,,,sola
-Oenanthe oenanthe,autòctona,de pas,solitària,sola
-Oncorhynchus mykiss,invasora,,,
-Ondatra zibethicus,invasora,,,
-Onychoprion anaethetus,autòctona,accidental,,
-Onychoprion fuscatus,,,gregària,en colònia
-Ophichthus rufus,autòctona,,,
-Ophidion barbatum,autòctona,,,
-Ophisurus serpens,autòctona,,,
-Orientogalba viridis,introduïda,,,
-Oriolus oriolus,autòctona,de pas,solitària,sola
-Oryctolagus cuniculus,autòctona,,,
-Otala punctata,autòctona,,,
-Otis tarda,autòctona,,gregària,sola
-Otus scops,autòctona,estival,solitària,sola
-Oxychilus cellarius,autòctona,,,
-Oxychilus courquini,autòctona,,,
-Oxychilus draparnaudi,autòctona,,,
-Oxyloma elegans,autòctona,,,
-Oxyloma sarsii,autòctona,,,
-Oxynoe olivacea,autòctona,,,
-Oxyura jamaicensis,invasora,accidental,gregària,sola
-Oxyura leucocephala,autòctona,hivernant,gregària,sola
-Pachygrapsus marmoratus,autòctona,,,
-Pacifastacus leniusculus,invasora,,,
-Pagellus acarne,autòctona,,,
-Pagellus bogaraveo,autòctona,,,
-Pagellus erythrinus,autòctona,,,
-Pagrus pagrus,autòctona,,,
-Pagurus cuanensis,autòctona,,,
-Pagurus excavatus,autòctona,,,
-Pagurus prideaux,autòctona,,,
-Palaemon adspersus,autòctona,,,
-Palaemon elegans,autòctona,,,
-Palaemon serratus,autòctona,,,
-Palaemon zariquieyi,autòctona,,,
-Pandion haliaetus,autòctona,de pas,gregària,sola
-Panurus biarmicus,autòctona,hivernant,gregària,en colònia laxa
-Parablennius gattorugine,autòctona,,,
-Parablennius pilicornis,introduïda,,,
-Parablennius sanguinolentus,autòctona,,,
-Parabuteo unicinctus,introduïda,,,
-Parachondrostoma miegii,autòctona,,,
-Paralaoma servilis,introduïda,,,
-Paralepis speciosa,autòctona,,,
-Paramisgurnus dabryanus,invasora,,,
-Parapenaeus longirostris,autòctona,,,
-Parthenina juliae,autòctona,,,
-Parthenina terebellum,autòctona,,,
-Parus major,autòctona,hivernant,gregària,sola
-Pasiphaea sivado,autòctona,,,
-Passer domesticus,autòctona,tot l'any,gregària,en colònia
-Passer hispaniolensis,autòctona,,gregària,en colònia
-Passer montanus,autòctona,tot l'any,gregària,en colònia
-Pastor roseus,autòctona,accidental,gregària,en colònia
-Patella caerulea,autòctona,,,
-Patella rustica,autòctona,,,
-Patella ulyssiponensis,autòctona,,,
-Pavo cristatus,introduïda,,,
-Pegusa lascaris,autòctona,,,
-Pelecanus onocrotalus,autòctona,accidental,gregària,en colònia
-Pelobates cultripes,autòctona,,,
-Pelodytes punctatus,autòctona,,,
-Pelophylax perezi,autòctona,,,
-Penaeus kerathurus,autòctona,,,
-Perca fluviatilis,invasora,,,
-Percnon gibbesi,invasora,,,
-Periparus ater,autòctona,hivernant,gregària,sola
-Pernis apivorus,autòctona,de pas,,sola
-Petromyzon marinus,autòctona,,,
-Petronia petronia,autòctona,,gregària,
-Phalacrocorax aristotelis,autòctona,tot l'any,solitària,en colònia
-Phalacrocorax carbo,autòctona,hivernant,gregària,en colònia
-Phalaropus fulicarius,autòctona,accidental,gregària,en colònia laxa
-Phalaropus lobatus,autòctona,de pas,gregària,en colònia laxa
-Phalaropus tricolor,autòctona,accidental,,
-Phasianus colchicus,introduïda,tot l'any,gregària,sola
-Philine quadripartita,autòctona,,,
-Philocheras fasciatus,autòctona,,,
-Phoeniconaias minor,introduïda,accidental,,
-Phoenicopterus roseus,autòctona,tot l'any,gregària,en colònia
-Phoenicopterus ruber,introduïda,,,
-Phoenicurus moussieri,autòctona,,,
-Phoenicurus ochruros,autòctona,hivernant,,sola
-Phoenicurus phoenicurus,autòctona,de pas,,sola
-Phorcus articulatus,autòctona,,,
-Phorcus mutabilis,autòctona,,,
-Phorcus richardi,autòctona,,,
-Phorcus turbinatus,autòctona,,,
-Phycis blennoides,autòctona,,,
-Phycis phycis,autòctona,,,
-Phylloscopus bonelli,autòctona,de pas,solitària,sola
-Phylloscopus borealis,,,,sola
-Phylloscopus collybita,autòctona,hivernant,solitària,sola
-Phylloscopus fuscatus,autòctona,accidental,,
-Phylloscopus ibericus,autòctona,de pas,solitària,sola
-Phylloscopus inornatus,autòctona,accidental,,sola
-Phylloscopus orientalis,autòctona,,,
-Phylloscopus proregulus,autòctona,accidental,,
-Phylloscopus sibillatrix,autòctona,de pas,solitària,sola
-Phylloscopus trochiloides,autòctona,,solitària,sola
-Phylloscopus trochilus,autòctona,de pas,,sola
-Physella acuta,invasora,,,
-Pica pica,autòctona,tot l'any,,sola
-Picus sharpei,autòctona,accidental,solitària,sola
-Picus viridis,autòctona,accidental,solitària,sola
-Pilumnus hirtellus,autòctona,,,
-Pilumnus spinifer,autòctona,,,
-Pilumnus villosissimus,autòctona,,,
-Pinnotheres pisum,autòctona,,,
-Pipistrellus kuhlii,autòctona,,,
-Pipistrellus nathusii,autòctona,,,
-Pipistrellus pipistrellus,autòctona,,,
-Pipistrellus pygmaeus,autòctona,,,
-Pirimela denticulata,autòctona,,,
-Pisania striata,autòctona,,,
-Pisidia longicornis,autòctona,,,
-Pisidia longimana,autòctona,,,
-Planes minutus,autòctona,,,
-Planorbis carinatus,autòctona,,,
-Planorbis planorbis,autòctona,,,
-Platalea alba,introduïda,accidental,,
-Platalea leucorodia,autòctona,hivernant,gregària,en colònia
-Platichthys flesus,autòctona,,,
-Platycercus elegans,introduïda,,,
-Plectrophenax nivalis,autòctona,hivernant,gregària,sola
-Plegadis falcinellus,autòctona,tot l'any,gregària,en colònia
-Pleurodeles waltl,autòctona,,,
-Pleurotomoides gracilis,autòctona,,,
-Ploceus albinucha,invasora,,,
-Ploceus alienus,invasora,,,
-Ploceus angolensis,invasora,,,
-Ploceus aurantius,invasora,,,
-Ploceus aureonucha,invasora,,,
-Ploceus badius,invasora,,,
-Ploceus baglafecht,invasora,,,
-Ploceus bannermani,invasora,,,
-Ploceus batesi,invasora,,,
-Ploceus benghalensis,invasora,,,
-Ploceus bertrandi,invasora,,,
-Ploceus bicolor,invasora,,,
-Ploceus bojeri,invasora,,,
-Ploceus brachypterus,invasora,,,
-Ploceus burnieri,invasora,,,
-Ploceus capensis,invasora,,,
-Ploceus castaneiceps,invasora,,,
-Ploceus castaneofuscus,invasora,,,
-Ploceus castanops,invasora,,,
-Ploceus cucullatus,invasora,,,
-Ploceus dichrocephalus,invasora,,,
-Ploceus dorsomaculatus,invasora,,,
-Ploceus flavipes,invasora,,,
-Ploceus flavissimus,invasora,,,
-Ploceus galbula,invasora,,,
-Ploceus golandi,invasora,,,
-Ploceus grandis,invasora,,,
-Ploceus graueri,invasora,,,
-Ploceus heuglini,invasora,,,
-Ploceus holoxanthus,invasora,,,
-Ploceus hypoxanthus,invasora,,,
-Ploceus insignis,invasora,,,
-Ploceus intermedius,invasora,,,
-Ploceus jacksoni,invasora,,,
-Ploceus katangae,invasora,,,
-Ploceus luteolus,invasora,,,
-Ploceus manyar,invasora,,,
-Ploceus megarhynchus,invasora,,,
-Ploceus melanocephalus,invasora,,,
-Ploceus melanogaster,invasora,,,
-Ploceus melanoxanthus,invasora,,,
-Ploceus nelicourvi,invasora,,,
-Ploceus nicolli,invasora,,,
-Ploceus nigerrimus,invasora,,,
-Ploceus nigricollis,invasora,,,
-Ploceus nigrimentus,invasora,,,
-Ploceus ocularis,invasora,,,
-Ploceus ocularius,invasora,,,
-Ploceus olivaceiceps,invasora,,,
-Ploceus passerinus,invasora,,,
-Ploceus pelzelni,invasora,,,
-Ploceus philippinus,invasora,,,
-Ploceus preussi,invasora,,,
-Ploceus princeps,invasora,,,
-Ploceus reichardi,invasora,,,
-Ploceus rubiginosus,invasora,,,
-Ploceus ruweti,invasora,,,
-Ploceus sakalava,invasora,,,
-Ploceus sanctithomae,invasora,,,
-Ploceus spekei,invasora,,,
-Ploceus spekeoides,invasora,,,
-Ploceus subaureus,invasora,,,
-Ploceus subpersonatus,invasora,,,
-Ploceus superciliosus,invasora,,,
-Ploceus taeniopterus,invasora,,,
-Ploceus temporalis,invasora,,,
-Ploceus tricolor,invasora,,,
-Ploceus velatus,invasora,,,
-Ploceus vitellinus,invasora,,,
-Ploceus weynsi,invasora,,,
-Ploceus xanthops,invasora,,,
-Ploceus xanthopterus,invasora,,,
-Pluvialis apricaria,autòctona,hivernant,gregària,sola
-Pluvialis dominica,autòctona,accidental,,
-Pluvialis fulva,autòctona,accidental,,
-Pluvialis squatarola,autòctona,hivernant,,sola
-Podarcis liolepis,autòctona,,,
-Podarcis muralis,autòctona,,,
-Podarcis pityusensis,introduïda,,,
-Podarcis siculus,introduïda,,,
-Podiceps auritus,autòctona,hivernant,,sola
-Podiceps cristatus,autòctona,tot l'any,,sola
-Podiceps grisegena,autòctona,accidental,,sola
-Podiceps nigricollis,autòctona,hivernant,gregària,en colònia
-Poecile palustris,autòctona,,en parella,sola
-Pomacea maculata,invasora,,,
-Pomadasys incisus,introduïda,,,
-Pomatias elegans,autòctona,,,
-Pomatomus saltatrix,autòctona,,,
-Pomatoschistus marmoratus,autòctona,,,
-Pomatoschistus microps,autòctona,,,
-Porcellana platycheles,autòctona,,,
-Porcellio expansus,autòctona,,,
-Porcellio haasi,autòctona,,,
-Porcellio incanus,autòctona,,,
-Porcellio laevis,autòctona,,,
-Porcellio silvestrii,autòctona,,,
-Porcellio violaceus,autòctona,,,
-Porcellionides pruinosus,autòctona,,,
-Porcellionides sexfasciatus,autòctona,,,
-Porphyrio alleni,autòctona,,,
-Porphyrio porphyrio,autòctona,tot l'any,,sola
-Portumnus latipes,autòctona,,,
-Porzana parva,autòctona,de pas,solitària,sola
-Porzana porzana,autòctona,de pas,solitària,sola
-Porzana pusilla,autòctona,de pas,solitària,sola
-Potamopyrgus antipodarum,invasora,,,
-Procambarus clarkii,invasora,,,
-Procyon lotor,invasora,,,
-Prunella collaris,autòctona,,gregària,sola
-Prunella modularis,autòctona,hivernant,solitària,sola
-Psammodromus algirus,autòctona,,,
-Pseudemys alabamensis,invasora,,,
-Pseudemys concinna,invasora,,,
-Pseudemys gorzugi,invasora,,,
-Pseudemys idahoensis,invasora,,,
-Pseudemys nelsoni,invasora,,,
-Pseudemys peninsularis,invasora,,,
-Pseudemys rubriventris,invasora,,,
-Pseudemys taylori,invasora,,,
-Pseudemys texana,invasora,,,
-Pseudorasbora parva,invasora,,,
-Pseudosimnia adriatica,autòctona,,,
-Pseudotachea splendida,autòctona,,,
-Psittacula krameri,invasora,,gregària,sola
-Pterocles alchata,autòctona,,gregària,
-Pterois volitans,invasora,,,
-Pteroplatytrygon violacea,autòctona,,,
-Ptyonoprogne rupestris,autòctona,hivernant,gregària,
-Puffinus gravis,autòctona,accidental,,
-Puffinus griseus,autòctona,accidental,,
-Puffinus mauretanicus,autòctona,hivernant,gregària,en colònia
-Puffinus puffinus,,,gregària,en colònia
-Puffinus yelkouan,autòctona,tot l'any,gregària,en colònia
-Punctum pygmaeum,autòctona,,,
-Pupilla bigranata,autòctona,,,
-Pupilla muscorum,autòctona,,,
-Pupilla triplicata,autòctona,,,
-Pusillina inconspicua,autòctona,,,
-Pusillina lineolata,autòctona,,,
-Pusillina radiata,autòctona,,,
-Pycnonotus cafer,invasora,,,
-Pycnonotus jocosus,invasora,,,
-Pyrgiscus rufus,autòctona,,,
-Pyrrhocorax pyrrhocorax,autòctona,,gregària,sola
-Pyrrhula pyrrhula,autòctona,,,sola
-Python regius,invasora,,,
-Quelea quelea,invasora,tot l'any,,
-Raja asterias,autòctona,,,
-Raja clavata,autòctona,,,
-Raja polystigma,autòctona,,,
-Rallus aquaticus,autòctona,tot l'any,solitària,sola
-Raphitoma cordieri,autòctona,,,
-Rattus norvegicus,introduïda,,,
-Rattus rattus,introduïda,,,
-Recurvirostra avosetta,autòctona,tot l'any,gregària,en colònia
-Regulus ignicapilla,autòctona,hivernant,gregària,sola
-Regulus regulus,autòctona,hivernant,gregària,sola
-Remiz pendulinus,autòctona,tot l'any,gregària,sola
-Remora brachyptera,autòctona,,,
-Retusa minutissima,autòctona,,,
-Retusa truncatula,autòctona,,,
-Retusa umbilicata,autòctona,,,
-Rhinella marina,invasora,,,
-Rhinolophus ferrumequinum,autòctona,,,
-Rhinolophus hipposideros,autòctona,,,
-Rhinolophus mehelyi,autòctona,,,
-Rhithropanopeus harrisii,invasora,,,
-Ringicula auriculata,autòctona,,,
-Riparia riparia,autòctona,estival,gregària,en colònia
-Rissa tridactyla,autòctona,hivernant,,en colònia
-Rissoa lia,autòctona,,,
-Rissoa membranacea,autòctona,,,
-Rissoa paradoxa,autòctona,,,
-Rissoa parva,autòctona,,,
-Rissoa violacea,autòctona,,,
-Rousettus aegyptiacus,invasora,,,
-Rumina decollata,autòctona,,,
-Rutilus rutilus,invasora,,,
-Salamandra salamandra,autòctona,,,
-Salaria pavo,autòctona,,,
-Salmo trutta,autòctona,,,
-Salvelinus fontinalis,invasora,,,
-Sander lucioperca,invasora,,,
-Sarda sarda,autòctona,,,
-Sardina pilchardus,autòctona,,,
-Sardinella aurita,autòctona,,,
-Sarpa salpa,autòctona,,,
-Saxicola maurus,autòctona,accidental,,
-Saxicola rubetra,autòctona,de pas,solitària,sola
-Saxicola rubicola,autòctona,hivernant,,sola
-Saxicola torquatus,,,,sola
-Scaphander lignarius,autòctona,,,
-Scardinius erythrophthalmus,invasora,,,
-Sciaena umbra,autòctona,,,
-Sciurus vulgaris,autòctona,,,
-Scolopax rusticola,autòctona,hivernant,solitària,sola
-Scomber colias,autòctona,,,
-Scomber scombrus,autòctona,,,
-Scophthalmus maximus,autòctona,,,
-Scophthalmus rhombus,autòctona,,,
-Scorpaena elongata,autòctona,,,
-Scorpaena loppei,autòctona,,,
-Scorpaena notata,autòctona,,,
-Scyliorhinus canicula,autòctona,,,
-Semicassis undulata,autòctona,,,
-Serinus canaria,introduïda,,gregària,sola
-Serinus serinus,autòctona,tot l'any,gregària,
-Seriola dumerili,autòctona,,,
-Serranus cabrilla,autòctona,,,
-Serranus hepatus,autòctona,,,
-Serranus scriba,autòctona,,,
-Silurus glanis,invasora,,,
-Sitta europaea,autòctona,,en parella,sola
-Smaragdia viridis,autòctona,,,
-Solatopupa similis,autòctona,,,
-Solea senegalensis,introduïda,,,
-Solea solea,autòctona,,,
-Solenocera membranacea,autòctona,,,
-Somateria mollissima,autòctona,hivernant,gregària,en colònia
-Somateria spectabilis,introduïda,accidental,gregària,sola
-Sorgenfreispira brachystoma,autòctona,,,
-Sparus aurata,autòctona,,,
-Spatula clypeata,autòctona,hivernant,gregària,sola
-Spatula discors,autòctona,accidental,,
-Spatula querquedula,autòctona,de pas,gregària,sola
-Sphincterochila candidissima,autòctona,,,
-Sphyradium doliolum,autòctona,,,
-Sphyraena sphyraena,autòctona,,,
-Spicara maena,autòctona,,,
-Spicara smaris,autòctona,,,
-Spinus spinus,autòctona,hivernant,gregària,sola
-Spondyliosoma cantharus,autòctona,,,
-Squalius cephalus,introduïda,,,
-Squalius laietanus,autòctona,,,
-Squilla mantis,autòctona,,,
-Stenella coeruleoalba,autòctona,,,
-Stercorarius parasiticus,autòctona,hivernant,solitària,
-Stercorarius pomarinus,autòctona,de pas,solitària,sola
-Stercorarius skua,autòctona,hivernant,solitària,
-Sterna dougallii,autòctona,accidental,gregària,en colònia
-Sterna hirundo,autòctona,estival,gregària,en colònia
-Sterna paradisaea,,,gregària,en colònia
-Sternula albifrons,autòctona,estival,gregària,
-Steromphala adansonii,autòctona,,,
-Steromphala adriatica,introduïda,,,
-Steromphala albida,introduïda,,,
-Steromphala divaricata,autòctona,,,
-Steromphala racketti,autòctona,,,
-Steromphala umbilicaris,introduïda,,,
-Steromphala varia,autòctona,,,
-Stramonita haemastoma,autòctona,,,
-Streptopelia decaocto,autòctona,tot l'any,gregària,sola
-Streptopelia roseogrisea,invasora,,,
-Streptopelia turtur,autòctona,de pas,,sola
-Strix aluco,autòctona,,,sola
-Sturnus unicolor,autòctona,tot l'any,gregària,
-Sturnus vulgaris,autòctona,tot l'any,gregària,en colònia
-Succinea putris,autòctona,,,
-Suncus etruscus,autòctona,,,
-Sus scrofa,autòctona,,,
-Sylvia atricapilla,autòctona,hivernant,solitària,sola
-Sylvia borin,autòctona,de pas,solitària,sola
-Sylvia cantillans,autòctona,de pas,,sola
-Sylvia communis,autòctona,de pas,solitària,sola
-Sylvia conspicillata,autòctona,de pas,,sola
-Sylvia curruca,autòctona,accidental,gregària,sola
-Sylvia hortensis,autòctona,de pas,gregària,sola
-Sylvia melanocephala,autòctona,tot l'any,,sola
-Sylvia undata,autòctona,hivernant,,sola
-Symphurus nigrescens,autòctona,,,
-Synapturichthys kleinii,autòctona,,,
-Synchiropus phaeton,autòctona,,,
-Syngnathus abaster,autòctona,,,
-Syngnathus typhle,autòctona,,,
-Synodus saurus,autòctona,,,
-Tachybaptus ruficollis,autòctona,tot l'any,,sola
-Tachymarptis melba,autòctona,de pas,gregària,en colònia
-Tadarida teniotis,autòctona,,,
-Tadorna ferruginea,autòctona,accidental,gregària,sola
-Tadorna tadorna,autòctona,tot l'any,gregària,sola
-Taeniopygia guttata,introduïda,,,
-Talitrus saltator,autòctona,,,
-Tandonia sowerbyi,autòctona,,,
-Tarentola mauritanica,autòctona,,,
-Tarraconia rolani,autòctona,,,
-Tarsiger cyanurus,autòctona,,solitària,sola
-Tectonatica sagraiana,autòctona,,,
-Testacella haliotidea,autòctona,,,
-Testudo graeca,introduïda,,,
-Testudo hermanni,autòctona,,,
-Testudo horsfieldii,introduïda,,,
-Tethys fimbria,autòctona,,,
-Tetrax tetrax,autòctona,,gregària,sola
-Thalasseus bengalensis,,,gregària,en colònia
-Thalasseus elegans,autòctona,,,
-Thalasseus sandvicensis,autòctona,tot l'any,gregària,en colònia
-Theba pisana,autòctona,,,
-Theodoxus fluviatilis,autòctona,,,
-Thorogobius ephippiatus,autòctona,,,
-Threskiornis aethiopicus,invasora,,,
-Timon lepidus,autòctona,,,
-Tinca tinca,introduïda,,,
-Torpedo marmorata,autòctona,,,
-Torpedo torpedo,autòctona,,,
-Trachemys emolli,introduïda,,,
-Trachemys scripta,invasora,,,
-Trachemys venusta,introduïda,,,
-Trachinotus ovatus,autòctona,,,
-Trachinus araneus,autòctona,,,
-Trachinus draco,autòctona,,,
-Trachinus radiatus,autòctona,,,
-Trachurus mediterraneus,autòctona,,,
-Trachurus picturatus,autòctona,,,
-Trachurus trachurus,autòctona,,,
-Trachyrincus scabrus,autòctona,,,
-Tragula fenestrata,autòctona,,,
-Tricolia pullus,autòctona,,,
-Tricolia tenuis,autòctona,,,
-Trigla lyra,autòctona,,,
-Trimusculus mammillaris,autòctona,,,
-Tringa erythropus,autòctona,hivernant,gregària,sola
-Tringa flavipes,autòctona,accidental,,
-Tringa glareola,autòctona,hivernant,gregària,sola
-Tringa nebularia,autòctona,hivernant,solitària,sola
-Tringa ochropus,autòctona,hivernant,solitària,sola
-Tringa stagnatilis,autòctona,de pas,gregària,
-Tringa totanus,autòctona,tot l'any,,en colònia laxa
-Triops longicaudatus,invasora,,,
-Trisopterus capelanus,autòctona,,,
-Trisopterus luscus,autòctona,,,
-Tritia corniculum,autòctona,,,
-Tritia grana,autòctona,,,
-Tritia incrassata,autòctona,,,
-Tritia mutabilis,autòctona,,,
-Tritia neritea,autòctona,,,
-Tritia nitida,introduïda,,,
-Tritia reticulata,autòctona,,,
-Tritia unifasciata,introduïda,,,
-Tritia varicosa,autòctona,,,
-Triturus marmoratus,autòctona,,,
-Trochoidea elegans,autòctona,,,
-Trochoidea pyramidata,autòctona,,,
-Trochoidea trochoides,autòctona,,,
-Troglodytes troglodytes,autòctona,hivernant,solitària,sola
-Trophonopsis muricata,autòctona,,,
-Truncatella subcylindrica,autòctona,,,
-Truncatellina callicratis,autòctona,,,
-Truncatellina claustralis,autòctona,,,
-Truncatellina cylindrica,autòctona,,,
-Turdus atrogularis,,,gregària,sola
-Turdus iliacus,autòctona,de pas,gregària,sola
-Turdus merula,autòctona,tot l'any,gregària,sola
-Turdus naumanni,autòctona,accidental,,
-Turdus philomelos,autòctona,hivernant,solitària,sola
-Turdus pilaris,autòctona,de pas,gregària,
-Turdus torquatus,autòctona,de pas,gregària,sola
-Turdus viscivorus,autòctona,de pas,gregària,sola
-Tursiops truncatus,autòctona,,,
-Typton spongicola,autòctona,,,
-Tyto alba,autòctona,tot l'any,,sola
-Umbrina canariensis,autòctona,,,
-Umbrina cirrosa,autòctona,,,
-Upogebia pusilla,autòctona,,,
-Upupa epops,autòctona,tot l'any,solitària,sola
-Uranoscopus scaber,autòctona,,,
-Uria aalge,autòctona,,gregària,en colònia
-Vallonia costata,autòctona,,,
-Vallonia enniensis,autòctona,,,
-Vallonia excentrica,autòctona,,,
-Vallonia pulchella,autòctona,,,
-Vanellus gregarius,autòctona,,gregària,en colònia laxa
-Vanellus leucurus,,,gregària,en colònia laxa
-Vanellus vanellus,autòctona,hivernant,gregària,en colònia laxa
-Varanus exanthematicus,invasora,,,
-Vertigo antivertigo,autòctona,,,
-Vertigo moulinsiana,autòctona,,,
-Vertigo pusilla,autòctona,,,
-Vertigo pygmaea,autòctona,,,
-Vidua macroura,introduïda,,,
-Vidua paradisaea,introduïda,,,
-Vitrea contracta,autòctona,,,
-Volvulella acuminata,autòctona,,,
-Vulpes vulpes,autòctona,,,
-Xantho pilipes,autòctona,,,
-Xantho poressa,autòctona,,,
-Xema sabini,autòctona,,,en colònia
-Xenophora crispa,autòctona,,,
-Xenopus laevis,invasora,,,
-Xenus cinereus,autòctona,hivernant,,sola
-Xerocrassa montserratensis,autòctona,,,
-Xerocrassa penchinati,autòctona,,,
-Xerosecta cespitum,autòctona,,,
-Xerotricha apicina,autòctona,,,
-Xerotricha conspurcata,autòctona,,,
-Xiphias gladius,autòctona,,,
-Zamenis scalaris,autòctona,,,
-Zebrus zebrus,autòctona,,,
-Zeus faber,autòctona,,,
-Zonitoides nitidus,autòctona,,,
+especie,origen,presencia,social,cria,activitat,on_menja
+Abida cylindrica,autòctona,,,,,
+Abida polyodon,autòctona,,,,,
+Abra alba,autòctona,,,,,
+Abra segmentum,autòctona,,,,,
+Abra tenuis,autòctona,,,,,
+Abralia veranyi,autòctona,,,,,
+Abramis brama,introduïda,,,,,
+Abutilon grandifolium,introduïda,,,,,
+Abutilon theophrasti,introduïda,,,,,
+Acacia dealbata,invasora,,,,,
+Acacia longifolia,introduïda,,,,,
+Acacia mearnsii,invasora,,,,,
+Acacia melanoxylon,invasora,,,,,
+Acacia saligna,invasora,,,,,
+Acaeroplastes melanurus,autòctona,,,,,
+Acanthocardia aculeata,autòctona,,,,,
+Acanthocardia echinata,autòctona,,,,,
+Acanthocardia paucicostata,autòctona,,,,,
+Acanthocardia tuberculata,autòctona,,,,,
+Acanthodactylus erythrurus,autòctona,,,,,
+Acanthus mollis,introduïda,,,,,
+Accipiter gentilis,autòctona,accidental,solitària,sola,diürna,a terra
+Accipiter nisus,autòctona,de pas,solitària,sola,diürna,entre la vegetació
+Acer monspessulanum,autòctona,,,,,
+Acer negundo,introduïda,,,,,
+Acetabularia acetabulum,autòctona,,,,,
+Achillea ageratum,autòctona,,,,,
+Achillea filipendulina,introduïda,,,,,
+Achillea maritima,autòctona,,,,,
+Achillea millefolium,autòctona,,,,,
+Achnatherum bromoides,autòctona,,,,,
+Achnatherum paradoxum,autòctona,,,,,
+Acipenser baerii,introduïda,,,,,
+Acipenser sturio,autòctona,,,,,
+Aconitum anthora,autòctona,,,,,
+Acridotheres albocinctus,invasora,,,,diürna,"a terra, entre la vegetació"
+Acridotheres burmannicus,invasora,,,,diürna,a terra
+Acridotheres cinereus,invasora,,,,diürna,
+Acridotheres cristatellus,invasora,,gregària,,diürna,entre la vegetació
+Acridotheres fuscus,invasora,,,,diürna,"a terra, entre la vegetació"
+Acridotheres ginginianus,invasora,,,,diürna,"a terra, entre la vegetació"
+Acridotheres grandis,invasora,,,,diürna,entre la vegetació
+Acridotheres javanicus,invasora,,,,,
+Acridotheres leucocephalus,invasora,,,,,
+Acridotheres melanopterus,invasora,,,,diürna,entre la vegetació
+Acridotheres tristis,invasora,,,,diürna,"a terra, entre la vegetació"
+Acrocephalus agricola,autòctona,accidental,solitària,sola,diürna,"a l'aigua, a terra"
+Acrocephalus arundinaceus,autòctona,estival,solitària,sola,diürna,entre la vegetació
+Acrocephalus baeticatus,autòctona,estival,solitària,sola,diürna,entre la vegetació
+Acrocephalus dumetorum,autòctona,accidental,solitària,sola,diürna,entre la vegetació
+Acrocephalus melanopogon,autòctona,hivernant,solitària,sola,diürna,"a terra, entre la vegetació"
+Acrocephalus paludicola,autòctona,de pas,solitària,sola,diürna,"a terra, entre la vegetació"
+Acrocephalus palustris,autòctona,accidental,solitària,sola,diürna,entre la vegetació
+Acrocephalus schoenobaenus,autòctona,de pas,solitària,sola,diürna,entre la vegetació
+Acrocephalus scirpaceus,autòctona,estival,solitària,sola,diürna,entre la vegetació
+Acrothamnion preissii,invasora,,,,,
+Acteon tornatilis,autòctona,,,,,
+Actinia equina,autòctona,,,,,
+Actitis hypoleucos,autòctona,hivernant,solitària,sola,diürna,"a l'aigua, a terra"
+Actitis macularius,autòctona,accidental,,,diürna,a terra
+Adiantum capillus-veneris,autòctona,,,,,
+Adonis vernalis,autòctona,,,,,
+Aegaeon cataphractus,autòctona,,,,,
+Aegaeon lacazei,autòctona,,,,,
+Aegilops geniculata,autòctona,,,,,
+Aegithalos caudatus,autòctona,hivernant,gregària,en colònia laxa,diürna,entre la vegetació
+Aegonychon purpurocaeruleum,autòctona,,,,,
+Aegopinella nitidula,autòctona,,,,,
+Aegypius monachus,autòctona,accidental,,sola,diürna,a terra
+Aeluropus littoralis,autòctona,,,,,
+Aeonium arboreum,introduïda,,,,,
+Aequipecten opercularis,autòctona,,,,,
+Aequorea forskalea,autòctona,,,,,
+Aesculus hippocastanum,introduïda,,,,,
+Agapanthus praecox,introduïda,,,,,
+Agapornis fischeri,introduïda,,,,diürna,"a terra, entre la vegetació"
+Agapornis roseicollis,introduïda,,,,diürna,"a terra, entre la vegetació"
+Agave americana,invasora,,,,,
+Agave attenuata,introduïda,,,,,
+Agave fourcroydes,introduïda,,,,,
+Agave lophantha,introduïda,,,,,
+Agave salmiana,introduïda,,,,,
+Agave sisalana,introduïda,,,,,
+Agave vera-cruz,introduïda,,,,,
+Agave weberi,introduïda,,,,,
+Aglaophenia elongata,autòctona,,,,,
+Aglaophenia pluma,autòctona,,,,,
+Agrimonia eupatoria,autòctona,,,,,
+Agropyron cristatum,autòctona,,,,,
+Agrostemma githago,introduïda,,,,,
+Agrostis stolonifera,autòctona,,,,,
+Ailanthus altissima,invasora,,,,,
+Aiptasia mutabilis,autòctona,,,,,
+Aira cupaniana,autòctona,,,,,
+Aix galericulata,introduïda,accidental,gregària,sola,diürna,a l'aigua
+Aix sponsa,introduïda,,gregària,sola,diürna,a l'aigua
+Ajuga chamaepitys,autòctona,,,,,
+Ajuga iva,autòctona,,,,,
+Ajuga reptans,autòctona,,,,,
+Alauda arvensis,autòctona,hivernant,,sola,diürna,a terra
+Albunea carabus,autòctona,,,,,
+Alburnus alburnus,invasora,,,,,
+Alca torda,autòctona,hivernant,gregària,en colònia,diürna,a l'aigua
+Alcea rosea,introduïda,,,,,
+Alcedo atthis,autòctona,hivernant,solitària,sola,diürna,a l'aigua
+Alcyonium acaule,autòctona,,,,,
+Alcyonium palmatum,autòctona,,,,,
+Alectoris rufa,autòctona,tot l'any,gregària,sola,diürna,a terra
+Alisma lanceolatum,autòctona,,,,,
+Alisma plantago-aquatica,autòctona,,,,,
+Alitta virens,autòctona,,,,,
+Alkanna lutea,autòctona,,,,,
+Allium ampeloprasum,autòctona,,,,,
+Allium chamaemoly,autòctona,,,,,
+Allium longispathum,autòctona,,,,,
+Allium lusitanicum,autòctona,,,,,
+Allium moschatum,autòctona,,,,,
+Allium neapolitanum,introduïda,,,,,
+Allium paniculatum,autòctona,,,,,
+Allium roseum,autòctona,,,,,
+Allium rotundum,autòctona,,,,,
+Allium sphaerocephalon,autòctona,,,,,
+Allium triquetrum,introduïda,,,,,
+Alloteuthis media,autòctona,,,,,
+Alnus glutinosa,autòctona,,,,,
+Aloe arborescens,introduïda,,,,,
+Aloe maculata,introduïda,,,,,
+Aloe vera,introduïda,,,,,
+Alopochen aegyptiaca,invasora,,gregària,sola,diürna,"a l'aigua, a terra"
+Alosa alosa,autòctona,,,,,
+Alosa fallax,autòctona,,,,,
+Alpheus glaber,autòctona,,,,,
+Alsidium corallinum,autòctona,,,,,
+Alternanthera philoxeroides,invasora,,,,,
+Alternanthera pungens,introduïda,,,,,
+Althaea hirsuta,autòctona,,,,,
+Althaea officinalis,autòctona,,,,,
+Alvania geryonia,autòctona,,,,,
+Alvania mamillata,autòctona,,,,,
+Alytes almogavarii,autòctona,,,,,
+Alytes obstetricans,autòctona,,,,,
+Amandava amandava,invasora,,gregària,sola,diürna,"a terra, entre la vegetació"
+Amaranthus albus,introduïda,,,,,
+Amaranthus blitoides,introduïda,,,,,
+Amaranthus blitum,autòctona,,,,,
+Amaranthus deflexus,introduïda,,,,,
+Amaranthus emarginatus,introduïda,,,,,
+Amaranthus graecizans,autòctona,,,,,
+Amaranthus hybridus,introduïda,,,,,
+Amaranthus hypochondriacus,introduïda,,,,,
+Amaranthus muricatus,introduïda,,,,,
+Amaranthus palmeri,introduïda,,,,,
+Amaranthus retroflexus,introduïda,,,,,
+Amaranthus viridis,introduïda,,,,,
+Amathia verticillata,autòctona,,,,,
+Ambigolimax valentianus,autòctona,,,,,
+Ambrosia artemisiifolia,invasora,,,,,
+Ambrosia maritima,autòctona,,,,,
+Ambrosia psilostachya,introduïda,,,,,
+Ameiurus melas,invasora,,,,,
+Amelanchier ovalis,autòctona,,,,,
+Ammannia coccinea,introduïda,,,,,
+Ammannia robusta,introduïda,,,,,
+Ammotragus lervia,invasora,,,,,
+Ampelodesmos mauritanicus,autòctona,,,,,
+Amphiroa beauvoisii,autòctona,,,,,
+Ampullaceana balthica,autòctona,,,,,
+Anacamptis coriophora,autòctona,,,,,
+Anacamptis pyramidalis,autòctona,,,,,
+Anacyclus clavatus,autòctona,,,,,
+Anacyclus valentinus,autòctona,,,,,
+Anadara corbuloides,autòctona,,,,,
+Anadara kagoshimensis,introduïda,,,,,
+Anadara transversa,introduïda,,,,,
+Anapagurus laevis,autòctona,,,,,
+Anas acuta,autòctona,hivernant,gregària,sola,diürna,"a l'aigua, a terra"
+Anas bahamensis,introduïda,,,,diürna,a l'aigua
+Anas carolinensis,autòctona,hivernant,gregària,sola,,
+Anas crecca,autòctona,hivernant,gregària,sola,diürna,a l'aigua
+Anas platyrhynchos,autòctona,tot l'any,gregària,sola,diürna,a l'aigua
+Anchusa azurea,autòctona,,,,,
+Ancylus fluviatilis,autòctona,,,,,
+Andrachne telephioides,autòctona,,,,,
+Andropogon distachyos,autòctona,,,,,
+Andropogon virginicus,invasora,,,,,
+Andryala integrifolia,autòctona,,,,,
+Anemonia viridis,autòctona,,,,,
+Anguilla anguilla,autòctona,,,,,
+Anguis fragilis,autòctona,,,,,
+Anisus leucostoma,autòctona,,,,,
+Anisus spirorbis,autòctona,,,,,
+Anodonta cygnea,autòctona,,,,,
+Anomia ephippium,autòctona,,,,,
+Anredera cordifolia,introduïda,,,,,
+Anser albifrons,autòctona,accidental,gregària,sola,diürna,a terra
+Anser anser,autòctona,hivernant,gregària,,diürna,a terra
+Anser brachyrhynchus,autòctona,accidental,gregària,en colònia,diürna,"a l'aigua, a terra"
+Anser caerulescens,introduïda,accidental,,,diürna,a terra
+Anser cygnoides,introduïda,,,,diürna,a terra
+Anser fabalis,autòctona,accidental,gregària,sola,diürna,a terra
+Anser indicus,introduïda,accidental,,,diürna,a terra
+Anteaeolidiella lurana,introduïda,,,,,
+Antennella secundaria,autòctona,,,,,
+Anthemis arvensis,autòctona,,,,,
+Anthemis cotula,autòctona,,,,,
+Anthericum liliago,autòctona,,,,,
+Anthriscus cerefolium,introduïda,,,,,
+Anthropoides virgo,,,gregària,sola,diürna,a terra
+Anthus campestris,autòctona,de pas,,sola,diürna,a terra
+Anthus cervinus,autòctona,de pas,gregària,sola,diürna,a terra
+Anthus gustavi,,,,,diürna,a terra
+Anthus hodgsoni,,,gregària,sola,diürna,a terra
+Anthus petrosus,autòctona,accidental,,sola,diürna,a terra
+Anthus pratensis,autòctona,hivernant,gregària,sola,diürna,"a terra, entre la vegetació"
+Anthus richardi,autòctona,hivernant,,,diürna,a terra
+Anthus spinoletta,autòctona,hivernant,,sola,diürna,a terra
+Anthus trivialis,autòctona,de pas,solitària,sola,diürna,a terra
+Anthyllis cytisoides,autòctona,,,,,
+Anthyllis vulneraria,autòctona,,,,,
+Antirrhinum litigiosum,autòctona,,,,,
+Antirrhinum majus,autòctona,,,,,
+Aphanius fasciatus,introduïda,,,,,
+Aphrodita aculeata,autòctona,,,,,
+Aphyllanthes monspeliensis,autòctona,,,,,
+Apium graveolens,autòctona,,,,,
+Aplysia depilans,autòctona,,,,,
+Aplysia fasciata,autòctona,,,,,
+Apodemus sylvaticus,autòctona,,,,,
+Aporrhais pespelecani,autòctona,,,,,
+Aporrhais serresiana,autòctona,,,,,
+Apricaphanius iberus,autòctona,,,,,
+Aptyxis syracusana,autòctona,,,,,
+Apus affinis,,,,,diürna,volant
+Apus apus,autòctona,estival,gregària,en colònia,diürna,volant
+Apus pallidus,autòctona,de pas,gregària,en colònia,diürna,volant
+Aquila adalberti,autòctona,,,sola,diürna,a terra
+Aquila chrysaetos,autòctona,accidental,,sola,diürna,a terra
+Aquila clanga,autòctona,accidental,,sola,diürna,"a terra, entre la vegetació"
+Aquila fasciata,autòctona,tot l'any,,sola,,
+Aquila pomarina,autòctona,,,sola,diürna,entre la vegetació
+Aquilegia vulgaris,autòctona,,,,,
+Aratinga acuticaudata,introduïda,,,,diürna,entre la vegetació
+Aratinga mitrata,introduïda,,,,diürna,"a terra, entre la vegetació"
+Araujia sericifera,invasora,,,,,
+Arbutus unedo,autòctona,,,,,
+Arca noae,autòctona,,,,,
+Arctium minus,autòctona,,,,,
+Arctotheca calendula,introduïda,,,,,
+Arcuatula senhousia,introduïda,,,,,
+Ardea alba,autòctona,tot l'any,,,diürna,"a l'aigua, a terra"
+Ardea cinerea,autòctona,tot l'any,,en colònia,diürna,"a l'aigua, a terra"
+Ardea purpurea,autòctona,estival,solitària,en colònia,diürna,"a l'aigua, a terra"
+Ardeola ralloides,autòctona,estival,solitària,en colònia,diürna,"a l'aigua, a terra"
+Arenaria interpres,autòctona,hivernant,gregària,sola,diürna,a terra
+Arenaria leptoclados,autòctona,,,,,
+Arenaria serpyllifolia,autòctona,,,,,
+Argentina sphyraena,autòctona,,,,,
+Argyrolobium zanonii,autòctona,,,,,
+Ariosoma balearicum,autòctona,,,,,
+Aristolochia pistolochia,autòctona,,,,,
+Aristolochia sempervirens,introduïda,,,,,
+Armadillidium assimile,autòctona,,,,,
+Armadillidium granulatum,autòctona,,,,,
+Armadillidium vulgare,autòctona,,,,,
+Armadillo officinalis,autòctona,,,,,
+Armiger crista,autòctona,,,,,
+Arnoglossus imperialis,autòctona,,,,,
+Arnoglossus kessleri,autòctona,,,,,
+Arnoglossus laterna,autòctona,,,,,
+Arnoglossus rueppelii,autòctona,,,,,
+Arnoglossus thori,autòctona,,,,,
+Arrhenatherum elatius,autòctona,,,,,
+Artemia monica,introduïda,,,,,
+Artemisia annua,introduïda,,,,,
+Artemisia arborescens,introduïda,,,,,
+Artemisia caerulescens,autòctona,,,,,
+Artemisia campestris,autòctona,,,,,
+Artemisia verlotiorum,introduïda,,,,,
+Arthrocaulon macrostachyum,autòctona,,,,,
+Arum italicum,autòctona,,,,,
+Arundo donax,introduïda,,,,,
+Arundo micrantha,autòctona,,,,,
+Arvicola sapidus,autòctona,,,,,
+Ascidia mentula,autòctona,,,,,
+Asclepias syriaca,invasora,,,,,
+Asio flammeus,autòctona,de pas,solitària,sola,nocturna,a terra
+Asio otus,autòctona,hivernant,solitària,sola,nocturna,a terra
+Asparagopsis armata,invasora,,,,,
+Asparagopsis taxiformis,invasora,,,,,
+Asparagus acutifolius,autòctona,,,,,
+Asparagus aethiopicus,introduïda,,,,,
+Asparagus asparagoides,invasora,,,,,
+Asparagus horridus,autòctona,,,,,
+Asparagus officinalis,introduïda,,,,,
+Asparagus setaceus,introduïda,,,,,
+Asphodelus cerasifer,autòctona,,,,,
+Asphodelus fistulosus,autòctona,,,,,
+Asphodelus macrocarpus,autòctona,,,,,
+Asphodelus ramosus,autòctona,,,,,
+Asplenium adiantum-nigrum,autòctona,,,,,
+Asplenium ceterach,autòctona,,,,,
+Asplenium onopteris,autòctona,,,,,
+Asplenium petrarchae,autòctona,,,,,
+Asplenium quadrivalens,autòctona,,,,,
+Asplenium ruta-muraria,autòctona,,,,,
+Asplenium sagittatum,autòctona,,,,,
+Asplenium trichomanes,autòctona,,,,,
+Astarte sulcata,autòctona,,,,,
+Asterias amurensis,invasora,,,,,
+Asteriscus aquaticus,autòctona,,,,,
+Astragalus hamosus,autòctona,,,,,
+Astragalus monspessulanus,autòctona,,,,,
+Atelecyclus rotundatus,autòctona,,,,,
+Atelerix albiventris,invasora,,,,,
+Atelerix algirus,autòctona,,,,,
+Athanas nitescens,autòctona,,,,,
+Athene noctua,autòctona,tot l'any,,sola,nocturna,a terra
+Atherina boyeri,autòctona,,,,,
+Atractylis cancellata,autòctona,,,,,
+Atractylis humilis,autòctona,,,,,
+Atrina fragilis,autòctona,,,,,
+Atriplex halimus,autòctona,,,,,
+Atriplex hortensis,introduïda,,,,,
+Atriplex patula,autòctona,,,,,
+Atriplex prostrata,autòctona,,,,,
+Atriplex semibaccata,introduïda,,,,,
+Atriplex tornabenei,autòctona,,,,,
+Atropa belladonna,autòctona,,,,,
+Aucuba japonica,introduïda,,,,,
+Aurelia aurita,autòctona,,,,,
+Australoheros facetus,invasora,,,,,
+Austrocylindropuntia subulata,introduïda,,,,,
+Avellinia festucoides,autòctona,,,,,
+Avena barbata,autòctona,,,,,
+Avena fatua,introduïda,,,,,
+Avena sativa,introduïda,,,,,
+Avena sterilis,autòctona,,,,,
+Axonopus fissifolius,invasora,,,,,
+Aythya affinis,autòctona,,,,diürna,a l'aigua
+Aythya collaris,autòctona,accidental,,,diürna,a l'aigua
+Aythya ferina,autòctona,hivernant,gregària,en colònia laxa,diürna,a l'aigua
+Aythya fuligula,autòctona,hivernant,gregària,en colònia laxa,diürna,a l'aigua
+Aythya marila,autòctona,hivernant,gregària,en colònia laxa,diürna,a l'aigua
+Aythya nyroca,autòctona,hivernant,gregària,en colònia laxa,diürna,a l'aigua
+Azolla caroliniana,invasora,,,,,
+Azolla filiculoides,invasora,,,,,
+Azorinus chamasolen,autòctona,,,,,
+Baccharis halimifolia,invasora,,,,,
+Baccharis salicifolia,introduïda,,,,,
+Baccharis salicina,introduïda,,,,,
+Balistes capriscus,autòctona,,,,,
+Ballota nigra,autòctona,,,,,
+Barbatia barbata,autòctona,,,,,
+Barnea candida,autòctona,,,,,
+Bassia scoparia,autòctona,,,,,
+Bela nebula,autòctona,,,,,
+Belgrandia boscae,autòctona,,,,,
+Bellardia trixago,autòctona,,,,,
+Bellardia viscosa,autòctona,,,,,
+Bellis annua,autòctona,,,,,
+Bellis perennis,autòctona,,,,,
+Bellis sylvestris,autòctona,,,,,
+Belone belone,autòctona,,,,,
+Bergia capensis,introduïda,,,,,
+Berteroa incana,introduïda,,,,,
+Berthella perforata,autòctona,,,,,
+Beta maritima,autòctona,,,,,
+Beta vulgaris,introduïda,,,,,
+Bidens aurea,introduïda,,,,,
+Bidens frondosa,introduïda,,,,,
+Bidens subalternans,introduïda,,,,,
+Bidens tripartita,autòctona,,,,,
+Biscutella valentina,autòctona,,,,,
+Biserrula pelecinus,autòctona,,,,,
+Bithynia tentaculata,autòctona,,,,,
+Bituminaria bituminosa,autòctona,,,,,
+Bivetiella cancellata,autòctona,,,,,
+Bivetiella similis,autòctona,,,,,
+Blackstonia imperfoliata,autòctona,,,,,
+Blackstonia perfoliata,autòctona,,,,,
+Blennius ocellaris,autòctona,,,,,
+Blicca bjoerkna,introduïda,,,,,
+Bolboschoenus glaucus,autòctona,,,,,
+Bolboschoenus maritimus,autòctona,,,,,
+Bolinus brandaris,autòctona,,,,,
+Bolma rugosa,autòctona,,,,,
+Boops boops,autòctona,,,,,
+Borago officinalis,autòctona,,,,,
+Bosemprella incarnata,autòctona,,,,,
+Botaurus stellaris,autòctona,hivernant,solitària,sola,diürna,"a l'aigua, a terra"
+Bothriochloa ischaemum,autòctona,,,,,
+Bothus podas,autòctona,,,,,
+Botrylloides diegensis,introduïda,,,,,
+Boulardia latisquama,autòctona,,,,,
+Bowlesia incana,introduïda,,,,,
+Brachychiton populneus,introduïda,,,,,
+Brachynotus sexdentatus,autòctona,,,,,
+Brachypodium distachyon,autòctona,,,,,
+Brachypodium phoenicoides,autòctona,,,,,
+Brachypodium retusum,autòctona,,,,,
+Brachypodium sylvaticum,autòctona,,,,,
+Branchiomma luctuosum,introduïda,,,,,
+Branta bernicla,autòctona,hivernant,gregària,en colònia,diürna,"a l'aigua, a terra"
+Branta canadensis,invasora,accidental,gregària,en colònia,diürna,"a l'aigua, a terra"
+Branta leucopsis,autòctona,accidental,gregària,en colònia,diürna,a terra
+Brassica fruticulosa,autòctona,,,,,
+Brassica juncea,introduïda,,,,,
+Brassica napus,introduïda,,,,,
+Brassica oleracea,introduïda,,,,,
+Brassica tournefortii,introduïda,,,,,
+Bromus catharticus,introduïda,,,,,
+Bromus diandrus,autòctona,,,,,
+Bromus erectus,autòctona,,,,,
+Bromus hordeaceus,autòctona,,,,,
+Bromus lanceolatus,autòctona,,,,,
+Bromus madritensis,autòctona,,,,,
+Bromus rigidus,autòctona,,,,,
+Bromus rubens,autòctona,,,,,
+Bromus sterilis,autòctona,,,,,
+Broussonetia papyrifera,invasora,,,,,
+Bryonia dioica,autòctona,,,,,
+Bubo bubo,autòctona,accidental,solitària,sola,nocturna,a terra
+Bubulcus ibis,autòctona,tot l'any,gregària,en colònia,diürna,"a l'aigua, a terra"
+Bucanetes githagineus,autòctona,,gregària,sola,diürna,a terra
+Buccinum humphreysianum,autòctona,,,,,
+Bucephala clangula,autòctona,hivernant,gregària,sola,diürna,a l'aigua
+Buddleja davidii,invasora,,,,,
+Bufo spinosus,autòctona,,,,,
+Buglossidium luteum,autòctona,,,,,
+Buglossoides arvensis,autòctona,,,,,
+Bugula neritina,autòctona,,,,,
+Bupleurum fruticescens,autòctona,,,,,
+Bupleurum fruticosum,autòctona,,,,,
+Bupleurum rigidum,autòctona,,,,,
+Bupleurum tenuissimum,autòctona,,,,,
+Burhinus oedicnemus,autòctona,hivernant,gregària,sola,nocturna,a terra
+Buteo buteo,autòctona,hivernant,solitària,sola,diürna,a terra
+Buteo lagopus,autòctona,accidental,,sola,diürna,a terra
+Buteo rufinus,,,,sola,diürna,a terra
+Butomus umbellatus,autòctona,,,,,
+Buxus sempervirens,autòctona,,,,,
+Bythinella batalleri,autòctona,,,,,
+Cabestana cutacea,autòctona,,,,,
+Cabomba caroliniana,invasora,,,,,
+Cacatua galerita,introduïda,,,,diürna,"a terra, entre la vegetació"
+Caecum clarkii,autòctona,,,,,
+Cairina moschata,introduïda,,,,diürna,"a l'aigua, a terra"
+Cakile maritima,autòctona,,,,,
+Calamagrostis arenaria,autòctona,,,,,
+Calandrella brachydactyla,autòctona,estival,gregària,sola,diürna,a terra
+Calandrella rufescens,autòctona,tot l'any,gregària,sola,diürna,a terra
+Calappa granulata,autòctona,,,,,
+Calendula arvensis,autòctona,,,,,
+Calendula officinalis,introduïda,,,,,
+Calepina irregularis,autòctona,,,,,
+Calicotome spinosa,autòctona,,,,,
+Calidris acuminata,,,,,diürna,a terra
+Calidris alba,autòctona,hivernant,gregària,sola,diürna,a terra
+Calidris alpina,autòctona,hivernant,gregària,sola,diürna,a terra
+Calidris bairdii,autòctona,accidental,,,diürna,a terra
+Calidris canutus,autòctona,hivernant,gregària,sola,diürna,a terra
+Calidris falcinellus,autòctona,de pas,gregària,en colònia laxa,diürna,a terra
+Calidris ferruginea,autòctona,de pas,,,diürna,"a l'aigua, a terra"
+Calidris fuscicollis,autòctona,accidental,,,diürna,a terra
+Calidris maritima,autòctona,accidental,gregària,sola,diürna,a terra
+Calidris melanotos,autòctona,de pas,gregària,sola,diürna,a terra
+Calidris minuta,autòctona,hivernant,gregària,sola,diürna,"a l'aigua, a terra"
+Calidris minutilla,autòctona,accidental,,,diürna,a terra
+Calidris pugnax,autòctona,hivernant,gregària,sola,diürna,a terra
+Calidris pusilla,,,,,diürna,a terra
+Calidris subruficollis,autòctona,accidental,,,diürna,a terra
+Calidris temminckii,autòctona,de pas,gregària,sola,diürna,a terra
+Calidris tenuirostris,,,,,diürna,a terra
+Calliactis palliata,autòctona,,,,,
+Calliactis parasitica,autòctona,,,,,
+Callinectes sapidus,invasora,,,,,
+Callionymus maculatus,autòctona,,,,,
+Callionymus pusillus,autòctona,,,,,
+Calliostoma granulatum,autòctona,,,,,
+Callista chione,autòctona,,,,,
+Callistemon citrinus,introduïda,,,,,
+Callitriche obtusangula,autòctona,,,,,
+Callitriche platycarpa,autòctona,,,,,
+Callitriche stagnalis,autòctona,,,,,
+Calonectris diomedea,autòctona,de pas,,,diürna,a l'aigua
+Caltha palustris,autòctona,,,,,
+Calyptraea chinensis,autòctona,,,,,
+Calystegia sepium,autòctona,,,,,
+Calystegia soldanella,autòctona,,,,,
+Campanula erinus,autòctona,,,,,
+Campanula speciosa,autòctona,,,,,
+Campsis radicans,introduïda,,,,,
+Canis lupus,autòctona,,,,,
+Canna indica,introduïda,,,,,
+Capparis spinosa,autòctona,,,,,
+Capra pyrenaica,autòctona,,,,,
+Caprella scaura,invasora,,,,,
+Capreolus capreolus,autòctona,,,,,
+Caprimulgus europaeus,autòctona,de pas,solitària,sola,nocturna,volant
+Caprimulgus ruficollis,autòctona,de pas,solitària,sola,nocturna,volant
+Capros aper,autòctona,,,,,
+Capsella bursa-pastoris,autòctona,,,,,
+Capsella rubella,autòctona,,,,,
+Capulus ungaricus,autòctona,,,,,
+Caracollina lenticula,autòctona,,,,,
+Caranx crysos,autòctona,,,,,
+Caranx rhonchus,autòctona,,,,,
+Carapus acus,autòctona,,,,,
+Carassius auratus,introduïda,,,,,
+Carassius carassius,introduïda,,,,,
+Carcinus aestuarii,autòctona,,,,,
+Carcinus maenas,introduïda,,,,,
+Cardamine hirsuta,autòctona,,,,,
+Cardamine impatiens,autòctona,,,,,
+Cardiospermum grandiflorum,invasora,,,,,
+Cardita calyculata,autòctona,,,,,
+Cardites antiquatus,autòctona,,,,,
+Carduelis carduelis,autòctona,tot l'any,gregària,,diürna,entre la vegetació
+Carduelis citrinella,autòctona,,gregària,en colònia laxa,diürna,a terra
+Carduncellus monspelliensium,autòctona,,,,,
+Carduus pycnocephalus,autòctona,,,,,
+Carduus tenuiflorus,autòctona,,,,,
+Caretta caretta,autòctona,,,,,
+Carex acutiformis,autòctona,,,,,
+Carex distans,autòctona,,,,,
+Carex divisa,autòctona,,,,,
+Carex extensa,autòctona,,,,,
+Carex flacca,autòctona,,,,,
+Carex humilis,autòctona,,,,,
+Carex otrubae,autòctona,,,,,
+Carex pendula,autòctona,,,,,
+Carex riparia,autòctona,,,,,
+Carex vulpina,autòctona,,,,,
+Carlina lanata,autòctona,,,,,
+Carpobrotus acinaciformis,invasora,,,,,
+Carpobrotus edulis,invasora,,,,,
+Carpodacus erythrinus,autòctona,accidental,gregària,sola,diürna,"a terra, entre la vegetació"
+Carthamus lanatus,autòctona,,,,,
+Carybdea marsupialis,autòctona,,,,,
+Carychium minimum,autòctona,,,,,
+Casuarina cunninghamiana,introduïda,,,,,
+Catapodium hemipoa,autòctona,,,,,
+Catapodium marinum,autòctona,,,,,
+Catapodium rigidum,autòctona,,,,,
+Caulerpa cylindracea,introduïda,,,,,
+Caulerpa prolifera,autòctona,,,,,
+Caulerpa racemosa,invasora,,,,,
+Caulerpa taxifolia,invasora,,,,,
+Cecilioides acicula,autòctona,,,,,
+Cecropis daurica,autòctona,de pas,gregària,,diürna,volant
+Cedrus atlantica,introduïda,,,,,
+Celtis australis,introduïda,,,,,
+Cenchrus clandestinus,introduïda,,,,,
+Cenchrus longisetus,introduïda,,,,,
+Cenchrus setaceus,invasora,,,,,
+Cenchrus spinifex,introduïda,,,,,
+Centaurea antennata,autòctona,,,,,
+Centaurea aspera,autòctona,,,,,
+Centaurea calcitrapa,autòctona,,,,,
+Centaurea cyanus,introduïda,,,,,
+Centaurea diluta,introduïda,,,,,
+Centaurea dracunculifolia,autòctona,,,,,
+Centaurea jacea,autòctona,,,,,
+Centaurea linifolia,autòctona,,,,,
+Centaurea melitensis,autòctona,,,,,
+Centaurea seridis,autòctona,,,,,
+Centaurium erythraea,autòctona,,,,,
+Centaurium pulchellum,autòctona,,,,,
+Centaurium quadrifolium,autòctona,,,,,
+Centaurium tenuiflorum,autòctona,,,,,
+Centrocardita aculeata,autòctona,,,,,
+Centrophorus granulosus,autòctona,,,,,
+Centrophorus uyato,autòctona,,,,,
+Cepaea nemoralis,autòctona,,,,,
+Cephalanthera longifolia,autòctona,,,,,
+Cephalaria leucantha,autòctona,,,,,
+Cepola macrophthalma,autòctona,,,,,
+Ceramium diaphanum,autòctona,,,,,
+Ceramium echionotum,autòctona,,,,,
+Ceramium virgatum,autòctona,,,,,
+Cerastium glomeratum,autòctona,,,,,
+Cerastoderma glaucum,autòctona,,,,,
+Ceratia proxima,autòctona,,,,,
+Ceratonia siliqua,introduïda,,,,,
+Ceratophyllum demersum,autòctona,,,,,
+Cercis siliquastrum,introduïda,,,,,
+Cernuella virgata,autòctona,,,,,
+Certhia brachydactyla,autòctona,tot l'any,solitària,sola,diürna,"a terra, entre la vegetació"
+Certhia familiaris,autòctona,,solitària,sola,diürna,"a terra, entre la vegetació"
+Cervus elaphus,introduïda,,,,,
+Cestrum nocturnum,introduïda,,,,,
+Cestrum parqui,introduïda,,,,,
+Cettia cetti,autòctona,tot l'any,solitària,sola,diürna,a terra
+Chaenorhinum crassifolium,autòctona,,,,,
+Chaenorhinum origanifolium,autòctona,,,,,
+Chaetomorpha linum,autòctona,,,,,
+Chaetophiloscia elongata,autòctona,,,,,
+Chalcides bedriagai,autòctona,,,,,
+Chama gryphoides,autòctona,,,,,
+Chamaerops humilis,autòctona,,,,,
+Chamelea gallina,autòctona,,,,,
+Channa amphibeus,invasora,,,,,
+Channa andrao,invasora,,,,,
+Channa ara,invasora,,,,,
+Channa argus,invasora,,,,,
+Channa aristonei,invasora,,,,,
+Channa asiatica,invasora,,,,,
+Channa aurantimaculata,invasora,,,,,
+Channa aurantipectoralis,invasora,,,,,
+Channa auroflammea,invasora,,,,,
+Channa bankanensis,invasora,,,,,
+Channa baramensis,invasora,,,,,
+Channa barca,invasora,,,,,
+Channa bipuli,invasora,,,,,
+Channa bleheri,invasora,,,,,
+Channa brahmacharyi,invasora,,,,,
+Channa brunnea,invasora,,,,,
+Channa burmanica,invasora,,,,,
+Channa cocnhayia,invasora,,,,,
+Channa cyanospilos,invasora,,,,,
+Channa diplogramma,invasora,,,,,
+Channa elliptica,invasora,,,,,
+Channa gachua,invasora,,,,,
+Channa harcourtbutleri,invasora,,,,,
+Channa hoaluensis,invasora,,,,,
+Channa kelaartii,invasora,,,,,
+Channa lipor,invasora,,,,,
+Channa longistomata,invasora,,,,,
+Channa lucius,invasora,,,,,
+Channa maculata,invasora,,,,,
+Channa marulioides,invasora,,,,,
+Channa marulius,invasora,,,,,
+Channa melanoptera,invasora,,,,,
+Channa melanostigma,invasora,,,,,
+Channa melasoma,invasora,,,,,
+Channa micropeltes,invasora,,,,,
+Channa ninhbinhensis,invasora,,,,,
+Channa nox,invasora,,,,,
+Channa orientalis,invasora,,,,,
+Channa ornatipinnis,invasora,,,,,
+Channa panaw,invasora,,,,,
+Channa pardalis,invasora,,,,,
+Channa pleurophthalma,invasora,,,,,
+Channa pomanensis,invasora,,,,,
+Channa pulchra,invasora,,,,,
+Channa punctata,invasora,,,,,
+Channa quinquefasciata,invasora,,,,,
+Channa rara,invasora,,,,,
+Channa shingon,invasora,,,,,
+Channa stewartii,invasora,,,,,
+Channa stiktos,invasora,,,,,
+Channa striata,invasora,,,,,
+Channa torsaensis,invasora,,,,,
+Charadrius alexandrinus,autòctona,tot l'any,gregària,sola,diürna,"a l'aigua, a terra"
+Charadrius dubius,autòctona,de pas,,sola,diürna,a terra
+Charadrius hiaticula,autòctona,hivernant,gregària,sola,diürna,a terra
+Charadrius leschenaultii,autòctona,accidental,gregària,sola,diürna,a terra
+Charadrius morinellus,autòctona,de pas,gregària,sola,diürna,a terra
+Charonia lampas,autòctona,,,,,
+Cheilopogon heterurus,autòctona,,,,,
+Chelidonichthys cuculus,autòctona,,,,,
+Chelidonichthys lastoviza,autòctona,,,,,
+Chelidonichthys lucerna,autòctona,,,,,
+Chelidonichthys obscurus,autòctona,,,,,
+Chelidonium majus,autòctona,,,,,
+Chelon auratus,autòctona,,,,,
+Chelon labrosus,autòctona,,,,,
+Chelon ramada,autòctona,,,,,
+Chelon saliens,autòctona,,,,,
+Chelonia mydas,autòctona,,,,,
+Chelydra serpentina,introduïda,,,,,
+Chenopodiastrum murale,autòctona,,,,,
+Chenopodium album,autòctona,,,,,
+Chenopodium opulifolium,autòctona,,,,,
+Chenopodium vulvaria,autòctona,,,,,
+Cherax destructor,invasora,,,,,
+Chersophilus duponti,autòctona,,,sola,diürna,a terra
+Chiliadenus glutinosus,autòctona,,,,,
+Chlidonias hybrida,autòctona,tot l'any,gregària,en colònia,diürna,"a l'aigua, entre la vegetació"
+Chlidonias leucopterus,autòctona,de pas,gregària,en colònia,diürna,"a l'aigua, a terra, entre la vegetació"
+Chlidonias niger,autòctona,de pas,gregària,en colònia,diürna,a l'aigua
+Chloris chloris,autòctona,tot l'any,gregària,sola,diürna,"a terra, entre la vegetació"
+Chloris gayana,introduïda,,,,,
+Chlorophthalmus agassizi,autòctona,,,,,
+Chlorotocus crassicornis,autòctona,,,,,
+Chondracanthus acicularis,autòctona,,,,,
+Chondria capillaris,autòctona,,,,,
+Chondria dasyphylla,autòctona,,,,,
+Chondrilla juncea,autòctona,,,,,
+Chondrina farinesii,autòctona,,,,,
+Choreonema thuretii,autòctona,,,,,
+Chroicocephalus genei,autòctona,tot l'any,gregària,en colònia,diürna,a l'aigua
+Chroicocephalus ridibundus,autòctona,tot l'any,gregària,en colònia,diürna,"a l'aigua, a terra"
+Chromis chromis,autòctona,,,,,
+Chroodactylon ornatum,autòctona,,,,,
+Chrozophora tinctoria,autòctona,,,,,
+Chrysaora hysoscella,autòctona,,,,,
+Chrysemys picta,invasora,,,,,
+Chrysojasminum fruticans,autòctona,,,,,
+Cichorium intybus,autòctona,,,,,
+Cichorium pumilum,autòctona,,,,,
+Ciconia ciconia,autòctona,hivernant,gregària,,diürna,"a l'aigua, a terra"
+Ciconia nigra,autòctona,de pas,solitària,sola,diürna,a l'aigua
+Cinclus cinclus,autòctona,,solitària,sola,diürna,a l'aigua
+Ciocalypta penicillus,autòctona,,,,,
+Circaetus gallicus,autòctona,de pas,,sola,diürna,a terra
+Circulus striatus,autòctona,,,,,
+Circus aeruginosus,autòctona,hivernant,solitària,,diürna,a terra
+Circus cyaneus,autòctona,de pas,solitària,,diürna,a terra
+Circus macrourus,autòctona,accidental,solitària,sola,diürna,a terra
+Circus pygargus,autòctona,de pas,,,diürna,a terra
+Cirriformia tentaculata,autòctona,,,,,
+Cirsium arvense,autòctona,,,,,
+Cirsium monspessulanum,autòctona,,,,,
+Cirsium vulgare,autòctona,,,,,
+Cisticola juncidis,autòctona,tot l'any,solitària,sola,diürna,a terra
+Cistus albidus,autòctona,,,,,
+Cistus clusii,autòctona,,,,,
+Cistus crispus,autòctona,,,,,
+Cistus ladanifer,autòctona,,,,,
+Cistus monspeliensis,autòctona,,,,,
+Cistus salviifolius,autòctona,,,,,
+Citharus linguatula,autòctona,,,,,
+Citrullus lanatus,introduïda,,,,,
+Cladium mariscus,autòctona,,,,,
+Cladocora caespitosa,autòctona,,,,,
+Cladophora albida,autòctona,,,,,
+Cladophora glomerata,autòctona,,,,,
+Cladophora laetevirens,autòctona,,,,,
+Cladophora lehmanniana,autòctona,,,,,
+Cladophora rupestris,autòctona,,,,,
+Cladophora vagabunda,autòctona,,,,,
+Clamator glandarius,autòctona,de pas,solitària,,diürna,"a terra, entre la vegetació"
+Clangula hyemalis,autòctona,hivernant,gregària,sola,diürna,a l'aigua
+Clausilia rugosa,autòctona,,,,,
+Clavelina oblonga,invasora,,,,,
+Clelandella miliaris,autòctona,,,,,
+Clematis flammula,autòctona,,,,,
+Clematis vitalba,autòctona,,,,,
+Clerodendrum bungei,introduïda,,,,,
+Clibanarius erythropus,autòctona,,,,,
+Clinopodium nepeta,autòctona,,,,,
+Clinopodium serpyllifolium,autòctona,,,,,
+Clytia hemisphaerica,autòctona,,,,,
+Cobitis paludica,autòctona,,,,,
+Coccothraustes coccothraustes,autòctona,hivernant,gregària,,diürna,entre la vegetació
+Cochlicella acuta,autòctona,,,,,
+Cochlicella barbara,autòctona,,,,,
+Cochlicella conoidea,autòctona,,,,,
+Cochlicopa lubrica,autòctona,,,,,
+Codium bursa,autòctona,,,,,
+Codium decorticatum,autòctona,,,,,
+Codium fragile,invasora,,,,,
+Codium vermilara,autòctona,,,,,
+Coelorinchus caelorhincus,autòctona,,,,,
+Coleus neochilus,introduïda,,,,,
+Colocasia esculenta,introduïda,,,,,
+Coloeus monedula,autòctona,tot l'any,gregària,en colònia,diürna,"a terra, entre la vegetació"
+Colpomenia peregrina,introduïda,,,,,
+Colpomenia sinuosa,autòctona,,,,,
+Columba livia,introduïda,tot l'any,gregària,en colònia,diürna,a terra
+Columba oenas,autòctona,de pas,gregària,,diürna,a terra
+Columba palumbus,autòctona,tot l'any,gregària,sola,diürna,a terra
+Columbella rustica,autòctona,,,,,
+Colus jeffreysianus,introduïda,,,,,
+Colutea arborescens,autòctona,,,,,
+Conger conger,autòctona,,,,,
+Conium maculatum,autòctona,,,,,
+Conus ventricosus,autòctona,,,,,
+Convolvulus althaeoides,autòctona,,,,,
+Convolvulus arvensis,autòctona,,,,,
+Convolvulus lanuginosus,autòctona,,,,,
+Convolvulus lineatus,autòctona,,,,,
+Convolvulus sepium,autòctona,,,,,
+Coracias garrulus,autòctona,de pas,solitària,sola,diürna,a terra
+Corbicula fluminea,invasora,,,,,
+Corbicula javanica,introduïda,,,,,
+Cordylophora caspia,invasora,,,,,
+Coriaria myrtifolia,autòctona,,,,,
+Coris monspeliensis,autòctona,,,,,
+Cormus domestica,autòctona,,,,,
+Cornu aspersum,autòctona,,,,,
+Cornus sanguinea,autòctona,,,,,
+Coronella girondica,autòctona,,,,,
+Coronilla juncea,autòctona,,,,,
+Coronilla minima,autòctona,,,,,
+Coronilla scorpioides,autòctona,,,,,
+Coronilla valentina,introduïda,,,,,
+Cortaderia atacamensis,invasora,,,,,
+Cortaderia jubata,invasora,,,,,
+Cortaderia selloana,invasora,,,,,
+Corvus corax,autòctona,tot l'any,,sola,diürna,a terra
+Corvus cornix,autòctona,accidental,,,,
+Corvus corone,autòctona,accidental,,,diürna,a terra
+Corvus frugilegus,autòctona,,gregària,en colònia,diürna,a terra
+Corvus splendens,,,,,diürna,"a terra, entre la vegetació"
+Corystes cassivelaunus,autòctona,,,,,
+Cosmos bipinnatus,introduïda,,,,,
+Cotoneaster coriaceus,introduïda,,,,,
+Cotoneaster franchetii,introduïda,,,,,
+Cotoneaster pannosus,introduïda,,,,,
+Cotula australis,introduïda,,,,,
+Cotula coronopifolia,introduïda,,,,,
+Coturnix coturnix,autòctona,de pas,,sola,diürna,a terra
+Coturnix japonica,invasora,,,,diürna,a terra
+Cotyledon orbiculata,introduïda,,,,,
+Cotylorhiza tuberculata,autòctona,,,,,
+Crangon crangon,autòctona,,,,,
+Craspedacusta sowerbii,introduïda,,,,,
+Crassula helmsii,invasora,,,,,
+Crassula multicava,introduïda,,,,,
+Crassula ovata,introduïda,,,,,
+Crataegus azarolus,introduïda,,,,,
+Crataegus laevigata,autòctona,,,,,
+Crataegus monogyna,autòctona,,,,,
+Cratena peregrina,autòctona,,,,,
+Crella pulvinar,autòctona,,,,,
+Crepidula fornicata,invasora,,,,,
+Crepidula unguiformis,autòctona,,,,,
+Crepis albida,autòctona,,,,,
+Crepis bursifolia,introduïda,,,,,
+Crepis foetida,autòctona,,,,,
+Crepis sancta,introduïda,,,,,
+Crex crex,autòctona,de pas,solitària,sola,diürna,"a terra, entre la vegetació"
+Crithmum maritimum,autòctona,,,,,
+Crocidura russula,autòctona,,,,,
+Crucianella angustifolia,autòctona,,,,,
+Crucianella latifolia,autòctona,,,,,
+Crucianella maritima,autòctona,,,,,
+Crystallogobius linearis,autòctona,,,,,
+Ctenopharyngodon idella,introduïda,,,,,
+Cuculus canorus,autòctona,estival,solitària,,diürna,entre la vegetació
+Cucurbita ficifolia,introduïda,,,,,
+Cupressus sempervirens,introduïda,,,,,
+Curruca cantillans,,,,,diürna,entre la vegetació
+Curruca iberiae,autòctona,de pas,,sola,,
+Curruca melanocephala,autòctona,tot l'any,,sola,diürna,entre la vegetació
+Curruca subalpina,autòctona,de pas,,sola,,
+Cursorius cursor,autòctona,accidental,,,diürna,a terra
+Cuscuta campestris,introduïda,,,,,
+Cuscuta epithymum,autòctona,,,,,
+Cutandia maritima,autòctona,,,,,
+Cyanistes caeruleus,autòctona,hivernant,gregària,sola,diürna,entre la vegetació
+Cyanistes cyanus,,,,sola,diürna,entre la vegetació
+Cyanoliseus patagonus,introduïda,,,,diürna,"a terra, entre la vegetació"
+Cyanopica cyanus,introduïda,,gregària,en colònia,diürna,entre la vegetació
+Cyclospermum leptophyllum,introduïda,,,,,
+Cydonia oblonga,introduïda,,,,,
+Cygnus atratus,introduïda,,,,diürna,a l'aigua
+Cygnus columbianus,autòctona,accidental,gregària,sola,diürna,"a l'aigua, a terra"
+Cygnus cygnus,autòctona,accidental,gregària,sola,diürna,a l'aigua
+Cygnus olor,introduïda,accidental,gregària,sola,diürna,a l'aigua
+Cylichna cylindracea,autòctona,,,,,
+Cylindropuntia alcahes,invasora,,,,,
+Cylindropuntia cholla,invasora,,,,,
+Cylindropuntia fulgida,invasora,,,,,
+Cylindropuntia hystrix,invasora,,,,,
+Cylindropuntia imbricata,invasora,,,,,
+Cylindropuntia kleiniae,invasora,,,,,
+Cylindropuntia leptocaulis,invasora,,,,,
+Cylindropuntia multigeniculata,invasora,,,,,
+Cylindropuntia prolifera,invasora,,,,,
+Cylindropuntia tetracantha,invasora,,,,,
+Cylindropuntia tunicata,invasora,,,,,
+Cylindropuntia wolfii,invasora,,,,,
+Cymbalaria muralis,introduïda,,,,,
+Cymodocea nodosa,autòctona,,,,,
+Cynanchica pyrenaica,autòctona,,,,,
+Cynanchum acutum,autòctona,,,,,
+Cynara cardunculus,introduïda,,,,,
+Cynodon dactylon,autòctona,,,,,
+Cynoglossum creticum,autòctona,,,,,
+Cynoglossum officinale,autòctona,,,,,
+Cynosurus echinatus,autòctona,,,,,
+Cyperus alternifolius,introduïda,,,,,
+Cyperus capitatus,autòctona,,,,,
+Cyperus difformis,introduïda,,,,,
+Cyperus eragrostis,introduïda,,,,,
+Cyperus fuscus,autòctona,,,,,
+Cyperus longus,autòctona,,,,,
+Cyperus papyrus,introduïda,,,,,
+Cyperus rotundus,autòctona,,,,,
+Cyperus serotinus,autòctona,,,,,
+Cyprinus carpio,invasora,,,,,
+Cyrtomium falcatum,introduïda,,,,,
+Cystoseira aurantia,autòctona,,,,,
+Cystoseira compressa,autòctona,,,,,
+Cytinus ruber,autòctona,,,,,
+Cytisophyllum sessilifolium,autòctona,,,,,
+Dactylis glomerata,autòctona,,,,,
+Dactylopterus volitans,autòctona,,,,,
+Dalophis imberbis,autòctona,,,,,
+Daphne gnidium,autòctona,,,,,
+Dardanus arrosor,autòctona,,,,,
+Dardanus calidus,autòctona,,,,,
+Dasya rigidula,autòctona,,,,,
+Datura innoxia,introduïda,,,,,
+Datura stramonium,introduïda,,,,,
+Daucus carota,autòctona,,,,,
+Daucus pumilus,autòctona,,,,,
+Delairea odorata,invasora,,,,,
+Delichon urbicum,autòctona,estival,gregària,en colònia,diürna,volant
+Delphinium ajacis,introduïda,,,,,
+Delphinus delphis,autòctona,,,,,
+Deltentosteus quadrimaculatus,autòctona,,,,,
+Dendrocopos major,autòctona,,solitària,sola,diürna,entre la vegetació
+Dendrocygna autumnalis,introduïda,,,,,"a l'aigua, a terra"
+Dendrocygna bicolor,introduïda,accidental,,,nocturna,a l'aigua
+Dendrocygna viduata,introduïda,accidental,,,nocturna,a l'aigua
+Dendrodoris temarana,autòctona,,,,,
+Dentex dentex,autòctona,,,,,
+Derbesia tenuissima,autòctona,,,,,
+Dermochelys coriacea,autòctona,,,,,
+Deroceras laeve,autòctona,,,,,
+Deroceras reticulatum,autòctona,,,,,
+Dianthus barbatus,autòctona,,,,,
+Dianthus broteri,autòctona,,,,,
+Diazona violacea,autòctona,,,,,
+Dicentrarchus labrax,autòctona,,,,,
+Dichondra micrantha,introduïda,,,,,
+Dictamnus hispanicus,autòctona,,,,,
+Dictyota dichotoma,autòctona,,,,,
+Dictyota fasciola,autòctona,,,,,
+Didemnum vexillum,invasora,,,,,
+Didymosphenia geminatum,invasora,,,,,
+Digitalis obscura,autòctona,,,,,
+Digitaria ciliaris,introduïda,,,,,
+Digitaria horizontalis,introduïda,,,,,
+Digitaria sanguinalis,introduïda,,,,,
+Digitaria violascens,introduïda,,,,,
+Dikerogammarus villosus,invasora,,,,,
+Diodora gibberula,autòctona,,,,,
+Diodora graeca,autòctona,,,,,
+Diogenes pugilator,autòctona,,,,,
+Dioscorea communis,autòctona,,,,,
+Diospyros lotus,introduïda,,,,,
+Dipcadi serotinum,autòctona,,,,,
+Diplachne fusca,introduïda,,,,,
+Diplodonta rotundata,autòctona,,,,,
+Diplodus annularis,autòctona,,,,,
+Diplodus puntazzo,autòctona,,,,,
+Diplodus sargus,autòctona,,,,,
+Diplodus vulgaris,autòctona,,,,,
+Diplotaxis erucoides,autòctona,,,,,
+Diplotaxis muralis,autòctona,,,,,
+Diplotaxis tenuifolia,introduïda,,,,,
+Dipsacus fullonum,autòctona,,,,,
+Dipsacus sativus,introduïda,,,,,
+Discoglossus pictus,introduïda,,,,,
+Discus rotundatus,autòctona,,,,,
+Disphyma crassifolium,introduïda,,,,,
+Dittrichia viscosa,autòctona,,,,,
+Dodonaea viscosa,introduïda,,,,,
+Donacilla cornea,autòctona,,,,,
+Donax semistriatus,autòctona,,,,,
+Donax trunculus,autòctona,,,,,
+Donax venustus,autòctona,,,,,
+Doris pseudoargus,autòctona,,,,,
+Dosinia exoleta,autòctona,,,,,
+Dosinia lupinus,autòctona,,,,,
+Dreissena bugensis,invasora,,,,,
+Dreissena polymorpha,invasora,,,,,
+Drosanthemum floribundum,introduïda,,,,,
+Dryobates minor,autòctona,accidental,solitària,sola,diürna,entre la vegetació
+Duttaphrynus melanostictus,invasora,,,,,
+Dysidea fragilis,autòctona,,,,,
+Dyspanopeus sayi,invasora,,,,,
+Dysphania ambrosioides,introduïda,,,,,
+Dysphania multifida,introduïda,,,,,
+Dysphania pumilio,introduïda,,,,,
+Eastonia rugosa,autòctona,,,,,
+Ecballium elaterium,autòctona,,,,,
+Echelus myrus,autòctona,,,,,
+Echiichthys vipera,autòctona,,,,,
+Echinochloa colonum,introduïda,,,,,
+Echinochloa crus-galli,autòctona,,,,,
+Echinochloa oryzoides,introduïda,,,,,
+Echinolittorina punctata,autòctona,,,,,
+Echinophora spinosa,autòctona,,,,,
+Echinops ritro,autòctona,,,,,
+Echinops sphaerocephalus,autòctona,,,,,
+Echium arenarium,autòctona,,,,,
+Echium asperrimum,autòctona,,,,,
+Echium candicans,introduïda,,,,,
+Echium creticum,autòctona,,,,,
+Echium parviflorum,autòctona,,,,,
+Echium plantagineum,autòctona,,,,,
+Echium sabulicola,autòctona,,,,,
+Echium vulgare,autòctona,,,,,
+Eclipta prostrata,introduïda,,,,,
+Ecrobia ventrosa,autòctona,,,,,
+Ectocarpus siliculosus,autòctona,,,,,
+Egretta garzetta,autòctona,tot l'any,,en colònia,diürna,"a l'aigua, a terra"
+Egretta gularis,autòctona,estival,,,diürna,"a l'aigua, a terra"
+Ehrharta calycina,invasora,,,,,
+Elaeagnus angustifolia,introduïda,,,,,
+Elanus caeruleus,autòctona,,,sola,diürna,a terra
+Eledone cirrhosa,autòctona,,,,,
+Eledone moschata,autòctona,,,,,
+Eleocharis palustris,autòctona,,,,,
+Eleusine indica,introduïda,,,,,
+Eleusine tristachya,introduïda,,,,,
+Eliomys quercinus,autòctona,,,,,
+Ellisolandia elongata,autòctona,,,,,
+Elodea canadensis,invasora,,,,,
+Elodea densa,invasora,,,,,
+Elodea nuttallii,invasora,,,,,
+Emberiza calandra,autòctona,hivernant,gregària,sola,diürna,a terra
+Emberiza cia,autòctona,,,sola,diürna,a terra
+Emberiza cirlus,autòctona,accidental,gregària,sola,diürna,a terra
+Emberiza citrinella,autòctona,accidental,gregària,sola,diürna,a terra
+Emberiza hortulana,autòctona,de pas,,,diürna,"a terra, entre la vegetació"
+Emberiza melanocephala,autòctona,accidental,gregària,,diürna,entre la vegetació
+Emberiza pusilla,autòctona,,gregària,sola,diürna,entre la vegetació
+Emberiza schoeniclus,autòctona,tot l'any,gregària,sola,diürna,a terra
+Emys orbicularis,autòctona,,,,,
+Enginella leucozona,autòctona,,,,,
+Engraulis encrasicolus,autòctona,,,,,
+Ennucula aegeensis,autòctona,,,,,
+Ensis ensis,autòctona,,,,,
+Ensis megistus,autòctona,,,,,
+Ensis minor,autòctona,,,,,
+Eobania vermiculata,autòctona,,,,,
+Epidalea calamita,autòctona,,,,,
+Epilobium hirsutum,autòctona,,,,,
+Epilobium parviflorum,autòctona,,,,,
+Episcomitra cornicula,autòctona,,,,,
+Episcomitra zonata,autòctona,,,,,
+Eptesicus serotinus,autòctona,,,,,
+Equisetum arvense,autòctona,,,,,
+Equisetum palustre,autòctona,,,,,
+Equisetum ramosissimum,autòctona,,,,,
+Equisetum telmateia,autòctona,,,,,
+Eragrostis barrelieri,autòctona,,,,,
+Eragrostis cilianensis,autòctona,,,,,
+Eragrostis curvula,introduïda,,,,,
+Ercolania viridis,autòctona,,,,,
+Eremophila alpestris,,,gregària,sola,diürna,a terra
+Erica arborea,autòctona,,,,,
+Erica multiflora,autòctona,,,,,
+Erigeron bonariensis,introduïda,,,,,
+Erigeron canadensis,introduïda,,,,,
+Erigeron floribundus,introduïda,,,,,
+Erigeron karvinskianus,introduïda,,,,,
+Erigeron sumatrensis,introduïda,,,,,
+Erinacea anthyllis,autòctona,,,,,
+Erinaceus europaeus,autòctona,,,,,
+Erinus alpinus,autòctona,,,,,
+Eriocheir sinensis,invasora,,,,,
+Eriphia verrucosa,autòctona,,,,,
+Erithacus rubecula,autòctona,hivernant,solitària,sola,diürna,"a terra, entre la vegetació"
+Erodium chium,autòctona,,,,,
+Erodium cicutarium,autòctona,,,,,
+Erodium laciniatum,autòctona,,,,,
+Erodium malacoides,autòctona,,,,,
+Erodium moschatum,autòctona,,,,,
+Eruca vesicaria,autòctona,,,,,
+Erucastrum nasturtiifolium,autòctona,,,,,
+Eryngium bourgatii,autòctona,,,,,
+Eryngium campestre,autòctona,,,,,
+Eryngium maritimum,autòctona,,,,,
+Erythropygia galactotes,autòctona,,solitària,sola,diürna,"a terra, entre la vegetació"
+Erythrostemon gilliesii,introduïda,,,,,
+Esox lucius,invasora,,,,,
+Estrilda astrild,invasora,,gregària,sola,diürna,"a terra, entre la vegetació"
+Estrilda atricapilla,invasora,,,,diürna,a terra
+Estrilda caerulescens,invasora,,,,diürna,"a terra, entre la vegetació"
+Estrilda charmosyna,invasora,,,,diürna,"a terra, entre la vegetació"
+Estrilda cinderella,invasora,,,,,
+Estrilda coerulescens,invasora,,,,,
+Estrilda erythronotos,invasora,,,,diürna,"a terra, entre la vegetació"
+Estrilda incana,invasora,,,,,
+Estrilda jamesoni,invasora,,,,,
+Estrilda kandti,invasora,,,,diürna,
+Estrilda melanogenys,invasora,,,,,
+Estrilda melpoda,invasora,,gregària,,diürna,"a terra, entre la vegetació"
+Estrilda nigriloris,invasora,,,,diürna,a terra
+Estrilda nonnula,invasora,,,,diürna,"a terra, entre la vegetació"
+Estrilda ochrogaster,invasora,,,,,
+Estrilda paludicola,invasora,,,,diürna,"a terra, entre la vegetació"
+Estrilda perreini,invasora,,,,diürna,"a terra, entre la vegetació"
+Estrilda poliopareia,invasora,,,,diürna,a terra
+Estrilda rhodopyga,invasora,,,,diürna,"a terra, entre la vegetació"
+Estrilda rufibarba,invasora,,,,diürna,"a terra, entre la vegetació"
+Estrilda thomensis,invasora,,,,diürna,a terra
+Estrilda troglodytes,invasora,,,,diürna,"a terra, entre la vegetació"
+Ethusa mascarone,autòctona,,,,,
+Eucalyptus camaldulensis,introduïda,,,,,
+Eucalyptus globulus,introduïda,,,,,
+Euconulus fulvus,autòctona,,,,,
+Eudendrium racemosum,autòctona,,,,,
+Euglesa casertana,autòctona,,,,,
+Euglesa nitida,autòctona,,,,,
+Euglesa personata,autòctona,,,,,
+Eulimella acicula,autòctona,,,,,
+Eunicella verrucosa,autòctona,,,,,
+Euomphalia strigella,autòctona,,,,,
+Eupatorium cannabinum,autòctona,,,,,
+Euphorbia characias,autòctona,,,,,
+Euphorbia exigua,autòctona,,,,,
+Euphorbia flavicoma,autòctona,,,,,
+Euphorbia helioscopia,autòctona,,,,,
+Euphorbia hirsuta,autòctona,,,,,
+Euphorbia illirica,autòctona,,,,,
+Euphorbia lathyris,introduïda,,,,,
+Euphorbia maculata,introduïda,,,,,
+Euphorbia minuta,autòctona,,,,,
+Euphorbia nicaeensis,autòctona,,,,,
+Euphorbia paralias,autòctona,,,,,
+Euphorbia peplis,autòctona,,,,,
+Euphorbia peplus,autòctona,,,,,
+Euphorbia prostrata,introduïda,,,,,
+Euphorbia segetalis,autòctona,,,,,
+Euphorbia seguieriana,autòctona,,,,,
+Euphorbia serpens,introduïda,,,,,
+Euphorbia serrata,autòctona,,,,,
+Euphorbia terracina,autòctona,,,,,
+Euplectes afer,invasora,,,,diürna,a terra
+Euplectes albonotatus,invasora,,,,diürna,entre la vegetació
+Euplectes ardens,invasora,,,,diürna,"a terra, entre la vegetació"
+Euplectes aureus,invasora,,,,diürna,entre la vegetació
+Euplectes axillaris,invasora,,,,diürna,entre la vegetació
+Euplectes capensis,invasora,,,,diürna,entre la vegetació
+Euplectes diadematus,invasora,,,,diürna,a terra
+Euplectes franciscanus,invasora,,,,diürna,entre la vegetació
+Euplectes gierowii,invasora,,,,diürna,"a terra, entre la vegetació"
+Euplectes hartlaubi,invasora,,,,diürna,entre la vegetació
+Euplectes hordeaceus,invasora,,,,diürna,a terra
+Euplectes jacksoni,invasora,,,,diürna,entre la vegetació
+Euplectes macroura,invasora,,,,diürna,entre la vegetació
+Euplectes nigroventris,invasora,,,,diürna,entre la vegetació
+Euplectes orix,invasora,,,,diürna,entre la vegetació
+Euplectes progne,invasora,,,,diürna,entre la vegetació
+Euplectes psammacromius,invasora,,,,diürna,entre la vegetació
+Euspira fusca,autòctona,,,,,
+Euspira guilleminii,autòctona,,,,,
+Euspira macilenta,autòctona,,,,,
+Euspira nitida,autòctona,,,,,
+Euthria cornea,autòctona,,,,,
+Euthynnus alletteratus,autòctona,,,,,
+Eutrigla gurnardus,autòctona,,,,,
+Exaiptasia diaphana,autòctona,,,,,
+Fagus sylvatica,autòctona,,,,,
+Falco biarmicus,autòctona,accidental,en parella,sola,diürna,"a terra, entre la vegetació"
+Falco columbarius,autòctona,de pas,solitària,sola,diürna,"entre la vegetació, volant"
+Falco eleonorae,autòctona,,gregària,en colònia,diürna,"entre la vegetació, volant"
+Falco naumanni,autòctona,accidental,gregària,en colònia,diürna,"a terra, entre la vegetació"
+Falco peregrinus,autòctona,hivernant,solitària,sola,diürna,volant
+Falco subbuteo,autòctona,de pas,solitària,sola,diürna,"entre la vegetació, volant"
+Falco tinnunculus,autòctona,tot l'any,solitària,sola,diürna,a terra
+Falco vespertinus,autòctona,de pas,gregària,en colònia,diürna,a terra
+Fallopia baldschuanica,invasora,,,,,
+Fauchea repens,autòctona,,,,,
+Faxonius limosus,invasora,,,,,
+Ferula communis,introduïda,,,,,
+Ferussacia folliculum,autòctona,,,,,
+Festuca fasciculata,autòctona,,,,,
+Festuca membranacea,autòctona,,,,,
+Festuca rubra,autòctona,,,,,
+Ficedula albicollis,autòctona,accidental,gregària,sola,diürna,entre la vegetació
+Ficedula hypoleuca,autòctona,de pas,solitària,sola,diürna,entre la vegetació
+Ficedula parva,autòctona,accidental,solitària,sola,diürna,entre la vegetació
+Ficedula semitorquata,,,,sola,diürna,entre la vegetació
+Ficopomatus enigmaticus,invasora,,,,,
+Ficus carica,introduïda,,,,,
+Ficus elastica,introduïda,,,,,
+Filago congesta,autòctona,,,,,
+Filago pyramidata,autòctona,,,,,
+Firmiana simplex,introduïda,,,,,
+Fissurella nubecula,autòctona,,,,,
+Fistularia commersonii,introduïda,,,,,
+Flexopecten flexuosus,autòctona,,,,,
+Flexopecten glaber,autòctona,,,,,
+Flexopecten hyalinus,autòctona,,,,,
+Francolinus francolinus,introduïda,,en parella,sola,diürna,a terra
+Frankenia pulverulenta,autòctona,,,,,
+Fratercula arctica,autòctona,hivernant,solitària,en colònia,diürna,a l'aigua
+Fraxinus angustifolia,autòctona,,,,,
+Fraxinus ornus,introduïda,,,,,
+Fraxinus pennsylvanica,introduïda,,,,,
+Freesia leichtlinii,introduïda,,,,,
+Fringilla coelebs,autòctona,hivernant,gregària,sola,diürna,"a terra, entre la vegetació"
+Fringilla montifringilla,autòctona,hivernant,gregària,en colònia laxa,diürna,"a terra, entre la vegetació"
+Fritillaria lusitanica,autòctona,,,,,
+Fulica atra,autòctona,tot l'any,gregària,sola,diürna,a l'aigua
+Fulica cristata,autòctona,tot l'any,gregària,sola,diürna,a l'aigua
+Fumana ericifolia,autòctona,,,,,
+Fumana ericoides,autòctona,,,,,
+Fumana laevipes,autòctona,,,,,
+Fumana laevis,autòctona,,,,,
+Fumana procumbens,autòctona,,,,,
+Fumana thymifolia,autòctona,,,,,
+Fumaria barnolae,autòctona,,,,,
+Fumaria bastardii,autòctona,,,,,
+Fumaria capreolata,autòctona,,,,,
+Fumaria gaillardotii,autòctona,,,,,
+Fumaria officinalis,autòctona,,,,,
+Fumaria parviflora,autòctona,,,,,
+Fundulus heteroclitus,invasora,,,,,
+Funiculina quadrangularis,autòctona,,,,,
+Gadiculus argenteus,autòctona,,,,,
+Gaidropsarus biscayensis,autòctona,,,,,
+Galactites tomentosa,autòctona,,,,,
+Galatella sedifolia,autòctona,,,,,
+Galathea intermedia,autòctona,,,,,
+Galathea strigosa,autòctona,,,,,
+Galba truncatula,autòctona,,,,,
+Galeodea echinophora,autòctona,,,,,
+Galeodea rugosa,autòctona,,,,,
+Galerida cristata,autòctona,tot l'any,en parella,sola,diürna,a terra
+Galerida theklae,autòctona,,en parella,sola,diürna,a terra
+Galeus melastomus,autòctona,,,,,
+Galinsoga quadriradiata,introduïda,,,,,
+Galium aparine,autòctona,,,,,
+Galium divaricatum,autòctona,,,,,
+Galium lucidum,autòctona,,,,,
+Galium murale,autòctona,,,,,
+Galium papillosum,autòctona,,,,,
+Galium parisiense,autòctona,,,,,
+Galium spurium,autòctona,,,,,
+Galium tricornutum,introduïda,,,,,
+Galium verrucosum,autòctona,,,,,
+Galium verum,autòctona,,,,,
+Gallinago gallinago,autòctona,hivernant,gregària,sola,diürna,a terra
+Gallinago media,autòctona,accidental,solitària,sola,diürna,"a l'aigua, a terra"
+Gallinula chloropus,autòctona,tot l'any,solitària,sola,diürna,a terra
+Gallus gallus,introduïda,,,,diürna,a terra
+Gambusia holbrooki,invasora,,,,,
+Gammarus aequicauda,autòctona,,,,,
+Gari depressa,autòctona,,,,,
+Garrulus glandarius,autòctona,,en parella,sola,diürna,"a terra, entre la vegetació"
+Gasterosteus aculeatus,autòctona,,,,,
+Gastrana fragilis,autòctona,,,,,
+Gastroclonium ovatum,autòctona,,,,,
+Gavia arctica,autòctona,hivernant,,sola,diürna,a l'aigua
+Gavia immer,autòctona,hivernant,,sola,diürna,a l'aigua
+Gavia stellata,autòctona,hivernant,,sola,diürna,a l'aigua
+Gayralia oxysperma,autòctona,,,,,
+Gazania rigens,introduïda,,,,,
+Gelidium crinale,autòctona,,,,,
+Gelidium pusillum,autòctona,,,,,
+Gelidium spathulatum,autòctona,,,,,
+Gelidium spinosum,autòctona,,,,,
+Gelochelidon nilotica,autòctona,estival,gregària,en colònia,diürna,"a l'aigua, a terra, entre la vegetació"
+Genetta genetta,introduïda,,,,,
+Genista hispanica,autòctona,,,,,
+Genista monspessulana,autòctona,,,,,
+Genista scorpius,autòctona,,,,,
+Geranium columbinum,autòctona,,,,,
+Geranium dissectum,autòctona,,,,,
+Geranium molle,autòctona,,,,,
+Geranium purpureum,autòctona,,,,,
+Geranium robertianum,autòctona,,,,,
+Geranium rotundifolium,autòctona,,,,,
+Geranium sanguineum,autòctona,,,,,
+Gibbula ardens,autòctona,,,,,
+Gibbula magus,autòctona,,,,,
+Gladiolus dubius,autòctona,,,,,
+Gladiolus italicus,introduïda,,,,,
+Glareola pratincola,autòctona,estival,gregària,en colònia,diürna,volant
+Glaucium corniculatum,autòctona,,,,,
+Glaucium flavum,autòctona,,,,,
+Glebionis coronaria,autòctona,,,,,
+Glebionis segetum,introduïda,,,,,
+Gleditsia triacanthos,introduïda,,,,,
+Globularia alypum,autòctona,,,,,
+Globularia vulgaris,autòctona,,,,,
+Glossus humanus,autòctona,,,,,
+Glycymeris bimaculata,autòctona,,,,,
+Glycymeris glycymeris,autòctona,,,,,
+Glycymeris nummaria,autòctona,,,,,
+Glycyrrhiza glabra,autòctona,,,,,
+Gobio lozanoi,introduïda,,,,,
+Gobius niger,autòctona,,,,,
+Gobius paganellus,autòctona,,,,,
+Gomphocarpus fruticosus,introduïda,,,,,
+Gomphocarpus physocarpus,introduïda,,,,,
+Goneplax rhomboides,autòctona,,,,,
+Gongolaria barbata,autòctona,,,,,
+Gracilaria bursa-pastoris,autòctona,,,,,
+Gracilaria dura,autòctona,,,,,
+Gracilaria longissima,autòctona,,,,,
+Gracilaria vermiculophylla,invasora,,,,,
+Graniberia braunii,autòctona,,,,,
+Granopupa granum,autòctona,,,,,
+Graptemys ouachitensis,introduïda,,,,,
+Graptemys pseudogeographica,introduïda,,,,,
+Grateloupia turuturu,invasora,,,,,
+Gregariella petagnae,autòctona,,,,,
+Grus grus,autòctona,de pas,gregària,sola,diürna,"a l'aigua, a terra"
+Gunnera tinctoria,invasora,,,,,
+Gymnocoronis spilanthoides,invasora,,,,,
+Gymnura altavela,autòctona,,,,,
+Gypaetus barbatus,autòctona,,solitària,sola,diürna,a terra
+Gyps fulvus,autòctona,tot l'any,,en colònia,diürna,a terra
+Gyraulus chinensis,invasora,,,,,
+Haematopus ostralegus,autòctona,tot l'any,gregària,sola,diürna,"a l'aigua, a terra"
+Hakea sericea,invasora,,,,,
+Haliaeetus albicilla,autòctona,accidental,,sola,diürna,a l'aigua
+Halichondria panicea,autòctona,,,,,
+Halimione portulacoides,autòctona,,,,,
+Halimium halimifolium,autòctona,,,,,
+Haliotis tuberculata,autòctona,,,,,
+Halopteris scoparia,autòctona,,,,,
+Haminoea exigua,autòctona,,,,,
+Haminoea hydatis,autòctona,,,,,
+Haminoea navicula,autòctona,,,,,
+Haminoea orbignyana,autòctona,,,,,
+Hedera helix,autòctona,,,,,
+Hedychium gardnerianum,invasora,,,,,
+Hedypnois cretica,autòctona,,,,,
+Hedypnois rhagadioloides,autòctona,,,,,
+Helianthemum apenninum,autòctona,,,,,
+Helianthemum marifolium,autòctona,,,,,
+Helianthemum nummularium,autòctona,,,,,
+Helianthemum syriacum,autòctona,,,,,
+Helianthemum violaceum,autòctona,,,,,
+Helianthus annuus,introduïda,,,,,
+Helianthus tuberosus,invasora,,,,,
+Helichrysum luteoalbum,autòctona,,,,,
+Helichrysum serotinum,autòctona,,,,,
+Helichrysum stoechas,autòctona,,,,,
+Helicigona lapicida,autòctona,,,,,
+Helicolenus dactylopterus,autòctona,,,,,
+Helictochloa bromoides,autòctona,,,,,
+Helictochloa pratensis,autòctona,,,,,
+Heliotropium curassavicum,introduïda,,,,,
+Heliotropium europaeum,autòctona,,,,,
+Helleborus foetidus,autòctona,,,,,
+Helminthotheca echioides,autòctona,,,,,
+Helosciadium nodiflorum,autòctona,,,,,
+Hemidactylus turcicus,introduïda,,,,,
+Hemiechinus auritus,invasora,,,,,
+Hemimysis lamornae,autòctona,,,,,
+Hemorrhois hippocrepis,autòctona,,,,,
+Heptranchias perlo,autòctona,,,,,
+Heracleum mantegazzianum,invasora,,,,,
+Heracleum persicum,invasora,,,,,
+Heracleum sosnowskyi,invasora,,,,,
+Herniaria cinerea,autòctona,,,,,
+Herpestes javanicus,invasora,,,,,
+Heteranthera limosa,introduïda,,,,,
+Heteranthera reniformis,introduïda,,,,,
+Heteropogon contortus,autòctona,,,,,
+Hexanchus griseus,autòctona,,,,,
+Hexaplex trunculus,autòctona,,,,,
+Hibiscus syriacus,introduïda,,,,,
+Hieraaetus pennatus,autòctona,de pas,,sola,diürna,a terra
+Hieracium lawsonii,autòctona,,,,,
+Hieracium murorum,autòctona,,,,,
+Himantopus himantopus,autòctona,estival,gregària,en colònia,diürna,a l'aigua
+Hippeutis complanatus,autòctona,,,,,
+Hippocampus hippocampus,autòctona,,,,,
+Hippocrepis ciliata,autòctona,,,,,
+Hippocrepis comosa,autòctona,,,,,
+Hippocrepis emerus,autòctona,,,,,
+Hippolais icterina,autòctona,de pas,solitària,sola,diürna,entre la vegetació
+Hippolais polyglotta,autòctona,de pas,solitària,sola,diürna,entre la vegetació
+Hippolyte leptocerus,autòctona,,,,,
+Hippopodius hippopus,autòctona,,,,,
+Hirschfeldia incana,autòctona,,,,,
+Hirundo rustica,autòctona,estival,gregària,sola,diürna,volant
+Hohenwartiana disparata,autòctona,,,,,
+Homalopoma sanguineum,autòctona,,,,,
+Hordeum marinum,autòctona,,,,,
+Hordeum murinum,autòctona,,,,,
+Hormathia alba,autòctona,,,,,
+Hornungia procumbens,autòctona,,,,,
+Humulus lupulus,autòctona,,,,,
+Humulus scandens,invasora,,,,,
+Hyala vitrea,autòctona,,,,,
+Hydra oligactis,autòctona,,,,,
+Hydrobates pelagicus,autòctona,de pas,,en colònia,diürna,a l'aigua
+Hydrocharis laevigata,invasora,,,,,
+Hydrocoloeus minutus,autòctona,de pas,gregària,en colònia,diürna,"a l'aigua, a terra"
+Hydrocotyle ranunculoides,invasora,,,,,
+Hydroides dirampha,introduïda,,,,,
+Hydroprogne caspia,autòctona,de pas,solitària,en colònia,diürna,a l'aigua
+Hyla meridionalis,autòctona,,,,,
+Hyoscyamus albus,autòctona,,,,,
+Hyparrhenia hirta,autòctona,,,,,
+Hypecoum imberbe,autòctona,,,,,
+Hypericum perforatum,autòctona,,,,,
+Hypnea musciformis,autòctona,,,,,
+Hypnea spinella,autòctona,,,,,
+Hypochaeris radicata,autòctona,,,,,
+Hypostomus plecostomus,invasora,,,,,
+Hypsugo savii,autòctona,,,,,
+Ichthyaetus audouinii,autòctona,tot l'any,gregària,en colònia,diürna,a l'aigua
+Ichthyaetus melanocephalus,autòctona,tot l'any,gregària,en colònia,diürna,"a l'aigua, a terra"
+Ictalurus punctatus,invasora,,,,,
+Idotea balthica,autòctona,,,,,
+Iduna aedon,,,,,diürna,entre la vegetació
+Iduna opaca,autòctona,accidental,,,diürna,entre la vegetació
+Iduna pallida,,,solitària,en colònia laxa,diürna,entre la vegetació
+Ilia nucleus,autòctona,,,,,
+Illex coindetii,autòctona,,,,,
+Impatiens glandulifera,invasora,,,,,
+Imperata cylindrica,autòctona,,,,,
+Inachus communissimus,autòctona,,,,,
+Inachus dorsettensis,autòctona,,,,,
+Ipomoea batatas,introduïda,,,,,
+Ipomoea indica,introduïda,,,,,
+Ipomoea purpurea,introduïda,,,,,
+Ipomoea sagittata,introduïda,,,,,
+Iris florentina,introduïda,,,,,
+Iris foetidissima,autòctona,,,,,
+Iris germanica,introduïda,,,,,
+Iris lutescens,autòctona,,,,,
+Iris pseudacorus,autòctona,,,,,
+Iris reichenbachiana,autòctona,,,,,
+Iris xiphium,autòctona,,,,,
+Islamia lagari,autòctona,,,,,
+Ixobrychus minutus,autòctona,estival,,sola,diürna,"a l'aigua, a terra"
+Jacaranda mimosifolia,introduïda,,,,,
+Jacobaea maritima,autòctona,,,,,
+Jaminia quadridens,autòctona,,,,,
+Jania adhaerens,autòctona,,,,,
+Jania rubens,autòctona,,,,,
+Jania virgata,autòctona,,,,,
+Jarava plumosa,introduïda,,,,,
+Juglans regia,introduïda,,,,,
+Jujubinus gravinae,autòctona,,,,,
+Jujubinus striatus,autòctona,,,,,
+Juncus acutus,autòctona,,,,,
+Juncus articulatus,autòctona,,,,,
+Juncus bufonius,autòctona,,,,,
+Juncus gerardi,autòctona,,,,,
+Juncus hybridus,autòctona,,,,,
+Juncus inflexus,autòctona,,,,,
+Juncus maritimus,autòctona,,,,,
+Juncus rigidus,autòctona,,,,,
+Juncus subnodulosus,autòctona,,,,,
+Juncus subulatus,autòctona,,,,,
+Juniperus oxycedrus,autòctona,,,,,
+Juniperus phoenicea,autòctona,,,,,
+Jynx torquilla,autòctona,de pas,solitària,sola,diürna,"a terra, entre la vegetació"
+Kalanchoe delagoensis,introduïda,,,,,
+Kalanchoe sexangularis,introduïda,,,,,
+Kickxia elatine,autòctona,,,,,
+Kickxia spuria,autòctona,,,,,
+Kirchenpaueria halecioides,autòctona,,,,,
+Knautia arvensis,autòctona,,,,,
+Knautia rupicola,autòctona,,,,,
+Koelreuteria paniculata,introduïda,,,,,
+Koenigia polystachya,invasora,,,,,
+Kosteletzkya pentacarpos,autòctona,,,,,
+Lactuca sativa,introduïda,,,,,
+Lactuca serriola,autòctona,,,,,
+Lactuca tenerrima,autòctona,,,,,
+Lactuca viminea,autòctona,,,,,
+Lactuca virosa,autòctona,,,,,
+Laevicardium crassum,autòctona,,,,,
+Laevicardium oblongum,autòctona,,,,,
+Lagarosiphon major,invasora,,,,,
+Lagurus ovatus,autòctona,,,,,
+Lajonkairia lajonkairii,autòctona,,,,,
+Lamarckia aurea,autòctona,,,,,
+Lamium amplexicaule,autòctona,,,,,
+Lamium maculatum,autòctona,,,,,
+Lampanyctus crocodilus,autòctona,,,,,
+Lamprotornis purpureus,introduïda,,,,diürna,"a terra, entre la vegetació"
+Lanius collurio,autòctona,accidental,solitària,sola,diürna,
+Lanius cristatus,autòctona,accidental,,,diürna,a terra
+Lanius excubitor,,,solitària,sola,diürna,a terra
+Lanius isabellinus,autòctona,accidental,solitària,sola,diürna,"a terra, entre la vegetació"
+Lanius meridionalis,autòctona,hivernant,solitària,sola,diürna,entre la vegetació
+Lanius minor,autòctona,,solitària,en colònia laxa,diürna,a terra
+Lanius senator,autòctona,de pas,solitària,sola,diürna,a terra
+Lantana camara,introduïda,,,,,
+Laomedea flexuosa,autòctona,,,,,
+Larus argentatus,autòctona,hivernant,gregària,en colònia,diürna,"a l'aigua, a terra"
+Larus cachinnans,autòctona,hivernant,gregària,en colònia,diürna,"a l'aigua, a terra"
+Larus canus,autòctona,hivernant,gregària,,diürna,"a l'aigua, a terra"
+Larus delawarensis,autòctona,accidental,,,diürna,"a l'aigua, a terra"
+Larus fuscus,autòctona,tot l'any,gregària,en colònia,diürna,"a l'aigua, a terra"
+Larus glaucoides,autòctona,accidental,gregària,en colònia,diürna,"a l'aigua, a terra"
+Larus hyperboreus,,,gregària,,diürna,"a l'aigua, a terra"
+Larus marinus,autòctona,accidental,,,diürna,a terra
+Larus michahellis,autòctona,tot l'any,gregària,en colònia,diürna,"a l'aigua, a terra"
+Laserpitium gallicum,autòctona,,,,,
+Lathraea clandestina,autòctona,,,,,
+Lathyrus annuus,autòctona,,,,,
+Lathyrus cicera,autòctona,,,,,
+Lathyrus clymenum,autòctona,,,,,
+Lathyrus hirsutus,autòctona,,,,,
+Lathyrus latifolius,autòctona,,,,,
+Lathyrus ochrus,autòctona,,,,,
+Lathyrus oleraceus,introduïda,,,,,
+Lathyrus saxatilis,autòctona,,,,,
+Lathyrus tingitanus,introduïda,,,,,
+Laticorophium baconi,invasora,,,,,
+Laurencia dendroidea,autòctona,,,,,
+Lauria cylindracea,autòctona,,,,,
+Laurus nobilis,autòctona,,,,,
+Lavandula dentata,introduïda,,,,,
+Lavandula latifolia,autòctona,,,,,
+Lavandula stoechas,autòctona,,,,,
+Leersia oryzoides,autòctona,,,,,
+Lehmannia marginata,autòctona,,,,,
+Leiochrides deltaicus,autòctona,,,,,
+Leiothrix lutea,invasora,,,,diürna,"a terra, entre la vegetació"
+Lembulus pella,autòctona,,,,,
+Lemna gibba,autòctona,,,,,
+Lemna minor,autòctona,,,,,
+Lemna minuta,introduïda,,,,,
+Lemna trisulca,autòctona,,,,,
+Lentidium mediterraneum,autòctona,,,,,
+Lepidium bonariense,introduïda,,,,,
+Lepidium coronopus,autòctona,,,,,
+Lepidium densiflorum,introduïda,,,,,
+Lepidium didymum,introduïda,,,,,
+Lepidium draba,autòctona,,,,,
+Lepidium graminifolium,autòctona,,,,,
+Lepidium latifolium,introduïda,,,,,
+Lepidium ruderale,autòctona,,,,,
+Lepidopus caudatus,autòctona,,,,,
+Lepidorhombus boscii,autòctona,,,,,
+Lepidotrigla cavillone,autòctona,,,,,
+Lepidotrigla dieuzeidei,autòctona,,,,,
+Lepomis gibbosus,invasora,,,,,
+Leptogorgia sarmentosa,autòctona,,,,,
+Leptoptilos crumeniferus,introduïda,,,,diürna,"a l'aigua, a terra"
+Lepus europaeus,autòctona,,,,,
+Lepus granatensis,autòctona,,,,,
+Lespedeza cuneata,invasora,,,,,
+Lesueurigobius friesii,autòctona,,,,,
+Lesueurigobius suerii,autòctona,,,,,
+Leucaena leucocephala,introduïda,,,,,
+Leucanthemum ageratifolium,autòctona,,,,,
+Leuciscus aspius,introduïda,,,,,
+Leucophaeus atricilla,,,,,diürna,"a l'aigua, a terra"
+Leucophaeus pipixcan,autòctona,,,,diürna,"a l'aigua, a terra, entre la vegetació"
+Leucophytia bidentata,autòctona,,,,,
+Leuzea conifera,autòctona,,,,,
+Lichia amia,autòctona,,,,,
+Ligia italica,autòctona,,,,,
+Ligustrum japonicum,introduïda,,,,,
+Ligustrum lucidum,introduïda,,,,,
+Ligustrum vulgare,autòctona,,,,,
+Lilium candidum,introduïda,,,,,
+Lilium pyrenaicum,autòctona,,,,,
+Limacus flavus,autòctona,,,,,
+Limaria tuberculata,autòctona,,,,,
+Limbarda crithmoides,autòctona,,,,,
+Limnodromus scolopaceus,autòctona,accidental,,,diürna,"a l'aigua, a terra"
+Limnoperna fortunei,invasora,,,,,
+Limodorum abortivum,autòctona,,,,,
+Limodorum trabutianum,autòctona,,,,,
+Limoniastrum monopetalum,autòctona,,,,,
+Limonium bellidifolium,autòctona,,,,,
+Limonium densissimum,autòctona,,,,,
+Limonium echioides,autòctona,,,,,
+Limonium gibertii,autòctona,,,,,
+Limonium girardianum,autòctona,,,,,
+Limonium latebracteatum,autòctona,,,,,
+Limonium narbonense,autòctona,,,,,
+Limonium sinuatum,introduïda,,,,,
+Limonium vigoi,autòctona,,,,,
+Limonium virgatum,autòctona,,,,,
+Limosa lapponica,autòctona,hivernant,gregària,en colònia laxa,diürna,"a l'aigua, a terra"
+Limosa limosa,autòctona,hivernant,gregària,en colònia,diürna,"a l'aigua, a terra"
+Linaria aeruginea,autòctona,,,,,
+Linaria arvensis,autòctona,,,,,
+Linaria cannabina,autòctona,hivernant,gregària,,diürna,"a terra, entre la vegetació"
+Linaria micrantha,autòctona,,,,,
+Linaria simplex,autòctona,,,,,
+Linaria supina,autòctona,,,,,
+Linaria triphylla,autòctona,,,,,
+Lindernia dubia,introduïda,,,,,
+Linum bienne,autòctona,,,,,
+Linum maritimum,autòctona,,,,,
+Linum narbonense,autòctona,,,,,
+Linum strictum,autòctona,,,,,
+Linum suffruticosum,autòctona,,,,,
+Linum trigynum,autòctona,,,,,
+Linum usitatissimum,introduïda,,,,,
+Liocarcinus depurator,autòctona,,,,,
+Liocarcinus maculatus,autòctona,,,,,
+Liocarcinus vernalis,autòctona,,,,,
+Lissachatina fulica,invasora,,,,,
+Lissoclinum perforatum,autòctona,,,,,
+Lissotriton helveticus,autòctona,,,,,
+Lithobates catesbeianus,invasora,,,,,
+Lithodora fruticosa,autòctona,,,,,
+Lithognathus mormyrus,autòctona,,,,,
+Lobularia maritima,autòctona,,,,,
+Locustella fluviatilis,,,solitària,sola,diürna,entre la vegetació
+Locustella luscinioides,autòctona,estival,solitària,sola,diürna,"a terra, entre la vegetació"
+Locustella naevia,autòctona,de pas,solitària,sola,diürna,"a terra, entre la vegetació"
+Loeflingia hispanica,autòctona,,,,,
+Loligo vulgaris,autòctona,,,,,
+Lolium arundinaceum,autòctona,,,,,
+Lolium interruptum,autòctona,,,,,
+Lolium multiflorum,introduïda,,,,,
+Lolium perenne,autòctona,,,,,
+Lolium rigidum,autòctona,,,,,
+Lonchura malacca,introduïda,,,,diürna,a terra
+Lonchura striata,introduïda,,,,diürna,"a terra, entre la vegetació"
+Lonicera biflora,autòctona,,,,,
+Lonicera fragrantissima,introduïda,,,,,
+Lonicera implexa,autòctona,,,,,
+Lonicera japonica,introduïda,,,,,
+Lonicera periclymenum,autòctona,,,,,
+Lophiolepis echinata,autòctona,,,,,
+Lophius budegassa,autòctona,,,,,
+Lophius piscatorius,autòctona,,,,,
+Lophocladia lallemandii,invasora,,,,,
+Lophophanes cristatus,autòctona,accidental,gregària,sola,diürna,entre la vegetació
+Lophosiphonia obscura,autòctona,,,,,
+Loripes orbiculatus,autòctona,,,,,
+Loripinus fragilis,autòctona,,,,,
+Lotus corniculatus,autòctona,,,,,
+Lotus creticus,introduïda,,,,,
+Lotus dorycnium,autòctona,,,,,
+Lotus hirsutus,autòctona,,,,,
+Lotus jordanii,autòctona,,,,,
+Lotus maritimus,autòctona,,,,,
+Lotus ornithopodioides,autòctona,,,,,
+Lotus rectus,autòctona,,,,,
+Lotus tenuis,autòctona,,,,,
+Loxia curvirostra,autòctona,,gregària,sola,diürna,entre la vegetació
+Lucinella divaricata,autòctona,,,,,
+Luciobarbus graellsii,autòctona,,,,,
+Ludwigia arcuata,invasora,,,,,
+Ludwigia grandiflora,invasora,,,,,
+Ludwigia hexapetala,invasora,,,,,
+Ludwigia hyssopifolia,invasora,,,,,
+Ludwigia latifolia,invasora,,,,,
+Ludwigia leptocarpa,invasora,,,,,
+Ludwigia peploides,invasora,,,,,
+Ludwigia peruviana,invasora,,,,,
+Ludwigia repens,invasora,,,,,
+Lullula arborea,autòctona,,gregària,sola,diürna,a terra
+Lunaria annua,introduïda,,,,,
+Luscinia cyane,autòctona,accidental,,,diürna,"a terra, entre la vegetació"
+Luscinia megarhynchos,autòctona,estival,solitària,sola,diürna,"a terra, entre la vegetació"
+Luscinia svecica,autòctona,hivernant,solitària,sola,diürna,"a terra, entre la vegetació"
+Lutra lutra,autòctona,,,,,
+Lutraria lutraria,autòctona,,,,,
+Lutraria oblonga,autòctona,,,,,
+Lycopus europaeus,autòctona,,,,,
+Lygeum spartum,autòctona,,,,,
+Lygodium japonicum,invasora,,,,,
+Lymnocryptes minimus,autòctona,hivernant,solitària,sola,diürna,a terra
+Lysichiton americanus,invasora,,,,,
+Lysimachia arvensis,autòctona,,,,,
+Lysimachia collina,autòctona,,,,,
+Lysimachia foemina,autòctona,,,,,
+Lysimachia linum-stellatum,autòctona,,,,,
+Lysimachia loeflingii,autòctona,,,,,
+Lysimachia vulgaris,autòctona,,,,,
+Lysmata seticaudata,autòctona,,,,,
+Lythrum hyssopifolia,autòctona,,,,,
+Lythrum junceum,autòctona,,,,,
+Lythrum salicaria,autòctona,,,,,
+Lytocarpia myriophyllum,autòctona,,,,,
+Macomangulus tenuis,autòctona,,,,,
+Macomopsis cumana,autòctona,,,,,
+Macropipus tuberculatus,autòctona,,,,,
+Macropodia longirostris,autòctona,,,,,
+Macropodia rostrata,autòctona,,,,,
+Macropodia tenuirostris,autòctona,,,,,
+Macroramphosus scolopax,autòctona,,,,,
+Mactra corallina,autòctona,,,,,
+Mactra glauca,autòctona,,,,,
+Mactra stultorum,autòctona,,,,,
+Magallana gigas,introduïda,,,,,
+Mahonia aquifolium,introduïda,,,,,
+Malpolon monspessulanus,autòctona,,,,,
+Malus domestica,introduïda,,,,,
+Malus sylvestris,autòctona,,,,,
+Malva arborea,autòctona,,,,,
+Malva multiflora,autòctona,,,,,
+Malva neglecta,autòctona,,,,,
+Malva parviflora,autòctona,,,,,
+Malva subovata,autòctona,,,,,
+Malva sylvestris,autòctona,,,,,
+Mangelia costulata,autòctona,,,,,
+Mantisalca salmantica,autòctona,,,,,
+Manzonia crassa,autòctona,,,,,
+Marcus-Kochia littorea,autòctona,,,,,
+Mareca falcata,introduïda,,,,diürna,"a l'aigua, a terra"
+Mareca penelope,autòctona,hivernant,gregària,sola,diürna,"a l'aigua, a terra"
+Mareca strepera,autòctona,tot l'any,gregària,sola,diürna,a l'aigua
+Maresia nana,autòctona,,,,,
+Marisa cornuarietis,invasora,,,,,
+Marmaronetta angustirostris,autòctona,hivernant,gregària,sola,diürna,a l'aigua
+Marrubium vulgare,autòctona,,,,,
+Marsilea quadrifolia,autòctona,,,,,
+Martes foina,autòctona,,,,,
+Matricaria chamomilla,autòctona,,,,,
+Matthiola incana,introduïda,,,,,
+Matthiola sinuata,autòctona,,,,,
+Mauremys annamensis,invasora,,,,,
+Mauremys caspica,invasora,,,,,
+Mauremys japonica,invasora,,,,,
+Mauremys leprosa,autòctona,,,,,
+Mauremys mutica,invasora,,,,,
+Mauremys nigricans,invasora,,,,,
+Mauremys reevesii,invasora,,,,,
+Mauremys rivulata,invasora,,,,,
+Mauremys sinensis,invasora,,,,,
+Medicago arabica,autòctona,,,,,
+Medicago arborea,introduïda,,,,,
+Medicago littoralis,autòctona,,,,,
+Medicago lupulina,autòctona,,,,,
+Medicago marina,autòctona,,,,,
+Medicago minima,autòctona,,,,,
+Medicago monspeliaca,autòctona,,,,,
+Medicago orbicularis,autòctona,,,,,
+Medicago polymorpha,autòctona,,,,,
+Medicago rigidula,autòctona,,,,,
+Medicago sativa,introduïda,,,,,
+Medicago suffruticosa,autòctona,,,,,
+Medicago truncatula,autòctona,,,,,
+Mediterranea hydatina,autòctona,,,,,
+Medorippe lanata,autòctona,,,,,
+Melanitta fusca,autòctona,hivernant,gregària,sola,diürna,a l'aigua
+Melanitta nigra,autòctona,hivernant,gregària,sola,diürna,a l'aigua
+Melanitta perspicillata,,,,,diürna,a l'aigua
+Melanocorypha calandra,autòctona,accidental,gregària,sola,diürna,a terra
+Melanoides tuberculata,invasora,,,,,
+Melanopsis dufourii,autòctona,,,,,
+Melanopsis tricarinata,autòctona,,,,,
+Melarhaphe neritoides,autòctona,,,,,
+Meleagris gallopavo,introduïda,,gregària,sola,diürna,a terra
+Meles meles,autòctona,,,,,
+Melia azedarach,introduïda,,,,,
+Melica ciliata,autòctona,,,,,
+Melica minuta,autòctona,,,,,
+Melilotus albus,autòctona,,,,,
+Melilotus altissimus,autòctona,,,,,
+Melilotus indicus,autòctona,,,,,
+Melilotus officinalis,autòctona,,,,,
+Melilotus sulcatus,autòctona,,,,,
+Melissa officinalis,introduïda,,,,,
+Melobesia membranacea,autòctona,,,,,
+Melopsittacus undulatus,introduïda,,,,diürna,"a terra, entre la vegetació"
+Mentha aquatica,autòctona,,,,,
+Mentha pulegium,autòctona,,,,,
+Mentha suaveolens,autòctona,,,,,
+Mercuria similis,autòctona,,,,,
+Mercurialis annua,introduïda,,,,,
+Mercurialis huetii,autòctona,,,,,
+Mercurialis tomentosa,autòctona,,,,,
+Mergellus albellus,autòctona,,gregària,en colònia laxa,diürna,a l'aigua
+Mergus merganser,autòctona,accidental,gregària,en colònia laxa,diürna,a l'aigua
+Mergus serrator,autòctona,hivernant,gregària,en colònia,diürna,a l'aigua
+Merluccius merluccius,autòctona,,,,,
+Merona cornucopiae,autòctona,,,,,
+Merops apiaster,autòctona,de pas,gregària,en colònia,diürna,volant
+Merops persicus,autòctona,,gregària,en colònia,diürna,volant
+Mesembryanthemum cordifolium,introduïda,,,,,
+Mesembryanthemum nodiflorum,autòctona,,,,,
+Mespilus germanica,introduïda,,,,,
+Microcarbo pygmaeus,,,gregària,en colònia,diürna,a l'aigua
+Microchirus variegatus,autòctona,,,,,
+Microcosmus squamiger,invasora,,,,,
+Microcosmus vulgaris,autòctona,,,,,
+Microlipophrys dalmatinus,autòctona,,,,,
+Micromeria graeca,autòctona,,,,,
+Micromesistius poutassou,autòctona,,,,,
+Micropterus salmoides,invasora,,,,,
+Microstegium vimineum,invasora,,,,,
+Microtus duodecimcostatus,autòctona,,,,,
+Microxeromagna lowei,autòctona,,,,,
+Milax gagates,autòctona,,,,,
+Milvus migrans,autòctona,de pas,gregària,sola,diürna,a terra
+Milvus milvus,autòctona,de pas,solitària,sola,diürna,a terra
+Mimachlamys varia,autòctona,,,,,
+Miniopterus schreibersii,autòctona,,,,,
+Mirabilis jalapa,introduïda,,,,,
+Misgurnus anguillicaudatus,invasora,,,,,
+Misopates orontium,autòctona,,,,,
+Mnemiopsis leidyi,invasora,,,,,
+Modiolus adriaticus,autòctona,,,,,
+Modiolus barbatus,autòctona,,,,,
+Moerella distorta,autòctona,,,,,
+Moerella pulchella,autòctona,,,,,
+Monacha cartusiana,autòctona,,,,,
+Monochirus atlanticus,autòctona,,,,,
+Monochirus hispidus,autòctona,,,,,
+Monoplex corrugatus,autòctona,,,,,
+Monticola saxatilis,autòctona,de pas,solitària,sola,diürna,a terra
+Monticola solitarius,autòctona,,solitària,sola,diürna,a terra
+Moricandia arvensis,autòctona,,,,,
+Morone americana,invasora,,,,,
+Morus alba,introduïda,,,,,
+Morus bassanus,autòctona,hivernant,gregària,en colònia,diürna,a l'aigua
+Morus capensis,,,,,diürna,a l'aigua
+Morus indica,introduïda,,,,,
+Morus nigra,introduïda,,,,,
+Motacilla alba,autòctona,hivernant,,sola,diürna,a terra
+Motacilla cinerea,autòctona,hivernant,,sola,diürna,a terra
+Motacilla citreola,autòctona,de pas,gregària,sola,diürna,a terra
+Motacilla flava,autòctona,estival,gregària,sola,diürna,a terra
+Motacilla tschutschensis,autòctona,estival,gregària,sola,,
+Mugil cephalus,autòctona,,,,,
+Mulinia lateralis,invasora,,,,,
+Mullus barbatus,autòctona,,,,,
+Mullus surmuletus,autòctona,,,,,
+Munida intermedia,autòctona,,,,,
+Mus musculus,introduïda,,,,,
+Mus spretus,autòctona,,,,,
+Muscari comosum,autòctona,,,,,
+Muscari neglectum,autòctona,,,,,
+Muscicapa striata,autòctona,de pas,solitària,sola,diürna,"a terra, entre la vegetació"
+Musculium lacustre,autòctona,,,,,
+Musculus subpictus,autòctona,,,,,
+Mustela lutreola,autòctona,,,,,
+Mustela nivalis,autòctona,,,,,
+Mustela putorius,autòctona,,,,,
+Mustela vison,invasora,,,,,
+Mycelis muralis,autòctona,,,,,
+Mycteria ibis,introduïda,,,,diürna,a l'aigua
+Myiopsitta monachus,invasora,,gregària,en colònia,diürna,entre la vegetació
+Myliobatis aquila,autòctona,,,,,
+Myocastor coypus,invasora,,,,,
+Myoporum laetum,invasora,,,,,
+Myosotella myosotis,autòctona,,,,,
+Myosotis arvensis,autòctona,,,,,
+Myotis blythii,autòctona,,,,,
+Myotis daubentonii,autòctona,,,,,
+Myotis escalerai,autòctona,,,,,
+Myotis myotis,autòctona,,,,,
+Myriolimon ferulaceum,autòctona,,,,,
+Myriophyllum aquaticum,invasora,,,,,
+Myriophyllum heterophyllum,invasora,,,,,
+Myriophyllum spicatum,autòctona,,,,,
+Myriophyllum verticillatum,autòctona,,,,,
+Myrtus communis,autòctona,,,,,
+Mytilaster minimus,autòctona,,,,,
+Mytilaster solidus,autòctona,,,,,
+Mytilopsis leucophaeata,invasora,,,,,
+Najas gracillima,introduïda,,,,,
+Najas marina,autòctona,,,,,
+Najas minor,autòctona,,,,,
+Nandayus nenday,introduïda,,,,diürna,a terra
+Narcissus assoanus,autòctona,,,,,
+Narcissus deficiens,autòctona,,,,,
+Narcissus dubius,autòctona,,,,,
+Narcissus papyraceus,introduïda,,,,,
+Narcissus tazetta,autòctona,,,,,
+Nassella tenuissima,introduïda,,,,,
+Nasturtium officinale,autòctona,,,,,
+Nasua narica,invasora,,,,,
+Nasua nasua,invasora,,,,,
+Nasua olivacea,invasora,,,,,
+Naticarius hebraeus,autòctona,,,,,
+Naticarius stercusmuscarum,autòctona,,,,,
+Natrix astreptophora,autòctona,,,,,
+Natrix maura,autòctona,,,,,
+Necora puber,autòctona,,,,,
+Nemertesia antennina,autòctona,,,,,
+Nemertesia ramosa,autòctona,,,,,
+Neophron percnopterus,autòctona,accidental,solitària,sola,diürna,a terra
+Neopycnodonte cochlear,autòctona,,,,,
+Neosiphonia sertularioides,autòctona,,,,,
+Neotinea ustulata,autòctona,,,,,
+Neoturris pileata,autòctona,,,,,
+Nepeta cataria,introduïda,,,,,
+Nephrolepis cordifolia,introduïda,,,,,
+Nerium oleander,autòctona,,,,,
+Netta rufina,autòctona,tot l'any,gregària,sola,diürna,a l'aigua
+Neverita josephinia,autòctona,,,,,
+Nezumia aequalis,autòctona,,,,,
+Nicandra physalodes,introduïda,,,,,
+Nicotiana glauca,introduïda,,,,,
+Nicotiana longiflora,introduïda,,,,,
+Nicotiana tabacum,introduïda,,,,,
+Nigella damascena,autòctona,,,,,
+Nitrosalsola vermiculata,autòctona,,,,,
+Nodulus contortus,autòctona,,,,,
+Nonea lutea,introduïda,,,,,
+Nothoscordum borbonicum,introduïda,,,,,
+Nothoscordum nudicaule,introduïda,,,,,
+Notoscopelus elongatus,autòctona,,,,,
+Nucula nucleus,autòctona,,,,,
+Nucula sulcata,autòctona,,,,,
+Numenius arquata,autòctona,hivernant,,sola,diürna,a terra
+Numenius phaeopus,autòctona,de pas,gregària,sola,diürna,a terra
+Numenius tenuirostris,,,,,diürna,a terra
+Numida meleagris,,,,,diürna,a terra
+Nyctalus leisleri,autòctona,,,,,
+Nyctereutes procyonoides,invasora,,,,,
+Nycticorax nycticorax,autòctona,tot l'any,,en colònia,crepuscular,"a l'aigua, a terra"
+Nymphaea alba,autòctona,,,,,
+Nymphaea mexicana,invasora,,,,,
+Nymphicus hollandicus,introduïda,,,,diürna,"a terra, entre la vegetació"
+Obelia dichotoma,autòctona,,,,,
+Obscurella martorelli,autòctona,,,,,
+Oceanites oceanicus,,,,,diürna,a l'aigua
+Ocenebra edwardsii,autòctona,,,,,
+Ocenebra erinaceus,autòctona,,,,,
+Ocinebrina aciculata,autòctona,,,,,
+Octopus salutii,autòctona,,,,,
+Octopus vulgaris,autòctona,,,,,
+Oculina patagonica,autòctona,,,,,
+Odontites viscosus,autòctona,,,,,
+Oedalechilus labeo,autòctona,,,,,
+Oenanthe deserti,autòctona,,solitària,sola,diürna,"a terra, entre la vegetació"
+Oenanthe hispanica,autòctona,de pas,solitària,sola,diürna,a terra
+Oenanthe isabellina,,,solitària,sola,diürna,a terra
+Oenanthe lachenalii,autòctona,,,,,
+Oenanthe leucura,autòctona,,,sola,diürna,a terra
+Oenanthe oenanthe,autòctona,de pas,solitària,sola,diürna,a terra
+Oenothera biennis,introduïda,,,,,
+Oenothera glazioviana,introduïda,,,,,
+Oenothera lindheimeri,introduïda,,,,,
+Oenothera rosea,introduïda,,,,,
+Olea europaea,autòctona,,,,,
+Oloptum miliaceum,autòctona,,,,,
+Oncorhynchus mykiss,invasora,,,,,
+Ondatra zibethicus,invasora,,,,,
+Onobrychis viciifolia,introduïda,,,,,
+Ononis minutissima,autòctona,,,,,
+Ononis natrix,autòctona,,,,,
+Ononis ramosissima,autòctona,,,,,
+Ononis spinosa,autòctona,,,,,
+Onopordum acanthium,autòctona,,,,,
+Onopordum macracanthum,autòctona,,,,,
+Onychoprion anaethetus,autòctona,accidental,,,diürna,a l'aigua
+Onychoprion fuscatus,,,gregària,en colònia,diürna,a l'aigua
+Ophichthus rufus,autòctona,,,,,
+Ophidion barbatum,autòctona,,,,,
+Ophisurus serpens,autòctona,,,,,
+Ophrys apifera,autòctona,,,,,
+Ophrys bertolonii,autòctona,,,,,
+Ophrys fusca,autòctona,,,,,
+Ophrys scolopax,autòctona,,,,,
+Ophrys speculum,autòctona,,,,,
+Ophrys sphegodes,autòctona,,,,,
+Ophrys tenthredinifera,autòctona,,,,,
+Opuntia aurantiaca,introduïda,,,,,
+Opuntia dillenii,invasora,,,,,
+Opuntia elatior,introduïda,,,,,
+Opuntia ficus-indica,introduïda,,,,,
+Opuntia leoglossa,introduïda,,,,,
+Opuntia leucotricha,introduïda,,,,,
+Opuntia macrorhiza,introduïda,,,,,
+Opuntia maxima,invasora,,,,,
+Opuntia phaeacantha,introduïda,,,,,
+Opuntia puberula,introduïda,,,,,
+Opuntia stricta,invasora,,,,,
+Orchis anthropophora,autòctona,,,,,
+Orchis italica,autòctona,,,,,
+Orchis mascula,autòctona,,,,,
+Orientogalba viridis,introduïda,,,,,
+Origanum majorana,introduïda,,,,,
+Origanum vulgare,autòctona,,,,,
+Oriolus oriolus,autòctona,de pas,solitària,sola,diürna,"entre la vegetació, volant"
+Ornithogalum divergens,autòctona,,,,,
+Orobanche amethystea,autòctona,,,,,
+Orobanche cernua,autòctona,,,,,
+Orobanche clausonis,autòctona,,,,,
+Orobanche crenata,autòctona,,,,,
+Orobanche foetida,autòctona,,,,,
+Orobanche gracilis,autòctona,,,,,
+Orobanche hederae,autòctona,,,,,
+Orobanche minor,autòctona,,,,,
+Orobanche rapum-genistae,autòctona,,,,,
+Oryctolagus cuniculus,autòctona,,,,,
+Oryza sativa,introduïda,,,,,
+Ostrea edulis,autòctona,,,,,
+Ostrea stentina,autòctona,,,,,
+Osyris alba,autòctona,,,,,
+Otala punctata,autòctona,,,,,
+Otis tarda,autòctona,,gregària,sola,diürna,a terra
+Otus scops,autòctona,estival,solitària,sola,nocturna,a terra
+Oxalis articulata,introduïda,,,,,
+Oxalis bowiei,introduïda,,,,,
+Oxalis corniculata,introduïda,,,,,
+Oxalis debilis,introduïda,,,,,
+Oxalis latifolia,introduïda,,,,,
+Oxalis pes-caprae,invasora,,,,,
+Oxybasis chenopodioides,autòctona,,,,,
+Oxybasis glauca,autòctona,,,,,
+Oxybasis rubra,autòctona,,,,,
+Oxychilus cellarius,autòctona,,,,,
+Oxychilus courquini,autòctona,,,,,
+Oxychilus draparnaudi,autòctona,,,,,
+Oxyloma elegans,autòctona,,,,,
+Oxyloma sarsii,autòctona,,,,,
+Oxynoe olivacea,autòctona,,,,,
+Oxyura jamaicensis,invasora,accidental,gregària,sola,diürna,a l'aigua
+Oxyura leucocephala,autòctona,hivernant,gregària,sola,diürna,a l'aigua
+Pachygrapsus marmoratus,autòctona,,,,,
+Pacifastacus leniusculus,invasora,,,,,
+Paeonia officinalis,autòctona,,,,,
+Pagellus acarne,autòctona,,,,,
+Pagellus bogaraveo,autòctona,,,,,
+Pagellus erythrinus,autòctona,,,,,
+Pagrus pagrus,autòctona,,,,,
+Pagurus cuanensis,autòctona,,,,,
+Pagurus excavatus,autòctona,,,,,
+Pagurus prideaux,autòctona,,,,,
+Palaemon adspersus,autòctona,,,,,
+Palaemon elegans,autòctona,,,,,
+Palaemon serratus,autòctona,,,,,
+Palaemon zariquieyi,autòctona,,,,,
+Palisada patentiramea,autòctona,,,,,
+Palisada perforata,autòctona,,,,,
+Pallenis maritima,introduïda,,,,,
+Pallenis spinosa,autòctona,,,,,
+Pancratium maritimum,autòctona,,,,,
+Pandion haliaetus,autòctona,de pas,gregària,sola,diürna,a l'aigua
+Pandora inaequivalvis,autòctona,,,,,
+Panicum repens,autòctona,,,,,
+Panurus biarmicus,autòctona,hivernant,gregària,en colònia laxa,diürna,"a terra, entre la vegetació"
+Papaver dubium,autòctona,,,,,
+Papaver lecoqii,autòctona,,,,,
+Papaver pinnatifidum,autòctona,,,,,
+Papaver rhoeas,autòctona,,,,,
+Papaver setigerum,introduïda,,,,,
+Papaver somniferum,introduïda,,,,,
+Papillicardium papillosum,autòctona,,,,,
+Parablennius gattorugine,autòctona,,,,,
+Parablennius pilicornis,introduïda,,,,,
+Parablennius sanguinolentus,autòctona,,,,,
+Parabuteo unicinctus,introduïda,,,,diürna,a terra
+Parachondrostoma miegii,autòctona,,,,,
+Paralaoma servilis,introduïda,,,,,
+Paralepis speciosa,autòctona,,,,,
+Paraleucilla magna,invasora,,,,,
+Paramisgurnus dabryanus,invasora,,,,,
+Paranemonia cinerea,autòctona,,,,,
+Parapenaeus longirostris,autòctona,,,,,
+Parapholis cylindrica,autòctona,,,,,
+Parapholis filiformis,autòctona,,,,,
+Parapholis incurva,autòctona,,,,,
+Paraserianthes lophantha,introduïda,,,,,
+Parietaria judaica,autòctona,,,,,
+Parietaria lusitanica,autòctona,,,,,
+Parietaria officinalis,autòctona,,,,,
+Parkinsonia aculeata,introduïda,,,,,
+Paronychia argentea,autòctona,,,,,
+Paronychia capitata,autòctona,,,,,
+Parthenina juliae,autòctona,,,,,
+Parthenina terebellum,autòctona,,,,,
+Parthenium hysterophorus,invasora,,,,,
+Parthenocissus tricuspidata,introduïda,,,,,
+Parus major,autòctona,hivernant,gregària,sola,diürna,entre la vegetació
+Parus montanus,,,,,diürna,entre la vegetació
+Parvicardium exiguum,autòctona,,,,,
+Pasiphaea sivado,autòctona,,,,,
+Paspalum dilatatum,introduïda,,,,,
+Paspalum distichum,introduïda,,,,,
+Paspalum notatum,invasora,,,,,
+Paspalum vaginatum,invasora,,,,,
+Passer domesticus,autòctona,tot l'any,gregària,en colònia,diürna,"a terra, entre la vegetació"
+Passer hispaniolensis,autòctona,,gregària,en colònia,diürna,"a terra, entre la vegetació"
+Passer montanus,autòctona,tot l'any,gregària,en colònia,diürna,"a terra, entre la vegetació"
+Passiflora caerulea,introduïda,,,,,
+Pastinaca sativa,autòctona,,,,,
+Pastor roseus,autòctona,accidental,gregària,en colònia,diürna,a terra
+Patella caerulea,autòctona,,,,,
+Patella rustica,autòctona,,,,,
+Patella ulyssiponensis,autòctona,,,,,
+Patellifolia procumbens,autòctona,,,,,
+Pavo cristatus,introduïda,,,,diürna,a terra
+Pegusa lascaris,autòctona,,,,,
+Pelagia noctiluca,autòctona,,,,,
+Pelargonium peltatum,introduïda,,,,,
+Pelecanus onocrotalus,autòctona,accidental,gregària,en colònia,diürna,a l'aigua
+Pelobates cultripes,autòctona,,,,,
+Pelodytes punctatus,autòctona,,,,,
+Pelophylax perezi,autòctona,,,,,
+Penaeus kerathurus,autòctona,,,,,
+Pennaria disticha,autòctona,,,,,
+Pennatula phosphorea,autòctona,,,,,
+Pennatula rubra,autòctona,,,,,
+Pentanema squarrosum,autòctona,,,,,
+Perca fluviatilis,invasora,,,,,
+Perccottus glenii,invasora,,,,,
+Percnon gibbesi,invasora,,,,,
+Periparus ater,autòctona,hivernant,gregària,sola,diürna,a terra
+Perkinsyllis anophthalma,autòctona,,,,,
+Pernis apivorus,autòctona,de pas,,sola,diürna,entre la vegetació
+Peronaea planata,autòctona,,,,,
+Peronidia albicans,autòctona,,,,,
+Persicaria amphibia,autòctona,,,,,
+Persicaria decipiens,autòctona,,,,,
+Persicaria lapathifolia,autòctona,,,,,
+Persicaria maculosa,autòctona,,,,,
+Persicaria perfoliata,invasora,,,,,
+Petricola lithophaga,autòctona,,,,,
+Petromyzon marinus,autòctona,,,,,
+Petronia petronia,autòctona,,gregària,,diürna,"a terra, entre la vegetació"
+Petrorhagia prolifera,autòctona,,,,,
+Petrosedum sediforme,autòctona,,,,,
+Petroselinum crispum,introduïda,,,,,
+Peucedanum officinale,autòctona,,,,,
+Phagnalon rupestre,autòctona,,,,,
+Phagnalon saxatile,autòctona,,,,,
+Phagnalon sordidum,autòctona,,,,,
+Phalacrocorax aristotelis,autòctona,tot l'any,solitària,en colònia,diürna,a l'aigua
+Phalacrocorax carbo,autòctona,hivernant,gregària,en colònia,diürna,a l'aigua
+Phalaris arundinacea,autòctona,,,,,
+Phalaris canariensis,introduïda,,,,,
+Phalaris minor,autòctona,,,,,
+Phalaris paradoxa,autòctona,,,,,
+Phalaropus fulicarius,autòctona,accidental,gregària,en colònia laxa,diürna,"a l'aigua, a terra"
+Phalaropus lobatus,autòctona,de pas,gregària,en colònia laxa,diürna,"a l'aigua, a terra"
+Phalaropus tricolor,autòctona,accidental,,,diürna,a l'aigua
+Phallusia fumigata,autòctona,,,,,
+Phallusia mammillata,autòctona,,,,,
+Pharus legumen,autòctona,,,,,
+Phasianus colchicus,introduïda,tot l'any,gregària,sola,diürna,a terra
+Philadelphus coronarius,introduïda,,,,,
+Philine quadripartita,autòctona,,,,,
+Phillyrea angustifolia,autòctona,,,,,
+Phillyrea latifolia,autòctona,,,,,
+Philocheras fasciatus,autòctona,,,,,
+Phleum arenarium,autòctona,,,,,
+Phlomis lychnitis,autòctona,,,,,
+Phlomis purpurea,introduïda,,,,,
+Phoeniconaias minor,introduïda,accidental,,,diürna,a l'aigua
+Phoenicopterus roseus,autòctona,tot l'any,gregària,en colònia,diürna,a l'aigua
+Phoenicopterus ruber,introduïda,,,,diürna,a l'aigua
+Phoenicurus moussieri,autòctona,,,,diürna,a terra
+Phoenicurus ochruros,autòctona,hivernant,,sola,diürna,"a terra, entre la vegetació"
+Phoenicurus phoenicurus,autòctona,de pas,,sola,diürna,entre la vegetació
+Phoenix canariensis,introduïda,,,,,
+Phoenix dactylifera,introduïda,,,,,
+Pholas dactylus,autòctona,,,,,
+Phorcus articulatus,autòctona,,,,,
+Phorcus mutabilis,autòctona,,,,,
+Phorcus richardi,autòctona,,,,,
+Phorcus turbinatus,autòctona,,,,,
+Phragmites australis,autòctona,,,,,
+Phycis blennoides,autòctona,,,,,
+Phycis phycis,autòctona,,,,,
+Phyla nodiflora,autòctona,,,,,
+Phyllorhiza punctata,introduïda,,,,,
+Phylloscopus bonelli,autòctona,de pas,solitària,sola,diürna,entre la vegetació
+Phylloscopus borealis,,,,sola,diürna,entre la vegetació
+Phylloscopus collybita,autòctona,hivernant,solitària,sola,diürna,entre la vegetació
+Phylloscopus fuscatus,autòctona,accidental,,,diürna,entre la vegetació
+Phylloscopus humei,,,,,diürna,entre la vegetació
+Phylloscopus ibericus,autòctona,de pas,solitària,sola,diürna,entre la vegetació
+Phylloscopus inornatus,autòctona,accidental,,sola,diürna,entre la vegetació
+Phylloscopus orientalis,autòctona,,,,diürna,entre la vegetació
+Phylloscopus proregulus,autòctona,accidental,,,diürna,entre la vegetació
+Phylloscopus sibillatrix,autòctona,de pas,solitària,sola,diürna,entre la vegetació
+Phylloscopus trochiloides,autòctona,,solitària,sola,diürna,entre la vegetació
+Phylloscopus trochilus,autòctona,de pas,,sola,diürna,entre la vegetació
+Phyllostachys aurea,introduïda,,,,,
+Phyllostachys reticulata,introduïda,,,,,
+Physalis peruviana,introduïda,,,,,
+Physella acuta,invasora,,,,,
+Phytolacca americana,introduïda,,,,,
+Phytolacca dioica,introduïda,,,,,
+Pica pica,autòctona,tot l'any,,sola,diürna,a terra
+Picris hieracioides,autòctona,,,,,
+Picus sharpei,autòctona,accidental,solitària,sola,,
+Picus viridis,autòctona,accidental,solitària,sola,diürna,a terra
+Pilumnus hirtellus,autòctona,,,,,
+Pilumnus spinifer,autòctona,,,,,
+Pilumnus villosissimus,autòctona,,,,,
+Pinctada radiata,introduïda,,,,,
+Pinna nobilis,autòctona,,,,,
+Pinnotheres pisum,autòctona,,,,,
+Pinus halepensis,autòctona,,,,,
+Pinus pinaster,autòctona,,,,,
+Pinus pinea,introduïda,,,,,
+Pipistrellus kuhlii,autòctona,,,,,
+Pipistrellus nathusii,autòctona,,,,,
+Pipistrellus pipistrellus,autòctona,,,,,
+Pipistrellus pygmaeus,autòctona,,,,,
+Piptatherum coerulescens,autòctona,,,,,
+Pirimela denticulata,autòctona,,,,,
+Pisania striata,autòctona,,,,,
+Pisidia longicornis,autòctona,,,,,
+Pisidia longimana,autòctona,,,,,
+Pistacia lentiscus,autòctona,,,,,
+Pistacia terebinthus,autòctona,,,,,
+Pistacia vera,introduïda,,,,,
+Pistia stratiotes,invasora,,,,,
+Pitar rudis,autòctona,,,,,
+Pittosporum tobira,introduïda,,,,,
+Planes minutus,autòctona,,,,,
+Planorbella duryi,introduïda,,,,,
+Planorbis carinatus,autòctona,,,,,
+Planorbis planorbis,autòctona,,,,,
+Plantago afra,autòctona,,,,,
+Plantago albicans,autòctona,,,,,
+Plantago argentea,autòctona,,,,,
+Plantago coronopus,autòctona,,,,,
+Plantago crassifolia,autòctona,,,,,
+Plantago lagopus,autòctona,,,,,
+Plantago lanceolata,autòctona,,,,,
+Plantago major,autòctona,,,,,
+Plantago maritima,autòctona,,,,,
+Plantago sempervirens,autòctona,,,,,
+Platalea alba,introduïda,accidental,,,diürna,a l'aigua
+Platalea leucorodia,autòctona,hivernant,gregària,en colònia,diürna,a l'aigua
+Platichthys flesus,autòctona,,,,,
+Platycapnos spicata,autòctona,,,,,
+Platycapnos tenuiloba,autòctona,,,,,
+Platycercus elegans,introduïda,,,,diürna,entre la vegetació
+Plectrophenax nivalis,autòctona,hivernant,gregària,sola,diürna,a terra
+Plegadis falcinellus,autòctona,tot l'any,gregària,en colònia,diürna,"a l'aigua, a terra"
+Pleurodeles waltl,autòctona,,,,,
+Pleurotomoides gracilis,autòctona,,,,,
+Ploceus albinucha,invasora,,,,diürna,"a terra, entre la vegetació"
+Ploceus alienus,invasora,,,,diürna,a terra
+Ploceus angolensis,invasora,,,,diürna,entre la vegetació
+Ploceus aurantius,invasora,,,,diürna,a terra
+Ploceus aureonucha,invasora,,,,diürna,"a terra, entre la vegetació"
+Ploceus badius,invasora,,,,diürna,a terra
+Ploceus baglafecht,invasora,,,,diürna,"a terra, entre la vegetació"
+Ploceus bannermani,invasora,,,,diürna,entre la vegetació
+Ploceus batesi,invasora,,,,diürna,"a terra, entre la vegetació"
+Ploceus benghalensis,invasora,,,,diürna,"a terra, entre la vegetació"
+Ploceus bertrandi,invasora,,,,diürna,a terra
+Ploceus bicolor,invasora,,,,diürna,"a terra, entre la vegetació"
+Ploceus bojeri,invasora,,,,diürna,a terra
+Ploceus brachypterus,invasora,,,,,
+Ploceus burnieri,invasora,,,,diürna,a terra
+Ploceus capensis,invasora,,,,diürna,a terra
+Ploceus castaneiceps,invasora,,,,diürna,a terra
+Ploceus castaneofuscus,invasora,,,,,
+Ploceus castanops,invasora,,,,diürna,a terra
+Ploceus cucullatus,invasora,,,,diürna,a terra
+Ploceus dichrocephalus,invasora,,,,diürna,entre la vegetació
+Ploceus dorsomaculatus,invasora,,,,diürna,entre la vegetació
+Ploceus flavipes,invasora,,,,diürna,"a terra, entre la vegetació"
+Ploceus flavissimus,invasora,,,,,
+Ploceus galbula,invasora,,,,diürna,a terra
+Ploceus golandi,invasora,,,,diürna,a terra
+Ploceus grandis,invasora,,,,diürna,a terra
+Ploceus graueri,invasora,,,,,
+Ploceus heuglini,invasora,,,,diürna,a terra
+Ploceus holoxanthus,invasora,,,,,
+Ploceus hypoxanthus,invasora,,,,diürna,"a terra, entre la vegetació"
+Ploceus insignis,invasora,,,,diürna,a terra
+Ploceus intermedius,invasora,,,,diürna,a terra
+Ploceus jacksoni,invasora,,,,diürna,entre la vegetació
+Ploceus katangae,invasora,,,,diürna,a terra
+Ploceus luteolus,invasora,,,,diürna,a terra
+Ploceus manyar,invasora,,,,diürna,"a terra, entre la vegetació"
+Ploceus megarhynchus,invasora,,,,diürna,entre la vegetació
+Ploceus melanocephalus,invasora,,,,diürna,entre la vegetació
+Ploceus melanogaster,invasora,,,,diürna,"a terra, entre la vegetació"
+Ploceus melanoxanthus,invasora,,,,,
+Ploceus nelicourvi,invasora,,,,diürna,"a terra, entre la vegetació"
+Ploceus nicolli,invasora,,,,diürna,"a terra, entre la vegetació"
+Ploceus nigerrimus,invasora,,,,diürna,entre la vegetació
+Ploceus nigricollis,invasora,,,,diürna,"a terra, entre la vegetació"
+Ploceus nigrimentus,invasora,,,,diürna,"a terra, entre la vegetació"
+Ploceus ocularis,invasora,,,,diürna,a terra
+Ploceus ocularius,invasora,,,,diürna,a terra
+Ploceus olivaceiceps,invasora,,,,diürna,"a terra, entre la vegetació"
+Ploceus passerinus,invasora,,,,,
+Ploceus pelzelni,invasora,,,,diürna,a terra
+Ploceus philippinus,invasora,,,,diürna,"a terra, entre la vegetació"
+Ploceus preussi,invasora,,,,diürna,a terra
+Ploceus princeps,invasora,,,,diürna,a terra
+Ploceus reichardi,invasora,,,,diürna,a terra
+Ploceus rubiginosus,invasora,,,,diürna,entre la vegetació
+Ploceus ruweti,invasora,,,,diürna,a terra
+Ploceus sakalava,invasora,,,,diürna,entre la vegetació
+Ploceus sanctithomae,invasora,,,,diürna,"a terra, entre la vegetació"
+Ploceus spekei,invasora,,,,diürna,a terra
+Ploceus spekeoides,invasora,,,,diürna,entre la vegetació
+Ploceus subaureus,invasora,,,,diürna,a terra
+Ploceus subpersonatus,invasora,,,,diürna,a terra
+Ploceus superciliosus,invasora,,,,diürna,"a terra, entre la vegetació"
+Ploceus taeniopterus,invasora,,,,diürna,a terra
+Ploceus temporalis,invasora,,,,diürna,a terra
+Ploceus tricolor,invasora,,,,diürna,"a terra, entre la vegetació"
+Ploceus velatus,invasora,,,,diürna,a terra
+Ploceus vitellinus,invasora,,,,diürna,a terra
+Ploceus weynsi,invasora,,,,diürna,"a terra, entre la vegetació"
+Ploceus xanthops,invasora,,,,diürna,a terra
+Ploceus xanthopterus,invasora,,,,diürna,a terra
+Plotosus lineatus,invasora,,,,,
+Plumbago auriculata,introduïda,,,,,
+Plumbago europaea,autòctona,,,,,
+Pluvialis apricaria,autòctona,hivernant,gregària,sola,diürna,a terra
+Pluvialis dominica,autòctona,accidental,,,diürna,a terra
+Pluvialis fulva,autòctona,accidental,,,diürna,a terra
+Pluvialis squatarola,autòctona,hivernant,,sola,diürna,a terra
+Poa annua,autòctona,,,,,
+Poa trivialis,autòctona,,,,,
+Podarcis liolepis,autòctona,,,,,
+Podarcis muralis,autòctona,,,,,
+Podarcis pityusensis,introduïda,,,,,
+Podarcis siculus,introduïda,,,,,
+Podiceps auritus,autòctona,hivernant,,sola,diürna,a l'aigua
+Podiceps cristatus,autòctona,tot l'any,,sola,diürna,a l'aigua
+Podiceps grisegena,autòctona,accidental,,sola,diürna,a l'aigua
+Podiceps nigricollis,autòctona,hivernant,gregària,en colònia,diürna,a l'aigua
+Podranea ricasoliana,introduïda,,,,,
+Poecile palustris,autòctona,,en parella,sola,diürna,entre la vegetació
+Polititapes aureus,autòctona,,,,,
+Polititapes rhomboides,autòctona,,,,,
+Polyandrocarpa zorritensis,introduïda,,,,,
+Polycarpon tetraphyllum,autòctona,,,,,
+Polygala monspeliaca,autòctona,,,,,
+Polygala rupestris,autòctona,,,,,
+Polygonum aviculare,autòctona,,,,,
+Polygonum equisetiforme,autòctona,,,,,
+Polygonum maritimum,autòctona,,,,,
+Polypodium cambricum,autòctona,,,,,
+Polypogon viridis,autòctona,,,,,
+Polysiphonia denudata,autòctona,,,,,
+Polysiphonia setigera,autòctona,,,,,
+Pomacea maculata,invasora,,,,,
+Pomadasys incisus,introduïda,,,,,
+Pomatias elegans,autòctona,,,,,
+Pomatomus saltatrix,autòctona,,,,,
+Pomatoschistus marmoratus,autòctona,,,,,
+Pomatoschistus microps,autòctona,,,,,
+Pontederia crassipes,invasora,,,,,
+Populus alba,autòctona,,,,,
+Populus canescens,introduïda,,,,,
+Populus nigra,autòctona,,,,,
+Populus tremula,autòctona,,,,,
+Porcellana platycheles,autòctona,,,,,
+Porcellio expansus,autòctona,,,,,
+Porcellio haasi,autòctona,,,,,
+Porcellio incanus,autòctona,,,,,
+Porcellio laevis,autòctona,,,,,
+Porcellio silvestrii,autòctona,,,,,
+Porcellio violaceus,autòctona,,,,,
+Porcellionides pruinosus,autòctona,,,,,
+Porcellionides sexfasciatus,autòctona,,,,,
+Porphyrio alleni,autòctona,,,,diürna,"a l'aigua, a terra"
+Porphyrio porphyrio,autòctona,tot l'any,,sola,diürna,a terra
+Portulaca oleracea,autòctona,,,,,
+Portumnus latipes,autòctona,,,,,
+Porzana parva,autòctona,de pas,solitària,sola,diürna,"a l'aigua, a terra"
+Porzana porzana,autòctona,de pas,solitària,sola,diürna,"a l'aigua, a terra"
+Porzana pusilla,autòctona,de pas,solitària,sola,diürna,"a l'aigua, a terra"
+Posidonia oceanica,autòctona,,,,,
+Potamocorbula amurensis,invasora,,,,,
+Potamogeton coloratus,autòctona,,,,,
+Potamogeton crispus,autòctona,,,,,
+Potamogeton nodosus,autòctona,,,,,
+Potamogeton perfoliatus,autòctona,,,,,
+Potamogeton pusillus,autòctona,,,,,
+Potamopyrgus antipodarum,invasora,,,,,
+Potentilla caulescens,autòctona,,,,,
+Potentilla reptans,autòctona,,,,,
+Poterium sanguisorba,autòctona,,,,,
+Poterium verrucosum,autòctona,,,,,
+Potomida littoralis,autòctona,,,,,
+Procambarus clarkii,invasora,,,,,
+Procyon lotor,invasora,,,,,
+Prosopis juliflora,invasora,,,,,
+Prospero autumnale,autòctona,,,,,
+Prospero obtusifolium,autòctona,,,,,
+Prunella collaris,autòctona,,gregària,sola,diürna,a terra
+Prunella laciniata,autòctona,,,,,
+Prunella modularis,autòctona,hivernant,solitària,sola,diürna,a terra
+Prunella vulgaris,autòctona,,,,,
+Prunus amygdalus,introduïda,,,,,
+Prunus armeniaca,introduïda,,,,,
+Prunus avium,autòctona,,,,,
+Prunus cerasifera,introduïda,,,,,
+Prunus domestica,introduïda,,,,,
+Prunus mahaleb,autòctona,,,,,
+Prunus persica,introduïda,,,,,
+Prunus spinosa,autòctona,,,,,
+Psammodromus algirus,autòctona,,,,,
+Pseudemys alabamensis,invasora,,,,,
+Pseudemys concinna,invasora,,,,,
+Pseudemys gorzugi,invasora,,,,,
+Pseudemys idahoensis,invasora,,,,,
+Pseudemys nelsoni,invasora,,,,,
+Pseudemys peninsularis,invasora,,,,,
+Pseudemys rubriventris,invasora,,,,,
+Pseudemys taylori,invasora,,,,,
+Pseudemys texana,invasora,,,,,
+Pseudopodospermum hispanicum,autòctona,,,,,
+Pseudorasbora parva,invasora,,,,,
+Pseudosimnia adriatica,autòctona,,,,,
+Pseudosuccinea columella,introduïda,,,,,
+Pseudotachea splendida,autòctona,,,,,
+Psittacula cyanocephala,,,,,diürna,"a terra, entre la vegetació"
+Psittacula krameri,invasora,,gregària,sola,diürna,"a terra, entre la vegetació"
+Ptelea trifoliata,introduïda,,,,,
+Pteria hirundo,autòctona,,,,,
+Pterocles alchata,autòctona,,gregària,,diürna,"a terra, entre la vegetació"
+Pteroeides griseum,autòctona,,,,,
+Pterois volitans,invasora,,,,,
+Pteroplatytrygon violacea,autòctona,,,,,
+Ptyonoprogne rupestris,autòctona,hivernant,gregària,,diürna,volant
+Puccinellia fasciculata,autòctona,,,,,
+Pueraria montana,invasora,,,,,
+Puffinus gravis,autòctona,accidental,,,diürna,a l'aigua
+Puffinus griseus,autòctona,accidental,,,diürna,a l'aigua
+Puffinus mauretanicus,autòctona,hivernant,gregària,en colònia,diürna,a l'aigua
+Puffinus puffinus,,,gregària,en colònia,diürna,a l'aigua
+Puffinus yelkouan,autòctona,tot l'any,gregària,en colònia,diürna,a l'aigua
+Pulicaria dysenterica,autòctona,,,,,
+Pulicaria sicula,autòctona,,,,,
+Punctum pygmaeum,autòctona,,,,,
+Punica granatum,introduïda,,,,,
+Pupilla bigranata,autòctona,,,,,
+Pupilla muscorum,autòctona,,,,,
+Pupilla triplicata,autòctona,,,,,
+Pusillina inconspicua,autòctona,,,,,
+Pusillina lineolata,autòctona,,,,,
+Pusillina radiata,autòctona,,,,,
+Pycnonotus cafer,invasora,,,,diürna,entre la vegetació
+Pycnonotus jocosus,invasora,,,,diürna,entre la vegetació
+Pyracantha angustifolia,introduïda,,,,,
+Pyracantha coccinea,introduïda,,,,,
+Pyrgiscus rufus,autòctona,,,,,
+Pyrrhocorax pyrrhocorax,autòctona,,gregària,sola,diürna,"a terra, entre la vegetació"
+Pyrrhula pyrrhula,autòctona,,,sola,diürna,entre la vegetació
+Pyrus communis,introduïda,,,,,
+Python regius,invasora,,,,,
+Quelea quelea,invasora,tot l'any,,,diürna,"a terra, entre la vegetació"
+Quercus cerrioides,autòctona,,,,,
+Quercus coccifera,autòctona,,,,,
+Quercus faginea,autòctona,,,,,
+Quercus ilex,autòctona,,,,,
+Quercus pubescens,autòctona,,,,,
+Quercus rotundifolia,autòctona,,,,,
+Raja asterias,autòctona,,,,,
+Raja clavata,autòctona,,,,,
+Raja polystigma,autòctona,,,,,
+Rallus aquaticus,autòctona,tot l'any,solitària,sola,diürna,"a l'aigua, a terra"
+Ranunculus bulbosus,autòctona,,,,,
+Ranunculus muricatus,autòctona,,,,,
+Ranunculus repens,autòctona,,,,,
+Ranunculus sardous,autòctona,,,,,
+Ranunculus sceleratus,autòctona,,,,,
+Ranunculus trilobus,autòctona,,,,,
+Raphanus raphanistrum,autòctona,,,,,
+Raphitoma cordieri,autòctona,,,,,
+Rapistrum rugosum,autòctona,,,,,
+Rattus norvegicus,introduïda,,,,,
+Rattus rattus,introduïda,,,,,
+Recurvirostra avosetta,autòctona,tot l'any,gregària,en colònia,diürna,"a l'aigua, a terra"
+Regulus ignicapilla,autòctona,hivernant,gregària,sola,diürna,entre la vegetació
+Regulus regulus,autòctona,hivernant,gregària,sola,diürna,entre la vegetació
+Reichardia intermedia,autòctona,,,,,
+Reichardia picroides,autòctona,,,,,
+Remiz pendulinus,autòctona,tot l'any,gregària,sola,diürna,"a terra, entre la vegetació"
+Remora brachyptera,autòctona,,,,,
+Reseda lutea,autòctona,,,,,
+Reseda phyteuma,autòctona,,,,,
+Retama monosperma,introduïda,,,,,
+Retusa minutissima,autòctona,,,,,
+Retusa truncatula,autòctona,,,,,
+Retusa umbilicata,autòctona,,,,,
+Reynoutria japonica,invasora,,,,,
+Reynoutria sachalinensis,invasora,,,,,
+Rhagadiolus stellatus,autòctona,,,,,
+Rhamnus alaternus,autòctona,,,,,
+Rhamnus cathartica,autòctona,,,,,
+Rhamnus lycioides,autòctona,,,,,
+Rhamnus oleoides,autòctona,,,,,
+Rhaphiolepis bibas,introduïda,,,,,
+Rhinella marina,invasora,,,,,
+Rhinolophus ferrumequinum,autòctona,,,,,
+Rhinolophus hipposideros,autòctona,,,,,
+Rhinolophus mehelyi,autòctona,,,,,
+Rhithropanopeus harrisii,invasora,,,,,
+Rhizoclonium riparium,autòctona,,,,,
+Rhizostoma luteum,introduïda,,,,,
+Rhizostoma pulmo,autòctona,,,,,
+Rhombosepion elegans,autòctona,,,,,
+Rhombosepion orbignyanum,autòctona,,,,,
+Rhopilema nomadica,invasora,,,,,
+Ribes uva-crispa,autòctona,,,,,
+Ricinus communis,introduïda,,,,,
+Ringicula auriculata,autòctona,,,,,
+Riparia riparia,autòctona,estival,gregària,en colònia,diürna,volant
+Rissa tridactyla,autòctona,hivernant,,en colònia,diürna,a l'aigua
+Rissoa lia,autòctona,,,,,
+Rissoa membranacea,autòctona,,,,,
+Rissoa paradoxa,autòctona,,,,,
+Rissoa parva,autòctona,,,,,
+Rissoa violacea,autòctona,,,,,
+Robinia pseudoacacia,introduïda,,,,,
+Rocellaria dubia,autòctona,,,,,
+Roemeria hispida,autòctona,,,,,
+Roldana petasitis,introduïda,,,,,
+Romulea columnae,autòctona,,,,,
+Rosa agrestis,autòctona,,,,,
+Rosa canina,autòctona,,,,,
+Rosa sempervirens,autòctona,,,,,
+Rossia macrosoma,autòctona,,,,,
+Rostraria cristata,autòctona,,,,,
+Rostraria litorea,autòctona,,,,,
+Rostraria pumila,introduïda,,,,,
+Rousettus aegyptiacus,invasora,,,,,
+Rubia peregrina,autòctona,,,,,
+Rubus caesius,autòctona,,,,,
+Rubus canescens,autòctona,,,,,
+Rubus ulmifolius,autòctona,,,,,
+Ruditapes decussatus,autòctona,,,,,
+Ruditapes philippinarum,invasora,,,,,
+Rugulopteryx okamurae,invasora,,,,,
+Rumex bucephalophorus,autòctona,,,,,
+Rumex conglomeratus,autòctona,,,,,
+Rumex crispus,autòctona,,,,,
+Rumex cristatus,introduïda,,,,,
+Rumex obtusifolius,autòctona,,,,,
+Rumex palustris,autòctona,,,,,
+Rumex pulcher,autòctona,,,,,
+Rumex spinosus,autòctona,,,,,
+Rumina decollata,autòctona,,,,,
+Ruppia cirrhosa,autòctona,,,,,
+Ruppia maritima,autòctona,,,,,
+Ruscus aculeatus,autòctona,,,,,
+Ruscus hypophyllum,introduïda,,,,,
+Ruta angustifolia,autòctona,,,,,
+Ruta chalepensis,introduïda,,,,,
+Rutilus rutilus,invasora,,,,,
+Rytiphlaea tinctoria,autòctona,,,,,
+Sabella spallanzanii,autòctona,,,,,
+Sabulina tenuifolia,autòctona,,,,,
+Sagina apetala,autòctona,,,,,
+Sagina maritima,autòctona,,,,,
+Sagittaria montevidensis,introduïda,,,,,
+Salamandra salamandra,autòctona,,,,,
+Salaria pavo,autòctona,,,,,
+Salicornia alpini,autòctona,,,,,
+Salicornia perennans,autòctona,,,,,
+Salicornia procumbens,autòctona,,,,,
+Salix alba,autòctona,,,,,
+Salix atrocinerea,autòctona,,,,,
+Salix babylonica,introduïda,,,,,
+Salix purpurea,autòctona,,,,,
+Salmo trutta,autòctona,,,,,
+Salpichroa origanifolia,introduïda,,,,,
+Salsola squarrosa,autòctona,,,,,
+Salsola tragus,autòctona,,,,,
+Salvelinus fontinalis,invasora,,,,,
+Salvia hispanica,introduïda,,,,,
+Salvia microphylla,introduïda,,,,,
+Salvia officinalis,introduïda,,,,,
+Salvia rosmarinus,autòctona,,,,,
+Salvia sclarea,introduïda,,,,,
+Salvia verbenaca,autòctona,,,,,
+Salvinia auriculata,invasora,,,,,
+Salvinia minima,invasora,,,,,
+Salvinia molesta,invasora,,,,,
+Salvinia natans,invasora,,,,,
+Sambucus ebulus,autòctona,,,,,
+Sambucus nigra,autòctona,,,,,
+Samolus valerandi,autòctona,,,,,
+Sander lucioperca,invasora,,,,,
+Santolina chamaecyparissus,introduïda,,,,,
+Santolina ericoides,autòctona,,,,,
+Saponaria ocymoides,autòctona,,,,,
+Sarcocapnos enneaphylla,autòctona,,,,,
+Sarda sarda,autòctona,,,,,
+Sardina pilchardus,autòctona,,,,,
+Sardinella aurita,autòctona,,,,,
+Sargassum muticum,invasora,,,,,
+Sarpa salpa,autòctona,,,,,
+Satureja innota,autòctona,,,,,
+Satureja montana,autòctona,,,,,
+Saxicola maurus,autòctona,accidental,,,,
+Saxicola rubetra,autòctona,de pas,solitària,sola,diürna,a terra
+Saxicola rubicola,autòctona,hivernant,,sola,diürna,a terra
+Saxicola torquatus,,,,sola,diürna,a terra
+Saxifraga longifolia,autòctona,,,,,
+Scabiosa columbaria,autòctona,,,,,
+Scaeurgus unicirrhus,autòctona,,,,,
+Scaphander lignarius,autòctona,,,,,
+Scardinius erythrophthalmus,invasora,,,,,
+Schenkia spicata,autòctona,,,,,
+Schinus molle,introduïda,,,,,
+Schizoporella errata,autòctona,,,,,
+Schoenoplectiella mucronata,autòctona,,,,,
+Schoenoplectiella supina,autòctona,,,,,
+Schoenoplectus lacustris,autòctona,,,,,
+Schoenoplectus litoralis,autòctona,,,,,
+Schoenoplectus tabernaemontani,autòctona,,,,,
+Schoenus nigricans,autòctona,,,,,
+Sciaena umbra,autòctona,,,,,
+Scirpoides holoschoenus,autòctona,,,,,
+Sciurus vulgaris,autòctona,,,,,
+Scolopax rusticola,autòctona,hivernant,solitària,sola,crepuscular,a terra
+Scolymus hispanicus,autòctona,,,,,
+Scolymus maculatus,autòctona,,,,,
+Scomber colias,autòctona,,,,,
+Scomber scombrus,autòctona,,,,,
+Scophthalmus maximus,autòctona,,,,,
+Scophthalmus rhombus,autòctona,,,,,
+Scorpaena elongata,autòctona,,,,,
+Scorpaena loppei,autòctona,,,,,
+Scorpaena notata,autòctona,,,,,
+Scorpiurus muricatus,autòctona,,,,,
+Scorzonera angustifolia,autòctona,,,,,
+Scorzonera laciniata,autòctona,,,,,
+Scrobicularia plana,autòctona,,,,,
+Scrophularia auriculata,autòctona,,,,,
+Scrophularia canina,autòctona,,,,,
+Scrophularia peregrina,autòctona,,,,,
+Scrupocellaria delilii,autòctona,,,,,
+Scyliorhinus canicula,autòctona,,,,,
+Scytosiphon lomentaria,autòctona,,,,,
+Sedum album,autòctona,,,,,
+Sedum rubens,autòctona,,,,,
+Semicassis undulata,autòctona,,,,,
+Senecio angulatus,introduïda,,,,,
+Senecio deltoideus,introduïda,,,,,
+Senecio inaequidens,invasora,,,,,
+Senecio pterophorus,introduïda,,,,,
+Senecio vulgaris,autòctona,,,,,
+Sepia officinalis,autòctona,,,,,
+Sepietta oweniana,autòctona,,,,,
+Serapias parviflora,autòctona,,,,,
+Serinus canaria,introduïda,,gregària,sola,diürna,a terra
+Serinus serinus,autòctona,tot l'any,gregària,,diürna,"a terra, entre la vegetació"
+Seriola dumerili,autòctona,,,,,
+Serranus cabrilla,autòctona,,,,,
+Serranus hepatus,autòctona,,,,,
+Serranus scriba,autòctona,,,,,
+Serratina serrata,autòctona,,,,,
+Sertularella polyzonias,autòctona,,,,,
+Seseli annuum,autòctona,,,,,
+Seseli elatum,autòctona,,,,,
+Setaria adhaerens,autòctona,,,,,
+Setaria parviflora,introduïda,,,,,
+Setaria pumila,autòctona,,,,,
+Setaria verticillata,autòctona,,,,,
+Setaria viridis,introduïda,,,,,
+Sherardia arvensis,autòctona,,,,,
+Sideritis hirsuta,autòctona,,,,,
+Sideritis hyssopifolia,autòctona,,,,,
+Sideritis romana,autòctona,,,,,
+Sideritis tragoriganum,autòctona,,,,,
+Silene diversifolia,autòctona,,,,,
+Silene gallica,autòctona,,,,,
+Silene inaperta,autòctona,,,,,
+Silene latifolia,autòctona,,,,,
+Silene nocturna,autòctona,,,,,
+Silene pseudoatocion,introduïda,,,,,
+Silene ramosissima,autòctona,,,,,
+Silene rubella,autòctona,,,,,
+Silene saxifraga,autòctona,,,,,
+Silene sclerocarpa,autòctona,,,,,
+Silene tridentata,autòctona,,,,,
+Silene vulgaris,autòctona,,,,,
+Silurus glanis,invasora,,,,,
+Silybum marianum,autòctona,,,,,
+Sinanodonta woodiana,invasora,,,,,
+Sinapis alba,introduïda,,,,,
+Sinapis arvensis,autòctona,,,,,
+Sisymbrium erysimoides,autòctona,,,,,
+Sisymbrium irio,autòctona,,,,,
+Sisymbrium officinale,autòctona,,,,,
+Sisymbrium orientale,autòctona,,,,,
+Sitta europaea,autòctona,,en parella,sola,diürna,"a terra, entre la vegetació"
+Sixalix atropurpurea,autòctona,,,,,
+Sixalix maritima,autòctona,,,,,
+Smaragdia viridis,autòctona,,,,,
+Smilax aspera,autòctona,,,,,
+Smyrnium olusatrum,autòctona,,,,,
+Soda inermis,autòctona,,,,,
+Soehrensia schickendantzii,introduïda,,,,,
+Solanum bonariense,introduïda,,,,,
+Solanum chenopodioides,introduïda,,,,,
+Solanum dulcamara,autòctona,,,,,
+Solanum lycopersicum,introduïda,,,,,
+Solanum nigrum,autòctona,,,,,
+Solanum villosum,autòctona,,,,,
+Solatopupa similis,autòctona,,,,,
+Solea senegalensis,introduïda,,,,,
+Solea solea,autòctona,,,,,
+Solecurtus scopula,autòctona,,,,,
+Solecurtus strigilatus,autòctona,,,,,
+Solen marginatus,autòctona,,,,,
+Solenocera membranacea,autòctona,,,,,
+Solidago virgaurea,autòctona,,,,,
+Soliva sessilis,introduïda,,,,,
+Somateria mollissima,autòctona,hivernant,gregària,en colònia,diürna,a l'aigua
+Somateria spectabilis,introduïda,accidental,gregària,sola,diürna,a l'aigua
+Sonchus aquatilis,autòctona,,,,,
+Sonchus asper,autòctona,,,,,
+Sonchus maritimus,autòctona,,,,,
+Sonchus oleraceus,autòctona,,,,,
+Sonchus tenerrimus,autòctona,,,,,
+Sorgenfreispira brachystoma,autòctona,,,,,
+Sorghum halepense,introduïda,,,,,
+Sparganium erectum,autòctona,,,,,
+Spartium junceum,autòctona,,,,,
+Sparus aurata,autòctona,,,,,
+Spatula clypeata,autòctona,hivernant,gregària,sola,diürna,a l'aigua
+Spatula cyanoptera,,,,,diürna,a l'aigua
+Spatula discors,autòctona,accidental,,,diürna,a l'aigua
+Spatula querquedula,autòctona,de pas,gregària,sola,diürna,a l'aigua
+Spergularia bocconei,autòctona,,,,,
+Spergularia diandra,autòctona,,,,,
+Spergularia heldreichii,autòctona,,,,,
+Spergularia marina,autòctona,,,,,
+Spergularia media,autòctona,,,,,
+Spergularia rubra,autòctona,,,,,
+Sphacelaria plumula,autòctona,,,,,
+Sphaerium corneum,autòctona,,,,,
+Sphaerococcus coronopifolius,autòctona,,,,,
+Sphenopus divaricatus,autòctona,,,,,
+Sphincterochila candidissima,autòctona,,,,,
+Sphyradium doliolum,autòctona,,,,,
+Sphyraena sphyraena,autòctona,,,,,
+Spicara maena,autòctona,,,,,
+Spicara smaris,autòctona,,,,,
+Spinus spinus,autòctona,hivernant,gregària,sola,diürna,entre la vegetació
+Spiranthes spiralis,autòctona,,,,,
+Spirobranchus triqueter,autòctona,,,,,
+Spirodela polyrhiza,autòctona,,,,,
+Spisula subtruncata,autòctona,,,,,
+Spondyliosoma cantharus,autòctona,,,,,
+Spondylus gaederopus,autòctona,,,,,
+Sporobolus alterniflorus,invasora,,,,,
+Sporobolus indicus,introduïda,,,,,
+Sporobolus montevidensis,invasora,,,,,
+Sporobolus pumilus,invasora,,,,,
+Sporobolus pungens,autòctona,,,,,
+Spyridia filamentosa,autòctona,,,,,
+Squalius cephalus,introduïda,,,,,
+Squalius laietanus,autòctona,,,,,
+Squilla mantis,autòctona,,,,,
+Stachys maritima,autòctona,,,,,
+Stachys ocymastrum,autòctona,,,,,
+Stachys sylvatica,autòctona,,,,,
+Staehelina dubia,autòctona,,,,,
+Stellaria media,autòctona,,,,,
+Stenella coeruleoalba,autòctona,,,,,
+Stenotaphrum secundatum,invasora,,,,,
+Stercorarius parasiticus,autòctona,hivernant,solitària,,diürna,a terra
+Stercorarius pomarinus,autòctona,de pas,solitària,sola,diürna,"a l'aigua, a terra"
+Stercorarius skua,autòctona,hivernant,solitària,,diürna,a l'aigua
+Sterna dougallii,autòctona,accidental,gregària,en colònia,diürna,a l'aigua
+Sterna hirundo,autòctona,estival,gregària,en colònia,diürna,a l'aigua
+Sterna paradisaea,,,gregària,en colònia,diürna,a l'aigua
+Sternula albifrons,autòctona,estival,gregària,,diürna,a l'aigua
+Steromphala adansonii,autòctona,,,,,
+Steromphala adriatica,introduïda,,,,,
+Steromphala albida,introduïda,,,,,
+Steromphala divaricata,autòctona,,,,,
+Steromphala racketti,autòctona,,,,,
+Steromphala umbilicaris,introduïda,,,,,
+Steromphala varia,autòctona,,,,,
+Stipa offneri,autòctona,,,,,
+Stipellula capensis,autòctona,,,,,
+Stramonita haemastoma,autòctona,,,,,
+Streptopelia decaocto,autòctona,tot l'any,gregària,sola,diürna,a terra
+Streptopelia roseogrisea,invasora,,,,diürna,a terra
+Streptopelia turtur,autòctona,de pas,,sola,diürna,a terra
+Striarca lactea,autòctona,,,,,
+Strix aluco,autòctona,,,sola,nocturna,a terra
+Stuckenia pectinata,autòctona,,,,,
+Sturnus unicolor,autòctona,tot l'any,gregària,,diürna,"a terra, entre la vegetació"
+Sturnus vulgaris,autòctona,tot l'any,gregària,en colònia,diürna,a terra
+Styela plicata,introduïda,,,,,
+Stypopodium schimperi,invasora,,,,,
+Suaeda spicata,autòctona,,,,,
+Suaeda vera,autòctona,,,,,
+Succinea putris,autòctona,,,,,
+Sula leucogaster,,,,,diürna,a l'aigua
+Suncus etruscus,autòctona,,,,,
+Sus scrofa,autòctona,,,,,
+Sycon ciliatum,autòctona,,,,,
+Sylvia atricapilla,autòctona,hivernant,solitària,sola,diürna,entre la vegetació
+Sylvia borin,autòctona,de pas,solitària,sola,diürna,entre la vegetació
+Sylvia cantillans,autòctona,de pas,,sola,diürna,entre la vegetació
+Sylvia communis,autòctona,de pas,solitària,sola,diürna,entre la vegetació
+Sylvia conspicillata,autòctona,de pas,,sola,diürna,"a terra, entre la vegetació"
+Sylvia curruca,autòctona,accidental,gregària,sola,diürna,entre la vegetació
+Sylvia hortensis,autòctona,de pas,gregària,sola,diürna,entre la vegetació
+Sylvia melanocephala,autòctona,tot l'any,,sola,diürna,entre la vegetació
+Sylvia undata,autòctona,hivernant,,sola,diürna,entre la vegetació
+Symphurus nigrescens,autòctona,,,,,
+Symphyotrichum pilosum,introduïda,,,,,
+Symphyotrichum squamatum,introduïda,,,,,
+Synapturichthys kleinii,autòctona,,,,,
+Synchiropus phaeton,autòctona,,,,,
+Syngnathus abaster,autòctona,,,,,
+Syngnathus typhle,autòctona,,,,,
+Synodus saurus,autòctona,,,,,
+Syringa vulgaris,introduïda,,,,,
+Tachybaptus ruficollis,autòctona,tot l'any,,sola,diürna,a l'aigua
+Tachymarptis melba,autòctona,de pas,gregària,en colònia,diürna,volant
+Tadarida teniotis,autòctona,,,,,
+Tadorna ferruginea,autòctona,accidental,gregària,sola,diürna,a l'aigua
+Tadorna tadorna,autòctona,tot l'any,gregària,sola,diürna,a l'aigua
+Taeniopygia guttata,introduïda,,,,diürna,entre la vegetació
+Tagetes minuta,introduïda,,,,,
+Talitrus saltator,autòctona,,,,,
+Tamarix africana,autòctona,,,,,
+Tamarix boveana,autòctona,,,,,
+Tamarix canariensis,autòctona,,,,,
+Tamarix chinensis,autòctona,,,,,
+Tamarix gallica,autòctona,,,,,
+Tamarix parviflora,introduïda,,,,,
+Tamarix ramosissima,introduïda,,,,,
+Tanacetum vulgare,autòctona,,,,,
+Tandonia sowerbyi,autòctona,,,,,
+Taonia atomaria,autòctona,,,,,
+Tara spinosa,introduïda,,,,,
+Tarentola mauritanica,autòctona,,,,,
+Tarraconia rolani,autòctona,,,,,
+Tarsiger cyanurus,autòctona,,solitària,sola,diürna,"a terra, entre la vegetació"
+Taxus baccata,autòctona,,,,,
+Tectonatica sagraiana,autòctona,,,,,
+Terpios gelatinosus,autòctona,,,,,
+Testacella haliotidea,autòctona,,,,,
+Testudo graeca,introduïda,,,,,
+Testudo hermanni,autòctona,,,,,
+Testudo horsfieldii,introduïda,,,,,
+Tethya citrina,autòctona,,,,,
+Tethys fimbria,autòctona,,,,,
+Tetraena alba,autòctona,,,,,
+Tetrarca tetragona,autòctona,,,,,
+Tetrax tetrax,autòctona,,gregària,sola,diürna,a terra
+Teucrium aureum,autòctona,,,,,
+Teucrium botrys,autòctona,,,,,
+Teucrium capitatum,autòctona,,,,,
+Teucrium chamaedrys,autòctona,,,,,
+Teucrium dunense,autòctona,,,,,
+Teucrium fruticans,introduïda,,,,,
+Teucrium polium,autòctona,,,,,
+Teucrium pseudochamaepitys,autòctona,,,,,
+Thalasseus bengalensis,,,gregària,en colònia,diürna,a l'aigua
+Thalasseus elegans,autòctona,,,,diürna,a l'aigua
+Thalasseus sandvicensis,autòctona,tot l'any,gregària,en colònia,diürna,a l'aigua
+Thalictrum maritimum,autòctona,,,,,
+Thalictrum tuberosum,autòctona,,,,,
+Thapsia asclepium,autòctona,,,,,
+Theba pisana,autòctona,,,,,
+Theodoxus fluviatilis,autòctona,,,,,
+Thesium divaricatum,autòctona,,,,,
+Thesium humifusum,autòctona,,,,,
+Thinopyrum elongatum,autòctona,,,,,
+Thinopyrum junceum,autòctona,,,,,
+Thinopyrum obtusiflorum,autòctona,,,,,
+Thorogobius ephippiatus,autòctona,,,,,
+Thracia phaseolina,autòctona,,,,,
+Thracia pubescens,autòctona,,,,,
+Threskiornis aethiopicus,invasora,,,,diürna,a terra
+Thrincia hispida,autòctona,,,,,
+Thymelaea hirsuta,autòctona,,,,,
+Thymelaea tinctoria,autòctona,,,,,
+Thymus citriodorus,autòctona,,,,,
+Thymus vulgaris,autòctona,,,,,
+Timoclea ovata,autòctona,,,,,
+Timon lepidus,autòctona,,,,,
+Tinca tinca,introduïda,,,,,
+Tipuana tipu,introduïda,,,,,
+Todarodes sagittatus,autòctona,,,,,
+Todaropsis eblanae,autòctona,,,,,
+Torilis arvensis,autòctona,,,,,
+Torilis nodosa,autòctona,,,,,
+Torminalis glaberrima,autòctona,,,,,
+Torpedo marmorata,autòctona,,,,,
+Torpedo torpedo,autòctona,,,,,
+Trachemys emolli,introduïda,,,,,
+Trachemys scripta,invasora,,,,,
+Trachemys venusta,introduïda,,,,,
+Trachinotus ovatus,autòctona,,,,,
+Trachinus araneus,autòctona,,,,,
+Trachinus draco,autòctona,,,,,
+Trachinus radiatus,autòctona,,,,,
+Trachurus mediterraneus,autòctona,,,,,
+Trachurus picturatus,autòctona,,,,,
+Trachurus trachurus,autòctona,,,,,
+Trachyrincus scabrus,autòctona,,,,,
+Tradescantia fluminensis,invasora,,,,,
+Tragula fenestrata,autòctona,,,,,
+Tragus racemosus,autòctona,,,,,
+Triadica sebifera,invasora,,,,,
+Tribulus terrestris,introduïda,,,,,
+Tricolia pullus,autòctona,,,,,
+Tricolia tenuis,autòctona,,,,,
+Trifolium alexandrinum,introduïda,,,,,
+Trifolium angustifolium,autòctona,,,,,
+Trifolium campestre,autòctona,,,,,
+Trifolium dubium,autòctona,,,,,
+Trifolium fragiferum,autòctona,,,,,
+Trifolium incarnatum,introduïda,,,,,
+Trifolium pratense,autòctona,,,,,
+Trifolium repens,autòctona,,,,,
+Trifolium scabrum,autòctona,,,,,
+Trigla lyra,autòctona,,,,,
+Triglochin barrelieri,autòctona,,,,,
+Trigonella esculenta,introduïda,,,,,
+Trimusculus mammillaris,autòctona,,,,,
+Tringa erythropus,autòctona,hivernant,gregària,sola,diürna,a l'aigua
+Tringa flavipes,autòctona,accidental,,,diürna,"a l'aigua, a terra"
+Tringa glareola,autòctona,hivernant,gregària,sola,diürna,"a l'aigua, a terra"
+Tringa nebularia,autòctona,hivernant,solitària,sola,diürna,"a l'aigua, a terra"
+Tringa ochropus,autòctona,hivernant,solitària,sola,diürna,"a l'aigua, a terra"
+Tringa stagnatilis,autòctona,de pas,gregària,,diürna,"a l'aigua, a terra"
+Tringa totanus,autòctona,tot l'any,,en colònia laxa,diürna,a l'aigua
+Triops longicaudatus,invasora,,,,,
+Tripidium ravennae,autòctona,,,,,
+Tripodion tetraphyllum,autòctona,,,,,
+Tripolium pannonicum,autòctona,,,,,
+Trisopterus capelanus,autòctona,,,,,
+Trisopterus luscus,autòctona,,,,,
+Tritia corniculum,autòctona,,,,,
+Tritia grana,autòctona,,,,,
+Tritia incrassata,autòctona,,,,,
+Tritia mutabilis,autòctona,,,,,
+Tritia neritea,autòctona,,,,,
+Tritia nitida,introduïda,,,,,
+Tritia reticulata,autòctona,,,,,
+Tritia unifasciata,introduïda,,,,,
+Tritia varicosa,autòctona,,,,,
+Triturus marmoratus,autòctona,,,,,
+Trochoidea elegans,autòctona,,,,,
+Trochoidea pyramidata,autòctona,,,,,
+Trochoidea trochoides,autòctona,,,,,
+Troglodytes troglodytes,autòctona,hivernant,solitària,sola,diürna,"a terra, entre la vegetació"
+Tropaeolum majus,introduïda,,,,,
+Trophonopsis muricata,autòctona,,,,,
+Truncatella subcylindrica,autòctona,,,,,
+Truncatellina callicratis,autòctona,,,,,
+Truncatellina claustralis,autòctona,,,,,
+Truncatellina cylindrica,autòctona,,,,,
+Tulipa sylvestris,autòctona,,,,,
+Turdus atrogularis,,,gregària,sola,,
+Turdus iliacus,autòctona,de pas,gregària,sola,diürna,"a terra, entre la vegetació"
+Turdus merula,autòctona,tot l'any,gregària,sola,diürna,"a terra, entre la vegetació"
+Turdus naumanni,autòctona,accidental,,,diürna,a terra
+Turdus philomelos,autòctona,hivernant,solitària,sola,diürna,a terra
+Turdus pilaris,autòctona,de pas,gregària,,diürna,"a terra, entre la vegetació"
+Turdus torquatus,autòctona,de pas,gregària,sola,diürna,entre la vegetació
+Turdus viscivorus,autòctona,de pas,gregària,sola,diürna,"a terra, entre la vegetació"
+Turnix sylvaticus,,,,,diürna,a terra
+Tursiops truncatus,autòctona,,,,,
+Tussilago farfara,autòctona,,,,,
+Typha angustifolia,autòctona,,,,,
+Typha domingensis,autòctona,,,,,
+Typha latifolia,autòctona,,,,,
+Typton spongicola,autòctona,,,,,
+Tyto alba,autòctona,tot l'any,,sola,nocturna,a terra
+Ulex parviflorus,autòctona,,,,,
+Ulmus glabra,autòctona,,,,,
+Ulmus minor,autòctona,,,,,
+Ulmus pumila,introduïda,,,,,
+Ulothrix flacca,autòctona,,,,,
+Ulva clathrata,autòctona,,,,,
+Ulva compressa,autòctona,,,,,
+Ulva flexuosa,autòctona,,,,,
+Ulva intestinalis,autòctona,,,,,
+Ulva lactuca,autòctona,,,,,
+Ulva linza,autòctona,,,,,
+Ulva prolifera,autòctona,,,,,
+Ulva pseudolinza,autòctona,,,,,
+Ulva radiata,autòctona,,,,,
+Ulva rigida,autòctona,,,,,
+Umbilicus rupestris,autòctona,,,,,
+Umbraulva dangeardii,autòctona,,,,,
+Umbrina canariensis,autòctona,,,,,
+Umbrina cirrosa,autòctona,,,,,
+Undaria pinnatifida,invasora,,,,,
+Unio mancus,autòctona,,,,,
+Upogebia pusilla,autòctona,,,,,
+Upupa epops,autòctona,tot l'any,solitària,sola,diürna,a terra
+Uranoscopus scaber,autòctona,,,,,
+Uria aalge,autòctona,,gregària,en colònia,diürna,a l'aigua
+Urospermum dalechampii,autòctona,,,,,
+Urospermum picroides,autòctona,,,,,
+Urtica dioica,autòctona,,,,,
+Urtica membranacea,autòctona,,,,,
+Urtica urens,autòctona,,,,,
+Utricularia australis,autòctona,,,,,
+Vachellia caven,introduïda,,,,,
+Vachellia karroo,introduïda,,,,,
+Valantia hispida,autòctona,,,,,
+Valantia muralis,autòctona,,,,,
+Vallisneria spiralis,autòctona,,,,,
+Vallonia costata,autòctona,,,,,
+Vallonia enniensis,autòctona,,,,,
+Vallonia excentrica,autòctona,,,,,
+Vallonia pulchella,autòctona,,,,,
+Vanellus gregarius,autòctona,,gregària,en colònia laxa,diürna,a terra
+Vanellus leucurus,,,gregària,en colònia laxa,diürna,"a l'aigua, a terra"
+Vanellus vanellus,autòctona,hivernant,gregària,en colònia laxa,diürna,a terra
+Varanus exanthematicus,invasora,,,,,
+Varicorbula gibba,autòctona,,,,,
+Velella velella,autòctona,,,,,
+Venerupis corrugata,autòctona,,,,,
+Venus casina,autòctona,,,,,
+Venus nux,autòctona,,,,,
+Venus verrucosa,autòctona,,,,,
+Verbascum boerhavii,autòctona,,,,,
+Verbascum pulverulentum,autòctona,,,,,
+Verbascum sinuatum,autòctona,,,,,
+Verbascum virgatum,autòctona,,,,,
+Verbena bonariensis,introduïda,,,,,
+Verbena brasiliensis,introduïda,,,,,
+Verbena officinalis,autòctona,,,,,
+Veretillum cynomorium,autòctona,,,,,
+Veronica anagallis-aquatica,autòctona,,,,,
+Veronica arvensis,autòctona,,,,,
+Veronica beccabunga,autòctona,,,,,
+Veronica catenata,autòctona,,,,,
+Veronica hederifolia,autòctona,,,,,
+Veronica peregrina,introduïda,,,,,
+Veronica persica,introduïda,,,,,
+Veronica polita,autòctona,,,,,
+Veronica tenuifolia,autòctona,,,,,
+Vertigo antivertigo,autòctona,,,,,
+Vertigo moulinsiana,autòctona,,,,,
+Vertigo pusilla,autòctona,,,,,
+Vertigo pygmaea,autòctona,,,,,
+Viburnum opulus,autòctona,,,,,
+Viburnum tinus,autòctona,,,,,
+Vicia benghalensis,autòctona,,,,,
+Vicia faba,introduïda,,,,,
+Vicia hirsuta,autòctona,,,,,
+Vicia hybrida,autòctona,,,,,
+Vicia lutea,autòctona,,,,,
+Vicia monantha,autòctona,,,,,
+Vicia parviflora,autòctona,,,,,
+Vicia sativa,introduïda,,,,,
+Vicia tenuifolia,autòctona,,,,,
+Vicia villosa,introduïda,,,,,
+Vidua macroura,introduïda,,,,diürna,a terra
+Vidua obtusa,,,,,diürna,a terra
+Vidua paradisaea,introduïda,,,,diürna,a terra
+Vinca difformis,autòctona,,,,,
+Vinca major,autòctona,,,,,
+Vincetoxicum hirundinaria,autòctona,,,,,
+Vincetoxicum nigrum,autòctona,,,,,
+Viola alba,autòctona,,,,,
+Viola arborescens,autòctona,,,,,
+Viola odorata,autòctona,,,,,
+Vitex agnus-castus,autòctona,,,,,
+Vitis vinifera,autòctona,,,,,
+Vitrea contracta,autòctona,,,,,
+Volvulella acuminata,autòctona,,,,,
+Vulpes vulpes,autòctona,,,,,
+Washingtonia filifera,introduïda,,,,,
+Washingtonia robusta,introduïda,,,,,
+Withania somnifera,autòctona,,,,,
+Womersleyella setacea,invasora,,,,,
+Xanthium orientale,introduïda,,,,,
+Xanthium spinosum,introduïda,,,,,
+Xanthium strumarium,autòctona,,,,,
+Xantho pilipes,autòctona,,,,,
+Xantho poressa,autòctona,,,,,
+Xema sabini,autòctona,,,en colònia,diürna,"a l'aigua, a terra"
+Xenophora crispa,autòctona,,,,,
+Xenopus laevis,invasora,,,,,
+Xenostrobus securis,invasora,,,,,
+Xenus cinereus,autòctona,hivernant,,sola,diürna,"a l'aigua, a terra"
+Xerocrassa montserratensis,autòctona,,,,,
+Xerocrassa penchinati,autòctona,,,,,
+Xerosecta cespitum,autòctona,,,,,
+Xerotricha apicina,autòctona,,,,,
+Xerotricha conspurcata,autòctona,,,,,
+Xiphias gladius,autòctona,,,,,
+Xiphophorus maculatus,introduïda,,,,,
+Xylophaga praestans,autòctona,,,,,
+Youngia japonica,introduïda,,,,,
+Yucca aloifolia,introduïda,,,,,
+Yucca gigantea,introduïda,,,,,
+Yucca gloriosa,introduïda,,,,,
+Zamenis scalaris,autòctona,,,,,
+Zannichellia palustris,autòctona,,,,,
+Zantedeschia aethiopica,introduïda,,,,,
+Zea mays,introduïda,,,,,
+Zebrus zebrus,autòctona,,,,,
+Zenaida macroura,,,,,diürna,"a terra, entre la vegetació"
+Zeus faber,autòctona,,,,,
+Ziziphus jujuba,introduïda,,,,,
+Zonitoides nitidus,autòctona,,,,,
+Zostera japonica,invasora,,,,,
+Zostera marina,autòctona,,,,,
+Zostera noltii,autòctona,,,,,

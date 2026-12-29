@@ -1,6 +1,7 @@
 """Fa la fitxa de cada espècie (RF-35): com és, on viu, què menja i una foto lliure. Escriu dades/fitxes.csv.
 
 Les frases són de la Viquipèdia en català (CC BY-SA 4.0), escurçades. La mida, el pes i el menjar dels ocells, de Storchová i Hořák (2018, CC0).
+El pes dels que no hi surten, d'EltonTraits 1.0 (Wilman et al., 2014, CC0).
 L'estat de conservació, de Wikidata (CC0). Les fotos, de Wikimedia Commons: només CC0, domini públic, CC BY i CC BY-SA.
 El que ja s'ha baixat queda a documents/ i no es torna a demanar.
 
@@ -19,7 +20,8 @@ import urllib.request
 from pathlib import Path
 
 ARREL = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ARREL))
+sys.path[:0] = [str(ARREL), str(ARREL / "scripts")]  # els tests el carreguen des de fora
+from classifica_fauna import busca_segur, habits, SENSE_PES  # noqa: E402
 from fauna.fitxes import CAMPS, FITXER, FOTOS, fitxer_foto
 
 DOCUMENTS = ARREL / "documents"
@@ -200,7 +202,8 @@ def main():
     DOCUMENTS.mkdir(exist_ok=True)
     fets = recorda("fitxes_wikidata", especies, 150, de_wikidata)
     textos = recorda("fitxes_articles", sorted({f["ca"] for f in fets.values() if f and "ca" in f}), LOT, articles)
-    mides, tretes, files = mides_dels_ocells(), fotos_tretes(), []
+    mides, pesos, tretes, files = mides_dels_ocells(), habits(DOCUMENTS / "BirdFuncDat.txt"), fotos_tretes(), []
+    sinonims = json.loads((DOCUMENTS / "sinonims.json").read_text(encoding="utf-8"))  # també el fa scripts/classifica_fauna.py
     triades = {f["imatge"] for f in fets.values() if f and "imatge" in f} | {nova for nova in tretes.values() if nova}
     imatges = recorda("fitxes_fotos", sorted(f"File:{imatge}" for imatge in triades), LOT, fotos)
     for especie in especies:
@@ -208,7 +211,10 @@ def main():
         foto = dades_foto(imatges.get(f"File:{fet.get('imatge')}"))
         if (treta := (especie, foto.get("foto_pagina"))) in tretes:
             foto = dades_foto(imatges.get(f"File:{tretes[treta]}"))
-        fila = {"especie": especie, **mides.get(especie, {}), "conservacio": IUCN.get(fet.get("iucn"), ""), **foto}
+        mida = dict(busca_segur(mides, especie, sinonims) or {})
+        if not mida.get("pes") and especie not in SENSE_PES and (altre := busca_segur(pesos, especie, sinonims)):
+            mida["pes"] = numero(altre["pes"])
+        fila = {"especie": especie, **mida, "conservacio": IUCN.get(fet.get("iucn"), ""), **foto}
         if article := textos.get(fet.get("ca")):
             fila |= {**llegeix_article(article["wiki"]), "article": article["titol"], "revisio": article["rev"]}
         if any(valor for camp, valor in fila.items() if camp != "especie"):

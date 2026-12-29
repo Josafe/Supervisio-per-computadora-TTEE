@@ -1,14 +1,15 @@
 """Baixa les fotos de prova: ocells habituals del Delta i ibis sagrats d'arreu.
 
 Amb --invasores, baixa en canvi cinc ocells invasors fotografiats a Europa. Amb --altres,
-setze espècies que no són ocells, també d'Europa.
+setze espècies que no són ocells, també d'Europa. Amb --aquatiques, les invasores aquàtiques que hi ha
+o poden arribar al Delta i les d'aquí que s'hi assemblen, animals, plantes i algues.
 
 Només agafa fotos CC BY o CC0. Mira la llicència de la foto, no la de
 l'observació, perquè a GBIF poden ser diferents. Escriu imatges/fotos.csv (o
 invasores.csv, o altres.csv) amb
 l'origen, l'autor i la llicència de cada una (RF-6). Només biblioteca estàndard.
 
-Ús: python scripts/baixa_fotos.py [--invasores | --altres]
+Ús: python scripts/baixa_fotos.py [--invasores | --altres | --aquatiques]
 """
 import argparse
 import csv
@@ -33,6 +34,17 @@ ALTRES = ["Pelophylax perezi", "Epidalea calamita", "Hyla meridionalis", "Pleuro
           "Natrix maura", "Mauremys leprosa", "Trachemys scripta", "Anguilla anguilla", "Cyprinus carpio",
           "Gambusia holbrooki", "Callinectes sapidus", "Procambarus clarkii", "Pomacea maculata", "Sus scrofa",
           "Vulpes vulpes"]
+FOTOS_PER_AQUATICA = 5
+AQUATIQUES = """Corbicula fluminea, Dreissena polymorpha, Sinanodonta woodiana, Magallana gigas, Ruditapes philippinarum,
+    Arcuatula senhousia, Mnemiopsis leidyi, Phyllorhiza punctata, Ficopomatus enigmaticus, Styela plicata, Eriocheir sinensis,
+    Percnon gibbesi, Silurus glanis, Micropterus salmoides, Lepomis gibbosus, Pseudorasbora parva,
+    Mytilus galloprovincialis, Cerastoderma glaucum, Anodonta anatina, Ostrea edulis, Pinna nobilis, Rhizostoma pulmo,
+    Cotylorhiza tuberculata, Pelagia noctiluca, Carcinus aestuarii, Aphanius iberus,
+    Azolla filiculoides, Pontederia crassipes, Ludwigia peploides, Ludwigia grandiflora, Myriophyllum aquaticum,
+    Pistia stratiotes, Salvinia molesta, Elodea densa, Heteranthera reniformis, Carpobrotus edulis, Cortaderia selloana,
+    Caulerpa cylindracea, Asparagopsis armata, Codium fragile, Rugulopteryx okamurae, Sargassum muticum,
+    Lemna minor, Nymphaea alba, Phragmites australis, Typha latifolia, Stuckenia pectinata, Oryza sativa, Posidonia oceanica,
+    Cymodocea nodosa, Caulerpa prolifera, Ulva lactuca, Iris pseudacorus, Arundo donax"""
 MAX_PER_AUTOR = 3  # perquè una sola persona no pesi massa en el resultat
 MIDA_MAXIMA = 15_000_000
 SERVIDOR = "https://inaturalist-open-data.s3.amazonaws.com/photos/"
@@ -42,7 +54,7 @@ LLICENCIES = {
 }
 
 
-def tria(clau, nom, quantes, **zona):
+def tria(clau, nom, quantes, mida="large", **zona):
     """Tria fotos d'una espècie: una per observació i poques per autor."""
     triades, autors, inici = [], Counter(), 0
     while len(triades) < quantes:
@@ -61,7 +73,7 @@ def tria(clau, nom, quantes, **zona):
                         "especie": nom, "mes": obs["month"], "autor": autor,
                         "llicencia": llicencia, "observacio": f"https://www.gbif.org/occurrence/{obs['key']}",
                         "pagina_foto": foto.get("references", ""),
-                        "url": url.replace("/original.", "/large."),
+                        "url": url.replace("/original.", f"/{mida}."),
                     })
                     break
             if len(triades) == quantes:
@@ -118,10 +130,18 @@ def tria_altres(fils):
     return [f for grup in grups for f in grup]
 
 
+def tria_aquatiques(fils):
+    def d_una(nom):
+        clau = demana("/species/match", name=nom)["usageKey"]
+        d_europa = tria(clau, nom, FOTOS_PER_AQUATICA, "medium", geometry=EUROPA)
+        return d_europa or tria(clau, nom, FOTOS_PER_AQUATICA, "medium")
+    return [f for grup in fils.map(d_una, [" ".join(nom.split()) for nom in AQUATIQUES.split(",")]) for f in grup]
+
+
 def main():
     opcions = argparse.ArgumentParser()
     quines = opcions.add_mutually_exclusive_group()
-    for nom, tria_les in (("invasores", tria_invasores), ("altres", tria_altres)):
+    for nom, tria_les in (("invasores", tria_invasores), ("altres", tria_altres), ("aquatiques", tria_aquatiques)):
         quines.add_argument(f"--{nom}", dest="quines", action="store_const", const=(nom, tria_les),
                             default=("fotos", tria_habituals_i_ibis))
     nom_csv, tria_les = opcions.parse_args().quines

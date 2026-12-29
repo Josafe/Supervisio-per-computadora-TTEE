@@ -138,6 +138,10 @@ class Identificador:
 
         tots: no només ocells, sinó qualsevol animal. plantes: animals i plantes alhora.
         """
+        return [propostes for propostes, _ in self.identifica_i_vectors(imatges, quantes, tots, plantes)]
+
+    def identifica_i_vectors(self, imatges, quantes=5, tots=False, plantes=False):
+        """Com identifica(), però amb el vector de cada foto: [(propostes, vector)]."""
         if not imatges:
             return []
         with self.pany:
@@ -148,7 +152,8 @@ class Identificador:
                     self.junts[plantes] = noms + mes, self.torch.cat([text, self._text(mes, FRASES[:2])]) if mes else text
                 noms, text = self.junts[plantes]
         with self.torch.inference_mode():
-            semblances = self.vectors_foto(imatges) @ text.T
+            vectors = self.vectors_foto(imatges)
+            semblances = vectors @ text.T
             valors, posicions = (self.model.logit_scale.exp() * semblances).softmax(dim=1).topk(quantes, dim=1)
-        return [[(noms[i], v) for i, v in zip(p, vs)]
-                for p, vs in zip(posicions.tolist(), valors.tolist())]
+        return [([(noms[i], v) for i, v in zip(p, vs)], vector)
+                for p, vs, vector in zip(posicions.tolist(), valors.tolist(), vectors.tolist())]

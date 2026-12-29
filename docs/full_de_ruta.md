@@ -256,10 +256,13 @@ què fa, com una pokèdex d'animals de veritat. Primer la fauna del Delta, despr
 Demanat pel propietari el 2026-12-28, per fer:
 
 - [x] Hàbits de cada au: de dia, al capvespre o de nit, i on busca el menjar (RF-45). I la mida de gairebé totes, de la mateixa taula.
-- [x] El zoom de la càmera nativa (RF-46): es demana moure l'objectiu, i també es pot fer una foto amb l'aplicació de càmera. **Falta** provar-ho amb
-      telèfons.
+- [x] El zoom de la càmera nativa (RF-46): es demana moure l'objectiu, i també es pot fer una foto amb l'aplicació de càmera. Provat pel
+      propietari amb el seu Android el 2026-12-28: el zoom canvia d'objectiu. **Falta** un iPhone.
 - [x] Que els requadres es moguin a 24-30 imatges per segon, seguint l'animal al telèfon entre una resposta i la següent (RF-46).
 - [ ] Races de gallina, mascle o femella, color del plomatge, i jove o adult: primer mesurar-ho amb fotos. Si no es veu clar, «no se sap».
+      Mesurat el 2026-12-29 (docs/resultats.md, 42): bé en 16 de les 18 proves de sexe, edat i plomatge. El xoriguer i les races de gallina,
+      no; la polla d'aigua, en dubte.
+- [x] El sexe, l'edat i el plomatge de les 16 que han sortit bé, a la prova en viu (RF-47). **Falta** provar-ho amb un telèfon.
 - [ ] Mesurar les plantes de terra: només s'ha fet amb les aquàtiques.
 - [ ] Que les càmeres i els vídeos també mirin plantes, per vigilar si un canal s'omple de jacint d'aigua o d'azolla.
 - [ ] Que una persona que hi entengui repassi quines espècies del catàleg català haurien d'avisar.

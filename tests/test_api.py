@@ -85,6 +85,9 @@ class IdentificadorFals:
     def identifica(self, imatges, tots=False, plantes=False):
         return [self.junts if plantes else self.tots if tots else IBIS for _ in imatges]
 
+    def identifica_i_vectors(self, imatges, **entre):
+        return [(propostes, [1.0, 0.0]) for propostes in self.identifica(imatges, **entre)]
+
 
 def analitzador_fals(detector):
     analitzador = object.__new__(Analitzador)

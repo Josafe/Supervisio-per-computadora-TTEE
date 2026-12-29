@@ -8,6 +8,7 @@ import { useDades } from '../dades.ts'
 import { Descobriments, massaPetit, senseFons, type Mida } from '../descobriments.ts'
 import { descriu, grupDeVist, GRUPS, GRUPS_ANIMALS, teHabit, type Grup, type Habit } from '../grups.ts'
 import { PAGINA } from '../marc.tsx'
+import { curt, frase, Plomatges } from '../plomatge.ts'
 import { AMPLADA, hiEs, Rastre } from '../rastre.ts'
 import { useSessio } from '../sessio.ts'
 import { queEnFan, queEs, segurQue as segur } from '../text.ts'
@@ -169,7 +170,7 @@ export function Viu() {
       const seguent = () => { if ('requestVideoFrameCallback' in v) v.requestVideoFrameCallback(pas); else requestAnimationFrame(pas) }
       seguent()
     }
-    const passades = new Map<string, Passada<VistAqui>>()
+    const passades = new Map<string, Passada<VistAqui>>(), plomatges = new Plomatges()
     let torn = 0, zoomAbans = 1, demanava = '', feina = 0, posat = 0, ultima = -Infinity, dura = 0, arribada = 0
     const mira = async (fils: number) => {
       const v = video.current!, llenc = document.createElement('canvas'), pinzell = llenc.getContext('2d')!, petit = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
@@ -203,7 +204,7 @@ export function Viu() {
           zoomAbans = zoomAra
           demanava = demano
           for (const [clau, p] of passades) if (clau === seu || haCanviat(p.imatge, enGrisos)) passades.delete(clau)
-          const nous = objectes.map((o) => ({ ...o, presa: { imatge: cos!, tros: o.caixa } })), onSon = (tots: VistAqui[]) => tots.map((o) => ({ ...o, caixa: r.on(o.presa) ?? o.caixa }))
+          const nous = plomatges.mira(objectes, ara).map((o) => ({ ...o, presa: { imatge: cos!, tros: o.caixa } })), onSon = (tots: VistAqui[]) => tots.map((o) => ({ ...o, caixa: r.on(o.presa) ?? o.caixa }))
           r.comenca(nous.map((o) => [o.presa, o.caixa]), abans, zoomAra)
           const tots = ajunta(onSon(nous), [...passades.values()].map((p) => onSon(p.vistos).filter((o) => hiEs(o.caixa))))
           if (torns.length > 1) passades.set(seu, { vistos: nous, imatge: enGrisos })
@@ -272,7 +273,7 @@ export function Viu() {
     e.addEventListener('cancel', plega)
     return () => e.removeEventListener('cancel', plega)
   }, [])
-  const nomDe = (o: Vist) => queEs(o, anomena), v = video.current
+  const nomDe = (o: Vist) => queEs(o, anomena) + curt(o), v = video.current
   return (
     <div className={PAGINA}>
       <title>Prova en viu · Fauna del Delta</title>
@@ -312,9 +313,10 @@ export function Viu() {
           <div className="flex items-baseline justify-between gap-2"><h2 className="text-base font-semibold">El que es veu</h2>{fluid > 0 && <span className="text-sm text-gris tabular-nums">{Math.round(fluid)} imatges per segon</span>}</div>
           {veu?.length ? TOTES.map((c) => veu.some((o) => classeDe(o) === c) && <div key={c}><h3 className="mt-1 text-sm tracking-normal text-gris">{CLASSES[c]}</h3><ul>{veu.filter((o) => classeDe(o) === c).map((o, i) => (
             <li key={i} className="relative flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-linia py-1.5 first:border-t-0"><Punt grup={grup(o)} />
-              <button type="button" onClick={() => setTocat(o)} className={`min-h-9 flex-1 text-left underline-offset-2 after:absolute after:inset-0 hover:underline ${avisa(o) ? 'font-semibold text-avis' : 'text-accent'}`}>{queEs(o, anomena)}</button>
+              <button type="button" onClick={() => setTocat(o)} className={`min-h-9 flex-1 text-left underline-offset-2 after:absolute after:inset-0 hover:underline ${avisa(o) ? 'font-semibold text-avis' : 'text-accent'}`}>{nomDe(o)}</button>
               <span className="text-gris tabular-nums">{Math.round(100 * (o.seguretat ?? o.confianca))} %</span>
               {o.especie && <span className="w-full text-sm text-gris">{segur(o) ? descriu(fitxa(o.especie), lloc) || 'No en sabem res més.' : 'No es veu prou bé per dir de quin grup és.'}</span>}
+              {frase(o) && <span className="w-full text-sm text-gris">{frase(o)}</span>}
               {o.especie && o.mena === 'animal' && massaPetit(o, feta) && <span className="w-full text-sm text-gris">Es veu massa petit i el nom pot fallar: fes zoom o acosta-t'hi.</span>}
               {!camera && o.descripcio && <span className="w-full text-sm text-gris">{o.descripcio}</span>}
               {camera && <span className="w-full text-sm"><Regla vist={o} /></span>}</li>))}</ul></div>) : vistos && <p className="text-gris">{volen?.length ? 'El que es veu és d\'un grup, una mida o uns hàbits que no has triat.' : vistos.length ? 'Res del que has triat.' : 'Res que conegui.'}</p>}
@@ -388,7 +390,7 @@ export function Viu() {
       {!mirant && !camera && <p className="max-w-150 text-gris">Diu l'espècie dels animals, les plantes i les algues, entre les del Delta i les invasores que hi poden arribar, i el nom de moltes coses.</p>}
       {foto && <FotoTelefon fitxer={foto} torns={que.split(' ')} nom={nomDe} grup={grup} onToca={setTocat} onTanca={torna}
         tria={(tots) => senseFons(tots).filter((o) => triades.current.has(classeDe(o)))}
-        detall={(o, mida) => o.especie ? (segur(o) ? descriu(fitxa(o.especie), lloc) : '') + (o.mena === 'animal' && massaPetit(o, mida) ? ' Es veu petit i el nom pot fallar: fes més zoom.' : '') : o.descripcio ?? ''} />}
+        detall={(o, mida) => o.especie ? (segur(o) ? `${descriu(fitxa(o.especie), lloc)} ${frase(o)}`.trim() : '') + (o.mena === 'animal' && massaPetit(o, mida) ? ' Es veu petit i el nom pot fallar: fes més zoom.' : '') : o.descripcio ?? ''} />}
       {tocat && <Detall vist={tocat} presa={tocat.presa} lloc={lloc} cameres={cameres} camera={camera} onCanvi={refrescaCameres} onNoHoEs={() => afegeix(tocat)} onTanca={() => { setTocat(null); refrescaTinc() }} />}
       {nova && <AfegeixPropi {...nova} convidat={!!convidat} onTanca={() => setNova(null)} onFet={(p) => {
         setNova(null)

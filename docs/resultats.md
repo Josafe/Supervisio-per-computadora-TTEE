@@ -1022,4 +1022,108 @@ requadres costa entre 1 i 2 ms per imatge a l'ordinador.
 **Per què no es reconeix a 24 per segon.** Amb els dos detectors i l'identificador, l'ordinador triga uns 200 ms per imatge, i amb dues alhora en
 treu unes 5 per segon. A més, cada imatge ha de viatjar.
 
-**Falta** provar-ho amb un telèfon: fins on hi arriba l'objectiu, si dona 4K i si s'escalfa.
+El propietari ho va provar el 2026-12-28 amb el seu Android: els requadres van fluids i, a certs zooms, el telèfon canvia d'objectiu, com fa la
+seva aplicació de càmera. **Falta** mesurar-hi fins on arriba el zoom, si dona 4K i si s'escalfa, i provar-ho amb un iPhone.
+
+## 41. Sexe, edat, plomatge i raça: la prova, abans de fer-la (2026-12-29)
+
+Escrit abans de baixar cap foto i de tenir cap resultat (són a la secció 42). La llista és a `dades/fotos_plomatges.csv`, feta per
+`scripts/llista_plomatges.py`: 1496 fotos lliures, amb l'autor i la llicència de cada una.
+
+| Què | De quines aus | Fotos |
+|---|---|---|
+| Mascle o femella | ànec collverd, xibec, arpella, xoriguer comú, pardal comú, merla, bitxac comú, gall i gallina | 625 |
+| Adult o jove | flamenc, gavià argentat, martinet de nit, polla d'aigua, fotja, cigne mut, estornell | 536 |
+| Plomatge d'estiu o d'hivern | gavina vulgar, cabussó emplomallat, territ variant | 177 |
+| Raça de gallina | Leghorn, Brahma, Sedosa, Marans, Orpington, Polonesa, Andalusa | 158 |
+
+**Com es mesurarà.** El detector retalla l'au i BioCLIP 2 la converteix en números, com ara. Amb una part de les fotos, ja etiquetades, s'aprèn a
+separar les dues opcions, i amb la resta es mira si encerta. Es repeteix cinc cops canviant quines són les de prova, i les fotos d'un mateix
+autor sempre van juntes: si no, podria reconèixer l'animal o el lloc i no el plomatge.
+
+**Quan es donarà per bo** (proposta, decidida abans de veure cap resultat): per a cada espècie, si del que diu n'encerta el 90 % o més i en diu
+alguna cosa en la meitat de les fotos o més. A la resta, «no se sap».
+
+**Què no podrà dir aquesta prova:**
+
+- L'edat només és adult o jove. Si un ocell és vell no hi ha cap foto lliure que ho digui, i a simple vista gairebé mai no es veu.
+- El plomatge d'estiu i d'hivern es dedueix del mes: s'han de repassar les fotos a ull.
+- Del flamenc jove, el territ variant i la gallina andalusa hi ha poques fotos o de pocs autors: el resultat serà menys segur.
+- De les races catalanes i de la mallorquina no n'hi ha prou a Wikimedia Commons (de la penedesenca, cinc).
+- Les etiquetes són de qui va penjar la foto o de la comunitat, i n'hi pot haver de dolentes.
+
+## 42. Sexe, edat, plomatge i raça: els resultats (2026-12-29)
+
+*Després s'ha posat a la prova en viu i s'ha provat amb dos vídeos: secció 43.*
+
+**El sexe, l'edat i el plomatge es veuen bé en gairebé totes les espècies provades. El xoriguer no arriba al llistó, i les races de gallina
+tampoc.** És una prova amb fotos fixes: encara no hi ha res a l'aplicació.
+
+S'han baixat 1494 de les 1496 fotos. En 1331 hi ha una au prou gran. Claude les ha mirades totes retallades, abans de mesurar res, i n'ha tret 75:
+una altra espècie, l'altre sexe o l'altra edat, aus mortes, làmines, o fotos on no es veu què és. El motiu és a la columna `treta`. En queden 1256.
+
+«Encert» és de les vegades que diu alguna cosa (seguretat del 80 % o més). «Respon» és en quantes fotos ho diu. «Au tapada» és l'encert, dient sempre
+alguna cosa, amb l'ocell tapat de gris: amb dues opcions, prop del 50 % vol dir que el paisatge no ajuda.
+
+| Què | Espècie | Fotos | Encert | Respon | Au tapada | Llistó |
+|---|---|---|---|---|---|---|
+| Sexe | Ànec collverd | 61 | 100 % | 95 % | 61 % | sí |
+| Sexe | Xibec | 53 | 98 % | 92 % | 65 % | sí |
+| Sexe | Arpella | 62 | 98 % | 65 % | 49 % | sí |
+| Sexe | Xoriguer comú | 68 | 88 % | 43 % | 50 % | **no** |
+| Sexe | Pardal comú | 74 | 95 % | 82 % | 50 % | sí |
+| Sexe | Merla | 76 | 100 % | 82 % | 55 % | sí |
+| Sexe | Bitxac comú | 71 | 98 % | 89 % | 49 % | sí |
+| Sexe | Gall i gallina | 73 | 99 % | 61 % | 61 % | sí |
+| Edat | Flamenc | 44 | 94 % | 76 % | 75 % | sí, amb només 15 joves |
+| Edat | Gavià argentat | 72 | 99 % | 86 % | 59 % | sí |
+| Edat | Martinet de nit | 70 | 100 % | 84 % | 62 % | sí |
+| Edat | Polla d'aigua | 61 | 98 % | 83 % | **86 %** | en dubte |
+| Edat | Fotja | 62 | 100 % | 95 % | 67 % | sí |
+| Edat | Cigne mut | 65 | 95 % | 66 % | 66 % | sí |
+| Edat | Estornell | 60 | 97 % | 83 % | 60 % | sí |
+| Plomatge | Gavina vulgar | 71 | 100 % | 77 % | 57 % | sí |
+| Plomatge | Cabussó emplomallat | 50 | 100 % | 80 % | 60 % | sí |
+| Plomatge | Territ variant | 28 | 100 % | 98 % | 57 % | sí, amb molt poques fotos |
+| Raça | Gallines, set races | 135 | 98 % | 7 % | 20 % | **no** |
+
+- **La polla d'aigua no es dona per bona.** Les fotos d'adults són de gener i febrer, i les de joves, de maig a juliol: només amb el fons ja s'encerta
+  el 86 %. Pot ser que miri l'ocell, però aquesta prova no ho demostra. Calen fotos d'adults a l'estiu.
+- **Les races:** si ha de dir-ne sempre una, n'encerta el 58 %. Quan calla si no n'està segur, calla gairebé sempre.
+- **Les fotos tretes no canvien el resultat:** amb les 1331, passen i no passen les mateixes espècies.
+- **El 80 % de seguretat** no estava escrit a la secció 41. Amb el 70 % passen les mateixes. Amb el 90 %, l'arpella, el flamenc, el cigne, el cabussó
+  i el gall i gallina responen en menys de la meitat de les fotos.
+- **Amb l'au reduïda a uns 60 píxels**, les que passaven encara passen (s'ha provat fora del guió, amb dues repeticions).
+
+**Què no se sap encara:**
+
+- Només val per a aquestes 18 espècies. Per a cada una de nova calen fotos i la mateixa prova.
+- La regla ja sap quina espècie és. Si el nom és equivocat, el sexe o l'edat no voldran dir res.
+- No s'ha provat amb vídeo ni amb el telèfon, ni amb fotos del Delta en concret.
+- Els plomatges a mig canviar (primavera i tardor) no s'han provat, i un mascle jove es pot assemblar molt a una femella.
+- «Jove» barreja pollets i ocells ja crescuts, i no s'ha mesurat per separat.
+- Són entre 28 i 76 fotos per espècie: els percentatges poden ballar uns quants punts.
+
+Per repetir-ho: `python scripts/mesura_plomatges.py`, i amb `--tapades` per a la columna de l'au tapada.
+
+## 43. El sexe, l'edat i el plomatge a la prova en viu (2026-12-29)
+
+**Funciona amb dos vídeos reals, i a la pantalla no hi ha sortit cap etiqueta equivocada (RF-47).** S'ha provat a l'ordinador, amb el Chrome i els
+vídeos fent de càmera. Falta provar-ho amb un telèfon.
+
+Les regles són a `dades/plomatges.json`, i les fa `python scripts/mesura_plomatges.py --desa` amb totes les fotos. Són una suma per espècie sobre el
+vector que ja es calculava per dir el nom: no fan anar més a poc a poc.
+
+| Material que no ha servit per aprendre | Què diu |
+|---|---|
+| 28 fotos de cinc espècies | En 23 diu alguna cosa i en 5 calla. A ull, 22 són correctes; la del flamenc a l'ombra no es pot assegurar |
+| Vídeo d'una arpella mascle, 33 imatges | «mascle» en 19, no ho sap en 14, «femella» en cap |
+| Vídeo d'un gavià adult, 61 imatges | «adult» en 14, no ho sap en 46, «jove» en una, amb l'au tallada per la vora |
+
+- **Una imatge sola no n'hi ha prou.** Per això el telèfon recorda què s'ha dit de cada au i només ho ensenya si ho han dit dues imatges i hi està
+  d'acord el 80 %. Amb això el gavià surt com a «adult» des del segon o dos i ja no se'n va.
+- **Un error que ja hi era.** A la foto d'una merla, unes fulles del costat també es deien «merla, 99 %»: Grounding DINO marcava les fulles, i el quadrat
+  que se'n mira agafava l'ocell. Ara, si RF-DETR ja té aquella espècie dins del mateix quadrat, el repetit es treu. No es perd cap espècie, però si hi ha
+  dues aus iguals molt juntes i RF-DETR només en veu una, ara en pot sortir una de sola.
+- **Límits:** els de la secció 42. A més, a l'estiu els ànecs mascle muden i s'assemblen a les femelles, i les fotos de femella de collverd eren
+  totes de gener a març.

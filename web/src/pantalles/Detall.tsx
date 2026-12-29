@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { demana, missatge, type Camera, type Lloc, type Vist } from '../api.ts'
 import { useCataleg } from '../cataleg.tsx'
 import { ambOrdre } from '../configurador/model.ts'
+import { frase } from '../plomatge.ts'
 import { esPlanta, percentatge, queEs, segurQue } from '../text.ts'
 import { Avis, Boto, Finestra } from '../ui.tsx'
 import type { Presa } from './AfegeixPropi.tsx'
@@ -23,6 +24,7 @@ export function Detall({ vist, presa, lloc, cameres, camera, onCanvi, onNoHoEs, 
             <button key={e} type="button" aria-pressed={especie === e} onClick={() => setEspecie(e)} className={`flex min-h-11 items-center justify-between gap-3 rounded-lg border px-3.5 text-left ${especie === e ? 'border-accent bg-accent-clar font-semibold' : 'border-vora'}`}>
               <span>{nom(e)}</span><span className="text-gris tabular-nums">{percentatge(Math.round(100 * valor) / 100)}</span></button>))}</div>
         </div>}
+        {especie === vist.especie && frase(vist) && <p>{frase(vist).replace('encara no', 'no')}</p>}
         {especie && <DesaVist key={`desa ${especie}`} especie={especie} presa={presa} />}
         {especie ? <CosFitxa key={especie} especie={especie} lloc={lloc} /> : vist.descripcio ? <p>{vist.descripcio}</p> : !vist.podria_ser.length && <p className="text-gris">No en sabem res més.</p>}
         {!!cameres?.length && vist.mena !== 'persona' && <Ordres vist={vist} especie={especie} cameres={cameres} camera={camera} onCanvi={onCanvi} />}

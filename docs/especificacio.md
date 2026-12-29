@@ -315,6 +315,14 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
   - «Foto amb la càmera del telèfon» obre l'aplicació de càmera de l'aparell, amb tot el seu zoom, i diu què hi ha a la foto. No es desa sola.
   - «Dades de la càmera» diu la mida de la imatge, fins on arriba l'objectiu i quant triga cada resposta.
   - Per desar un animal sol, les dues imatges han d'estar separades 0,4 segons o més.
+- **RF-47** Mascle o femella, adult o jove, i plomatge d'estiu o d'hivern, a la prova en viu i a la foto. Demanat pel propietari el 2026-12-28 i el
+  2026-12-29. Els detalls són una proposta, per confirmar.
+  - Només de les 16 espècies que van passar la prova amb fotos (docs/resultats.md, 42), i només una cosa de cada una. De la resta d'aus es diu que
+    no se sap.
+  - Surt darrere del nom: «Merla comuna · mascle». Cal que l'espècie sigui segura (70 %), que l'au faci 48 píxels o més i que la regla en sigui
+    segura al 80 %. En viu, a més, ho han de dir dues imatges de la mateixa au i hi han d'estar d'acord vuit de cada deu.
+  - Quan diu femella, avisa que un de jove o un mascle que muda la ploma s'hi pot assemblar molt.
+  - No es desa enlloc, i les càmeres i les anàlisis encara no ho diuen.
 - **RF-30** No enviar a Repàs el que no és un ocell. Demanat pel propietari el 2026-12-24, després de provar-ho amb un vídeo
   seu. Un ocell dubtós es torna a mirar de prop, si el retall és prou gros, i es descarta si no ho sembla o si queda tapat.
   Els límits són una proposta (docs/resultats.md, 29).

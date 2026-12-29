@@ -3,7 +3,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from unittest import mock
 
-from fauna import animals, viu
+from fauna import animals, plomatges, viu
 from fauna.analisi import Analitzador
 from tests.test_api import IBIS, LLISTES, DetectorAnimalsFals, DetectorFals, IdentificadorFals, ProvaAPI, foto
 
@@ -32,6 +32,26 @@ class TestViu(ProvaAPI):
         self.assertEqual([c for c in sorted(self.arrel.rglob("*")) if c.is_file()], [c for c in abans if c.is_file()])
         self.assertEqual(self.demana("GET", "/api/analisis")["total"], 0)
 
+    def test_el_sexe_l_edat_i_el_plomatge(self):
+        def diu(pes, codi=IBIS[0][0]):
+            with mock.patch.object(plomatges, "regles", lambda: {codi: {"prova": "sexe", "etiquetes": ["femella", "mascle"], "pesos": [pes, 9.0], "biaix": 0.0}}):
+                return {o["nom"]: o["plomatge"] for o in self.mira()}
+        self.assertEqual((diu(5)["ocell"]["etiqueta"], diu(-5)["ocell"]["etiqueta"]), ("mascle", "femella"))
+        self.assertEqual((diu(1)["ocell"]["etiqueta"], diu(5)["persona"]), (None, None))
+        self.assertIsNone(diu(5, "Turdus merula")["ocell"])
+        self.vist = [(16, (20, 10, 60, 50), 0.9)]  # massa petita
+        self.assertEqual(diu(5)["ocell"], {"prova": "sexe", "etiqueta": None, "seguretat": None})
+
+    def test_si_l_especie_no_es_segura_no_se_sap(self):
+        self.assertIsNone(plomatges.diu("Turdus merula", 0.6, (0, 0, 99, 99), []))
+
+    def test_les_regles_desades(self):
+        self.assertEqual(len(plomatges.regles()), 16)
+        self.assertFalse({"Falco tinnunculus", "Gallinula chloropus"} & set(plomatges.regles()))  # docs/resultats.md, 42
+        for especie, regla in plomatges.regles().items():
+            self.assertEqual((len(regla["pesos"]), len(regla["etiquetes"])), (768, 2), especie)
+            self.assertIn(regla["prova"], ("sexe", "edat", "plomatge"))
+
     def test_qualsevol_animal(self):
         with mock.patch.object(IdentificadorFals, "junts", IdentificadorFals.tots):
             tots = self.mira(animals=True)
@@ -57,6 +77,14 @@ class TestViu(ProvaAPI):
         # Dels petits que el detector gairebé no veu, només queda el que s'assembla a alguna espècie.
         self.assertEqual(vistos, {"Threskiornis aethiopicus": ("ocell", "animal"), "Azolla filiculoides": ("planta", "planta"),
                                   "Mytilus galloprovincialis": ("animal", "animal"), None: ("animal", "animal")})
+
+    def test_el_del_costat_no_en_rep_el_nom(self):
+        def natura(_, imatge):  # unes fulles just a sota de l'ocell, i un altre ocell lluny
+            return [("animal", (10, 92, 110, 99), 0.5), ("animal", (150, 60, 190, 90), 0.5)]
+        self.vist = [(16, (40, 40, 80, 80), 0.9)]
+        with mock.patch.object(DetectorAnimalsFals, "natura", natura), mock.patch.object(IdentificadorFals, "junts", IBIS):
+            caixes = sorted(o["caixa"][0] for o in self.mira(animals=True))
+        self.assertEqual(caixes, [0.2, 0.75])
 
     def test_l_enciclopedia_d_objectes(self):
         fitxes = viu.objectes()

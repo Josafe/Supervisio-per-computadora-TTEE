@@ -297,6 +297,14 @@ export const fotoPropia = (id: number) => `/api/propis/fotos/${id}`
 export const fotoCamera = (c: Camera) => (c.foto.versio ? `/api/cameres/${c.id}/foto?v=${c.foto.versio}` : null)
 
 /** Una cosa que es veu en una imatge de la prova en viu (RF-29). La caixa va de 0 a 1. */
+export interface Plomatge {
+  /** Què es mira d'aquesta espècie. */
+  prova: 'sexe' | 'edat' | 'plomatge'
+  /** «mascle», «jove», «estiu»… null si no es veu prou clar. */
+  etiqueta: string | null
+  seguretat: number | null
+}
+
 export interface Vist {
   nom: string
   mena: Mena | 'persona'
@@ -313,4 +321,6 @@ export interface Vist {
   regla: Decisio | null
   /** Dels objectes, què són. */
   descripcio: string | null
+  /** null si d'aquesta espècie no se'n sap. Un servidor d'abans de RF-47 no ho diu. */
+  plomatge?: Plomatge | null
 }

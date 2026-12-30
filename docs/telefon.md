@@ -50,6 +50,26 @@ Quan una espècie avisa, pot sortir un avís al telèfon encara que tinguis l'ap
 Els avisos arriben sense Tailscale, però per obrir-los sí que ha d'estar connectat. Passen pel servei d'avisos del navegador
 (Google, Apple, Mozilla o Microsoft), amb el text xifrat. L'ordinador ha de tenir internet.
 
+## Una sortida a la reserva
+
+**Abans de sortir**
+
+1. L'ordinador ha de quedar endollat, engegat i amb la tapa oberta, i l'aplicació, engegada des d'una terminal: `.venv/Scripts/python scripts/serveix.py --telefon`.
+   Si es reinicia sol, per exemple per una actualització del Windows, l'aplicació no torna fins que algú l'engegui.
+2. A casa, apaga el Wi-Fi del telèfon i obre la prova en viu: així saps que també va amb dades mòbils.
+3. Marca **Estalvia dades mòbils**, a sota de la imatge. Mirant sense parar gasta uns 0,3 GB cada hora. Sense l'estalvi, prop de 2 GB. Escoltar en gasta uns
+   0,4 més. És un càlcul: a «Dades de la càmera» hi ha els MB que s'han enviat de debò.
+4. Porta una bateria externa: la càmera i la pantalla engegades en gasten molta.
+
+**Allà**
+
+- **Grava vídeos i fes fotos amb la càmera del telèfon**, encara que la prova en viu vagi bé. No cal cobertura, es queden al telèfon, i a casa es pugen a
+  «Anàlisis» i es repassen. És el que més serveix per millorar el reconeixement.
+- Cada vídeo, d'uns 10 a 30 segons, amb el telèfon recolzat i sense moure el zoom mentre graves. Amb 4K es veuen més lluny.
+- Grava també moments **sense cap animal**: canyís amb vent, aigua que brilla. Serveixen per saber què s'inventa.
+- Apunta quines espècies ha vist algú que en sàpiga, o el que diuen els plafons de l'observatori: sense això no se sap si encerta.
+- Des dels camins i observatoris, sense acostar-te als nius ni als grups que descansen, i sense fer sonar cap cant.
+
 ## Provar-ho en viu
 
 A «Càmeres», toca **Prova en viu** i **Engega la càmera**. Diu el que té al davant la càmera del telèfon. Els animals que descobreixes es desen sols a la teva col·lecció, amb una foto; es pot desactivar. A la llista surten amb la foto de la fitxa; la teva es veu en obrir-los.
@@ -101,6 +121,7 @@ Tots fan servir la mateixa targeta gràfica: com més gent alhora, més a poc a 
 | La pàgina no s'obre | Tailscale no està connectat al telèfon o a l'ordinador, o l'ordinador s'ha suspès |
 | `502` | L'aplicació no està engegada |
 | `Invalid host header` | L'aplicació està engegada sense `--telefon`: atura-la amb Ctrl+C i torna-la a engegar |
+| «La resposta ha trigat massa» | Hi ha poca cobertura. Es torna a provar sol. Marca «Estalvia dades mòbils» o grava un vídeo i puja'l a casa |
 | L'avís de prova no arriba | El telèfon té silenciats els avisos del navegador, o estalvia bateria. Mira-ho a la seva configuració |
 | «Origen no permès» | Has entrat per una adreça que no comença per `https://` |
 

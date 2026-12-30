@@ -24,6 +24,10 @@ class TestViu(ProvaAPI):
     def test_diu_quant_ha_trigat(self):
         self.assertGreaterEqual(self.demana("POST", "/api/viu", content=foto())["ms"], 0)
 
+    def test_amb_l_estalvi_de_dades_arriba_en_webp(self):
+        self.assertEqual(self.mira(foto(format="WEBP")), self.mira())
+        self.mira(foto(format="PNG"), 422)
+
     def test_ho_diu_tot_i_no_desa_res(self):
         abans = sorted(self.arrel.rglob("*"))
         persona, ocell, tassa = self.mira()

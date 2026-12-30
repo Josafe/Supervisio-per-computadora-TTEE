@@ -385,6 +385,15 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
   seu. Un ocell dubtós es torna a mirar de prop, si el retall és prou gros, i es descarta si no ho sembla o si queda tapat.
   Els límits són una proposta (docs/resultats.md, 29).
 
+- **RF-52** Que la prova en viu serveixi al camp, amb dades mòbils i poca cobertura. Ve de la sortida a la reserva que prepara el propietari
+  (2026-12-30). Els detalls són una proposta, per confirmar.
+  - «Estalvia dades mòbils» envia una imatge per segon, en WebP si el telèfon en sap fer. D'entrada està desactivat, i cada aparell ho recorda. Si la xarxa
+    va lenta, la pantalla ho proposa.
+  - A «Dades de la càmera» es diu quants MB d'imatges s'han enviat des que s'ha obert la pantalla.
+  - Una petició penjada es talla al cap de 20 segons i es torna a provar. El primer cop s'esperen 150, perquè es carreguen els models.
+  - Si una foto feta amb la càmera del telèfon no es pot enviar, es pot tornar a provar o desar al telèfon.
+  - Sense cobertura no es reconeix res: els models són a l'ordinador.
+
 ## Com sabrem si funciona
 
 Prova principal, **simular una arribada**: barrejar fotos d'espècies habituals amb

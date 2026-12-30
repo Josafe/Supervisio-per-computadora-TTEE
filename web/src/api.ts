@@ -301,22 +301,29 @@ export function textError(cos: string, codi: number): string {
 
 export async function demana<T>(
   cami: string,
-  { metode = 'GET', dades, cos, senyal }: { metode?: string; dades?: unknown; cos?: Blob; senyal?: AbortSignal } = {},
+  { metode = 'GET', dades, cos, senyal, caduca }: { metode?: string; dades?: unknown; cos?: Blob; senyal?: AbortSignal; /** Mil·lisegons. */ caduca?: number } = {},
 ): Promise<T> {
-  let resposta: Response
+  let resposta: Response, text = ''
+  const talla = new AbortController(), plega = () => talla.abort(), rellotge = caduca && setTimeout(plega, caduca)
+  if (senyal?.aborted) plega()
+  senyal?.addEventListener('abort', plega)
   try {
     resposta = await fetch(`/api${cami}`, {
       method: metode,
       body: cos ?? (dades === undefined ? null : JSON.stringify(dades)),
       headers: dades === undefined ? {} : { 'Content-Type': 'application/json' },
-      signal: senyal ?? null,
+      signal: talla.signal,
     })
+    text = await resposta.text() // també es pot tallar a mitges
   } catch (error) {
     if (senyal?.aborted) throw error
-    throw new ErrorApi('El servidor no respon', 0)
+    throw new ErrorApi(talla.signal.aborted ? 'La resposta ha trigat massa: potser hi ha poca cobertura' : 'El servidor no respon', 0)
+  } finally {
+    clearTimeout(rellotge)
+    senyal?.removeEventListener('abort', plega)
   }
-  if (!resposta.ok) throw errorDe(await resposta.text(), resposta.status)
-  return (resposta.status === 204 ? undefined : await resposta.json()) as T
+  if (!resposta.ok) throw errorDe(text, resposta.status)
+  return (resposta.status === 204 ? undefined : JSON.parse(text)) as T
 }
 
 export const retall = (id: number) => `/api/objectes/${id}/retall`

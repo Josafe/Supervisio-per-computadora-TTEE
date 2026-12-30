@@ -5,6 +5,7 @@ import { Cinta, Mesurador, obreOrella, Sentits, wav, type RespostaSo, type Senti
 import { descriu, grupDe } from '../grups.ts'
 import { durada, majuscula } from '../text.ts'
 import { Avis, Punt } from '../ui.tsx'
+import { Paciencia } from '../xarxa.ts'
 import { DesaVist } from './Colleccio.tsx'
 import { FinestraFitxa } from './Fitxa.tsx'
 
@@ -51,14 +52,15 @@ export function Orella({ lloc, onSent, onFalla }: { lloc: Lloc; onSent: (sentide
         mesura = new Mesurador(oberta.ritme)
         pantalla = await navigator.wakeLock?.request('screen').catch(() => null) ?? null // que no s'apagui sola
         if (plega()) { void pantalla?.release(); return }
-        const suma = new Sentits()
+        const suma = new Sentits(), paciencia = new Paciencia()
         while (!plega()) {
           if (document.hidden) { cinta.salta(); await espera(300); continue }
           orella.engega() // una trucada, o l'iPhone, el poden haver parat
           const tros = cinta.talla()
           if (!tros) { await espera(150); continue }
           try {
-            const { trossos, vigilades: noves } = await demana<RespostaSo>('/viu/so', { metode: 'POST', cos: wav(tros, oberta.ritme), senyal: talla.signal })
+            const { trossos, vigilades: noves } = await demana<RespostaSo>('/viu/so', { metode: 'POST', cos: wav(tros, oberta.ritme), senyal: talla.signal, caduca: paciencia.caduca })
+            paciencia.be()
             const quan = performance.now(), tots = suma.mira(trossos, quan)
             setSentits(tots)
             setAra(quan)
@@ -68,6 +70,7 @@ export function Orella({ lloc, onSent, onFalla }: { lloc: Lloc; onSent: (sentide
           } catch (e) {
             if (plega()) return
             if (e instanceof ErrorApi && e.codi === 409) return surt.current.onFalla(`${missatge(e)}.`) // no hi ha el model
+            paciencia.malament()
             setError(`${missatge(e)}. Es torna a provar sol.`)
             await espera(2000)
           }

@@ -492,7 +492,7 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
 
         def obre():
             try:
-                with Image.open(io.BytesIO(dades), formats=("JPEG",)) as rebuda:
+                with Image.open(io.BytesIO(dades), formats=("JPEG", "WEBP")) as rebuda:
                     if max(rebuda.size) > COSTAT_VIU:
                         raise HTTPException(413, "la imatge és massa gran")
                     return rebuda.convert("RGB")

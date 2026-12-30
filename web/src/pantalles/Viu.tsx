@@ -17,6 +17,7 @@ import { ajunta, ALT, AMPLE, grisos, haCanviat, type Passada } from '../torns.ts
 import { canvia, classeDe, CLASSES, D_ENTRADA, TOTES, TOTS, tornsDe, type Classe } from '../tria.ts'
 import { Lent, limita, PAS, retall } from '../zoom.ts'
 import { Avis, Boto, Capcalera, Enllac, Etiqueta, Punt, TriaHabit, TriaMida } from '../ui.tsx'
+import { CADA, comprimeix, enMB, LENTA as XARXA_LENTA, Paciencia } from '../xarxa.ts'
 import { AfegeixPropi, enviaTros, type Presa } from './AfegeixPropi.tsx'
 import { cami } from './Colleccio.tsx'
 import { Detall } from './Detall.tsx'
@@ -24,7 +25,7 @@ import { FotoTelefon } from './FotoTelefon.tsx'
 import { Orella } from './Orella.tsx'
 import { avisa, Requadres, type VistAqui } from './Requadres.tsx'
 
-const DESA_SOL = 'desa-descobriments', ENSENYA = 2 // dels nous, els últims: que no empenyin massa la imatge
+const DESA_SOL = 'desa-descobriments', ESTALVI = 'estalvia-dades', ENSENYA = 2 // dels nous, els últims: que no empenyin massa la imatge
 const COSTAT = 1280 // més gran només faria anar més a poc a poc
 const MIDA = new Intl.NumberFormat('ca', { maximumFractionDigits: 1 })
 const LENTA = 20, PROVA = 3 // si en aquests segons no arriba a tantes imatges, es demanen menys píxels
@@ -60,6 +61,8 @@ export function Viu() {
   // El que s'envia és el que es veu: amb zoom, només el tros del mig, que així no perd detall quan s'encongeix.
   const [zoom, setZoom] = useState(1), [posada, setPosada] = useState(1), [feta, setFeta] = useState<Mida>([COSTAT, COSTAT]), volgut = useRef(1), marc = useRef<HTMLDivElement>(null)
   const rastre = useRef(new Rastre<Presa>()), [fluid, setFluid] = useState(0), [triga, setTriga] = useState<[number, number] | null>(null)
+  const [estalvi, setEstalvi] = useState(() => localStorage.getItem(ESTALVI) === 'si'), estalvia = useRef(estalvi), [enviat, setEnviat] = useState(0)
+  estalvia.current = estalvi
   const [objectius, setObjectius] = useState<Objectiu[]>([]), [objectiu, setObjectiu] = useState(''), [foto, setFoto] = useState<File | null>(null), tornaHi = useRef(false)
   const posaZoom = (z: number) => {
     volgut.current = limita(z, lent.current?.maxim ?? 1)
@@ -175,13 +178,15 @@ export function Viu() {
     }
     const passades = new Map<string, Passada<VistAqui>>(), plomatges = new Plomatges(), noms = new Noms()
     let torn = 0, zoomAbans = 1, demanava = '', feina = 0, posat = 0, ultima = -Infinity, dura = 0, arribada = 0
-    const mira = async (fils: number) => {
+    const paciencia = new Paciencia()
+    const mira = async (fils: number, fil: number) => {
       const v = video.current!, llenc = document.createElement('canvas'), pinzell = llenc.getContext('2d')!, petit = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
       petit.canvas.width = AMPLE
       petit.canvas.height = ALT
       while (!plega()) {
         if (document.hidden || aturada.current || v.readyState < 2) { await espera(300); continue }
-        const falta = ultima + dura / fils - performance.now() // que no mirin totes dues la mateixa imatge
+        if (estalvia.current && fil) { await espera(300); continue } // n'hi ha prou amb una
+        const falta = ultima + (estalvia.current ? CADA : dura / fils) - performance.now() // que no mirin totes dues la mateixa imatge
         if (falta > 5) { await espera(falta); continue }
         const abans = ultima = performance.now(), numero = ++feina, demano = demanat.current, ampliat = retall(volgut.current, lent.current!.posada), zoomAra = ampliat * lent.current!.posada
         const ample = v.videoWidth / ampliat, alt = v.videoHeight / ampliat, escala = Math.min(1, COSTAT / Math.max(ample, alt))
@@ -191,9 +196,11 @@ export function Viu() {
         pinzell.drawImage(v, (v.videoWidth - ample) / 2, (v.videoHeight - alt) / 2, ample, alt, 0, 0, llenc.width, llenc.height)
         petit.drawImage(llenc, 0, 0, AMPLE, ALT)
         const mesura: Mida = [llenc.width, llenc.height], enGrisos = grisos(petit.getImageData(0, 0, AMPLE, ALT).data), torns = demano.split(' '), seu = torns[torn++ % torns.length]!
-        const cos = await new Promise<Blob | null>((r) => llenc.toBlob(r, 'image/jpeg', 0.8))
         try {
-          const { objectes: trobats, ms } = await demana<{ objectes: Vist[]; ms: number }>(`/viu?${seu}`, { metode: 'POST', cos: cos!, senyal: talla.signal })
+          const cos = await comprimeix(llenc, estalvia.current)
+          setEnviat((abans) => abans + cos.size)
+          const { objectes: trobats, ms } = await demana<{ objectes: Vist[]; ms: number }>(`/viu?${seu}`, { metode: 'POST', cos, senyal: talla.signal, caduca: paciencia.caduca })
+          paciencia.be()
           const ara = performance.now()
           dura = ara - abans
           if (demano !== demanat.current || aturada.current) continue // mentrestant s'han canviat les regles, o s'ha tocat alguna cosa
@@ -201,14 +208,14 @@ export function Viu() {
           posat = Math.max(posat, numero)
           const objectes = noms.mira(trobats, ara)
           imatge.current = cos
-          descobreix(objectes.filter((o) => triades.current.has(classeDe(o))), cos!, mesura)
+          descobreix(objectes.filter((o) => triades.current.has(classeDe(o))), cos, mesura)
           setMida([v.videoWidth, v.videoHeight])
           setFeta(mesura)
           if (zoomAra !== zoomAbans || demano !== demanava) passades.clear() // el que es buscava, o la mida, ja és una altra
           zoomAbans = zoomAra
           demanava = demano
           for (const [clau, p] of passades) if (clau === seu || haCanviat(p.imatge, enGrisos)) passades.delete(clau)
-          const nous = plomatges.mira(objectes, ara).map((o) => ({ ...o, presa: { imatge: cos!, tros: o.caixa } })), onSon = (tots: VistAqui[]) => tots.map((o) => ({ ...o, caixa: r.on(o.presa) ?? o.caixa }))
+          const nous = plomatges.mira(objectes, ara).map((o) => ({ ...o, presa: { imatge: cos, tros: o.caixa } })), onSon = (tots: VistAqui[]) => tots.map((o) => ({ ...o, caixa: r.on(o.presa) ?? o.caixa }))
           r.comenca(nous.map((o) => [o.presa, o.caixa]), abans, zoomAra)
           const tots = ajunta(onSon(nous), [...passades.values()].map((p) => onSon(p.vistos).filter((o) => hiEs(o.caixa))))
           if (torns.length > 1) passades.set(seu, { vistos: nous, imatge: enGrisos })
@@ -220,6 +227,7 @@ export function Viu() {
           setError('')
         } catch (e) {
           if (plega()) return
+          paciencia.malament()
           setError(`${missatge(e)}. Es torna a provar sol.`)
           await espera(2000)
         }
@@ -241,7 +249,7 @@ export function Viu() {
         pantalla = await navigator.wakeLock?.request('screen').catch(() => null) ?? null // que no s'apagui sola
         if (plega()) { void pantalla?.release(); return }
         segueix(video.current!, pista)
-        await Promise.all(Array.from({ length: convidat ? 1 : ALHORA }, (_, i, fils = convidat ? 1 : ALHORA) => espera(i).then(() => mira(fils))))
+        await Promise.all(Array.from({ length: convidat ? 1 : ALHORA }, (_, i, fils = convidat ? 1 : ALHORA) => espera(i).then(() => mira(fils, i))))
       } catch (e) {
         if (!plega()) { setError(perQueNo(e)); setMirant(false) }
       }
@@ -262,6 +270,7 @@ export function Viu() {
     }
   }, [mirant, davant, objectiu])
 
+  const posaEstalvi = (si: boolean) => { setEstalvi(si); localStorage.setItem(ESTALVI, si ? 'si' : 'no') }
   const canviaLlum = async () => {
     try { await lent.current!.encen(!llum); setLlum(!llum) } catch { setLlum(null) }
   }
@@ -330,12 +339,14 @@ export function Viu() {
               {camera && <span className="w-full text-sm"><Regla vist={o} /></span>}</li>))}</ul></div>) : vistos && <p className="text-gris">{volen?.length ? 'El que es veu és d\'un grup, una mida o uns hàbits que no has triat.' : vistos.length ? 'Res del que has triat.' : 'Res que conegui.'}</p>}
           {!!veu?.length && <p className="text-sm text-gris">Toca un nom per veure'n la fitxa o dir que no és això.</p>}
           {vistos && <p className="text-sm text-gris">Si és lluny, acosta-ho amb dos dits sobre la imatge o amb el botó +. Si no n'hi ha prou, fes-ne una foto amb la càmera del telèfon.</p>}
+          {triga && !estalvi && triga[0] - triga[1] > XARXA_LENTA && <p role="status" className="text-sm text-gris">La xarxa va lenta. <Boto onClick={() => posaEstalvi(true)}>Estalvia dades</Boto></p>}
           {vistos && v && <details className="text-sm text-gris"><summary className="flex min-h-9 cursor-pointer items-center underline underline-offset-2">Dades de la càmera</summary>
             <ul className="mt-1 flex flex-col gap-1 tabular-nums">
               <li>Imatge: {v.videoWidth} × {v.videoHeight}, {Math.round(fluid)} per segon</li>
               <li>{(lent.current?.optic ?? 1) > 1 ? `Zoom de l'objectiu: fins a ${MIDA.format(lent.current!.optic)}×` : "Zoom de l'objectiu: el navegador no el deixa moure, i només es retalla"}</li>
               <li>Objectius que deixa triar: {objectius.length || 'cap'}</li>
               <li>Es reconeixen {MIDA.format(ritme)} imatges per segon{triga && `. Cada una triga ${Math.round(triga[0])} ms, i ${Math.round(triga[1])} són de l'ordinador`}</li>
+              <li>Imatges enviades: {enMB(enviat)}</li>
             </ul></details>}
         </section>
       </div>
@@ -385,6 +396,8 @@ export function Viu() {
       )}
       <label className="flex max-w-150 items-start gap-2.5"><input type="checkbox" checked={sol} onChange={(e) => { setSol(e.target.checked); localStorage.setItem(DESA_SOL, e.target.checked ? 'si' : 'no') }} className="mt-0.5 size-5 shrink-0 accent-accent" />
         <span>Desa sols els animals que descobreixi<span className="block text-sm text-gris">Van a la teva col·lecció quan se'n sap prou bé l'espècie en dues imatges. Se'n guarda el dia i una foto, amb la gent tapada, i no on eren.</span></span></label>
+      <label className="flex max-w-150 items-start gap-2.5"><input type="checkbox" checked={estalvi} onChange={(e) => posaEstalvi(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-accent" />
+        <span>Estalvia dades mòbils<span className="block text-sm text-gris">Mira una imatge per segon. Els noms triguen una mica més a sortir. Escoltar gasta a part.</span></span></label>
       {!!cameres?.length && (
         <div className="flex flex-wrap items-end gap-2">
           <label className="etiqueta-camp max-w-full">Regles

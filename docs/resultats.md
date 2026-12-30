@@ -1379,3 +1379,27 @@ desa a una base de dades de prova. Un paisatge de la secció 50, més estret (24
 - Un dubte que no es mou, com una pedra, tornava a Repàs cada hora. Arreglat el mateix dia, i provat amb models falsos: no hi torna mentre espera resposta, ni en 24 hores si una
   persona ha dit que no és cap animal. Un ocell dubtós que s'hi posi en aquelles 24 hores tampoc no hi sortirà; un de clar, sí.
 - Si abans que el vídeo ensenyi el moviment hi passa una cosa grossa per davant, es podria agafar una imatge del lloc d'abans.
+
+## 52. Quantes dades gasta la prova en viu (2026-12-30)
+
+`scripts/mesura_dades.py` passa 63 fotos de 21 espècies d'ocells pels models de veritat, comprimides de sis maneres i en tres mides, per fer veure que
+l'ocell és més lluny. Es compta quantes surten amb el nom bo i amb un 70 % de seguretat o més.
+
+| Com s'envia | Foto de 1.024 píxels | De 500 | De 250 | En total, de 189 | Pes de la de 1.024 |
+|---|---|---|---|---|---|
+| JPEG al 80 %, com fins ara | 53 | 48 | 34 | 135 | 107 kB |
+| JPEG al 60 % | 52 | 44 | 26 | 122 | 70 kB |
+| JPEG al 40 % | 45 | 42 | 23 | 110 | 53 kB |
+| **WebP al 80 %** | 53 | 48 | 35 | 136 | 73 kB |
+| WebP al 60 % | 49 | 48 | 33 | 130 | 49 kB |
+| WebP al 40 % | 51 | 43 | 25 | 119 | 38 kB |
+
+- Comprimir més fa perdre sobretot els ocells petits, que són els de la reserva. El WebP al 80 % encerta igual i pesa un 30 % menys: és el que fa servir
+  l'estalvi. L'iPhone no en sap fer, i continua amb JPEG.
+- El que més estalvia és mirar una imatge per segon i no unes 5: d'uns 1,9 GB cada hora a uns 0,3. És un càlcul amb aquests pesos, no una mesura amb un telèfon.
+- El so va sense comprimir: 320 kB cada 3 segons, uns 0,4 GB cada hora.
+
+### Límits
+
+- Són fotos de prop reduïdes, no ocells llunyans de veritat, i n'hi ha 3 de cada espècie: diferències de dos o tres noms no volen dir res.
+- L'estalvi, els talls i les fotos que no s'envien s'han provat al navegador de l'ordinador, amb una càmera i models falsos. Amb un telèfon i dades mòbils, no.

@@ -6,6 +6,7 @@ es dona per bo si l'ocell fa prou píxels, i la resta es torna a mirar de prop. 
 import logging
 import math
 import time
+from dataclasses import dataclass
 from datetime import datetime
 
 from fauna.detector import ANIMAL, COCO_ANIMALS, OCELL, quadrat
@@ -15,6 +16,7 @@ from fauna.passada import es_podra_repassar
 from fauna.persones import SEGURETAT, persones, tapa
 from fauna.ptz import NoEsMou
 from fauna.recorregut import RADI, recorre
+from fauna.repas import NO_OCELL
 from fauna.revisio import CARPETES, DUBTOSA
 
 registre = logging.getLogger("fauna")
@@ -26,6 +28,20 @@ ES_PLANTA = 0.5  # si és tan segur que és una planta, no cal acostar-s'hi
 CENTRE = 0.15  # en acostar-s'hi, l'ocell ha de quedar a menys d'això del mig de la imatge
 ESPERA = 30  # segons abans de tornar-ho a provar, si la càmera no contesta
 OBLIDA = 3600  # segons que un animal que no s'ha mogut de lloc és el mateix cas, com MINUTS_CAS a fauna/basedades.py
+NO_ERA_RES = 24 * 3600  # segons que no es torna a preguntar per un lloc on una persona ha dit que no hi ha cap animal
+TORNA_A_MIRAR = 600  # segons entre dues mirades a si algú ja ha respost un dubte
+
+
+@dataclass
+class Dit:
+    """Una cosa que ja s'ha desat, i on era."""
+    pan: float
+    tilt: float
+    llarg: float
+    especie: str | None  # None si era un dubte
+    quan: float
+    fins: float
+    cas: tuple | None = None  # (carpeta, número), per saber què n'ha dit una persona
 
 
 class Guaita:
@@ -77,7 +93,7 @@ class Patrulla:
         self.treballador, self.id_camera, self.camera, self.recorregut, self.rellotge = treballador, id_camera, camera, recorregut, rellotge
         self.guaita = Guaita(treballador.models(), imatge, recorregut, self.troba)
         self.falla = lambda text: None  # es crida cada cop que s'ha d'aturar una estona
-        self.dits = []  # (pan, tilt, llarg en graus, espècie o None si era dubtós, fins quan)
+        self.dits = []
 
     def engega(self, plega):
         """No torna fins que algú diu de plegar."""
@@ -97,15 +113,24 @@ class Patrulla:
                 self.falla(str(error) if isinstance(error, NoEsMou) else f"ha fallat ({type(error).__name__})")
                 plega.wait(ESPERA)
 
-    def _ja_dit(self, on, especie):
-        """Al mateix lloc, la mateixa espècie; o un dubte on ja s'ha dit alguna cosa: una persona no ho ha de mirar a cada volta."""
+    def _es_nou(self, on, especie):
+        """El Dit que s'ha d'omplir, o None si ja s'havia dit: al mateix lloc, la mateixa espècie; o un dubte on ja s'ha dit alguna cosa."""
         ara, (pan, tilt, llarg) = self.rellotge(), on
-        self.dits = [d for d in self.dits if d[4] > ara]
-        if any(math.hypot((pan - p) * math.cos(math.radians(tilt)), tilt - t) < max(RADI, llarg, ll) and (especie is None or especie == e)
-               for p, t, ll, e, _ in self.dits):
-            return True
-        self.dits.append((pan, tilt, llarg, especie, ara + OBLIDA))
-        return False
+        self.dits = [d for d in self.dits if d.fins > ara or self._encara_val(d, ara)]
+        if any(math.hypot((pan - d.pan) * math.cos(math.radians(tilt)), tilt - d.tilt) < max(RADI, llarg, d.llarg) and especie in (None, d.especie) for d in self.dits):
+            return None
+        self.dits.append(Dit(pan, tilt, llarg, especie, ara, ara + OBLIDA))
+        return self.dits[-1]
+
+    def _encara_val(self, dit, ara):
+        """Un dubte que encara espera a Repàs no s'hi ha de tornar a posar. I si una persona ha dit que no és cap animal, com una pedra, tampoc."""
+        if dit.especie is not None or dit.cas is None:
+            return False
+        hi_es, veredicte = self.treballador.bd.que_se_n_ha_dit(*dit.cas)
+        dit.fins = ara + TORNA_A_MIRAR
+        if veredicte is None:
+            dit.quan = ara  # les hores compten des que hi ha resposta
+        return hi_es and (veredicte is None or veredicte == NO_OCELL and ara < dit.quan + NO_ERA_RES)
 
     def troba(self, mirada, imatge, gent, objectes):
         ara, analitzador = datetime.now().astimezone(), self.guaita.analitzador
@@ -126,12 +151,16 @@ class Patrulla:
             retall = imatge.crop(lloc)
             if que == DESCARTAT or que == DUBTOSA and not es_podra_repassar(retall, gent, lloc[:2], analitzador):
                 continue
-            if not self._ja_dit(self.recorregut.on_es(mirada, objecte["caixa"]), None if que == DUBTOSA else propostes[0][0]):
-                a_desar.append((objecte, propostes, que, tapa(retall, gent, lloc[:2])))
+            if dit := self._es_nou(self.recorregut.on_es(mirada, objecte["caixa"]), None if que == DUBTOSA else propostes[0][0]):
+                a_desar.append((dit, (objecte, propostes, que, tapa(retall, gent, lloc[:2]))))
         if a_desar:
             models = {**analitzador.models, "detector": f"RF-DETR Medium, COCO, trossos de {COSTAT}"}
-            self.treballador.apunta(self.id_camera, ara, filtres, models, lambda nom, desti: [
-                self._fila(nom, desti, i, ara, tipus, *dades) for i, dades in enumerate(a_desar, 1)])
+
+            def files(nom, desti):
+                for i, (dit, _) in enumerate(a_desar, 1):
+                    dit.cas = desti.name, i
+                return [self._fila(nom, desti, i, ara, tipus, *dades) for i, (_, dades) in enumerate(a_desar, 1)]
+            self.treballador.apunta(self.id_camera, ara, filtres, models, files)
 
     @staticmethod
     def _fila(nom, desti, i, ara, tipus, objecte, propostes, que, retall):

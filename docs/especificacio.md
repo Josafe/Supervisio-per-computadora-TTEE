@@ -370,7 +370,8 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
   - El que troba es desa com una observació més d'aquella càmera, amb els seus filtres, la gent tapada i els mateixos avisos. El que de prop continua
     sent dubtós, o no es pot veure millor, va a Repàs si fa 48 píxels o més; si en fa menys, no es desa.
   - Si no s'ha mogut de lloc, la mateixa espècie no es torna a desar fins al cap d'una hora. Un dubte, tampoc, on ja s'havia desat alguna cosa. Si un dubte
-    passa a tenir nom segur, sí. La mateixa espècie en un altre lloc abans de 10 minuts compta com una repetició (RF-26).
+    passa a tenir nom segur, sí. Un dubte que encara espera a Repàs, com una pedra que no es mou, no s'hi torna a posar; i si una persona diu que no és cap animal, no es
+    torna a preguntar per aquell lloc en 24 hores. En reiniciar l'aplicació això s'oblida. La mateixa espècie en un altre lloc abans de 10 minuts compta com una repetició (RF-26).
   - Fora de l'horari o dels mesos de la càmera no mira. Si la càmera no contesta, ho torna a provar al cap de 30 segons.
   - Hi pot haver zones vetades, com la casa d'un veí: cap mirada no en pot agafar ni un tros.
   - Per preparar-la, es mou a mà des de l'aplicació i, veient la imatge, es diu «Comença aquí», «Acaba aquí» o «No miris mai aquí». Es desa de seguida. Aquesta

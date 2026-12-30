@@ -120,6 +120,31 @@ class TestPatrulla(ProvaAPI):
             self.mira("Threskiornis aethiopicus", 0.95)
         self.assertEqual(self.bd.objectes()[0], 3)
 
+    def test_un_dubte_no_torna_si_espera_o_si_ja_s_ha_dit_que_no_es_res(self):
+        hora, dia = 3600, 24 * 3600
+
+        def quants(quan, especie="Ardea alba", seguretat=0.5):
+            self.ara = quan
+            with mock.patch.object(self.bd, "_repetides", lambda *_: []):
+                self.mira(especie, seguretat)
+            return self.bd.objectes()[0]
+        self.assertEqual([quants(0), quants(2 * hora), quants(30 * hora)], [1, 1, 1])  # encara espera a Repàs
+        cas = self.bd.objectes()[1][0]["id"]
+        self.bd.apunta([(cas, "no_ocell", "", "no_ocell")])
+        self.assertEqual([quants(32 * hora), quants(53 * hora)], [1, 1])
+        self.assertEqual(quants(53 * hora, "Threskiornis aethiopicus", 0.95), 2)  # però un animal clar, sí
+        self.patrulla.dits.pop()
+        self.assertEqual(quants(30 * hora + dia + hora), 3)  # l'endemà es torna a preguntar
+
+    def test_un_dubte_que_era_un_animal_es_pot_tornar_a_preguntar(self):
+        for veredicte, total in (("no_se", 2), ("confirmada", 3)):
+            with mock.patch.object(self.bd, "_repetides", lambda *_: []):
+                self.mira("Ardea alba", 0.5)
+                self.bd.apunta([(self.bd.objectes(repassat=False)[1][0]["id"], veredicte, "Ardea alba", "habitual")])
+                self.ara += 3700
+                self.mira("Ardea alba", 0.5)
+            self.assertEqual(self.bd.objectes()[0], total)
+
     def test_la_repeticio_d_un_cas_obert_no_deixa_res(self):
         self.mira("Threskiornis aethiopicus", 0.95)
         self.mira("Threskiornis aethiopicus", 0.95, Mirada(40, -3, 20))

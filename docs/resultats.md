@@ -1376,5 +1376,6 @@ desa a una base de dades de prova. Un paisatge de la secció 50, més estret (24
 
 - És una sola prova, amb 25 ocells i un sol retard. No s'hi ha comptat el segon que cal per enfocar, que taparia una part del retard.
 - Els ocells no es mouen. Un de real que faci uns metres entre volta i volta es pot tornar a desar, i dos de la mateixa espècie junts compten com un.
-- Un dubte que no es mou, com una pedra, torna a Repàs cada hora encara que una persona ja hagi dit que no és cap ocell.
+- Un dubte que no es mou, com una pedra, tornava a Repàs cada hora. Arreglat el mateix dia, i provat amb models falsos: no hi torna mentre espera resposta, ni en 24 hores si una
+  persona ha dit que no és cap animal. Un ocell dubtós que s'hi posi en aquelles 24 hores tampoc no hi sortirà; un de clar, sí.
 - Si abans que el vídeo ensenyi el moviment hi passa una cosa grossa per davant, es podria agafar una imatge del lloc d'abans.

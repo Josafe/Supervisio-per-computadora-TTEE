@@ -1006,6 +1006,12 @@ class BaseDades:
                                "WHERE id = ?2", (moviment and json.dumps(moviment, ensure_ascii=False), id_camera)).rowcount:
                 raise NoExisteix("aquesta càmera no existeix")
 
+    def que_se_n_ha_dit(self, carpeta, numero):
+        """(si encara hi és, el veredicte o None) d'un objecte d'una anàlisi."""
+        with self._obre() as con:
+            fila = con.execute("SELECT o.veredicte FROM objectes o JOIN analisis a ON a.id = o.analisi WHERE a.carpeta = ? AND o.numero = ?", (carpeta, numero)).fetchone()
+        return fila is not None, fila and fila["veredicte"]
+
     def vistes_als_punts(self, des_de):
         """{càmera: espècies vistes des d'aquell dia}, de les que són al mapa (RF-50).
 

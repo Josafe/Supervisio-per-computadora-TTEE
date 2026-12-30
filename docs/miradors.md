@@ -60,7 +60,8 @@ Calculat amb ocells simulats, 10 metres d'alt, 180 graus i ocells que s'hi estan
 - [x] Moure una càmera ONVIF des del programa: girar i fer zoom (`fauna/ptz.py`). Provat només amb una de simulada.
 - [x] Zones vetades: la càmera no apunta mai cap a una casa o al carrer, ni en acostar-se. En girar hi pot passar per davant: cal posar-hi també
   les màscares de privacitat de la mateixa càmera.
-- [ ] Posar-ho a l'aplicació: l'adreça ONVIF, a quants graus corresponen els seus topalls, l'alçada, i dibuixar les zones vetades.
+- [x] Posar-ho a l'aplicació, a la pantalla de cada càmera: l'adreça ONVIF, els graus dels seus topalls, l'alçada, d'on a on mira i les zones vetades. Es marquen
+  movent la càmera a mà i veient la imatge. Provat només amb la càmera simulada.
 - [x] Que el detector miri les imatges del recorregut, a trossos de 640 píxels en lloc de 1.280, i decideixi on cal acostar-se (`fauna/guaita.py`). Provat
   sencer amb els models de veritat i un paisatge dibuixat ([resultats.md](resultats.md), 50).
 - [x] Agafar la imatge del vídeo de la càmera quan ja està quieta (`fauna/video.py`), encara que el vídeo arribi tard.

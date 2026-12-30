@@ -128,7 +128,22 @@ export interface Camera {
   font: string | null // l'adreça, sense la contrasenya
   connexio: Connexio | null
   punt: PuntMapa | null
+  /** Si es mou pel paisatge en lloc d'estar quieta (RF-51). */
+  recorre: boolean
+  moviment: (Moviment & { te_clau: boolean }) | null
 }
+
+/** pan i tilt de cantó a cantó, en graus. */
+export type Tros = [number, number, number, number]
+/** Com es mou una càmera: vegeu fauna/ronda.py. clau: null si no es canvia; no torna mai del servidor. */
+export interface Moviment {
+  adreca: string; usuari: string; clau: string | null
+  alcada: number; a_prop: number; lluny: number; des: number; fins: number
+  pan: [number, number]; tilt: [number, number]; focal: [number, number]; camp: number
+  vetades: Tros[]
+}
+export interface CapOn { pan: number; tilt: number; focal: number }
+export interface Vista extends CapOn { tros: Tros; imatge: string }
 
 /** On és una càmera al mapa (RF-50). zona: només se'n sap el quadre, i el punt n'és el centre. */
 export interface PuntMapa { lat: number; lon: number; zona: boolean }
@@ -152,6 +167,8 @@ export interface Connexio {
   mirats: number
   /** El que li passa a la imatge, si ja fa estona (RF-28). */
   problema: { titol: string; text: string; des_de: string } | null
+  /** Per on va una que recorre el paisatge. volta: els segons de l'última. */
+  ronda: { lloc: number; llocs: number; voltes: number; volta: number | null; imatges: number } | null
 }
 
 export type EstatAnalisi = 'preparant' | 'pendent' | 'en_marxa' | 'feta' | 'fallada' | 'cancellada'

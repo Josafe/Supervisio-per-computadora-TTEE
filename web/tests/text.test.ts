@@ -37,7 +37,7 @@ test('per què avisa', () => {
 
 test('com va una càmera en directe', () => {
   assert.deepEqual([0, 45, 59.6, 90, 3600, 12_000].map(durada), ['0 s', '45 s', '1 min', '2 min', '1 h', '3 h 20 min'])
-  const c = { estat: 'connectada' as const, error: null, des_de: null, ultim: null, segons: 0, mirats: 0, problema: null }
+  const c = { estat: 'connectada' as const, error: null, des_de: null, ultim: null, segons: 0, mirats: 0, problema: null, ronda: null }
   assert.equal(queSHaMirat(c), "S'està gravant el primer tros.")
   assert.equal(queSHaMirat({ ...c, segons: 120, mirats: 40 }), "S'ha mirat el 33 % del que ha enviat: 40 s de 2 min.")
 })

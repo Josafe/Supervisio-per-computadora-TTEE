@@ -358,7 +358,7 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
 - **RF-51** Que una càmera que gira i fa zoom recorri tot el paisatge i s'acosti per reconèixer els animals petits. Demanat pel propietari el
   2026-12-29. Els detalls són una proposta, per confirmar. **De moment tot el camí va amb una càmera
   simulada**: decidir cap on mirar (`fauna/recorregut.py`), moure-la per ONVIF (`fauna/ptz.py`), agafar-ne la imatge del vídeo (`fauna/video.py`), i mirar-la i
-  desar el que hi ha (`fauna/guaita.py`). Encara no es pot engegar des de l'aplicació ni s'ha provat amb cap càmera de veritat.
+  desar el que hi ha (`fauna/guaita.py`). S'engega des de la pantalla de la càmera (`fauna/ronda.py`). No s'ha provat amb cap càmera de veritat.
   - El terra es recorre per franges. Cada una, amb el zoom que fa que un ocell de 30 cm hi faci almenys 24 píxels.
   - Si hi ha alguna cosa que podria ser un animal i no se sap quin, s'hi acosta fins que faci 160 píxels, si el zoom hi arriba, i després
     continua on era.
@@ -373,7 +373,13 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
     passa a tenir nom segur, sí. La mateixa espècie en un altre lloc abans de 10 minuts compta com una repetició (RF-26).
   - Fora de l'horari o dels mesos de la càmera no mira. Si la càmera no contesta, ho torna a provar al cap de 30 segons.
   - Hi pot haver zones vetades, com la casa d'un veí: cap mirada no en pot agafar ni un tros.
-  - La contrasenya de la càmera no viatja en clar, i només s'envia a l'adreça que s'ha escrit.
+  - Per preparar-la, es mou a mà des de l'aplicació i, veient la imatge, es diu «Comença aquí», «Acaba aquí» o «No miris mai aquí». Es desa de seguida. Aquesta
+    imatge no es desa ni es tapa, i els convidats no hi arriben. Mentre recorre el paisatge no es pot moure a mà.
+  - Desar la configuració no la fa moure: s'ha d'engegar. Desconnectar-la l'atura. Si es tanca l'aplicació mentre recorre, continua sola en tornar-la a obrir.
+  - Mentre recorre, no s'analitza el vídeo a trossos (RF-25) ni s'escolta el so, i les zones i la línia dibuixades a la foto no hi compten. Pot buscar tots els animals.
+  - La pantalla diu per quin lloc va i quant ha durat l'última volta. Si no contesta, no arriba vídeo o no arriba on se li demana, ho diu.
+  - La contrasenya de la càmera no viatja en clar, i només s'envia a l'adreça que s'ha escrit. No es torna a ensenyar, i si es canvia l'adreça o l'usuari s'ha
+    de tornar a escriure.
 - **RF-30** No enviar a Repàs el que no és un ocell. Demanat pel propietari el 2026-12-24, després de provar-ho amb un vídeo
   seu. Un ocell dubtós es torna a mirar de prop, si el retall és prou gros, i es descarta si no ho sembla o si queda tapat.
   Els límits són una proposta (docs/resultats.md, 29).

@@ -148,10 +148,6 @@ class TestPatrulla(ProvaAPI):
             self.patrulla.engega(plega)
         self.patrulla.guaita.mira.assert_not_called()
 
-
-if __name__ == "__main__":
-    unittest.main()
-
     def test_si_la_camera_no_contesta_ho_torna_a_provar(self):
         plega, intents = Event(), []
 
@@ -164,3 +160,7 @@ if __name__ == "__main__":
         with mock.patch.object(plega, "wait"), self.assertLogs("fauna", "WARNING"):
             self.patrulla.engega(plega)
         self.assertEqual(len(intents), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

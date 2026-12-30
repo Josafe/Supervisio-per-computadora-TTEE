@@ -12,6 +12,7 @@ import { deMes } from '../text.ts'
 import { Avis, Boto, Carregant, Dialeg, ErrorServidor } from '../ui.tsx'
 import { Directe } from './Directe.tsx'
 import { TriaFoto } from './NovaCamera.tsx'
+import { Recorregut } from './Recorregut.tsx'
 
 export function Camera() {
   const { id } = useParams()
@@ -97,6 +98,7 @@ function Configurador({ camera, refresca }: { camera: DadesCamera; refresca: () 
         {foto && <p className="text-sm text-gris">{notaFoto(camera)}</p>}
         {foto && edicio.mira === 'animals' && !camera.foto.tots && <Avis>En aquesta foto només s'hi van buscar ocells. Torna-la a pujar per provar-hi tots els animals.</Avis>}
         <Directe camera={camera} refresca={refresca} />
+        <Recorregut camera={camera} refresca={refresca} />
         <Lloc camera={camera} refresca={refresca} abansDeSortir={() => { sortint.current = true }} />
       </section>
       <div className="min-w-0 min-[1160px]:w-96 min-[1160px]:flex-none"><PanellRegles edicio={edicio} canvia={canvia} tipus={tipus} obre={setTipus} tria={setTriada} /></div>

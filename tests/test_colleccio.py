@@ -64,7 +64,7 @@ class TestColleccio(AmbDetector):
     def test_la_base_de_dades_d_abans_dels_convidats(self):
         self.demana("PUT", MARTINET, 204)  # crea l'usuari i prova que les taules noves hi són
         with self.bd._obre() as con:
-            con.executescript(f"DROP TABLE vistos; DROP TABLE colleccions; {basedades.COLLECCIO_USUARIS} ALTER TABLE cameres DROP COLUMN punt; PRAGMA user_version = 10;")
+            con.executescript(f"DROP TABLE vistos; DROP TABLE colleccions; {basedades.COLLECCIO_USUARIS} ALTER TABLE cameres DROP COLUMN punt; ALTER TABLE cameres DROP COLUMN moviment; ALTER TABLE cameres DROP COLUMN recorre; PRAGMA user_version = 10;")
             con.execute("INSERT INTO colleccio SELECT id, 'Egretta garzetta', '2026-05-03', '2026-05-04', 2, x'ff', 3 FROM usuaris")
         nova, meu = BaseDades(self.bd.cami), ("usuari", "Prova")
         self.assertEqual(nova.colleccio(meu), [{"especie": "Egretta garzetta", "primera": "2026-05-03", "ultima": "2026-05-04", "dies": 2, "versio": 3}])

@@ -16,6 +16,7 @@ RECONEIX = 160  # píxels que es volen en acostar-se: amb 128 se'n sap el nom de
 MARGE = 1.6  # el que s'acosta no pot ocupar més d'un tros de la imatge, per si es mou
 MEMORIA = 600  # segons que no es torna a acostar al mateix lloc
 RADI = 0.4  # graus: a menys d'això, és el mateix ocell
+LLOCS_MAXIM = 2000  # més d'una hora per volta, encara que la càmera sigui ràpida
 
 
 @dataclass(frozen=True)
@@ -30,6 +31,12 @@ class Optica:
     def camp(self, focal):
         """Els graus que es veuen, d'ample i d'alt."""
         return tuple(math.degrees(2 * math.atan(self.sensor * part / 2 / focal)) for part in (1, self.alt / self.ample))
+
+    def vist(self, mirada):
+        """Quants graus es veuen a cada costat i a dalt i a baix d'on mira. Als cantons d'una càmera inclinada s'hi veu més de costat."""
+        ample, alt = (g / 2 for g in self.camp(mirada.focal))
+        # Es compta amb la vora que té menys recorregut.
+        return min(180, ample / max(0.05, math.cos(math.radians(min(89, abs(mirada.tilt) + alt))))), alt
 
     def pixels(self, metres, distancia, focal):
         return metres / distancia * focal / self.sensor * self.ample
@@ -66,6 +73,8 @@ def per_franges(optica, alcada, lluny, a_prop, des, fins, busca=BUSCA):
         # L'horitzó no fa falta, però una mica de marge a dalt sí: l'ocell té alçada.
         nova = fila(optica, dalt + alt * (ENCAVALCA - 0.5), focal, des, fins)
         mirades += nova if len(mirades) % 2 == 0 else nova[::-1]
+        if len(mirades) > LLOCS_MAXIM:
+            raise ValueError("el recorregut seria massa llarg: fes-lo més estret, o que no arribi tan lluny")
         baix = dalt - alt * (1 - ENCAVALCA)
         if baix <= -89:
             break
@@ -92,9 +101,7 @@ class Recorregut:
         self.mirats = []  # (pan, tilt, fins quan no s'hi ha de tornar)
 
     def permesa(self, mirada):
-        ample, alt = (g / 2 for g in self.optica.camp(mirada.focal))
-        # Als cantons d'una càmera inclinada s'hi veu més de costat: es compta amb la vora que té menys recorregut.
-        ample = min(180, ample / max(0.05, math.cos(math.radians(min(89, abs(mirada.tilt) + alt)))))
+        ample, alt = self.optica.vist(mirada)
         def toca(a, b, c, d):
             lluny = abs((mirada.pan - (a + c) / 2 + 180) % 360 - 180)  # 350 graus i -10 són el mateix lloc
             return lluny < ample + (c - a) / 2 and mirada.tilt - alt < d and mirada.tilt + alt > b

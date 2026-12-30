@@ -159,7 +159,7 @@ class TestDirecte(ProvaAPI):
         self.assertEqual(connexio["error"], "la càmera no accepta l'usuari o la contrasenya")
 
     def demana_adreca_dolenta(self):
-        return next(iter(self.bd.connectades().values())).replace("secreta", "dolenta")
+        return next(iter(self.bd.connectades().values()))[0].replace("secreta", "dolenta")
 
     def test_el_que_no_ensenya_res_no_es_guarda(self):
         with mock.patch.object(DetectorFals, "deteccions", lambda *_: []):

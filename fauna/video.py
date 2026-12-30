@@ -29,14 +29,20 @@ class Video:
         self.fil = Thread(target=self._bucle, name="video_ptz", daemon=True)
         self.fil.start()
 
-    def tanca(self):
+    def tanca(self, segons=15):
         self.plega.set()
-        self.fil.join(timeout=15)
+        self.fil.join(timeout=segons)
 
-    def es_moura(self):
-        """Cal cridar-ho just abans de donar l'ordre de moure's."""
+    def mida(self, segons=15):
+        """(ample, alt) de la primera imatge, o None si no n'arriba cap."""
         with self.hi_ha:
-            self.abans, self.ordre = self.petita, time.monotonic()
+            self.hi_ha.wait_for(lambda: self.ultima is not None or self.plega.is_set(), timeout=segons)
+            return self.ultima and (self.ultima.width, self.ultima.height)
+
+    def es_moura(self, canviara=True):
+        """Cal cridar-ho just abans de donar l'ordre de moure's. canviara: False si només es vol la imatge d'on ja és."""
+        with self.hi_ha:
+            self.abans, self.ordre = self.petita if canviara else None, time.monotonic()
 
     def imatge(self):
         """La imatge quan la càmera ja és quieta, o None si no arriba vídeo o no para de moure's."""

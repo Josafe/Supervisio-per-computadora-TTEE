@@ -73,15 +73,16 @@ class Directe:
 
     def sincronitza(self):
         """Obre les càmeres que toquen i tanca les altres. Cal cridar-ho quan una càmera canvia."""
+        from fauna.ronda import Ronda  # aquí, perquè ella també necessita aquest fitxer
         with self.pany:
             volen = self.bd.connectades() if self.engegat else {}
-            sobren = [r for r in self.receptors.values() if volen.get(r.camera) != r.font]
+            sobren = [r for r in self.receptors.values() if volen.get(r.camera) != (r.font, r.moviment)]
             for receptor in sobren:
                 receptor.plega.set()  # plega sol, d'aquí a uns segons: qui canvia la càmera no s'ha d'esperar
                 del self.receptors[receptor.camera]
-            for camera, font in volen.items():
+            for camera, (font, moviment) in volen.items():
                 if camera not in self.receptors:
-                    self.receptors[camera] = Receptor(self, camera, font)
+                    self.receptors[camera] = Ronda(self, camera, font, moviment) if moviment else Receptor(self, camera, font)
         if not self.engegat:
             for receptor in sobren:
                 receptor.fil.join(timeout=15)
@@ -103,12 +104,14 @@ class Directe:
 
 
 class Receptor:
+    moviment = None  # la configuració d'una que recorre el paisatge: fauna.ronda.Ronda
+
     def __init__(self, directe, camera, font):
         self.directe, self.camera, self.font = directe, camera, font
         self.plega, self.vol_foto = Event(), False
         self.ull, self.connexio, self.imatge = vigila.Ull(), vigila.Compte(), vigila.Compte(bones=3)
-        # segons: quant vídeo ha arribat. mirats: quant se n'ha passat a analitzar.
-        self.estat = {"estat": CONNECTANT, "error": None, "des_de": None, "ultim": None, "segons": 0, "mirats": 0}
+        # segons: quant vídeo ha arribat. mirats: quant se n'ha passat a analitzar. ronda: per on va una que recorre el paisatge.
+        self.estat = {"estat": CONNECTANT, "error": None, "des_de": None, "ultim": None, "segons": 0, "mirats": 0, "ronda": None}
         self.fil = Thread(target=self._bucle, name=f"camera_{camera}", daemon=True)
         self.fil.start()
 
@@ -206,7 +209,7 @@ class Receptor:
         camera = bd.camera(self.camera)
         if imatge := _primera(cami):
             if self.vol_foto or camera["foto"]["estat"] == "cap":
-                self._fes_foto(imatge, ara)
+                self._fes_foto(imatge.to_image(), ara)
             try:
                 self._mira(camera, imatge, ara)
             except Exception:  # no saber si hi veu no ha d'aturar el que sí que veu
@@ -231,7 +234,7 @@ class Receptor:
 
     def _fes_foto(self, imatge, ara):
         """La primera imatge fa de foto del lloc, per poder dibuixar-hi zones. Es tapa com qualsevol altra."""
-        imatge, self.vol_foto = imatge.to_image(), False
+        self.vol_foto = False
         numero = self.directe.bd.espera_foto(self.camera)
         desti = Path(self.directe.treballador.cami_foto(self.camera, numero))
         desti.parent.mkdir(parents=True, exist_ok=True)

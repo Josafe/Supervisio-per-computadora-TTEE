@@ -76,6 +76,7 @@ class Patrulla:
         """camera: amb mou() i espera(), com fauna.ptz.Ptz. imatge(): el que veu quan ja és quieta, com fauna.video.Video.imatge."""
         self.treballador, self.id_camera, self.camera, self.recorregut, self.rellotge = treballador, id_camera, camera, recorregut, rellotge
         self.guaita = Guaita(treballador.models(), imatge, recorregut, self.troba)
+        self.falla = lambda text: None  # es crida cada cop que s'ha d'aturar una estona
         self.dits = []  # (pan, tilt, llarg en graus, espècie o None si era dubtós, fins quan)
 
     def engega(self, plega):
@@ -93,6 +94,7 @@ class Patrulla:
             except Exception as error:  # una estona sense xarxa no l'ha d'aturar per sempre
                 registre.warning("la càmera %s, que es mou, ha fallat: %s", self.id_camera, error if isinstance(error, NoEsMou) else type(error).__name__,
                                  exc_info=not isinstance(error, NoEsMou))
+                self.falla(str(error) if isinstance(error, NoEsMou) else f"ha fallat ({type(error).__name__})")
                 plega.wait(ESPERA)
 
     def _ja_dit(self, on, especie):

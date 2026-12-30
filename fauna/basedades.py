@@ -32,7 +32,7 @@ from fauna.so import CANT
 PREPARANT, PENDENT, EN_MARXA, FETA, FALLADA, CANCELLADA = (
     "preparant", "pendent", "en_marxa", "feta", "fallada", "cancellada")
 VIVES = PREPARANT, PENDENT, EN_MARXA  # encara s'han de fer o s'estan fent
-VERSIO = 12
+VERSIO = 13
 DIES_COLLECCIO = 90  # el que es guarda la d'un convidat des de l'últim cop que l'ha fet servir
 COLLECCIONS_CONVIDAT, VISTOS_CONVIDAT = 100, 300  # quantes n'hi pot haver, i quants animals a cada una
 AMB_ESPECIE = (*IDENTIFICABLES, CANT)
@@ -169,10 +169,15 @@ DROP TABLE colleccio;
 """
 # On és al mapa (RF-50): {"lat", "lon", "zona"}. Si zona és cert, és el centre d'un quadre, i el lloc exacte no s'ha desat enlloc.
 PUNTS = "ALTER TABLE cameres ADD COLUMN punt TEXT;"
+# Una càmera que gira i fa zoom (RF-51). moviment: la configuració de fauna/ronda.py, amb la contrasenya: no ha de sortir mai per l'API.
+MOVIMENT = """
+ALTER TABLE cameres ADD COLUMN moviment TEXT;
+ALTER TABLE cameres ADD COLUMN recorre INTEGER NOT NULL DEFAULT 0;
+"""
 # De cada versió a la següent.
 MIGRACIONS = {1: CAMERES + "ALTER TABLE analisis ADD COLUMN camera INTEGER REFERENCES cameres(id) ON DELETE SET NULL;",
               2: USUARIS, 3: "ALTER TABLE objectes ADD COLUMN so TEXT;", 4: DIRECTE, 5: REPETICIONS, 6: TELEFONS,
-              7: CONVIDATS, 8: PROPIS, 9: COLLECCIO_USUARIS, 10: COLLECCIO + PASSA_COLLECCIONS, 11: PUNTS}
+              7: CONVIDATS, 8: PROPIS, 9: COLLECCIO_USUARIS, 10: COLLECCIO + PASSA_COLLECCIONS, 11: PUNTS, 12: MOVIMENT}
 ESQUEMA = CAMERES + USUARIS + """
 CREATE TABLE analisis (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -225,7 +230,7 @@ CREATE TABLE objectes (
 );
 CREATE INDEX objectes_analisi ON objectes(analisi);
 CREATE INDEX objectes_resultat ON objectes(resultat, veredicte);
-""" + DIRECTE + REPETICIONS + TELEFONS + CONVIDATS + PROPIS + COLLECCIO + PUNTS
+""" + DIRECTE + REPETICIONS + TELEFONS + CONVIDATS + PROPIS + COLLECCIO + PUNTS + MOVIMENT
 # Un objecte amb el que cal saber de la seva anàlisi.
 OBJECTES = f"""(SELECT o.*, a.nom analisi_nom, a.camera, c.nom camera_nom, coalesce(json_extract(a.filtres, '$.lloc'), '{EBRE}') lloc FROM objectes o
     JOIN analisis a ON a.id = o.analisi LEFT JOIN cameres c ON c.id = a.camera)"""
@@ -950,32 +955,55 @@ class BaseDades:
             FROM {_casos("a.camera = ?")}""", (*AVISEN, fila["id"])).fetchone()
         ultima = con.execute("SELECT id, nom, data, acabada FROM analisis WHERE camera = ? AND estat = ? "
                              "ORDER BY id DESC LIMIT 1", (fila["id"], FETA)).fetchone()
-        mostra = json.loads(fila["mostra"] or "null")
+        mostra, moviment = json.loads(fila["mostra"] or "null"), json.loads(fila["moviment"] or "null")
         return {"id": fila["id"], "nom": fila["nom"], "creada": fila["creada"], "filtres": json.loads(fila["filtres"]),
                 "foto": {"estat": fila["foto_estat"], "error": fila["foto_error"], "versio": fila["foto"],
                          **({k: mostra.get(k) for k in ("mida", "mes", "hora", "tots")} if mostra else {})},
                 "directe": bool(fila["directe"]), "font": amaga(fila["font"]), **dict(per_repassar), "ultima": ultima and dict(ultima),
-                "punt": json.loads(fila["punt"] or "null")}
+                "punt": json.loads(fila["punt"] or "null"), "recorre": bool(fila["recorre"]),
+                "moviment": moviment and {**moviment, "clau": None, "te_clau": bool(moviment["clau"])}}
 
-    def canvia_camera(self, id_camera, nom=None, filtres=None, font=None, directe=None):
-        """Els None no es toquen. font: "" la treu, i llavors la càmera deixa d'estar en directe."""
+    def canvia_camera(self, id_camera, nom=None, filtres=None, font=None, directe=None, recorre=None):
+        """Els None no es toquen. font: "" la treu, i llavors la càmera deixa d'estar en directe.
+
+        recorre: que es mogui pel paisatge. En fer-ho ja queda en directe, i si se'n treu, també deixa de recórrer.
+        """
+        directe = True if recorre else directe
         with self._obre() as con, _nom_unic(nom):
             fila = con.execute("""
                 UPDATE cameres SET nom = coalesce(?, nom), filtres = coalesce(?, filtres),
-                                   font = nullif(coalesce(?, font), ''), directe = coalesce(?, directe) AND coalesce(?, font, '') != ''
-                WHERE id = ? RETURNING filtres, directe, font""",
-                (nom, filtres and _text(filtres), font, directe, font, id_camera)).fetchone()
+                                   font = nullif(coalesce(?, font), ''), directe = coalesce(?, directe) AND coalesce(?, font, '') != '',
+                                   recorre = coalesce(?, recorre) AND coalesce(?, directe) AND coalesce(?, font, '') != ''
+                WHERE id = ? RETURNING filtres, directe, font, recorre, moviment""",
+                (nom, filtres and _text(filtres), font, directe, font, recorre, directe, font, id_camera)).fetchone()
             if fila is None:
                 raise NoExisteix("aquesta càmera no existeix")
             if directe and not fila["font"]:
                 raise Conflicte("per connectar-la cal l'adreça de la càmera")
-            if fila["directe"] and json.loads(fila["filtres"]).get("mira") == ANIMALS:
+            if fila["recorre"] and not fila["moviment"]:
+                raise Conflicte("primer cal dir com es mou aquesta càmera")
+            if fila["directe"] and not fila["recorre"] and json.loads(fila["filtres"]).get("mira") == ANIMALS:
                 raise Conflicte("una càmera en directe només pot mirar ocells, no tots els animals")
 
     def posa_punt(self, id_camera, punt):
         """On és al mapa. None l'en treu."""
         with self._obre() as con:
             if not con.execute("UPDATE cameres SET punt = ? WHERE id = ?", (punt and json.dumps(punt), id_camera)).rowcount:
+                raise NoExisteix("aquesta càmera no existeix")
+
+    def connexio(self, id_camera):
+        """(adreça del vídeo, configuració del moviment), amb les contrasenyes. None el que no té."""
+        with self._obre() as con:
+            fila = con.execute("SELECT font, moviment FROM cameres WHERE id = ?", (id_camera,)).fetchone()
+        if fila is None:
+            raise NoExisteix("aquesta càmera no existeix")
+        return fila["font"], json.loads(fila["moviment"] or "null")
+
+    def posa_moviment(self, id_camera, moviment):
+        """Com es mou. None ho treu, i si estava recorrent el paisatge, queda desconnectada."""
+        with self._obre() as con:
+            if not con.execute("UPDATE cameres SET moviment = ?1, directe = directe AND NOT (recorre AND ?1 IS NULL), recorre = recorre AND ?1 IS NOT NULL "
+                               "WHERE id = ?2", (moviment and json.dumps(moviment, ensure_ascii=False), id_camera)).rowcount:
                 raise NoExisteix("aquesta càmera no existeix")
 
     def vistes_als_punts(self, des_de):
@@ -996,9 +1024,10 @@ class BaseDades:
         return punts
 
     def connectades(self):
-        """{càmera: adreça sencera} de les que estan en directe."""
+        """{càmera: (adreça sencera, com es mou o None si ha d'estar quieta)} de les que estan en directe."""
         with self._obre() as con:
-            return {f["id"]: f["font"] for f in con.execute("SELECT id, font FROM cameres WHERE directe")}
+            return {f["id"]: (f["font"], json.loads(f["moviment"]) if f["recorre"] else None)
+                    for f in con.execute("SELECT id, font, moviment, recorre FROM cameres WHERE directe")}
 
     def esborra_camera(self, id_camera):
         """Les seves anàlisis es queden, sense càmera."""

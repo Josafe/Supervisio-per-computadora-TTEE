@@ -4,6 +4,7 @@ Cal entrar amb usuari i contrasenya (RF-20) i només respon amb els noms que es 
 La documentació, per provar-la al navegador, és a /docs.
 """
 import asyncio
+import base64
 import io
 import shutil
 from contextlib import asynccontextmanager
@@ -11,7 +12,7 @@ from dataclasses import asdict
 from datetime import date, datetime
 from pathlib import Path
 from secrets import token_urlsafe
-from threading import BoundedSemaphore
+from threading import BoundedSemaphore, Lock
 from time import perf_counter
 from typing import Annotated, Literal
 
@@ -24,7 +25,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from fauna import animals as detector_animals
 from fauna import filtres as motor
-from fauna import mapa, propis, viu
+from fauna import mapa, propis, ronda, viu
 from fauna import so as oida
 from fauna.analisi import prova
 from fauna.basedades import CANCELLADA, DIES_COLLECCIO, EN_MARXA, PENDENT, PREPARANT, Conflicte, NoExisteix
@@ -36,6 +37,8 @@ from fauna.fitxes import fitxer_foto, mida
 from fauna.fotos import AUDIOS, EXTENSIONS, VIDEOS
 from fauna.identificador import amplia
 from fauna.proteccio import Proteccio, fitxer_web
+from fauna.ptz import NoEsMou
+from fauna.recorregut import Mirada
 from fauna.repas import ALTRES_TIPUS, CONFIRMADA, CORREGIDA, VEREDICTES, jutja
 from fauna.so import CANT
 from fauna.telefon import Missatger, NoArriba, clau_publica
@@ -117,6 +120,38 @@ class CanviCamera(BaseModel):
     filtres: dict | None = None
     font: str | None = Field(None, max_length=500, description="L'adreça d'una càmera connectada. Buida, la treu.")
     directe: bool | None = None
+    recorre: bool | None = Field(None, description="Que es mogui pel paisatge. Per aturar-la, directe: false.")
+
+
+Graus = Annotated[float, Field(ge=-360, le=720)]
+Inclinacio = Annotated[float, Field(ge=-90, le=90)]
+Metres = Annotated[float, Field(ge=1, le=5000)]
+Focal = Annotated[float, Field(ge=1, le=2000)]
+
+
+class Moviment(BaseModel):
+    """Una càmera que gira i fa zoom (RF-51): vegeu fauna/ronda.py."""
+    model_config = ConfigDict(extra="forbid")
+    adreca: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500, pattern=r"^[!-~]+$")]
+    usuari: str = Field("", max_length=100)
+    clau: str | None = Field(None, max_length=200, description="Si no es diu, es conserva la que hi havia.")
+    alcada: float = Field(ge=1, le=300, description="Metres de la càmera al terra.")
+    a_prop: Metres
+    lluny: Metres
+    des: Graus
+    fins: Graus
+    pan: tuple[Graus, Graus] = Field((-180, 180), description="A quants graus corresponen els dos topalls.")
+    tilt: tuple[Inclinacio, Inclinacio] = (-90, 0)
+    focal: tuple[Focal, Focal] = (4.8, 120)
+    camp: float = Field(60.5, ge=5, le=150, description="Els graus que es veuen d'ample, sense zoom.")
+    vetades: list[tuple[Graus, Inclinacio, Graus, Inclinacio]] = Field([], max_length=50)
+
+
+class CapOn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    pan: Graus
+    tilt: Inclinacio
+    focal: Focal
 
 
 class Punt(BaseModel):
@@ -151,6 +186,7 @@ class NouTelefon(BaseModel):
 
 
 MIDA_VIU, COSTAT_VIU, SEGONS_VIU = 4_000_000, 1920, 15
+COSTAT_MOVIMENT = 1280  # la imatge que s'ensenya mentre es mou una càmera a mà
 MIDA_SO_VIU = 1_000_000  # deu segons del que grava un telèfon
 
 
@@ -195,7 +231,7 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
     de_base, fotos_propies = llistes, treballador.resultats / "propis"
     porter, directe = Porter(bd), Directe(bd, treballador)
     lloc_de_convidat, orella_de_convidat = BoundedSemaphore(CONVIDATS_ALHORA), BoundedSemaphore(CONVIDATS_ALHORA)
-    missatger = Missatger(bd, noms)
+    missatger, mou_se_una = Missatger(bd, noms), Lock()
     treballador.avisa, directe.avisa = missatger.analisi_feta, missatger.camera_canvia
 
     def llegeix_propis():
@@ -656,9 +692,53 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
         except ValueError as error:
             raise HTTPException(422, str(error)) from None
         bd.canvia_camera(id_camera, canvi.nom, None if canvi.filtres is None else llegeix_filtres(canvi.filtres), font,
-                         canvi.directe)
+                         canvi.directe, canvi.recorre)
         directe.sincronitza()
         return amb_connexio(bd.camera(id_camera))
+
+    @app.put("/api/cameres/{id_camera}/moviment")
+    def posa_moviment(id_camera: int, nou: Moviment):
+        """Com es mou (RF-51). Desar-ho no la fa moure: per engegar-la, recorre."""
+        dades, (_, abans) = nou.model_dump(), bd.connexio(id_camera)
+        if dades["clau"] is None:
+            # La que hi havia no s'ha d'enviar mai a una altra adreça.
+            if abans and abans["clau"] and (abans["adreca"], abans["usuari"]) != (nou.adreca, nou.usuari):
+                raise HTTPException(422, "has canviat l'adreça o l'usuari: torna a escriure la contrasenya")
+            dades["clau"] = abans["clau"] if abans else ""
+        try:
+            ronda.valida(dades)
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from None
+        bd.posa_moviment(id_camera, dades)
+        directe.sincronitza()
+        return amb_connexio(bd.camera(id_camera))
+
+    @app.delete("/api/cameres/{id_camera}/moviment", status_code=204)
+    def treu_moviment(id_camera: int):
+        bd.posa_moviment(id_camera, None)
+        directe.sincronitza()
+        return Response(status_code=204)
+
+    @app.post("/api/cameres/{id_camera}/moviment/mira")
+    def mou_a_ma(id_camera: int, on: CapOn | None = None):
+        """La mou, o només mira on és, i n'ensenya la imatge. No es desa ni es tapa: és per preparar-la, i els convidats no hi arriben."""
+        font, moviment = bd.connexio(id_camera)
+        if not font or not moviment:
+            raise Conflicte("primer calen l'adreça del vídeo i la del moviment")
+        if bd.camera(id_camera)["recorre"]:
+            raise Conflicte("ara recorre el paisatge: atura-la abans de moure-la")
+        if not mou_se_una.acquire(blocking=False):
+            raise Conflicte("ja s'està movent: espera que acabi")
+        try:
+            imatge, mirada, tros = ronda.mou_a_ma(font, moviment, on and Mirada(**on.model_dump()), treballador.plega)
+        except NoEsMou as error:
+            raise Conflicte(str(error)) from None
+        finally:
+            mou_se_una.release()
+        imatge.thumbnail((COSTAT_MOVIMENT, COSTAT_MOVIMENT))
+        imatge.save(sortida := io.BytesIO(), "JPEG", quality=80)
+        return {**{k: round(v, 3) for k, v in asdict(mirada).items()}, "tros": [round(g, 3) for g in tros],
+                "imatge": "data:image/jpeg;base64," + base64.b64encode(sortida.getvalue()).decode()}
 
     @app.delete("/api/cameres/{id_camera}", status_code=204)
     def esborra_camera(id_camera: int):

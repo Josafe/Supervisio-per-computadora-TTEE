@@ -106,12 +106,12 @@ def volta(analitzador, fotos, llavor):
     ptz.espera = lambda mirada, plega: espera(mirada, plega, enfoca=0)
     recorregut = Recorregut(OPTICA, per_franges(OPTICA, ALCADA, LLUNY, A_PROP, DES, FINS))
     trobats, bons, dolents, falsos, errors = set(), set(), set(), [], []
-    ull = guaita.Guaita(analitzador, lambda: paisatge.imatge(ptz.on_es()[0]), lambda mirada, objecte: None)
+    ull = guaita.Guaita(analitzador, lambda: paisatge.imatge(ptz.on_es()[0]), recorregut, lambda *_: None)
     objectes = ull.objectes
 
     def mira(mirada, a_prop):
         def apunta(imatge):
-            vistos = objectes(imatge)
+            vistos, gent = objectes(imatge)
             for o in vistos:
                 i, (especie, seguretat) = paisatge.quin(mirada, o), o["propostes"][0]
                 compte["ocell" if i is not None else "fals", o["que"]] += 1
@@ -126,7 +126,7 @@ def volta(analitzador, fotos, llavor):
                     falsos.append(f"{especie} {seguretat:.2f}, {o['pixels']:.0f} px")
             compte["acostaments" if a_prop else "mirades"] += 1
             compte["acostaments a res"] += a_prop and not any(paisatge.quin(mirada, o) is not None for o in vistos)
-            return vistos
+            return vistos, gent
         ull.objectes = apunta
         dubtes = ull.mira(mirada, a_prop)
         if recorregut.voltes and not recorregut.pendents and not dubtes:

@@ -63,8 +63,9 @@ Calculat amb ocells simulats, 10 metres d'alt, 180 graus i ocells que s'hi estan
 - [ ] Posar-ho a l'aplicació: l'adreça ONVIF, a quants graus corresponen els seus topalls, l'alçada, i dibuixar les zones vetades.
 - [x] Que el detector miri les imatges del recorregut, a trossos de 640 píxels en lloc de 1.280, i decideixi on cal acostar-se (`fauna/guaita.py`). Provat
   sencer amb els models de veritat i un paisatge dibuixat ([resultats.md](resultats.md), 50).
-- [ ] Agafar la imatge del vídeo de la càmera quan ja està quieta. Ara la dona el paisatge dibuixat.
-- [ ] Desar el que troba, i passar a Repàs el que continua dubtós després d'acostar-s'hi.
+- [x] Agafar la imatge del vídeo de la càmera quan ja està quieta (`fauna/video.py`), encara que el vídeo arribi tard.
+- [x] Desar el que troba, i passar a Repàs el que continua dubtós després d'acostar-s'hi, sense repetir a cada volta els que no s'han mogut
+  ([resultats.md](resultats.md), 51). Provat només amb la càmera i el vídeo simulats.
 - [ ] Provar-ho amb una càmera de veritat, i canviar els temps suposats pels que faci.
 
 ## El mapa

@@ -356,15 +356,22 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
     mirador; el telèfon demana la ubicació i no es desa.
   - El dibuix és d'OpenStreetMap i va dins de l'aplicació: obrir el mapa no envia res a ningú. No hi caben les càmeres del Llobregat.
 - **RF-51** Que una càmera que gira i fa zoom recorri tot el paisatge i s'acosti per reconèixer els animals petits. Demanat pel propietari el
-  2026-12-29. Els detalls són una proposta, per confirmar. **De moment hi ha la part que decideix cap on mirar**
-  (`fauna/recorregut.py`) i la que mou una càmera ONVIF (`fauna/ptz.py`), provada amb una de simulada, i la que mira cada
-  imatge (`fauna/guaita.py`), provada amb un paisatge dibuixat. Encara no surt a l'aplicació ni llegeix el vídeo de cap càmera.
+  2026-12-29. Els detalls són una proposta, per confirmar. **De moment tot el camí va amb una càmera
+  simulada**: decidir cap on mirar (`fauna/recorregut.py`), moure-la per ONVIF (`fauna/ptz.py`), agafar-ne la imatge del vídeo (`fauna/video.py`), i mirar-la i
+  desar el que hi ha (`fauna/guaita.py`). Encara no es pot engegar des de l'aplicació ni s'ha provat amb cap càmera de veritat.
   - El terra es recorre per franges. Cada una, amb el zoom que fa que un ocell de 30 cm hi faci almenys 24 píxels.
   - Si hi ha alguna cosa que podria ser un animal i no se sap quin, s'hi acosta fins que faci 160 píxels, si el zoom hi arriba, i després
     continua on era.
   - Un nom es dona per bo amb un 80 % o més i 48 píxels o més, com per desar sol el que es veu amb el telèfon. Si no, s'hi acosta. Si és una planta amb
     un 50 % o més, no s'hi acosta. De les persones no en diu res.
   - No torna a acostar-se al mateix lloc fins al cap de 10 minuts.
+  - No agafa la imatge fins que el vídeo ha canviat des de l'ordre de moure's i després està quiet, perquè el vídeo arriba tard. Si al cap de 5 segons no
+    ha canviat, la dona per bona, i si no s'atura, se la salta.
+  - El que troba es desa com una observació més d'aquella càmera, amb els seus filtres, la gent tapada i els mateixos avisos. El que de prop continua
+    sent dubtós, o no es pot veure millor, va a Repàs si fa 48 píxels o més; si en fa menys, no es desa.
+  - Si no s'ha mogut de lloc, la mateixa espècie no es torna a desar fins al cap d'una hora. Un dubte, tampoc, on ja s'havia desat alguna cosa. Si un dubte
+    passa a tenir nom segur, sí. La mateixa espècie en un altre lloc abans de 10 minuts compta com una repetició (RF-26).
+  - Fora de l'horari o dels mesos de la càmera no mira. Si la càmera no contesta, ho torna a provar al cap de 30 segons.
   - Hi pot haver zones vetades, com la casa d'un veí: cap mirada no en pot agafar ni un tros.
   - La contrasenya de la càmera no viatja en clar, i només s'envia a l'adreça que s'ha escrit.
 - **RF-30** No enviar a Repàs el que no és un ocell. Demanat pel propietari el 2026-12-24, després de provar-ho amb un vídeo

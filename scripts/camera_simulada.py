@@ -87,21 +87,17 @@ class Connexio(socketserver.StreamRequestHandler):
             ordre = self.rfile.readline()
 
     def envia(self, camera):
-        inici, volta, self.compta = time.monotonic(), 0, [0, 0]
+        self.compta = [0, 0]
         try:
-            while not camera.tallada:
-                for moment, es_so, dades in camera.paquets:
-                    segon = moment + volta * camera.durada
-                    time.sleep(max(0, inici + segon / camera.velocitat - time.monotonic()))
-                    if camera.tallada:
-                        return
-                    if es_so:
-                        self.rtp(1, 0, round(segon * RELLOTGE_SO), dades, False)
-                        continue
-                    totes = unitats(dades)
-                    for i, unitat in enumerate(totes):
-                        self.h264(unitat, round(segon * RELLOTGE), i == len(totes) - 1)
-                volta += 1
+            for segon, es_so, dades in camera.emet():
+                if camera.tallada:
+                    return
+                if es_so:
+                    self.rtp(1, 0, round(segon * RELLOTGE_SO), dades, False)
+                    continue
+                totes = unitats(dades)
+                for i, unitat in enumerate(totes):
+                    self.h264(unitat, round(segon * RELLOTGE), i == len(totes) - 1)
         except OSError:
             pass  # qui mirava ha penjat
 
@@ -125,9 +121,23 @@ class CameraSimulada(socketserver.ThreadingTCPServer):
 
     def __init__(self, video, port=0, clau="", velocitat=1):
         self.paquets, self.durada, self.te_so = prepara(video)
-        self.clau, self.velocitat, self.tallada = clau, velocitat, False
+        self.velocitat = velocitat
+        self._obre(port, clau)
+
+    def _obre(self, port, clau):
+        self.clau, self.tallada = clau, False
         super().__init__(("127.0.0.1", port), Connexio)
         Thread(target=self.serve_forever, daemon=True).start()
+
+    def emet(self):
+        """(segon, és so, dades) sense parar, cada paquet quan toca."""
+        inici, volta = time.monotonic(), 0
+        while not self.tallada:
+            for moment, es_so, dades in self.paquets:
+                segon = moment + volta * self.durada
+                time.sleep(max(0, inici + segon / self.velocitat - time.monotonic()))
+                yield segon, es_so, dades
+            volta += 1
 
     @property
     def adreca(self):
@@ -146,6 +156,43 @@ class CameraSimulada(socketserver.ThreadingTCPServer):
         self.tallada = True
         self.shutdown()
         self.server_close()
+
+
+class CameraViva(CameraSimulada):
+    """El vídeo es dibuixa mentre s'emet: així ensenya el lloc cap on mira una càmera que es mou (RF-51)."""
+
+    def __init__(self, on_mira, dibuixa, mida=(1920, 1080), ritme=10, retard=0.0, port=0, clau=""):
+        """on_mira(): on és ara. dibuixa(on): la imatge PIL d'allà. retard: segons que tarda a sortir el que veu, com a les de veritat."""
+        self.on_mira, self.dibuixa, self.mida, self.ritme, self.retard, self.te_so = on_mira, dibuixa, mida, ritme, retard, False
+        self.paquets = [(0, False, bytes(p)) for p in self._codifica(self._codi(), dibuixa(on_mira()), 0)]
+        self._obre(port, clau)
+
+    def _codi(self):
+        codi = av.CodecContext.create("libx264", "w")
+        (codi.width, codi.height), codi.pix_fmt = self.mida, "yuv420p"
+        codi.framerate, codi.time_base = self.ritme, Fraction(1, RELLOTGE)
+        codi.options = {"preset": "ultrafast", "tune": "zerolatency", "g": str(self.ritme)}
+        return codi
+
+    @staticmethod
+    def _codifica(codi, imatge, segon):
+        quadre = av.VideoFrame.from_image(imatge).reformat(format="yuv420p")
+        quadre.pts, quadre.time_base = round(segon * RELLOTGE), Fraction(1, RELLOTGE)
+        return codi.encode(quadre)
+
+    def emet(self):
+        codi, inici, llocs, vist, imatge = self._codi(), time.monotonic(), [], None, None
+        while not self.tallada:
+            segon = time.monotonic() - inici
+            llocs.append((segon, self.on_mira()))
+            while len(llocs) > 1 and llocs[1][0] <= segon - self.retard:
+                llocs.pop(0)
+            if llocs[0][1] != vist:
+                vist = llocs[0][1]
+                imatge = self.dibuixa(vist)
+            for paquet in self._codifica(codi, imatge, segon):
+                yield segon, False, bytes(paquet)
+            time.sleep(max(0, inici + segon + 1 / self.ritme - time.monotonic()))
 
 
 def main():

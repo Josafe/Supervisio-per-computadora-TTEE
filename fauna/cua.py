@@ -12,7 +12,7 @@ from threading import Event, Lock, Thread
 from time import monotonic
 
 from fauna import animals, so
-from fauna.basedades import EN_MARXA, FALLADA, NoExisteix
+from fauna.basedades import EN_MARXA, FALLADA, PREPARANT, NoExisteix
 from fauna.filtres import Filtres, escriu
 from fauna.fotos import AUDIOS, ERRORS, VIDEOS, obre_foto
 from fauna.passada import Illegible, info_video, mira_foto, mira_so, mira_video, prepara, so_de
@@ -204,6 +204,36 @@ class Treballador:
         if feta:
             self.avisa(self.bd.analisi(id_analisi), [f for f in files if f not in repetides])
         self._endreca_directe(id_analisi, desti, error)
+
+    def apunta(self, id_camera, quan, filtres, models, fes):
+        """Desa el que ha trobat una càmera que es mou (RF-51), com una anàlisi en directe que ja està feta. Retorna les files noves.
+
+        fes(nom, carpeta): desa els retalls i retorna les files. Si tot és la repetició d'un cas d'abans, no en queda res (RF-26).
+        """
+        camera, nom = self.bd.camera(id_camera), f"{quan:%H.%M.%S}.jpg"
+        id_analisi = self.bd.crea(f"{camera['nom']}, {quan:%H:%M}", camera["nom"], filtres, quan.date(), camera=id_camera, directe=True)
+        desti = self.resultats / nom_carpeta(id_analisi)
+        try:
+            _esborra(desti)
+            prepara(desti)
+            files = fes(nom, desti)
+            self.bd.fitxer_rebut(id_analisi, self.bd.afegeix_fitxer(id_analisi, nom))
+            self.bd.canvia(id_analisi, (PREPARANT,), EN_MARXA)
+            repetides = self.bd.acaba(id_analisi, files, {}, models, desti.name)
+        except Exception:
+            self.bd.esborra_analisi(id_analisi)
+            _esborra(desti)
+            raise
+        noves = [] if repetides is None else [f for f in files if f not in repetides]  # None: algú l'ha cancel·lada
+        for fila in repetides or ():
+            if fila["retall"]:
+                _treu_retall(desti, fila["retall"])
+        if noves:
+            self.avisa(self.bd.analisi(id_analisi), noves)
+        else:
+            self.bd.esborra_analisi(id_analisi)
+            _esborra(desti)
+        return noves
 
     def _endreca_directe(self, id_analisi, desti, error):
         """Una càmera en directe fa un tros rere l'altre: només en queda el que ensenya alguna cosa (RF-25)."""

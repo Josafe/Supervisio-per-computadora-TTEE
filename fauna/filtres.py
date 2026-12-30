@@ -118,9 +118,13 @@ class Filtres:
 
     def escolta(self, mes=None, hora=None):
         """Si s'ha d'escoltar. Val la regla dels ocells, o la de tots els animals: si no es miren, tampoc s'escolten."""
+        return self.so and self.toca_mirar(mes, hora)
+
+    def toca_mirar(self, mes=None, hora=None):
+        """Si aquest mes i a aquesta hora es busquen ocells, o tots els animals."""
         tipus = ANIMAL if self.mira == ANIMALS else OCELL
         mesos, hores = self.objectes[tipus].mesos, self.objectes[tipus].hores
-        return (self.so and self.es_mira(tipus) and (not mesos or mes is None or mes in mesos)
+        return (self.es_mira(tipus) and (not mesos or mes is None or mes in mesos)
                 and (not hores or hora is None or es_dins_de_l_horari(hora, hores)))
 
     def llindar(self):

@@ -130,15 +130,23 @@ class Recorregut:
         if not self.acosta:
             return
         for pan, tilt, llarg in sorted((self.on_es(mirada, c) for c in caixes), key=lambda o: o[2]):
-            pixels = llarg / self.optica.camp(mirada.focal)[0] * self.optica.ample
-            focal = min(self.optica.focal_max, mirada.focal * self.reconeix / max(pixels, 1))
-            # Que hi càpiga sencer, i amb marge.
-            focal = min(focal, self.optica.focal_per(self.optica.alt / MARGE, math.radians(llarg), 1))
-            if focal <= mirada.focal * 1.2 or self._ja_mirat(pan, tilt):
-                continue
-            self.mirats.append((pan, tilt, ara + MEMORIA))
-            if self.permesa(prop := Mirada(pan, tilt, focal)):
+            prop = self._mes_a_prop(mirada, pan, tilt, llarg)
+            if prop and not self._ja_mirat(pan, tilt):
+                self.mirats.append((pan, tilt, ara + MEMORIA))
                 self.pendents.append(prop)
+
+    def s_hi_pot_acostar(self, mirada, caixa):
+        """Si d'aquesta caixa se'n pot veure més detall."""
+        return self.acosta and self._mes_a_prop(mirada, *self.on_es(mirada, caixa)) is not None
+
+    def _mes_a_prop(self, mirada, pan, tilt, llarg):
+        """La mirada per reconèixer-lo, o None si no hi guanyaria res o no s'hi pot mirar."""
+        pixels = llarg / self.optica.camp(mirada.focal)[0] * self.optica.ample
+        focal = min(self.optica.focal_max, mirada.focal * self.reconeix / max(pixels, 1))
+        # Que hi càpiga sencer, i amb marge.
+        focal = min(focal, self.optica.focal_per(self.optica.alt / MARGE, math.radians(llarg), 1))
+        prop = Mirada(pan, tilt, focal)
+        return prop if focal > mirada.focal * 1.2 and self.permesa(prop) else None
 
 
 def recorre(camera, recorregut, mira, plega, rellotge=time.monotonic):

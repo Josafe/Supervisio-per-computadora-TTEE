@@ -1353,3 +1353,28 @@ Una càmera simulada els recorre un cop, 90 graus, amb les ordres ONVIF de debò
 - El paisatge és un dibuix a tires, i els ocells, retalls que no sempre són nets. Serveix per comparar i per provar el circuit, no per saber quants en trobarà una càmera.
 - Els ocells no es mouen ni els tapa res. No hi ha vent, boira ni tremolor. Un mateix retall pot sortir més d'un cop, i un error amb ell també.
 - 160 ocells són pocs: les xifres petites poden canviar força. Fins a 100 metres només n'hi havia 16.
+
+## 51. Del vídeo de la càmera a l'observació desada (2026-12-30)
+
+`python scripts/mesura_patrulla.py` fa tot el camí amb els models de veritat: la càmera simulada es mou, envia el vídeo per RTSP amb un segon de retard, i el que troba es
+desa a una base de dades de prova. Un paisatge de la secció 50, més estret (24 graus), amb 25 ocells quiets, i dues voltes: 102 segons i 44 imatges.
+
+| | |
+|---|---|
+| Imatges agafades del lloc bo | 44 de 44 |
+| Imatges d'un altre lloc, si s'agafessin de seguida que la càmera diu que ja hi és | 43 de 44 |
+| Observacions desades en dues voltes | 11: 4 amb nom, tots bons, i 7 a Repàs |
+| Ocells que ha donat per acabats, comptant-hi les repeticions | 24 |
+| Ocells desats dos cops | 1: primer com a dubte, i després amb el nom segur |
+| Desat on no hi havia cap ocell | 1, a Repàs |
+
+- **El retard del vídeo no es pot passar per alt.** La càmera diu que ja és quieta i el vídeo encara ensenya el lloc d'abans: l'ocell quedaria apuntat on no era. Per això es
+  mira el vídeo mateix: ha d'haver canviat, i després ha d'estar 0,4 segons quiet.
+- Dels 7 de Repàs, dos porten proposat el nom bo. Els altres proposen noms amb molt poca seguretat, algun d'un 4 %: són per mirar la foto, no per refiar-se del nom.
+
+### Límits
+
+- És una sola prova, amb 25 ocells i un sol retard. No s'hi ha comptat el segon que cal per enfocar, que taparia una part del retard.
+- Els ocells no es mouen. Un de real que faci uns metres entre volta i volta es pot tornar a desar, i dos de la mateixa espècie junts compten com un.
+- Un dubte que no es mou, com una pedra, torna a Repàs cada hora encara que una persona ja hagi dit que no és cap ocell.
+- Si abans que el vídeo ensenyi el moviment hi passa una cosa grossa per davant, es podria agafar una imatge del lloc d'abans.

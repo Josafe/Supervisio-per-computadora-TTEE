@@ -32,7 +32,8 @@ LLARG = 420  # lletres de cada apartat
 CONSULTA = """SELECT ?especie ?ca ?imatge ?iucn WHERE { VALUES ?especie { %s } ?taxo wdt:P225 ?especie.
   OPTIONAL { ?ca schema:about ?taxo; schema:isPartOf <https://ca.wikipedia.org/>. }
   OPTIONAL { ?taxo wdt:P18 ?imatge. } OPTIONAL { ?taxo wdt:P141 ?iucn. } }"""
-IUCN = {"Q211005": "no amenaçada", "Q719675": "gairebé amenaçada", "Q278113": "vulnerable", "Q11394": "en perill", "Q219127": "en perill crític",
+IUCN = {"Q211005": "no amenaçada", "Q719675": "gairebé amenaçada", "Q278113": "vulnerable", "Q11394": "en perill", "Q96377276": "en perill",
+        "Q219127": "en perill crític",
         "Q239509": "extingida en estat salvatge", "Q237350": "extingida", "Q3245245": "sense prou dades"}
 APARTATS = {"com_es": r"morfologia|descripció.*|característiques.*|aspecte.*|identificació",
             "on_viu": r"hàbitat.*|distribució i hàbitat|distribució.*|àrea de distribució",

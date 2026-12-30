@@ -7,7 +7,7 @@ import { usePujada } from './pujades.ts'
 import { haSortit, useSessio } from './sessio.ts'
 
 const PANTALLES: [string, string, NomIcona][] = [
-  ['/', 'Inici', 'inici'], ['/repas', 'Repàs', 'repas'], ['/cameres', 'Càmeres', 'cameres'],
+  ['/', 'Inici', 'inici'], ['/repas', 'Repàs', 'repas'], ['/cameres', 'Càmeres', 'cameres'], ['/mapa', 'Mapa', 'mapa'],
   ['/analisis', 'Anàlisis', 'analisis'], ['/especies', 'Espècies', 'especies'],
 ]
 

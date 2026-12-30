@@ -1224,3 +1224,22 @@ Si les respostes tarden més de 5 segons, també acaba sortint: la primera versi
 - Es volien mesurar 120 fotos i es va aturar a 71, perquè l'ordinador feia una altra feina. L'ordre era a l'atzar.
 - No s'ha mesurat amb objectes de casa, que és on el propietari ho ha provat, ni amb cap telèfon.
 - El nom segur triga 0,4 segons més a sortir.
+
+## 46. El mapa, i 22 espècies en perill que no ho deien (2026-12-30)
+
+**El dibuix.** `scripts/fa_mapa.py` converteix 2,7 MB d'OpenStreetMap en 12 kB: la costa, el riu, les llacunes grans i deu pobles.
+
+**L'error.** En preparar quines espècies no s'han de mostrar amb el dia, no n'hi havia cap «en perill». Wikidata ha canviat el codi d'aquest estat i
+`scripts/fa_fitxes.py` només coneixia l'antic. Eren 22 espècies, com l'ànec capblanc i l'aufrany, amb l'estat en blanc a la fitxa. S'han corregit i hi ha un test.
+
+**Al navegador**, amb un Chrome, dues càmeres i dades inventades: posar un punt tocant el mapa i amb les fletxes, desar-ne només la zona o el lloc exacte,
+canviar el període, obrir una fitxa i treure'l. Un ibis sagrat sense confirmar no hi surt i una cotorreta confirmada sí. Del morell cap-roig, vulnerable, no
+en diu el dia. No sobra amplada a 390 ni a 320 píxels.
+
+### Límits
+
+- L'estat de conservació és el de tot el món. Una espècie pot constar com a «no amenaçada» i estar malament a Catalunya: amb aquesta protecció no n'hi ha prou
+  per obrir el mapa a tothom.
+- El que no se sap de quin dia és no surt al mapa.
+- Si d'un punt exacte es passa a «Només la zona», el lloc d'abans pot quedar en còpies antigues de la base de dades.
+- No s'ha provat amb cap telèfon ni amb cap càmera de veritat.

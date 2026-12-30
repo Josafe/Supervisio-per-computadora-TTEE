@@ -24,7 +24,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from fauna import animals as detector_animals
 from fauna import filtres as motor
-from fauna import propis, viu
+from fauna import mapa, propis, viu
 from fauna import so as oida
 from fauna.analisi import prova
 from fauna.basedades import CANCELLADA, DIES_COLLECCIO, EN_MARXA, PENDENT, PREPARANT, Conflicte, NoExisteix
@@ -117,6 +117,13 @@ class CanviCamera(BaseModel):
     filtres: dict | None = None
     font: str | None = Field(None, max_length=500, description="L'adreça d'una càmera connectada. Buida, la treu.")
     directe: bool | None = None
+
+
+class Punt(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    lat: float
+    lon: float
+    zona: bool = Field(True, description="Desar-ne només la zona, i no el lloc exacte.")
 
 
 NomPropi = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=60, pattern=r"^[\w '’·()-]+$")]
@@ -660,6 +667,29 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
         directe.sincronitza()
         shutil.rmtree(treballador.carpeta_camera(id_camera), ignore_errors=True)
         return Response(status_code=204)
+
+    @app.put("/api/cameres/{id_camera}/punt", status_code=204)
+    def posa_punt(id_camera: int, nou: Punt):
+        """On és al mapa (RF-50)."""
+        try:
+            bd.posa_punt(id_camera, mapa.punt(nou.lat, nou.lon, nou.zona))
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from None
+        return Response(status_code=204)
+
+    @app.delete("/api/cameres/{id_camera}/punt", status_code=204)
+    def treu_punt(id_camera: int):
+        bd.posa_punt(id_camera, None)
+        return Response(status_code=204)
+
+    @app.get("/api/mapa")
+    def punts_del_mapa(dies: int = mapa.SETMANA):
+        """Els punts amb càmera i què s'hi ha vist. Els convidats no hi arriben: vegeu fauna/mapa.py."""
+        if dies not in mapa.PERIODES:
+            raise HTTPException(422, f"dies ha de ser un de {mapa.PERIODES}")
+        vistes = bd.vistes_als_punts(mapa.des_de(dies))
+        return [{"id": c["id"], "nom": c["nom"], "punt": c["punt"], "connexio": (directe.estat(c["id"]) or {}).get("estat"),
+                 "especies": mapa.ensenya(vistes.get(c["id"], []), fitxes, dies)} for c in bd.cameres() if c["punt"]]
 
     @app.put("/api/cameres/{id_camera}/foto", status_code=202)
     async def puja_foto(id_camera: int, request: Request):

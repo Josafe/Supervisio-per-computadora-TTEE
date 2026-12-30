@@ -51,9 +51,11 @@ Amb tot el zoom, una sola passada d'una franja de 180 graus, parant 3 segons a c
 
 ## El mapa
 
-- [ ] Una pantalla amb els punts que tenen càmera. En tocar-ne un, què s'hi ha vist avui i aquesta setmana, amb foto i fitxa.
+- [x] Una pantalla amb els punts que tenen càmera. En tocar-ne un, què s'hi ha vist avui i aquesta setmana, amb foto i fitxa (RF-50).
+- [ ] Posar-hi l'àtic, amb «Només la zona». Ho fa el propietari des de l'aplicació.
+- [ ] Ensenyar-lo als convidats. Abans cal la llista d'espècies que no han de sortir: les fitxes només diuen l'estat a tot el món.
 - [ ] Que cadascú pugui «descobrir» el que surt a la càmera quan és a prop del mirador. **Per decidir:** només a prop, o des de casa també.
-- [ ] Els avisos d'espècies invasores no han de sortir al mapa fins que una persona els hagi confirmat.
+- [x] Els avisos d'espècies invasores no han de sortir al mapa fins que una persona els hagi confirmat.
 
 ### Es poden ensenyar les espècies amenaçades?
 

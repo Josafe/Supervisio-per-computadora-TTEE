@@ -13,6 +13,7 @@ import { Compte } from './pantalles/Compte.tsx'
 import { Porta } from './pantalles/Entrada.tsx'
 import { Especies } from './pantalles/Especies.tsx'
 import { Inici } from './pantalles/Inici.tsx'
+import { Mapa } from './pantalles/Mapa.tsx'
 import { NovaCamera } from './pantalles/NovaCamera.tsx'
 import { Repas } from './pantalles/Repas.tsx'
 import { UnaAnalisi } from './pantalles/UnaAnalisi.tsx'
@@ -44,6 +45,7 @@ const camins = createBrowserRouter([{
     { path: '/repas', element: <Repas /> },
     { path: '/cameres', element: <Cameres /> },
     { path: '/cameres/nova', element: <NovaCamera /> },
+    { path: '/mapa', element: <Mapa /> },
     { path: '/viu', element: <Viu /> },
     { path: '/cameres/:id', element: <Camera /> },
     { path: '/analisis', element: <Analisis /> },

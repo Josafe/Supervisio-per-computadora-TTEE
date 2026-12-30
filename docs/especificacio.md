@@ -343,6 +343,15 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
     No canvia el que reconeix el model.
   - No toca les regles d'una càmera, que jutgen cada imatge, ni les anàlisis. Una foto feta amb la càmera del telèfon és una imatge sola: també diu
     «per confirmar» i deixa triar, però no pot fer cap mitjana.
+- **RF-50** Un mapa del Delta amb els punts que tenen càmera i els animals que s'hi han trobat. Demanat pel propietari el 2026-12-29, i començat
+  el 2026-12-30 amb un primer punt de prova, l'àtic, «sense dir on és». Els detalls són una proposta, per confirmar.
+  - Un punt el posa qui ha entrat, tocant el mapa. Es pot desar el lloc exacte o **només la zona**, que és el que surt triat: un quadre de 3,3 per 3,4
+    quilòmetres. D'una zona, l'ordinador no en desa el lloc exacte.
+  - En tocar un punt surten les espècies trobades avui, en 7 dies o en 30, amb la foto de la fitxa. Els retalls de la càmera no hi surten.
+  - No hi surten les dubtoses, ni les que avisen, com les invasores, si ningú no les ha confirmat.
+  - De les amenaçades a tot el món, i de les que no se sap si ho són, no es diu el dia. Per això no surten a «Avui».
+  - Els convidats no el veuen: falta la llista de Catalunya, o la del Parc, de les espècies que no s'han d'ensenyar.
+  - El dibuix és d'OpenStreetMap i va dins de l'aplicació: obrir el mapa no envia res a ningú. No hi caben les càmeres del Llobregat.
 - **RF-30** No enviar a Repàs el que no és un ocell. Demanat pel propietari el 2026-12-24, després de provar-ho amb un vídeo
   seu. Un ocell dubtós es torna a mirar de prop, si el retall és prou gros, i es descarta si no ho sembla o si queda tapat.
   Els límits són una proposta (docs/resultats.md, 29).

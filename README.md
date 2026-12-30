@@ -164,6 +164,9 @@ Passar els tests:
 I els de les pantalles, dins de `web`: `npm test`.
 
 Dades d'observacions: [GBIF.org](https://www.gbif.org), consultades el 2026-12-23.
+
+El mapa: © els col·laboradors d'[OpenStreetMap](https://www.openstreetmap.org/copyright). `web/src/delta.json` en deriva i té la mateixa llicència, ODbL.
+
 Origen de les espècies: [Catàleg de la biodiversitat de Catalunya](https://ichn.iec.cat/cataleg-de-la-biodiversitat-de-catalunya/)
 (Institució Catalana d'Història Natural). Espècies que preocupen a la Unió: [Reglament (UE) 1143/2014](https://eur-lex.europa.eu/eli/reg/2014/1143/oj) i les seves llistes. Quan hi són els ocells: D. Bigas i A. Curcó, *Llista Patró dels ocells del delta de
 l'Ebre*, 2015 (Parc Natural del Delta de l'Ebre). Vida en grup: [Storchová i Hořák, 2018](https://doi.org/10.5061/dryad.n6k3n) (CC0).

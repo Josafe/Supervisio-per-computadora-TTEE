@@ -32,7 +32,7 @@ from fauna.so import CANT
 PREPARANT, PENDENT, EN_MARXA, FETA, FALLADA, CANCELLADA = (
     "preparant", "pendent", "en_marxa", "feta", "fallada", "cancellada")
 VIVES = PREPARANT, PENDENT, EN_MARXA  # encara s'han de fer o s'estan fent
-VERSIO = 11
+VERSIO = 12
 DIES_COLLECCIO = 90  # el que es guarda la d'un convidat des de l'últim cop que l'ha fet servir
 COLLECCIONS_CONVIDAT, VISTOS_CONVIDAT = 100, 300  # quantes n'hi pot haver, i quants animals a cada una
 AMB_ESPECIE = (*IDENTIFICABLES, CANT)
@@ -167,10 +167,12 @@ INSERT INTO colleccions (usuari, usada) SELECT DISTINCT usuari, 0 FROM colleccio
 INSERT INTO vistos SELECT c.id, v.especie, v.primera, v.ultima, v.dies, v.foto, v.versio FROM colleccio v JOIN colleccions c ON c.usuari = v.usuari;
 DROP TABLE colleccio;
 """
+# On és al mapa (RF-50): {"lat", "lon", "zona"}. Si zona és cert, és el centre d'un quadre, i el lloc exacte no s'ha desat enlloc.
+PUNTS = "ALTER TABLE cameres ADD COLUMN punt TEXT;"
 # De cada versió a la següent.
 MIGRACIONS = {1: CAMERES + "ALTER TABLE analisis ADD COLUMN camera INTEGER REFERENCES cameres(id) ON DELETE SET NULL;",
               2: USUARIS, 3: "ALTER TABLE objectes ADD COLUMN so TEXT;", 4: DIRECTE, 5: REPETICIONS, 6: TELEFONS,
-              7: CONVIDATS, 8: PROPIS, 9: COLLECCIO_USUARIS, 10: COLLECCIO + PASSA_COLLECCIONS}
+              7: CONVIDATS, 8: PROPIS, 9: COLLECCIO_USUARIS, 10: COLLECCIO + PASSA_COLLECCIONS, 11: PUNTS}
 ESQUEMA = CAMERES + USUARIS + """
 CREATE TABLE analisis (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -223,7 +225,7 @@ CREATE TABLE objectes (
 );
 CREATE INDEX objectes_analisi ON objectes(analisi);
 CREATE INDEX objectes_resultat ON objectes(resultat, veredicte);
-""" + DIRECTE + REPETICIONS + TELEFONS + CONVIDATS + PROPIS + COLLECCIO
+""" + DIRECTE + REPETICIONS + TELEFONS + CONVIDATS + PROPIS + COLLECCIO + PUNTS
 # Un objecte amb el que cal saber de la seva anàlisi.
 OBJECTES = f"""(SELECT o.*, a.nom analisi_nom, a.camera, c.nom camera_nom, coalesce(json_extract(a.filtres, '$.lloc'), '{EBRE}') lloc FROM objectes o
     JOIN analisis a ON a.id = o.analisi LEFT JOIN cameres c ON c.id = a.camera)"""
@@ -952,7 +954,8 @@ class BaseDades:
         return {"id": fila["id"], "nom": fila["nom"], "creada": fila["creada"], "filtres": json.loads(fila["filtres"]),
                 "foto": {"estat": fila["foto_estat"], "error": fila["foto_error"], "versio": fila["foto"],
                          **({k: mostra.get(k) for k in ("mida", "mes", "hora", "tots")} if mostra else {})},
-                "directe": bool(fila["directe"]), "font": amaga(fila["font"]), **dict(per_repassar), "ultima": ultima and dict(ultima)}
+                "directe": bool(fila["directe"]), "font": amaga(fila["font"]), **dict(per_repassar), "ultima": ultima and dict(ultima),
+                "punt": json.loads(fila["punt"] or "null")}
 
     def canvia_camera(self, id_camera, nom=None, filtres=None, font=None, directe=None):
         """Els None no es toquen. font: "" la treu, i llavors la càmera deixa d'estar en directe."""
@@ -968,6 +971,29 @@ class BaseDades:
                 raise Conflicte("per connectar-la cal l'adreça de la càmera")
             if fila["directe"] and json.loads(fila["filtres"]).get("mira") == ANIMALS:
                 raise Conflicte("una càmera en directe només pot mirar ocells, no tots els animals")
+
+    def posa_punt(self, id_camera, punt):
+        """On és al mapa. None l'en treu."""
+        with self._obre() as con:
+            if not con.execute("UPDATE cameres SET punt = ? WHERE id = ?", (punt and json.dumps(punt), id_camera)).rowcount:
+                raise NoExisteix("aquesta càmera no existeix")
+
+    def vistes_als_punts(self, des_de):
+        """{càmera: espècies vistes des d'aquell dia}, de les que són al mapa (RF-50).
+
+        Com a especies(), sense les dubtoses; i les que avisen, com les invasores, només si algú les ha confirmat.
+        El que no se sap de quin dia és no hi surt.
+        """
+        punts = {}
+        with self._obre() as con:
+            for fila in con.execute(f"""
+                    SELECT camera, nom especie, count(*) vegades, sum(tipus = '{CANT}') sentides, max(data) ultima
+                    FROM (SELECT camera, tipus, data, CASE WHEN veredicte IS NULL THEN proposada ELSE especie END nom FROM {OBJECTES}
+                          WHERE {VISTES} AND (veredicte IS NOT NULL OR resultat NOT IN ({_marques(AVISEN)})))
+                    WHERE data >= ? AND nom NOT IN ({_marques(ALTRES_TIPUS)}) AND camera IN (SELECT id FROM cameres WHERE punt IS NOT NULL)
+                    GROUP BY camera, nom ORDER BY vegades DESC, nom""", (*AVISEN, des_de, *ALTRES_TIPUS)):
+                punts.setdefault(fila["camera"], []).append({k: fila[k] for k in fila.keys() if k != "camera"})
+        return punts
 
     def connectades(self):
         """{càmera: adreça sencera} de les que estan en directe."""

@@ -127,6 +127,19 @@ export interface Camera {
   directe: boolean
   font: string | null // l'adreça, sense la contrasenya
   connexio: Connexio | null
+  punt: PuntMapa | null
+}
+
+/** On és una càmera al mapa (RF-50). zona: només se'n sap el quadre, i el punt n'és el centre. */
+export interface PuntMapa { lat: number; lon: number; zona: boolean }
+
+export interface AlMapa {
+  id: number
+  nom: string
+  punt: PuntMapa
+  connexio: Connexio['estat'] | null
+  /** ultima és null si és una espècie amenaçada, o que no se sap si ho és. */
+  especies: { especie: string; vegades: number; sentides: number; ultima: string | null }[]
 }
 
 /** Com va una càmera en directe. segons: el vídeo que ha arribat. mirats: el que s'ha passat a analitzar. */

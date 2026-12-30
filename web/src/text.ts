@@ -162,12 +162,17 @@ export function csv(files: (string | number | null)[][]): string {
 export const pla = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
 
 export const majuscula = (text: string) => (text[0] ?? '').toUpperCase() + text.slice(1)
-/** El nom d'una cosa vista en viu. Una espècie només s'afirma si n'està prou segur: ho diuen les regles o, si no n'hi ha, val el 70 %. */
+/** El nom d'una cosa vista en viu. L'espècie només es diu si n'està prou segur: ho diuen les regles o, si no n'hi ha, val el 70 %. Si no, un nom dubtós sembla inventat (RF-49). */
 export function queEs(o: Pick<Vist, 'nom' | 'especie' | 'seguretat' | 'regla'>, nom: (especie: string) => string): string {
   if (!o.especie) return majuscula(o.nom)
-  const es = nom(o.especie)
-  if (segurQue(o)) return majuscula(es)
-  return `${majuscula(o.nom)}, potser ${es === o.especie ? es : es[0]!.toLowerCase() + es.slice(1)}` // el nom científic sí que va amb majúscula
+  return segurQue(o) ? majuscula(nom(o.especie)) : `${majuscula(o.nom)} per confirmar`
+}
+
+/** Entre quines espècies dubta. Buit si no dubta o si no en té cap idea. */
+export function entreQuines(o: Pick<Vist, 'especie' | 'seguretat' | 'regla' | 'podria_ser'>, nom: (especie: string) => string): string {
+  if (segurQue(o) || !o.podria_ser.length) return ''
+  const noms = o.podria_ser.map(([e]) => { const es = nom(e); return es === e ? es : es[0]!.toLowerCase() + es.slice(1) }) // el nom científic sí que va amb majúscula
+  return noms.length === 1 ? `Pot ser ${noms[0]}, o una altra cosa.` : `Pot ser ${new Intl.ListFormat('ca', { type: 'disjunction' }).format(noms)}.`
 }
 
 /** Si se sap prou bé quina espècie és una cosa vista en viu. */

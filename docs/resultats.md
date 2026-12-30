@@ -1186,3 +1186,41 @@ Amb soroll sol, sense cap animal, no surt cap nom.
 - Són gravacions fetes a prop. D'un animal lluny n'arriba menys so, i més ecos.
 - La regla s'ha triat amb aquestes mateixes gravacions.
 - No s'ha provat amb gent parlant a prop ni amb cap telèfon. El vent que toca el micròfon també pot fer sorolls que aquí no hi són.
+
+## 45. Animals inventats, segons la llum i el zoom (2026-12-30)
+
+El propietari veu que la prova en viu «moltes vegades s'inventa animals depenent iluminacio i zoom». S'ha mesurat amb
+`python scripts/mesura_condicions.py`: 45 fotos d'ocells i 26 de plantes, triades a l'atzar, amb 10 condicions fetes a l'ordinador i 3 imatges
+seguides de cada una, com si el telèfon s'aguantés amb la mà. En «zoom», l'ocell fa pocs píxels de veritat i la imatge està estirada, com amb el zoom digital.
+
+| Condició | Abans, noms per imatge: bons / dolents | Ara, per ocell: segur i bé / segur i malament | Ara dubta, i és entre els tres / no hi és | No en diu res |
+|---|---|---|---|---|
+| Bona llum | 130 / 5 | 41 / 1 | 3 / 0 | 0 |
+| Poca llum | 107 / 17 | 32 / 1 | 7 / 3 | 2 |
+| Molt fosc | 48 / 18 | 12 / 0 | 9 / 10 | 14 |
+| Contrallum | 113 / 12 | 33 / 1 | 8 / 2 | 1 |
+| Massa llum | 107 / 12 | 33 / 1 | 5 / 2 | 4 |
+| Boira | 123 / 8 | 37 / 0 | 6 / 1 | 1 |
+| Mogut | 118 / 7 | 36 / 1 | 6 / 0 | 2 |
+| Zoom, 64 píxels de veritat | 124 / 8 | 39 / 2 | 4 / 0 | 0 |
+| Zoom, 32 píxels de veritat | 113 / 11 | 35 / 1 | 4 / 3 | 2 |
+| Zoom, 20 píxels de veritat | 78 / 23 | 20 / 2 | 14 / 3 | 6 |
+| **Totes** | **1.061 / 121** | **318 / 10** | **66 / 24** | **32** |
+
+- Abans, un 10 % dels noms que sortien eren dolents. La majoria no eren dels segurs (39 de 1.007), sinó dels que deien «potser»: 82 de 175.
+- Per això ara, quan dubta, no diu cap espècie i deixa triar. De 90 ocells dubtosos, en 66 (73 %) el bo és un dels tres que ofereix.
+- Dels noms que s'afirmen, un 3 % són dolents. **La mitjana gairebé no canvia aquesta xifra**: el que treu són els noms que ballen. D'una polla d'aigua jove
+  amb poca llum, la primera imatge en deia «polla d'aigua» amb un 91 %, i la segona, «cabusset».
+- Els errors segurs que queden són entre espècies molt semblants: bernat pescaire i agró roig, gamba roja i gamba verda, martinet blanc i agró blanc.
+- A les plantes, el detector hi va marcar un «ocell» en 8 de 260 escenes, i només en 3 en més d'una imatge. Ara el que surt en una imatge solta no s'ensenya.
+
+**Al navegador**, amb un Chrome de la mida d'un telèfon i les respostes que els models havien donat per a la polla d'aigua: diu «Ocell per confirmar», i en
+tocar-lo surten la polla d'aigua i el cabusset amb foto, mida i pes. Un ocell inventat que sortia un cop de cada deu no es va veure cap vegada en 60 mirades.
+Si les respostes tarden més de 5 segons, també acaba sortint: la primera versió no ho feia.
+
+### Límits
+
+- La llum i el zoom són inventats, i les tres imatges surten de la mateixa foto: s'assemblen més entre elles que les d'un vídeo.
+- Es volien mesurar 120 fotos i es va aturar a 71, perquè l'ordinador feia una altra feina. L'ordre era a l'atzar.
+- No s'ha mesurat amb objectes de casa, que és on el propietari ho ha provat, ni amb cap telèfon.
+- El nom segur triga 0,4 segons més a sortir.

@@ -137,8 +137,10 @@ avisos i canviar un filtre sense obrir la terminal.
 
 ## Fase 4. Càmeres fixes
 
-- [ ] Triar un lloc de prova i demanar-ne els permisos: propietari del terreny i, si és espai
-      protegit, el Parc Natural.
+El pla sencer, amb el mapa, els contactes i els permisos: [miradors.md](miradors.md) (idea del propietari, 2026-12-29).
+
+- [x] Triar un lloc de prova: l'àtic del propietari (2026-12-29).
+- [ ] Els permisos per als miradors, més endavant: propietari del terreny i, si és espai protegit, el Parc Natural.
 - [ ] Si hi poden sortir persones, mirar què exigeix la protecció de dades **abans** d'instal·lar.
       Les matrícules i les cares dins d'un cotxe ara no es tapen.
 - [ ] Triar càmera i objectiu amb el càlcul de [resultats.md](resultats.md), 15: uns 70 píxels per ocell.
@@ -270,7 +272,8 @@ Demanat pel propietari el 2026-12-28, per fer:
 - [ ] Que les càmeres i els vídeos també mirin plantes, per vigilar si un canal s'omple de jacint d'aigua o d'azolla.
 - [ ] Que una persona que hi entengui repassi quines espècies del catàleg català haurien d'avisar.
 - [ ] Més fotos de les que fallen: silur, cloïssa japonesa, *Rugulopteryx okamurae* i *Ludwigia grandiflora*.
-- [ ] Que hi pugui entrar tothom: ara només s'hi arriba per la xarxa privada i un sol ordinador. Cal un servidor públic, límits
+- [x] Que no s'inventi animals i, quan dubti, deixi triar entre els que s'hi assemblen (RF-49). **Falta** provar-ho amb un telèfon.
+- [ ] Que hi pugui entrar tothom. Decisió del propietari (2026-12-29): de moment, amb Tailscale i el seu ordinador. Ara només s'hi arriba per la xarxa privada i un sol ordinador. Cal un servidor públic, límits
       d'ús i dir què es fa amb les fotos. **No ensenyar mai on s'ha vist una espècie amenaçada.**
 
 ## Més endavant

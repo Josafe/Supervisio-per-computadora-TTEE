@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { avui, csv, deMes, dia, durada, encaraHiEra, noHoEs, nomLliure, percentatge, perQue, pla, propostes, quants, queHiFaElSo, queEnFan, queEs, queSHaMirat, quiCanta } from '../src/text.ts'
+import { avui, csv, deMes, dia, durada, encaraHiEra, noHoEs, nomLliure, percentatge, perQue, pla, propostes, quants, queHiFaElSo, queEnFan, entreQuines, queEs, queSHaMirat, quiCanta } from '../src/text.ts'
 
 test('dates en català', () => {
   assert.equal(dia('2026-05-14'), '14 de maig de 2026')
@@ -76,8 +76,12 @@ test('el nom del que es veu en viu', () => {
   const nom = (e: string) => ({ 'Fulica atra': 'Fotja' })[e] ?? e
   assert.equal(queEs({ nom: 'tassa', especie: null, seguretat: null, regla: null }, nom), 'Tassa')
   assert.equal(queEs({ nom: 'ocell', especie: 'Fulica atra', seguretat: 0.7, regla: null }, nom), 'Fotja')
-  assert.equal(queEs({ nom: 'ocell', especie: 'Fulica atra', seguretat: 0.4, regla: null }, nom), 'Ocell, potser fotja')
-  assert.equal(queEs({ nom: 'animal', especie: 'Bubo bubo', seguretat: 0.4, regla: null }, nom), 'Animal, potser Bubo bubo')
+  assert.equal(queEs({ nom: 'ocell', especie: 'Fulica atra', seguretat: 0.4, regla: null }, nom), 'Ocell per confirmar')
+  const dubta = (...noms: string[]) => entreQuines({ especie: noms[0] ?? null, seguretat: 0.4, regla: null, podria_ser: noms.map((n) => [n, 0.3]) }, nom)
+  assert.equal(dubta('Fulica atra', 'Bubo bubo'), 'Pot ser fotja o Bubo bubo.')
+  assert.equal(dubta('Bubo bubo'), 'Pot ser Bubo bubo, o una altra cosa.')
+  assert.equal(dubta(), '')
+  assert.equal(entreQuines({ especie: 'Fulica atra', seguretat: 0.9, regla: null, podria_ser: [['Fulica atra', 0.9]] }, nom), '')
   const amb = (resultat: string, grup: string, motiu: string | null = null) => ({ resultat, grup, motiu })
   assert.equal(queEs({ nom: 'ocell', especie: 'Fulica atra', seguretat: 0.65, regla: amb('habitual', 'habitual') }, nom), 'Fotja') // la càmera en té prou
   assert.deepEqual([null, amb('vigilada', 'avis'), amb('dubtosa', 'cua'), amb('descartat', 'descartat', 'massa petit'), amb('habitual', 'habitual'), amb('registrat', 'registrat')]

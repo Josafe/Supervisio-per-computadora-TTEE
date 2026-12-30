@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { demana, missatge, type Camera, type Lloc, type Vist } from '../api.ts'
+import { demana, fotoFitxa, missatge, type Camera, type Fitxa, type Lloc, type Vist } from '../api.ts'
 import { useCataleg } from '../cataleg.tsx'
 import { ambOrdre } from '../configurador/model.ts'
+import { useDades } from '../dades.ts'
+import { descriu } from '../grups.ts'
 import { frase } from '../plomatge.ts'
-import { esPlanta, percentatge, queEs, segurQue } from '../text.ts'
-import { Avis, Boto, Finestra } from '../ui.tsx'
+import { esPlanta, pes, percentatge, queEs, segurQue } from '../text.ts'
+import { Avis, Boto, Finestra, Miniatura } from '../ui.tsx'
 import type { Presa } from './AfegeixPropi.tsx'
 import { DesaVist } from './Colleccio.tsx'
 import { CosFitxa } from './Fitxa.tsx'
@@ -19,18 +21,35 @@ export function Detall({ vist, presa, lloc, cameres, camera, onCanvi, onNoHoEs, 
     <Finestra titol={especie ? nom(especie) : queEs(vist, nom)} onTanca={onTanca}>
       <div className="flex flex-col gap-5">
         {!segur && vist.podria_ser.length > 0 && <div>
-          <p>No n'està prou segur. El que més s'hi assembla:</p>
-          <div className="mt-2 flex flex-col gap-1.5">{vist.podria_ser.map(([e, valor]) => (
-            <button key={e} type="button" aria-pressed={especie === e} onClick={() => setEspecie(e)} className={`flex min-h-11 items-center justify-between gap-3 rounded-lg border px-3.5 text-left ${especie === e ? 'border-accent bg-accent-clar font-semibold' : 'border-vora'}`}>
-              <span>{nom(e)}</span><span className="text-gris tabular-nums">{percentatge(Math.round(100 * valor) / 100)}</span></button>))}</div>
+          <p>No n'està prou segur. Compara'l amb les fotos i tria quin és:</p>
+          <Semblants vist={vist} lloc={lloc} triada={especie} onTria={setEspecie} />
         </div>}
         {especie === vist.especie && frase(vist) && <p>{frase(vist).replace('encara no', 'no')}</p>}
         {especie && <DesaVist key={`desa ${especie}`} especie={especie} presa={presa} />}
         {especie ? <CosFitxa key={especie} especie={especie} lloc={lloc} /> : vist.descripcio ? <p>{vist.descripcio}</p> : !vist.podria_ser.length && <p className="text-gris">No en sabem res més.</p>}
-        {!!cameres?.length && vist.mena !== 'persona' && <Ordres vist={vist} especie={especie} cameres={cameres} camera={camera} onCanvi={onCanvi} />}
+        {!!cameres?.length && vist.mena !== 'persona' && (especie || !vist.podria_ser.length) && <Ordres vist={vist} especie={especie} cameres={cameres} camera={camera} onCanvi={onCanvi} />}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-linia pt-4"><span className="text-gris">No és això, o no hi ha el que és?</span><Boto icona="mes" onClick={onNoHoEs}>Afegeix-ho</Boto></div>
       </div>
     </Finestra>
+  )
+}
+
+/** Les espècies que més s'hi assemblen, de costat, perquè triï qui ho mira (RF-49). */
+function Semblants({ vist, lloc, triada, onTria }: { vist: Vist; lloc: Lloc; triada: string | null; onTria: (especie: string) => void }) {
+  return <ul className="mt-2 flex flex-col gap-2">{vist.podria_ser.map(([e, valor]) => <Semblant key={e} especie={e} valor={valor} lloc={lloc} triada={triada === e} onTria={() => onTria(e)} />)}</ul>
+}
+
+function Semblant({ especie, valor, lloc, triada, onTria }: { especie: string; valor: number; lloc: Lloc; triada: boolean; onTria: () => void }) {
+  const { nom, fitxa } = useCataleg(), e = fitxa(especie), { dades: f } = useDades<Fitxa>(e?.fitxa ? `/fitxes/${encodeURIComponent(especie)}` : null)
+  const mida = [f?.llargada && `${f.llargada.replace('.', ',')} cm`, f && pes(f.pes)].filter(Boolean).join(', ')
+  return (
+    <li><button type="button" aria-pressed={triada} onClick={onTria} className={`flex w-full items-start gap-3 rounded-lg border p-2.5 text-left ${triada ? 'border-accent bg-accent-clar' : 'border-vora'}`}>
+      <Miniatura src={e?.fitxa ? fotoFitxa(especie) : null} className="size-24" />
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex items-baseline justify-between gap-2"><b className="font-semibold wrap-anywhere">{nom(especie)}</b><span className="text-gris tabular-nums">{percentatge(Math.round(100 * valor) / 100)}</span></span>
+        {mida && <span className="text-sm">{mida}</span>}
+        <span className="line-clamp-4 text-sm text-gris">{f?.com_es || descriu(e, lloc)}</span>
+      </span></button></li>
   )
 }
 

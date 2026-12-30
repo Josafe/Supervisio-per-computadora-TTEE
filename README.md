@@ -23,6 +23,7 @@ Identificar ocells i altres animals en fotos, vídeos i gravacions de so del Del
 - [Full de ruta](docs/full_de_ruta.md): què ve després i en quin ordre.
 - [Resultats](docs/resultats.md): què s'ha mesurat i què falla.
 - [Visió nocturna i ratpenats](docs/nit.md): què se'n sap i les tasques que venen.
+- [Càmeres als miradors i el mapa](docs/miradors.md): el pla, els contactes del Parc i els permisos.
 - [Comparativa](docs/comparativa_yolo.md) amb el projecte anterior, fet amb YOLO.
 
 Preparar l'entorn i mesurar (BioCLIP 2 va a `models/bioclip-2` i els pesos de

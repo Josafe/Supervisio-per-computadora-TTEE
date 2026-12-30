@@ -334,6 +334,15 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
   - Si un ocell que es veu també se sent, ho diu al costat. No en canvia el nom: el que canta pot ser un altre.
   - No es desa cap so ni cap resultat, i no s'avisa ningú. El so sí que s'envia a l'ordinador que el reconeix, amb el que es parli a prop, i la
     pantalla ho diu. A la col·lecció, el que se sent només s'hi afegeix a mà.
+- **RF-49** Que la prova en viu no s'inventi animals i, quan dubti, deixi triar. Demanat pel propietari el 2026-12-29: «Poder triar entre les
+  especies mes similars pot ajudar, encara que moltes vegades s'inventa animals depenent iluminacio i zoom». Els detalls són una proposta, per confirmar.
+  - De cada animal o planta es fa la mitjana del que n'han dit les últimes 8 imatges. Un nom només es dona per segur (70 %) si en porta almenys dues,
+    separades 0,4 segons. El que no surt almenys en dues de quatre imatges seguides no s'ensenya.
+  - Si no n'està segur, el requadre no diu cap espècie: «Ocell per confirmar». A sota diu entre quines dubta, tres com a molt.
+  - En tocar-lo, les espècies surten de costat amb foto, mida, pes i com són, i en tria una qui ho mira. Triar-la en deixa veure la fitxa i desar-la.
+    No canvia el que reconeix el model.
+  - No toca les regles d'una càmera, que jutgen cada imatge, ni les anàlisis. Una foto feta amb la càmera del telèfon és una imatge sola: també diu
+    «per confirmar» i deixa triar, però no pot fer cap mitjana.
 - **RF-30** No enviar a Repàs el que no és un ocell. Demanat pel propietari el 2026-12-24, després de provar-ho amb un vídeo
   seu. Un ocell dubtós es torna a mirar de prop, si el retall és prou gros, i es descarta si no ho sembla o si queda tapat.
   Els límits són una proposta (docs/resultats.md, 29).
@@ -382,3 +391,4 @@ Els llindars d'acceptació es fixen després del primer mesurament, no abans.
    El codi fa servir un mínim de 10 com a valor provisional.
 2. Més endavant, d'on sortiran les imatges reals: càmera pròpia, càmeres públiques o
    un acord amb el Parc Natural?
+   Resposta del propietari (2026-12-29): primer una càmera al seu àtic i, a futur, càmeres als miradors del Parc ([miradors.md](miradors.md)).

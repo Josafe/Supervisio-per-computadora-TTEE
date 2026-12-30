@@ -39,22 +39,37 @@ Amb una càmera de zoom òptic de 25 (objectiu de 4,8 a 120 mm, sensor d'1/2,8" 
 | Fins on un ocell de 30 cm fa 70 píxels | 7 metres | 180 metres |
 | Imatges per recórrer 180 graus | 3 o 4 | unes 70 |
 
-Amb tot el zoom, una sola passada d'una franja de 180 graus, parant 3 segons a cada lloc, són més de 3 minuts. Un ocell que vola ja se n'ha anat. Per això:
+**Fer-ho tot amb el màxim zoom és del pitjor.** Des d'un lloc alt i amb terra pla, el que és lluny queda en una franja molt prima sota l'horitzó, i el que
+és a prop no necessita zoom. Per això cada franja es mira amb el zoom que li cal, i on hi ha alguna cosa que podria ser un ocell s'hi acosta (RF-51).
+Calculat amb ocells simulats, 10 metres d'alt, 180 graus i ocells que s'hi estan 10 minuts ([resultats.md](resultats.md), 47):
 
-- Recórrer punts fixats amb un zoom mitjà. On hi ha alguna cosa que podria ser un ocell, acostar-s'hi, identificar-lo i tornar.
-- De tant en tant, una passada lenta amb tot el zoom pels llocs on hi sol haver ocells petits.
+| Manera de mirar | Ocells amb el nom bo, de tots els que hi ha fins a 600 metres | Una volta |
+|---|---|---|
+| Quieta i sense zoom | menys de l'1 % | – |
+| Tot amb el màxim zoom | 3 % | 106 minuts |
+| Zoom mitjà, i s'acosta | 7 % | 21 minuts |
+| **Per franges, i s'acosta** | **20 %** | **7 minuts** |
+
 - El zoom ha de ser òptic. El digital només estira els píxels, i és justament quan el model s'inventa noms.
-- Comptar un cop cada ocell, encara que es vegi des de dos punts del recorregut.
+- Un lloc més alt no és sempre millor: hi ha més terra per recórrer. Amb 4 metres surt un 24 %, i amb 20, un 17 %. Però el càlcul no compta el
+  canyís, que des de baix tapa molt.
+- La velocitat de la càmera importa: amb una de lenta, el 20 % baixa al 16 %.
 
-- [ ] Moure una càmera ONVIF des del programa: girar, zoom i punts fixats. Es pot començar amb una de simulada.
-- [ ] El recorregut i l'acostament, i mesurar quants ocells es perden mentre mira cap a una altra banda.
+- [x] Decidir cap on mirar: les franges i l'acostament.
+- [x] Moure una càmera ONVIF des del programa: girar i fer zoom (`fauna/ptz.py`). Provat només amb una de simulada.
+- [x] Zones vetades: la càmera no apunta mai cap a una casa o al carrer, ni en acostar-se. En girar hi pot passar per davant: cal posar-hi també
+  les màscares de privacitat de la mateixa càmera.
+- [ ] Posar-ho a l'aplicació: l'adreça ONVIF, a quants graus corresponen els seus topalls, l'alçada, i dibuixar les zones vetades.
+- [ ] Que el detector miri les imatges del recorregut. Ara el circuit sencer s'ha provat amb respostes inventades.
+- [ ] Provar-ho amb una càmera de veritat, i canviar els temps suposats pels que faci.
 
 ## El mapa
 
 - [x] Una pantalla amb els punts que tenen càmera. En tocar-ne un, què s'hi ha vist avui i aquesta setmana, amb foto i fitxa (RF-50).
 - [ ] Posar-hi l'àtic, amb «Només la zona». Ho fa el propietari des de l'aplicació.
 - [ ] Ensenyar-lo als convidats. Abans cal la llista d'espècies que no han de sortir: les fitxes només diuen l'estat a tot el món.
-- [ ] Que cadascú pugui «descobrir» el que surt a la càmera quan és a prop del mirador. **Per decidir:** només a prop, o des de casa també.
+- [ ] Que cadascú pugui «descobrir» el que surt a la càmera quan és a prop del mirador. Decidit el 2026-12-30: des de casa compta
+  com a «vist per càmera», i només a prop com a «descobert». La ubicació del telèfon es demana i no es desa.
 - [x] Els avisos d'espècies invasores no han de sortir al mapa fins que una persona els hagi confirmat.
 
 ### Es poden ensenyar les espècies amenaçades?

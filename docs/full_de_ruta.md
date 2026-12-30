@@ -274,6 +274,7 @@ Demanat pel propietari el 2026-12-28, per fer:
 - [ ] Més fotos de les que fallen: silur, cloïssa japonesa, *Rugulopteryx okamurae* i *Ludwigia grandiflora*.
 - [x] Que no s'inventi animals i, quan dubti, deixi triar entre els que s'hi assemblen (RF-49). **Falta** provar-ho amb un telèfon.
 - [x] Un mapa del Delta amb els punts que tenen càmera i què s'hi ha trobat (RF-50). **Falta** posar-hi el primer punt de veritat.
+- [ ] Una càmera que recorre el paisatge i s'acosta (RF-51). Fet: decidir cap on mirar i moure una càmera simulada. **Falta** una de veritat, i posar-ho a l'aplicació.
 - [ ] Que hi pugui entrar tothom. Decisió del propietari (2026-12-29): de moment, amb Tailscale i el seu ordinador. Ara només s'hi arriba per la xarxa privada i un sol ordinador. Cal un servidor públic, límits
       d'ús i dir què es fa amb les fotos. **No ensenyar mai on s'ha vist una espècie amenaçada.**
 

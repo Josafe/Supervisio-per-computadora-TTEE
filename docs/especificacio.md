@@ -351,7 +351,19 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
   - No hi surten les dubtoses, ni les que avisen, com les invasores, si ningú no les ha confirmat.
   - De les amenaçades a tot el món, i de les que no se sap si ho són, no es diu el dia. Per això no surten a «Avui».
   - Els convidats no el veuen: falta la llista de Catalunya, o la del Parc, de les espècies que no s'han d'ensenyar.
+  - Decidit el 2026-12-30, per fer: el que veu una càmera del mapa compta, des de casa, com a «vist per càmera». Només és «descobert» a prop del
+    mirador; el telèfon demana la ubicació i no es desa.
   - El dibuix és d'OpenStreetMap i va dins de l'aplicació: obrir el mapa no envia res a ningú. No hi caben les càmeres del Llobregat.
+- **RF-51** Que una càmera que gira i fa zoom recorri tot el paisatge i s'acosti per reconèixer els animals petits. Demanat pel propietari el
+  2026-12-29. Els detalls són una proposta, per confirmar. **De moment hi ha la part que decideix cap on mirar**
+  (`fauna/recorregut.py`) i la que mou una càmera ONVIF (`fauna/ptz.py`), provada amb una de simulada. Encara no surt a l'aplicació ni mira
+  imatges de veritat.
+  - El terra es recorre per franges. Cada una, amb el zoom que fa que un ocell de 30 cm hi faci almenys 24 píxels.
+  - Si hi ha alguna cosa que podria ser un animal i no se sap quin, s'hi acosta fins que faci 160 píxels, si el zoom hi arriba, i després
+    continua on era.
+  - No torna a acostar-se al mateix lloc fins al cap de 10 minuts.
+  - Hi pot haver zones vetades, com la casa d'un veí: cap mirada no en pot agafar ni un tros.
+  - La contrasenya de la càmera no viatja en clar, i només s'envia a l'adreça que s'ha escrit.
 - **RF-30** No enviar a Repàs el que no és un ocell. Demanat pel propietari el 2026-12-24, després de provar-ho amb un vídeo
   seu. Un ocell dubtós es torna a mirar de prop, si el retall és prou gros, i es descarta si no ho sembla o si queda tapat.
   Els límits són una proposta (docs/resultats.md, 29).

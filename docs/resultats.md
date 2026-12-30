@@ -1243,3 +1243,42 @@ en diu el dia. No sobra amplada a 390 ni a 320 píxels.
 - El que no se sap de quin dia és no surt al mapa.
 - Si d'un punt exacte es passa a «Només la zona», el lloc d'abans pot quedar en còpies antigues de la base de dades.
 - No s'ha provat amb cap telèfon ni amb cap càmera de veritat.
+
+## 47. Com ha de recórrer el paisatge una càmera amb zoom (2026-12-30)
+
+**És un càlcul, no una prova amb una càmera.** `python scripts/mesura_recorregut.py` posa ocells del Delta, amb la llargada de la seva fitxa, en un camp pla de
+180 graus entre 10 i 600 metres. Arriben, s'hi estan una estona i se'n van. Cada resultat és la mitjana de 24 tardes de 3 hores.
+La càmera és a 10 metres d'alt i té un zoom òptic de 25, a 1080p.
+
+| Manera de mirar | Mirades per volta | Una volta | Trobats | Amb el nom bo | Amb un nom dolent |
+|---|---|---|---|---|---|
+| Quieta, sense zoom | 1 | – | 0 % | 0 % | 0 % |
+| Tot amb el màxim zoom | 2.475 | 106 min | 6 % | 3 % | 0,1 % |
+| Zoom mitjà | 390 | 18 min | 10 % | 4 % | 0,1 % |
+| Zoom mitjà, i s'acosta | 390 | 21 min | 10 % | 7 % | 0,2 % |
+| Per franges | 140 | 6 min | 38 % | 19 % | 0,7 % |
+| **Per franges, i s'acosta** | 140 | 7 min | 37 % | **20 %** | 0,7 % |
+
+Per distància, l'última en sap el nom del 37 % fins a 100 metres, del 32 % de 100 a 200, del 27 % de 200 a 400 i del 14 % més enllà.
+
+Canviant una cosa cada cop, per franges i acostant-se surt sempre millor que amb zoom mitjà i acostant-se:
+
+| Què canvia | Zoom mitjà | Per franges |
+|---|---|---|
+| Els ocells s'hi estan 2 minuts | 2 % | 8 % |
+| S'hi estan 30 minuts | 12 % | 25 % |
+| Des de 4 metres d'alt | 10 % | 24 % |
+| Des de 20 metres d'alt | 6 % | 17 % |
+| Càmera lenta (20 graus per segon, 3 segons per enfocar) | 4 % | 16 % |
+| Una caixa falsa a cada imatge | 5 % | 18 % |
+| 150 ocells alhora | 8 % | 20 % |
+
+- Notar l'ocell a partir de 24 píxels va igual o millor que a partir de 16, 34 o 48.
+- Acostar-se ajuda sobretot si es mira fins a 300 o 400 metres. Més lluny, el zoom ja és al màxim.
+
+### Límits
+
+- La part que se'n troba amb 60 píxels o més, i la que rep nom, són mesurades amb fotos (seccions 37 i 38). **Per sota de 60 píxels, la part que se'n troba
+  és suposada**, i el resultat en depèn.
+- Els temps de girar, fer zoom i enfocar són suposats. No hi ha canyís, boira, tremolor ni calitja, ni ocells volant: amb una càmera de veritat en sortiran menys.
+- Compta igual un ocell comú que un de rar, i no compta els ocells repetits.

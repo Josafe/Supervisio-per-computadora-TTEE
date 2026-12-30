@@ -357,11 +357,13 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
   - El dibuix és d'OpenStreetMap i va dins de l'aplicació: obrir el mapa no envia res a ningú. No hi caben les càmeres del Llobregat.
 - **RF-51** Que una càmera que gira i fa zoom recorri tot el paisatge i s'acosti per reconèixer els animals petits. Demanat pel propietari el
   2026-12-29. Els detalls són una proposta, per confirmar. **De moment hi ha la part que decideix cap on mirar**
-  (`fauna/recorregut.py`) i la que mou una càmera ONVIF (`fauna/ptz.py`), provada amb una de simulada. Encara no surt a l'aplicació ni mira
-  imatges de veritat.
+  (`fauna/recorregut.py`) i la que mou una càmera ONVIF (`fauna/ptz.py`), provada amb una de simulada, i la que mira cada
+  imatge (`fauna/guaita.py`), provada amb un paisatge dibuixat. Encara no surt a l'aplicació ni llegeix el vídeo de cap càmera.
   - El terra es recorre per franges. Cada una, amb el zoom que fa que un ocell de 30 cm hi faci almenys 24 píxels.
   - Si hi ha alguna cosa que podria ser un animal i no se sap quin, s'hi acosta fins que faci 160 píxels, si el zoom hi arriba, i després
     continua on era.
+  - Un nom es dona per bo amb un 80 % o més i 48 píxels o més, com per desar sol el que es veu amb el telèfon. Si no, s'hi acosta. Si és una planta amb
+    un 50 % o més, no s'hi acosta. De les persones no en diu res.
   - No torna a acostar-se al mateix lloc fins al cap de 10 minuts.
   - Hi pot haver zones vetades, com la casa d'un veí: cap mirada no en pot agafar ni un tros.
   - La contrasenya de la càmera no viatja en clar, i només s'envia a l'adreça que s'ha escrit.

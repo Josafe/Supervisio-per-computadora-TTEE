@@ -64,16 +64,16 @@ def sense_repetits(objectes, minim=0.7):
     return sorted(queden)
 
 
-def trossos(amplada, alcada):
-    """Els trossos en què es mira una imatge, com a caixes. Cap, si no passa de TROS."""
+def trossos(amplada, alcada, costat=TROS, solapen=SOLAPEN):
+    """Els trossos en què es mira una imatge, com a caixes. Cap, si no passa de costat."""
     def talls(llarg):
-        if llarg <= TROS:
+        if llarg <= costat:
             return [(0, llarg)]
-        quants = ceil((llarg - SOLAPEN) / (TROS - SOLAPEN))
-        inicis = [round(i * (llarg - TROS) / (quants - 1)) for i in range(quants)]
-        return [(inici, inici + TROS) for inici in inicis]
+        quants = ceil((llarg - solapen) / (costat - solapen))
+        inicis = [round(i * (llarg - costat) / (quants - 1)) for i in range(quants)]
+        return [(inici, inici + costat) for inici in inicis]
 
-    if max(amplada, alcada) <= TROS:
+    if max(amplada, alcada) <= costat:
         return []
     return [(x1, y1, x2, y2) for y1, y2 in talls(alcada) for x1, x2 in talls(amplada)]
 
@@ -146,9 +146,9 @@ class Detector:
         self.llindar = llindar
         self.pany = Lock()  # el fan servir la cua d'anàlisis i les proves en viu
 
-    def deteccions(self, imatge):
-        """Retorna [(tipus, caixa, confiança)] amb els objectes de COCO."""
-        talls = trossos(*imatge.size)
+    def deteccions(self, imatge, costat=TROS, solapen=SOLAPEN):
+        """Retorna [(tipus, caixa, confiança)] amb els objectes de COCO. Amb trossos més petits en troba de més petits, però s'enganya més."""
+        talls = trossos(*imatge.size, costat, solapen)
         sencera, *per_tros = self._mira([imatge, *map(imatge.crop, talls)])
         situats = [(tros, [(tipus, (x1 + tros[0], y1 + tros[1], x2 + tros[0], y2 + tros[1]), confianca)
                            for tipus, (x1, y1, x2, y2), confianca in objectes])

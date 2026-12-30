@@ -50,7 +50,7 @@ Calculat amb ocells simulats, 10 metres d'alt, 180 graus i ocells que s'hi estan
 | Zoom mitjà, i s'acosta | 2 % | 40 minuts |
 | **Per franges, i s'acosta** | **12 %** | **10 minuts** |
 
-- Aquest 12 % demana mirar cada imatge a trossos petits, que encara no es fa: amb el detector tal com és ara, en surt un 7 %.
+- Aquest 12 % és mirant cada imatge a trossos petits. Amb els trossos de la resta de l'aplicació en sortiria un 7 %.
 - El zoom ha de ser òptic. El digital només estira els píxels, i és justament quan el model s'inventa noms.
 - Un lloc més alt no és sempre millor: hi ha més terra per recórrer. Amb 4 metres surt un 15 %, i amb 20, un 8 %. Però el càlcul no compta el
   canyís, que des de baix tapa molt.
@@ -61,7 +61,10 @@ Calculat amb ocells simulats, 10 metres d'alt, 180 graus i ocells que s'hi estan
 - [x] Zones vetades: la càmera no apunta mai cap a una casa o al carrer, ni en acostar-se. En girar hi pot passar per davant: cal posar-hi també
   les màscares de privacitat de la mateixa càmera.
 - [ ] Posar-ho a l'aplicació: l'adreça ONVIF, a quants graus corresponen els seus topalls, l'alçada, i dibuixar les zones vetades.
-- [ ] Que el detector miri les imatges del recorregut, a trossos de 640 píxels en lloc de 1.280 ([resultats.md](resultats.md), 48). Ara el circuit sencer s'ha provat amb respostes inventades.
+- [x] Que el detector miri les imatges del recorregut, a trossos de 640 píxels en lloc de 1.280, i decideixi on cal acostar-se (`fauna/guaita.py`). Provat
+  sencer amb els models de veritat i un paisatge dibuixat ([resultats.md](resultats.md), 50).
+- [ ] Agafar la imatge del vídeo de la càmera quan ja està quieta. Ara la dona el paisatge dibuixat.
+- [ ] Desar el que troba, i passar a Repàs el que continua dubtós després d'acostar-s'hi.
 - [ ] Provar-ho amb una càmera de veritat, i canviar els temps suposats pels que faci.
 
 ## El mapa

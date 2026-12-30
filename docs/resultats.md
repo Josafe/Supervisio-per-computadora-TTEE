@@ -1329,3 +1329,27 @@ De cada una fa 3 imatges seguides, amb bona llum i amb poca: 284 escenes. Es bus
 - Són fotos fetes per algú altre, no el que veu el telèfon del propietari. Tres imatges de la mateixa foto s'assemblen més que les d'un vídeo.
 - 21 fotos de 163 es van treure a ull: hi havia animals, dibuixos d'animals, blanc i negre o coses que no són d'una casa.
 - La primera part es va calcular amb el processador i la resta amb la targeta gràfica: hi pot haver diferències molt petites.
+
+## 50. El recorregut sencer, amb els models de veritat (2026-12-30)
+
+`python scripts/mesura_guaita.py` dibuixa quatre paisatges amb files de canyís, arròs i nenúfars, i 40 ocells a cada un, retallats de fotos, entre 10 i 400 metres.
+Una càmera simulada els recorre un cop, 90 graus, amb les ordres ONVIF de debò. Cada imatge la miren RF-DETR i BioCLIP 2, i s'acosta on dubta.
+
+| De 160 ocells | Trossos de 640 (nou) | Trossos de 1.280 (la resta de l'aplicació) |
+|---|---|---|
+| Se n'adona | 60 (38 %) | 21 (13 %) |
+| En diu el nom bo | **26 (16 %)** | 7 (4 %) |
+| En diu un de dolent | 4 | 0 |
+| Noms on no hi ha res | 1 | 0 |
+| Acostaments, i quants a res | 85, 40 | 51, 35 |
+
+- **Saltar-se les plantes estalvia molt de temps.** De 635 caixes on no hi havia cap ocell, en 529 BioCLIP 2 diu que és una planta, i no s'hi acosta. No va deixar
+  de mirar cap ocell per això.
+- Els 4 noms dolents són tres bernats pescaires dits «agró roig» i un martinet de nit dit «bitó»: els mateixos parells que ja es confonien. El nom on no hi ha res és una mostela.
+- La meitat dels que troba queden sense nom, també de prop: han d'anar a Repàs, i encara no es fa.
+
+### Límits
+
+- El paisatge és un dibuix a tires, i els ocells, retalls que no sempre són nets. Serveix per comparar i per provar el circuit, no per saber quants en trobarà una càmera.
+- Els ocells no es mouen ni els tapa res. No hi ha vent, boira ni tremolor. Un mateix retall pot sortir més d'un cop, i un error amb ell també.
+- 160 ocells són pocs: les xifres petites poden canviar força. Fins a 100 metres només n'hi havia 16.

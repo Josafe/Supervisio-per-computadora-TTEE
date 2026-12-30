@@ -73,6 +73,11 @@ class TestTrossos(unittest.TestCase):
             self.assertTrue(all(x2 - x1 == TROS for x1, x2 in talls))
             self.assertTrue(all(a[1] - b[0] >= SOLAPEN - 1 for a, b in zip(talls, talls[1:])), llarg)
 
+    def test_mes_petits(self):
+        talls = trossos(1920, 1080, 640, 96)
+        self.assertEqual((len(talls), talls[0], talls[-1]), (8, (0, 0, 640, 640), (1280, 440, 1920, 1080)))
+        self.assertEqual(trossos(640, 480, 640, 96), [])
+
     def test_tallat_nomes_per_les_vores_de_dins(self):
         self.assertTrue(tallat((1200, 5, 1279, 50), self.ESQUERRA, self.MIDA))
         self.assertTrue(tallat((640, 5, 700, 50), self.DRETA, self.MIDA))

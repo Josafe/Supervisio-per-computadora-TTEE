@@ -38,6 +38,8 @@ export class Noms {
       const suma = new Map<string, number>()
       for (const [especie, valor] of s.vots.flat()) suma.set(especie, (suma.get(especie) ?? 0) + valor / s.vots.length)
       const tots = [...suma].sort((a, b) => b[1] - a[1]), [especie, valor] = tots[0]!, podria_ser = tots.filter(([, p]) => p >= POTSER).slice(0, ENSENYA)
+      // El detector lent veu «animals» en una cinta mètrica o uns auriculars. Si no s'assembla a cap espècie, gairebé mai no ho és (docs/resultats.md, 49).
+      if (valor < SEMBLA && !v.rapid && v.mena === 'animal') return []
       if (valor < SEMBLA) return [{ ...v, especie: null, seguretat: null, podria_ser, vigilada: false, plomatge: undefined }]
       const segons = especie === v.especie ? {} : s.dit.get(especie) ?? { vigilada: false, plomatge: undefined }
       return [{ ...v, ...segons, especie, seguretat: ara - s.des >= SEPARADES ? valor : Math.min(valor, SENSE_CONFIRMAR), podria_ser }]

@@ -64,6 +64,19 @@ test('amb una connexió o un ordinador molt lents, també surt', () => {
   assert.equal(segurQue(n.mira([v(MARTINET)], 3 * OBLIDA)[0]!), true)
 })
 
+test('el que només troba el detector lent i no s\'assembla a cap animal no s\'ensenya, però una planta sí', () => {
+  const surt = (podria_ser: [string, number][], mes: Partial<Vist>) => {
+    const n = new Noms()
+    n.mira([v(podria_ser, 0, mes)], 0)
+    return n.mira([v(podria_ser, 0, mes)], 500).length
+  }
+  const fluix: [string, number][] = [['Ensis leei', 0.2]]
+  assert.equal(surt(fluix, { nom: 'animal', rapid: false }), 0)
+  assert.equal(surt(fluix, { nom: 'ocell', rapid: true }), 1)
+  assert.equal(surt([['Pelophylax perezi', 0.4]], { nom: 'animal', rapid: false }), 1)
+  assert.equal(surt(fluix, { nom: 'planta', mena: 'planta', rapid: false }), 1)
+})
+
 test('si cap nom no hi arriba, no se\'n diu cap; els objectes i les regles d\'una càmera no es toquen', () => {
   const n = new Noms(), fluix = v([['Ardea alba', 0.2], ['Egretta garzetta', 0.19]])
   n.mira([fluix], 0)

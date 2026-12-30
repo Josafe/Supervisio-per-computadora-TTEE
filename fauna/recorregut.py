@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 ENCAVALCA = 0.1  # part de la imatge que es repeteix a la del costat, perquè cap ocell quedi tallat
 OCELL = 0.30  # metres: l'ocell amb què es calcula el zoom de cada franja
-BUSCA = 24  # píxels que ha de fer per notar que hi és
+BUSCA = 24  # píxels. Encara se'n noten pocs, però buscar-los més grossos fa la volta tan llarga que en surten menys (docs/resultats.md, 47)
 RECONEIX = 160  # píxels que es volen en acostar-se: amb 128 se'n sap el nom del 83 % (docs/resultats.md, 37)
 MARGE = 1.6  # el que s'acosta no pot ocupar més d'un tros de la imatge, per si es mou
 MEMORIA = 600  # segons que no es torna a acostar al mateix lloc

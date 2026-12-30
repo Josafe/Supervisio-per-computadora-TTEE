@@ -343,6 +343,7 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
     No canvia el que reconeix el model.
   - No toca les regles d'una càmera, que jutgen cada imatge, ni les anàlisis. Una foto feta amb la càmera del telèfon és una imatge sola: també diu
     «per confirmar» i deixa triar, però no pot fer cap mitjana.
+  - Un animal que només troba el detector lent, i que no s'assembla a cap espècie, no s'ensenya: gairebé sempre és un objecte.
 - **RF-50** Un mapa del Delta amb els punts que tenen càmera i els animals que s'hi han trobat. Demanat pel propietari el 2026-12-29, i començat
   el 2026-12-30 amb un primer punt de prova, l'àtic, «sense dir on és». Els detalls són una proposta, per confirmar.
   - Un punt el posa qui ha entrat, tocant el mapa. Es pot desar el lloc exacte o **només la zona**, que és el que surt triat: un quadre de 3,3 per 3,4

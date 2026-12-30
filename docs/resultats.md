@@ -1222,7 +1222,7 @@ Si les respostes tarden més de 5 segons, també acaba sortint: la primera versi
 
 - La llum i el zoom són inventats, i les tres imatges surten de la mateixa foto: s'assemblen més entre elles que les d'un vídeo.
 - Es volien mesurar 120 fotos i es va aturar a 71, perquè l'ordinador feia una altra feina. L'ordre era a l'atzar.
-- No s'ha mesurat amb objectes de casa, que és on el propietari ho ha provat, ni amb cap telèfon.
+- No s'ha mesurat amb cap telèfon. Amb objectes de casa, a la secció 49.
 - El nom segur triga 0,4 segons més a sortir.
 
 ## 46. El mapa, i 22 espècies en perill que no ho deien (2026-12-30)
@@ -1246,39 +1246,86 @@ en diu el dia. No sobra amplada a 390 ni a 320 píxels.
 
 ## 47. Com ha de recórrer el paisatge una càmera amb zoom (2026-12-30)
 
-**És un càlcul, no una prova amb una càmera.** `python scripts/mesura_recorregut.py` posa ocells del Delta, amb la llargada de la seva fitxa, en un camp pla de
-180 graus entre 10 i 600 metres. Arriben, s'hi estan una estona i se'n van. Cada resultat és la mitjana de 24 tardes de 3 hores.
-La càmera és a 10 metres d'alt i té un zoom òptic de 25, a 1080p.
+**És un càlcul, no una prova amb una càmera.** `python scripts/mesura_recorregut.py --tot` posa ocells del Delta, amb la llargada de la seva fitxa, en un camp
+pla de 180 graus entre 10 i 600 metres. Arriben, s'hi estan una estona i se'n van. Cada resultat és la mitjana de 24 tardes de 3 hores.
+La càmera és a 10 metres d'alt i té un zoom òptic de 25, a 1080p. El detector mira la imatge a trossos de 640 píxels i marca una caixa falsa per imatge.
 
 | Manera de mirar | Mirades per volta | Una volta | Trobats | Amb el nom bo | Amb un nom dolent |
 |---|---|---|---|---|---|
 | Quieta, sense zoom | 1 | – | 0 % | 0 % | 0 % |
-| Tot amb el màxim zoom | 2.475 | 106 min | 6 % | 3 % | 0,1 % |
-| Zoom mitjà | 390 | 18 min | 10 % | 4 % | 0,1 % |
-| Zoom mitjà, i s'acosta | 390 | 21 min | 10 % | 7 % | 0,2 % |
-| Per franges | 140 | 6 min | 38 % | 19 % | 0,7 % |
-| **Per franges, i s'acosta** | 140 | 7 min | 37 % | **20 %** | 0,7 % |
+| Tot amb el màxim zoom | 2.475 | 106 min | 4 % | 2 % | 0,1 % |
+| Zoom mitjà | 390 | 18 min | 4 % | 2 % | 0,1 % |
+| Zoom mitjà, i s'acosta | 390 | 40 min | 3 % | 2 % | 0,1 % |
+| Per franges | 140 | 6 min | 20 % | 12 % | 0,4 % |
+| **Per franges, i s'acosta** | 140 | 10 min | 18 % | **12 %** | 0,3 % |
 
-Per distància, l'última en sap el nom del 37 % fins a 100 metres, del 32 % de 100 a 200, del 27 % de 200 a 400 i del 14 % més enllà.
+**La primera versió d'aquesta taula deia 20 %, i era massa optimista.** Suposava que un ocell de 24 píxels es troba la meitat de les vegades. Mesurat, és un
+7 % mirant a trossos petits i un 4 % com ara (secció 48). Amb el detector tal com és ara, en sortiria un 7 %. L'ordre de les maneres de mirar no canvia.
 
-Canviant una cosa cada cop, per franges i acostant-se surt sempre millor que amb zoom mitjà i acostant-se:
+- Per distància, l'última en sap el nom del 25 % fins a 100 metres, del 21 % de 100 a 200, del 15 % de 200 a 400 i del 7 % més enllà.
+- Acostar-se no en fa sortir més en total: en guanya fins a 200 metres i en perd més lluny, perquè la volta s'allarga.
+- Buscar ocells de 32, 40, 60 o 90 píxels no va millor que de 24 (11, 10, 8 i 7 %): se'n troben més a cada mirada, però la volta passa de 10 minuts a 32.
+
+Canviant una cosa cada cop, per franges surt sempre millor que amb zoom mitjà, acostant-se en tots dos casos:
 
 | Què canvia | Zoom mitjà | Per franges |
 |---|---|---|
-| Els ocells s'hi estan 2 minuts | 2 % | 8 % |
-| S'hi estan 30 minuts | 12 % | 25 % |
-| Des de 4 metres d'alt | 10 % | 24 % |
-| Des de 20 metres d'alt | 6 % | 17 % |
-| Càmera lenta (20 graus per segon, 3 segons per enfocar) | 4 % | 16 % |
-| Una caixa falsa a cada imatge | 5 % | 18 % |
-| 150 ocells alhora | 8 % | 20 % |
-
-- Notar l'ocell a partir de 24 píxels va igual o millor que a partir de 16, 34 o 48.
-- Acostar-se ajuda sobretot si es mira fins a 300 o 400 metres. Més lluny, el zoom ja és al màxim.
+| Els ocells s'hi estan 2 minuts | menys de l'1 % | 4 % |
+| S'hi estan 30 minuts | 5 % | 16 % |
+| Des de 4 metres d'alt | 4 % | 15 % |
+| Des de 20 metres d'alt | 2 % | 8 % |
+| Càmera lenta (20 graus per segon, 3 segons per enfocar) | 1 % | 8 % |
+| Cinc caixes falses a cada imatge | 2 % | 9 % |
+| 150 ocells alhora | 2 % | 11 % |
 
 ### Límits
 
-- La part que se'n troba amb 60 píxels o més, i la que rep nom, són mesurades amb fotos (seccions 37 i 38). **Per sota de 60 píxels, la part que se'n troba
-  és suposada**, i el resultat en depèn.
-- Els temps de girar, fer zoom i enfocar són suposats. No hi ha canyís, boira, tremolor ni calitja, ni ocells volant: amb una càmera de veritat en sortiran menys.
+- La part que se'n troba surt d'ocells enganxats sobre un fons (secció 48), i la que rep nom, de fotos reduïdes (secció 37). No són ocells llunyans de veritat.
+- Els temps de girar, fer zoom i enfocar són suposats. No hi ha canyís que els tapi, boira, tremolor ni calitja, ni ocells volant.
 - Compta igual un ocell comú que un de rar, i no compta els ocells repetits.
+
+## 48. Com de petit pot ser un ocell per trobar-lo (2026-12-30)
+
+`python scripts/mesura_petits.py` retalla la silueta de 70 ocells, els redueix i els posa sobre canyís, arròs, balca i nenúfars, en imatges de 1.920 x 1.080.
+Part que se'n troba, amb un llindar de 0,3:
+
+| Detector | 24 px | 32 px | 40 px | 60 px | 90 px | 130 px | Temps |
+|---|---|---|---|---|---|---|---|
+| RF-DETR, com ara (trossos de 1.280) | 4 % | 7 % | 20 % | 37 % | 57 % | 84 % | 64 ms |
+| RF-DETR, trossos de 640 | 7 % | 21 % | 50 % | 63 % | 83 % | 94 % | 110 ms |
+| RF-DETR, trossos de 480 | 13 % | 37 % | 63 % | 67 % | 86 % | 94 % | 187 ms |
+| Grounding DINO | 1 % | 7 % | 17 % | 51 % | 63 % | 89 % | 270 ms |
+
+- **A trossos més petits se'n troben molts més**, perquè el detector redueix cada tros a 576 píxels. Per a una càmera que es para a mirar, el temps no importa.
+- El preu són caixes falses: en la meitat de les imatges no n'hi ha cap, però en algunes n'hi ha moltes, i la mitjana puja d'1,7 a 11. No s'ha mirat en quins
+  fons. Per això, el que es trobi així s'ha de confirmar acostant-s'hi.
+- En un tros de planta enganxat igual, sense cap ocell, hi marca un ocell entre el 5 i el 7 % de les vegades. El 7 % de 24 píxels podria ser només això.
+- Enganxant també el fons que envoltava l'ocell (`--requadre`), els resultats s'assemblen. Es va mirar amb les mides de 16 a 60 píxels.
+
+### Límits
+
+- El fons és una foto repetida com en un mirall, sovint amb canyes per tot arreu: és més difícil que un camp o l'aigua. A la secció 38, amb fotos reduïdes senceres,
+  a 60 píxels en trobava més, 60 de 87.
+- Només hi ha ocells que RF-DETR ja trobava a mida normal, i de les 21 espècies de les fotos de prova.
+
+## 49. Animals inventats amb coses de casa (2026-12-30)
+
+`python scripts/mesura_inventats.py` passa per la prova en viu 142 fotos de Commons d'interiors, roba, eines i estris, repassades a ull perquè no hi hagi cap animal.
+De cada una fa 3 imatges seguides, amb bona llum i amb poca: 284 escenes. Es buscava tot, també els animals que RF-DETR no coneix.
+
+| Què surt a la pantalla | Abans de la secció 45 | Amb la mitjana | Ara |
+|---|---|---|---|
+| El nom d'un animal | 63 escenes (22 %) | 3 (1 %) | 3 (1 %) |
+| «Per confirmar» | – | 47 (17 %) | 24 (8 %) |
+
+- Gairebé tot venia de Grounding DINO: marca «animal» en una cinta mètrica, uns auriculars o el mànec d'una porta. **Ara, si només l'ha trobat ell i no s'assembla
+  a cap espècie en un 30 %, no s'ensenya.**
+- Amb 80 fotos d'animals de veritat (`--animals`), la meitat ocells i la meitat granotes, peixos, crancs, musclos i altres, la regla en fa perdre 1 de 160 escenes. Posant el
+  límit al 40 % se'n perdrien 7, i al 50 %, 11.
+- Els tres noms inventats que queden són un plomall (ploma de mar), uns guants (tortuga llaüt) i unes alicates (peix espasa).
+
+### Límits
+
+- Són fotos fetes per algú altre, no el que veu el telèfon del propietari. Tres imatges de la mateixa foto s'assemblen més que les d'un vídeo.
+- 21 fotos de 163 es van treure a ull: hi havia animals, dibuixos d'animals, blanc i negre o coses que no són d'una casa.
+- La primera part es va calcular amb el processador i la resta amb la targeta gràfica: hi pot haver diferències molt petites.

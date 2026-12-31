@@ -2,6 +2,7 @@
 
 Identificar ocells i altres animals en fotos, vídeos i gravacions de so del Delta i avisar quan n'apareix un que no és habitual.
 
+- [Per situar-se](docs/context.md): com està fet, què se sap ja i què falta provar. Comença per aquí.
 - [Especificació](docs/especificacio.md): què ha de fer i com es mesura.
 - `dades/ocells_delta.csv`: 454 espècies, amb observacions totals, recents i per mes.
 - `dades/ocells_llobregat.csv` i `dades/altres_llobregat.csv`: les mateixes llistes per al delta del Llobregat, 408 ocells i 529
@@ -117,6 +118,12 @@ S'obre a http://localhost:8770, només des d'aquest ordinador. Per obrir-la al t
 [docs/telefon.md](docs/telefon.md). La documentació de l'API és a
 http://localhost:8770/docs (necessita internet). Per programar les pantalles, amb el servidor
 engegat, `npm run dev` dins de `web`.
+
+Passar totes les proves, de Python i de la web, en poc més d'un minut:
+
+```powershell
+.venv/Scripts/python -X utf8 scripts/proves.py
+```
 
 Una càmera connectada a la xarxa es pot anar mirant sola: s'hi posa l'adreça en afegir-la o a la seva pantalla. Per provar-ho sense
 tenir-ne cap, això fa veure que un vídeo és una càmera i en diu l'adreça:

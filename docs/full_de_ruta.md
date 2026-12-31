@@ -1,7 +1,9 @@
 # Full de ruta
 
-Estat: **aprovat pel propietari el 2026-12-23**. Fases 1 i 2 fetes, amb una peça oberta a la 1. La 3 és en marxa: les
-pantalles ja funcionen i falta el que hi ha sense marcar.
+Estat: **aprovat pel propietari el 2026-12-23**. Al dia el 2026-12-31. Fases 1, 2 i 3 en ús, amb peces soltes per acabar. La 4 està
+programada i provada només amb càmeres simulades. La 5 i la 6 funcionen i s'han d'anar provant al camp.
+
+Si comences de nou, llegeix abans [context.md](context.md).
 
 L'[especificació](especificacio.md) diu què ha de fer el sistema. Aquest document diu en quin
 ordre es construeix. En començar cada fase, els seus requisits s'escriuen primer allà.
@@ -13,11 +15,32 @@ ordre es construeix. En començar cada fase, els seus requisits s'escriuen prime
 | Peça | Estat |
 |---|---|
 | Trobar ocells i dir-ne l'espècie en fotos | Fet i mesurat |
-| Seguir ocells en vídeo | Fet, provat només amb vídeos sintètics |
+| Altres animals, plantes i so | Fet i mesurat, amb fotos i gravacions fetes a prop |
+| Seguir ocells en vídeo | Fet, mesurat amb cinc vídeos reals. En un grup dens no serveix per comptar |
 | Filtres amb nom, amb una regla per tipus d'objecte | Fet |
-| Aplicació web: inici, repàs, càmeres, anàlisis i espècies | Feta, només en aquest ordinador |
+| Aplicació web, amb usuaris i convidats | Feta. S'hi entra des d'aquest ordinador i des del telèfon, per una xarxa privada |
+| Prova en viu amb el telèfon, fitxes i col·lecció | Fet. El propietari la fa servir; falta provar-la al camp |
+| Càmeres connectades, i les que giren i fan zoom | Fet, provat només amb càmeres simulades |
+| El mapa | Fet, encara sense cap punt de veritat |
 | Panell de filtres i pàgina de repàs antics | Encara hi són, per als scripts |
-| Resultats | Base de dades comuna i API; els scripts encara fan carpetes amb un CSV |
+
+## Ara mateix
+
+Què ve primer. És una proposta: el propietari en pot canviar l'ordre.
+
+**Ho pot fer l'assistent sol**, amb permís per al commit:
+
+1. Proves automàtiques de les pantalles principals al navegador (fase 3).
+2. Comptar quants n'hi ha alhora de la mateixa espècie, per notar que n'arriben més (fase 4). Abans cal mesurar fins a quants
+   compta bé: en un grup dens, el seguiment no serveix.
+3. Retirar les dues pàgines antigues (fase 3).
+4. Tornar a mesurar el seguiment amb vídeos nous (fase V). Cal permís per baixar-los.
+
+**Ho ha de fer el propietari:**
+
+1. Provar la prova en viu a la reserva, amb dades mòbils ([telefon.md](telefon.md)).
+2. Triar una càmera per a l'àtic, i posar-la al mapa amb «Només la zona» ([miradors.md](miradors.md)).
+3. Les dues peces marcades amb **(tu)**.
 
 ## Ordre
 
@@ -127,8 +150,8 @@ Primer es dissenyen les pantalles i s'aproven; després es programen.
 - [x] Estats buits, de càrrega i d'error a cada pantalla.
 - [x] Entrada amb usuari i contrasenya (`scripts/usuaris.py`, `fauna/usuaris.py`).
 - [x] Preparar el servidor per obrir-lo per una xarxa privada amb HTTPS (`--telefon`).
-- [ ] **(tu)** Instal·lar Tailscale a l'ordinador i al telèfon, i provar-ho: [telefon.md](telefon.md).
-- [ ] Tests automàtics dels camins principals al navegador. Ara s'han provat a mà.
+- [x] Instal·lar Tailscale a l'ordinador i al telèfon, i provar-ho: [telefon.md](telefon.md). Fet pel propietari.
+- [ ] Tests automàtics dels camins principals al navegador. Ara es proven amb guions provisionals, que no es desen.
 - [ ] Repassar els noms en català: gairebé tots venen de Wikidata.
 - [ ] Retirar les dues pàgines antigues.
 
@@ -159,8 +182,9 @@ El pla sencer, amb el mapa, els contactes i els permisos: [miradors.md](miradors
 - [x] Que la prova en viu pugui fer servir els filtres d'una càmera i ensenyar què avisaria.
 - [x] Convidats per a la prova en viu, amb un enllaç (RF-31).
 - [x] Revisió de seguretat (RF-32). Cal repetir-la abans d'obrir-la a més gent o d'ensenyar-la a un organisme.
-- [ ] Provar els convidats amb telèfons d'altres persones, des d'altres xarxes.
-- [ ] Provar-ho amb un telèfon: el ritme amb la xarxa pel mig, i de nit.
+- [ ] Provar els convidats amb telèfons d'altres persones, des d'altres xarxes. Un convidat ja hi ha entrat amb el seu telèfon.
+      **Falta** saber com li va, i un iPhone.
+- [ ] Provar-ho amb un telèfon de nit. De dia, el propietari veu els requadres fluids (2026-12-28).
 - [ ] De nit: [nit.md](nit.md).
 - [ ] Decidir on es calcula: un aparell petit al costat de la càmera o un ordinador central.
 - [x] Enviar els avisos al telèfon (RF-27). Provat amb Chrome i Edge a l'ordinador; falta provar-ho amb un telèfon.
@@ -264,7 +288,7 @@ Demanat pel propietari el 2026-12-28, per fer:
 - [x] El zoom de la càmera nativa (RF-46): es demana moure l'objectiu, i també es pot fer una foto amb l'aplicació de càmera. Provat pel
       propietari amb el seu Android el 2026-12-28: el zoom canvia d'objectiu. **Falta** un iPhone.
 - [x] Que els requadres es moguin a 24-30 imatges per segon, seguint l'animal al telèfon entre una resposta i la següent (RF-46).
-- [ ] Races de gallina, mascle o femella, color del plomatge, i jove o adult: primer mesurar-ho amb fotos. Si no es veu clar, «no se sap».
+- [x] Races de gallina, mascle o femella, color del plomatge, i jove o adult: primer mesurar-ho amb fotos. Si no es veu clar, «no se sap».
       Mesurat el 2026-12-29 (docs/resultats.md, 42): bé en 16 de les 18 proves de sexe, edat i plomatge. El xoriguer i les races de gallina,
       no; la polla d'aigua, en dubte.
 - [x] El sexe, l'edat i el plomatge de les 16 que han sortit bé, a la prova en viu (RF-47). **Falta** provar-ho amb un telèfon.
@@ -276,10 +300,34 @@ Demanat pel propietari el 2026-12-28, per fer:
 - [x] Un mapa del Delta amb els punts que tenen càmera i què s'hi ha trobat (RF-50). **Falta** posar-hi el primer punt de veritat.
 - [ ] Una càmera que recorre el paisatge i s'acosta (RF-51). Fet, amb una càmera i un vídeo simulats: decidir cap on mirar, moure-la, llegir-ne el vídeo, desar el que troba, i preparar-la i engegar-la des de l'aplicació. **Falta** provar-ho amb una de veritat.
 - [x] Dades mòbils i poca cobertura a la prova en viu (RF-52), i com preparar una sortida (docs/telefon.md). **Falta** provar-ho amb un telèfon, al camp.
-- [x] Una foto sense sortir de la prova en viu, per a les aus que es mouen (RF-53). **Falta** provar-ho amb un telèfon i mesurar quant hi ajuda.
+- [x] Una foto sense sortir de la prova en viu, per a les aus que es mouen (RF-53). El propietari l'ha provada i li va bé. **Falta** mesurar quant hi ajuda.
 - [x] La prova en viu, amb els botons com a l'aplicació de càmera d'un telèfon i a pantalla completa (RF-54). **Falta** provar-ho amb un telèfon.
 - [ ] Que hi pugui entrar tothom. Decisió del propietari (2026-12-29): de moment, amb Tailscale i el seu ordinador. Ara només s'hi arriba per la xarxa privada i un sol ordinador. Cal un servidor públic, límits
       d'ús i dir què es fa amb les fotos. **No ensenyar mai on s'ha vist una espècie amenaçada.**
+
+## Fita: proposar-ho al Parc Natural
+
+Decisió del propietari (2026-12-31): quan l'aplicació sigui prou sòlida, parlar amb els responsables del Parc, per correu, per telèfon o en
+persona. **L'assistent avisa quan ho vegi a punt i prepara el que calgui. Qui hi parla és el propietari**, i no s'envia res sense el seu sí.
+Els contactes són a [miradors.md](miradors.md).
+
+Què vol dir «prou sòlida» és una proposta, per confirmar:
+
+- [ ] Una càmera de veritat, una setmana seguida, i una mostra comparada amb el que hi veu una persona (fase 4). Abans de començar
+      s'escriu quin resultat es donarà per bo.
+- [ ] La prova en viu feta servir a la reserva, apuntant què encerta, què s'inventa i què no veu.
+- [ ] Els avisos falsos per dia, comptats amb aquella càmera: és la feina que donaria a qui l'atengui.
+- [ ] Una persona que hi entengui ha repassat els noms i la classificació d'invasores i autòctones.
+- [ ] Queda clar què es fa amb la gent que hi surt: també les matrícules i les cares dins dels cotxes, que ara no es tapen.
+- [ ] Repetida la revisió de seguretat (RF-32).
+- [ ] Un informe de dues pàgines amb resultats de camp, també els dolents, i un vídeo curt de com funciona.
+
+Què se'ls ha de preguntar:
+
+- Què els seria útil de debò: invasores, cens, visitants o una altra cosa.
+- Quines espècies i llocs no s'han d'ensenyar mai.
+- Quins permisos calen per posar una càmera en un mirador, i de qui és cada mirador.
+- Si ja tenen càmeres, dades o algú que pugui revisar els resultats.
 
 ## Més endavant
 
@@ -299,7 +347,7 @@ Demanat pel propietari el 2026-12-28, per fer:
   - [x] Triar la zona a cada càmera (RF-33).
   - [x] Les tres invasores que ja hi són comunes es registren sense avisar.
   - [ ] Quan hi és cada ocell, com a l'Ebre: hi ha una llista patró del delta del Llobregat, de 2014.
-- Un informe curt amb resultats de camp per presentar-lo a la Generalitat o al Parc Natural.
+- Presentar-ho a la Generalitat, si amb el Parc va bé.
 
 ## Decisions preses (2026-12-23)
 

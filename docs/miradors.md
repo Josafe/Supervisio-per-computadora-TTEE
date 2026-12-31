@@ -12,7 +12,8 @@ Encara no s'ha comprat res ni s'ha parlat amb ningú. **De moment tot continua a
 2. **Una càmera fixa a l'àtic** del propietari, una setmana. És la prova de la fase 4 del [full de ruta](full_de_ruta.md).
 3. **El mapa**, primer amb un sol punt: el de l'àtic, sense dir on és.
 4. **Una càmera que es mou i fa zoom**, a l'àtic.
-5. **Parlar amb el Parc** amb els resultats de l'àtic a la mà. Després, el primer mirador i el servidor.
+5. **Parlar amb el Parc** amb els resultats de l'àtic a la mà. Què ha d'estar a punt abans: [full de ruta](full_de_ruta.md), «Fita: proposar-ho al
+   Parc Natural». Després, el primer mirador i el servidor.
 
 ## La càmera de l'àtic
 

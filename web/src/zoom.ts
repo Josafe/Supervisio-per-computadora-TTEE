@@ -5,7 +5,7 @@ type Pista = Pick<MediaStreamTrack, 'applyConstraints'> & Partial<Pick<MediaStre
 export const RETALL = 4 // d'una imatge de 1.920 píxels en queden 480: més enllà ja no hi ha detall
 const DETALL = 480 // píxels d'ample que han de quedar: d'una imatge 4K, retallant s'arriba a 8
 export const TOTAL = 20 // fins on s'arriba retallant, si l'objectiu sol no hi arriba
-export const PAS = Math.SQRT2 // dos tocs, el doble
+const SALTS = [1, 2, 5, 10, 20] // com els botons d'una aplicació de càmera
 
 export class Lent {
   /** Fins on arriba l'objectiu, amb 1 com a mida d'entrada. Si no se'n pot moure, 1. */
@@ -68,6 +68,12 @@ export class Lent {
     const vol = { ...(this.optic > 1 && { zoom: this.base * zoom }), ...(this.teLlum && { torch: llum }) }
     return this.pista.applyConstraints({ advanced: [vol as MediaTrackConstraintSet] })
   }
+}
+
+/** Els salts de zoom que s'ofereixen. Si el màxim queda lluny de l'últim, també hi és. */
+export function fites(maxim: number): number[] {
+  const dins = SALTS.filter((s) => s <= maxim), ultim = dins.at(-1) ?? 1
+  return maxim / ultim >= 1.5 ? [...dins, Math.floor(maxim * 10) / 10] : dins
 }
 
 export const limita = (zoom: number, maxim: number) => (zoom < 1.05 ? 1 : Math.min(zoom, maxim))

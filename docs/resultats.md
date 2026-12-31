@@ -1417,3 +1417,15 @@ una de cada cinc imatges.
 
 - No s'ha provat amb cap telèfon. Amb 4K pot trigar més, i amb poca llum totes cinc poden sortir mogudes.
 - La figura és dibuixada. No s'ha mesurat si, amb aus de veritat, la més nítida encerta més el nom.
+
+## 54. La càmera, com la d'un telèfon (2026-12-31)
+
+Provat amb un Chrome sense pantalla, tocs simulats, models falsos i vídeos com a càmera, drets i de costat.
+
+- Tot hi cap, sense desplaçar la pantalla, a 390 × 750, 320 × 560 i, girat, 780 × 340. Els botons fan 44 píxels o més.
+- Funcionen els salts de zoom, arrossegar-lo, la foto, tornar a obrir l'última, tocar un nom, girar el telèfon, sortir de la pantalla completa sense que s'aturi la càmera, i aturar-la.
+- El llum, els tres objectius i el zoom de fins a 20 s'han provat simulant que la càmera en té. Si falta el permís, la pantalla completa es tanca i es veu l'avís.
+
+### Límits
+
+- No s'ha provat amb cap telèfon. La tecla d'enrere de l'Android s'ha provat amb la tecla Esc de l'ordinador, que fa el mateix segons el navegador.

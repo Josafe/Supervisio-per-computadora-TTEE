@@ -395,13 +395,20 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
   - Sense cobertura no es reconeix res: els models són a l'ordinador.
 - **RF-53** Fer una foto sense sortir de la prova en viu i mirar-la quieta, per a les aus que es mouen. Demanat pel propietari el 2026-12-30. Els
   detalls són una proposta, per confirmar.
-  - El botó rodó de sobre la imatge fa 5 fotos seguides, en uns 0,3 segons, i mira la més nítida. Es poden veure totes i tocar-ne una altra: es mira de nou.
+  - El botó rodó fa 5 fotos seguides, en uns 0,3 segons, i mira la més nítida. Es poden veure totes i tocar-ne una altra: es mira de nou.
   - La nitidesa es compara a l'animal més gran que es veu o, si no se'n veu cap, al mig de la imatge.
   - La foto és el que es veu a la pantalla, amb el zoom que hi hagi, i fa 1.920 píxels de llarg com a molt.
   - Mentre es mira la foto, la prova en viu s'atura. En tancar-la, continua.
-  - Es pot fer sense cobertura, i tornar-ho a provar després. No es desa sola: hi ha «Desa la foto al telèfon», també a les de la càmera del telèfon. En
-    tancar-la es perd.
+  - Es pot fer sense cobertura, i tornar-ho a provar després. No es desa sola: hi ha «Desa la foto al telèfon», també a les de la càmera del telèfon. La
+    miniatura torna a obrir l'última feta aquí; en sortir de la pantalla es perd.
   - No es demana la foto a la càmera (`takePhoto`), que dona més píxels però triga: l'au ja no hi seria. Per a això hi ha «Foto amb la càmera del telèfon».
+- **RF-54** La càmera de la prova en viu, amb els botons com a l'aplicació de càmera d'un telèfon. Demanat pel propietari el 2026-12-31, perquè el botó de fer
+  la foto era incòmode i no quedava bé amb els del zoom. Els detalls són una proposta, per confirmar.
+  - A baix, a l'abast del dit gros: l'última foto, el botó de fer-ne una, al mig, i el canvi entre la càmera de davant i la de darrere. A dalt: atura, llum i objectiu, si n'hi ha.
+  - El zoom va a sobre del botó, amb salts: 1, 2, 5, 10 i 20, fins on arribi la càmera. Arrossegant el dit de costat s'ajusta. Substitueix − i +.
+  - Amb pantalla tàctil s'obre a pantalla completa. Els noms del que es veu surten a sobre de la imatge i es poden tocar. Amb la tecla d'enrere o el botó de reduir es torna a la pàgina, amb la càmera engegada.
+  - Amb el telèfon girat, els botons van als costats i la imatge ocupa tota l'alçada.
+  - No s'enganya amb l'enquadrament: es veu la imatge sencera, que és la que es reconeix, encara que quedin franges negres.
 
 ## Com sabrem si funciona
 

@@ -277,6 +277,7 @@ Demanat pel propietari el 2026-12-28, per fer:
 - [ ] Una càmera que recorre el paisatge i s'acosta (RF-51). Fet, amb una càmera i un vídeo simulats: decidir cap on mirar, moure-la, llegir-ne el vídeo, desar el que troba, i preparar-la i engegar-la des de l'aplicació. **Falta** provar-ho amb una de veritat.
 - [x] Dades mòbils i poca cobertura a la prova en viu (RF-52), i com preparar una sortida (docs/telefon.md). **Falta** provar-ho amb un telèfon, al camp.
 - [x] Una foto sense sortir de la prova en viu, per a les aus que es mouen (RF-53). **Falta** provar-ho amb un telèfon i mesurar quant hi ajuda.
+- [x] La prova en viu, amb els botons com a l'aplicació de càmera d'un telèfon i a pantalla completa (RF-54). **Falta** provar-ho amb un telèfon.
 - [ ] Que hi pugui entrar tothom. Decisió del propietari (2026-12-29): de moment, amb Tailscale i el seu ordinador. Ara només s'hi arriba per la xarxa privada i un sol ordinador. Cal un servidor públic, límits
       d'ús i dir què es fa amb les fotos. **No ensenyar mai on s'ha vist una espècie amenaçada.**
 

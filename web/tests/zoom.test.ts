@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { acosta, Lent, limita, retall } from '../src/zoom.ts'
+import { acosta, fites, Lent, limita, retall } from '../src/zoom.ts'
 
 function pista(capacitats: object, ara: object = {}, falla = false) {
   const fets: Record<string, unknown>[] = []
@@ -65,4 +65,8 @@ test('el zoom no apaga el llum, ni el llum treu el zoom', async () => {
 test('les caixes creixen des del mig, i a prop de la mida normal hi torna', () => {
   assert.deepEqual(acosta([0.25, 0.5, 0.5, 0.75], 2), [0, 0.5, 0.5, 1])
   assert.deepEqual([limita(1.02, 4), limita(0.3, 4), limita(9, 4), limita(2, 4)], [1, 1, 4, 2])
+})
+
+test("els salts de zoom arriben fins on arriba la càmera", () => {
+  assert.deepEqual([1, 1.4, 4, 5, 8, 16, 20].map(fites), [[1], [1], [1, 2, 4], [1, 2, 5], [1, 2, 5, 8], [1, 2, 5, 10, 16], [1, 2, 5, 10, 20]])
 })

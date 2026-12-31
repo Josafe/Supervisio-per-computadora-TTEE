@@ -73,11 +73,13 @@ Els avisos arriben sense Tailscale, però per obrir-los sí que ha d'estar conne
 ## Provar-ho en viu
 
 A «Càmeres», toca **Prova en viu** i **Engega la càmera**. Diu el que té al davant la càmera del telèfon. Els animals que descobreixes es desen sols a la teva col·lecció, amb una foto; es pot desactivar. A la llista surten amb la foto de la fitxa; la teva es veu en obrir-los.
-Si l'animal és lluny, fes zoom amb dos dits sobre la imatge o amb els botons − i +. Toca el número per tornar a la mida normal.
+Si l'animal és lluny, fes zoom amb dos dits sobre la imatge, toca un dels números (1, 2, 5…) o hi arrossegues el dit de costat per ajustar-lo.
+Al telèfon, la càmera s'obre a pantalla completa, amb els botons com a l'aplicació de càmera: a baix, l'última foto, el botó de fer-ne una i el canvi de càmera; a dalt, atura, llum i objectiu, si en té.
+El botó de dalt a la dreta, o la tecla d'enrere, torna a la pàgina amb la càmera engegada: allà hi ha la llista sencera, els filtres i «Què vols reconèixer?».
 **Escolta els animals** diu quins ocells, granotes i altres animals sent el micròfon, amb la càmera o sense. El primer cop el telèfon demana permís per al micròfon. El so s'envia a l'ordinador, amb el que parleu a prop, i no es desa. Amb un iPhone, si al Centre de control hi ha «Mode del micròfon», tria «Espectre ampli» o «Estàndard»: «Aïllament de veu» esborra els cants.
 
-Si l'animal es mou, toca el **botó rodó** de sobre la imatge. Fa 5 fotos seguides i diu què hi ha a la més nítida, sense que s'escapi. Si es veu millor en una
-altra, toca-la. No es desen soles: per quedar-te'n una, «Desa la foto al telèfon».
+Si l'animal es mou, toca el **botó gros** de sota la imatge. Fa 5 fotos seguides i diu què hi ha a la més nítida, sense que s'escapi. Si es veu millor en una
+altra, toca-la. L'última es pot tornar a obrir tocant la miniatura mentre no surtis de la pantalla. No es desen soles: per quedar-te'n una, «Desa la foto al telèfon».
 
 Si no n'hi ha prou, «Foto amb la càmera del telèfon» obre la càmera de l'aparell amb tot el seu zoom i després diu què hi ha a la foto.
 Per posar un animal a la teva col·lecció, toca'n el nom i després **Desa'l**. D'entrada

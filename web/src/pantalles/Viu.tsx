@@ -16,7 +16,7 @@ import { useSessio } from '../sessio.ts'
 import { entreQuines, queEnFan, queEs, quiCanta, segurQue as segur } from '../text.ts'
 import { ajunta, ALT, AMPLE, grisos, haCanviat, type Passada } from '../torns.ts'
 import { canvia, classeDe, CLASSES, D_ENTRADA, TOTES, TOTS, tornsDe, type Classe } from '../tria.ts'
-import { Lent, limita, PAS, retall } from '../zoom.ts'
+import { Lent, limita, retall } from '../zoom.ts'
 import { Avis, Boto, Capcalera, Enllac, Etiqueta, Punt, TriaHabit, TriaMida } from '../ui.tsx'
 import { CADA, comprimeix, enMB, LENTA as XARXA_LENTA, Paciencia } from '../xarxa.ts'
 import { AfegeixPropi, enviaTros, type Presa } from './AfegeixPropi.tsx'
@@ -25,6 +25,7 @@ import { Detall } from './Detall.tsx'
 import { FotoTelefon, type Fotos } from './FotoTelefon.tsx'
 import { Orella } from './Orella.tsx'
 import { avisa, Requadres, type VistAqui } from './Requadres.tsx'
+import { ambDits, Visor } from './Visor.tsx'
 
 const DESA_SOL = 'desa-descobriments', ESTALVI = 'estalvia-dades', ENSENYA = 2 // dels nous, els últims: que no empenyin massa la imatge
 const COSTAT = 1280 // més gran només faria anar més a poc a poc
@@ -32,6 +33,7 @@ const MIDA = new Intl.NumberFormat('ca', { maximumFractionDigits: 1 })
 const LENTA = 20, PROVA = 3 // si en aquests segons no arriba a tantes imatges, es demanen menys píxels
 /** Es reconeixen dues imatges alhora: mentre una es mira, l'altra viatja. Els convidats, una, que es reparteixen el lloc. */
 const ALHORA = 2
+const BREU = 6000
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 function perQueNo(e: unknown): string {
@@ -63,7 +65,7 @@ export function Viu() {
   const rastre = useRef(new Rastre<Presa>()), [fluid, setFluid] = useState(0), [triga, setTriga] = useState<[number, number] | null>(null)
   const [estalvi, setEstalvi] = useState(() => localStorage.getItem(ESTALVI) === 'si'), estalvia = useRef(estalvi), [enviat, setEnviat] = useState(0)
   estalvia.current = estalvi
-  const [objectius, setObjectius] = useState<Objectiu[]>([]), [objectiu, setObjectiu] = useState(''), [foto, setFoto] = useState<Fotos | null>(null), [fent, setFent] = useState(false), tornaHi = useRef(false)
+  const [objectius, setObjectius] = useState<Objectiu[]>([]), [objectiu, setObjectiu] = useState(''), [foto, setFoto] = useState<Fotos | null>(null), [fent, setFent] = useState(false), [ple, setPle] = useState(false), [darrera, setDarrera] = useState<Fotos | null>(null), tornaHi = useRef(false)
   aturada.current = !!tocat || !!nova || !!foto || fent
   const posaZoom = (z: number) => {
     volgut.current = limita(z, lent.current?.maxim ?? 1)
@@ -287,7 +289,9 @@ export function Viu() {
     setError('')
     try {
       const animals = (vistos ?? []).filter((o) => o.mena === 'animal').map((o) => rastre.current.on(o.presa) ?? o.caixa)
-      setFoto({ ...await fesRafega(v, retall(volgut.current, lent.current.posada), onMira(animals)), feta: true })
+      const nova: Fotos = { ...await fesRafega(v, retall(volgut.current, lent.current.posada), onMira(animals)), feta: true }
+      setDarrera(nova)
+      setFoto(nova)
     } catch (e) { setError(`${missatge(e)}.`) }
     setFent(false)
   }
@@ -300,6 +304,8 @@ export function Viu() {
     return () => e.removeEventListener('cancel', plega)
   }, [])
   const nomDe = (o: Vist) => queEs(o, anomena) + curt(o), v = video.current
+  const quin = Math.max(0, objectius.findIndex((o) => o.id === (objectiu || (v?.srcObject as MediaStream | null)?.getVideoTracks()[0]?.getSettings().deviceId)))
+  const fetAra = useBreu(fet), nouAra = useBreu(nous[0] ? `Nou a la teva col·lecció: ${anomena(nous[0])}` : '')
   return (
     <div className={PAGINA}>
       <title>Prova en viu · Fauna del Delta</title>
@@ -309,13 +315,10 @@ export function Viu() {
       {sord && <Avis>{sord}</Avis>}
       {fet && <p role="status" className="rounded-lg bg-be-clar px-4 py-3 text-be">{fet}</p>}
       <div className="flex flex-wrap items-center gap-2">
-        <Boto estil={mirant ? 'buit' : 'ple'} onClick={() => { setError(''); setMirant(!mirant) }}>{mirant ? 'Atura' : 'Engega la càmera'}</Boto>
+        {!mirant && <Boto estil="ple" onClick={() => { setError(''); setPle(ambDits()); setMirant(true) }}>Engega la càmera</Boto>}
         <Boto estil={escolta || mirant ? 'buit' : 'ple'} onClick={() => { setSord(''); setEscolta(!escolta) }}>{escolta ? "Deixa d'escoltar" : 'Escolta els animals'}</Boto>
         <Boto onClick={() => { deixaCamera(); entrada.current!.click() }}>Foto amb la càmera del telèfon</Boto>
         <input ref={entrada} type="file" accept="image/*" capture="environment" onChange={rep} className="hidden" aria-label="Foto amb la càmera del telèfon" />
-        {mirant && <Boto onClick={() => setDavant(!davant)}>Canvia de càmera</Boto>}
-        {mirant && !davant && objectius.length > 0 && <select aria-label="Objectiu" className="camp w-auto" value={objectiu || (video.current?.srcObject as MediaStream | null)?.getVideoTracks()[0]?.getSettings().deviceId || ''} onChange={(e) => setObjectiu(e.target.value)}>{objectius.map((o) => <option key={o.id} value={o.id}>{o.nom}</option>)}</select>}
-        {mirant && llum !== null && <Boto aria-pressed={llum} onClick={canviaLlum}>{llum ? 'Apaga el llum' : 'Encén el llum'}</Boto>}
         {mirant && vistos && <Boto icona="mes" onClick={() => afegeix()}>Afegeix una cosa nova</Boto>}
         {!mirant && <Enllac a="/colleccio">La meva col·lecció</Enllac>}
         {!mirant && !convidat && <Enllac a="/afegits">El que heu afegit</Enllac>}
@@ -326,20 +329,16 @@ export function Viu() {
         {nous.length > ENSENYA && <p className="py-1">I {nous.length - ENSENYA} més.</p>}</>}
       </div>
       <div className={mirant ? 'flex flex-col gap-4 lg:flex-row' : 'hidden'}>
-        <div ref={marc} className="relative touch-pan-y self-center overflow-hidden rounded-xl bg-tinta lg:flex-[2]" style={{ aspectRatio: mida.join('/'), maxHeight: '68dvh', maxWidth: '100%' }}>
+        <Visor obert={mirant} ple={ple} onPle={setPle} marc={marc} proporcio={mida[0] / mida[1]} zoom={zoom} maxim={lent.current?.maxim ?? 1} onZoom={posaZoom}
+          llum={llum} onLlum={canviaLlum} objectiu={!davant && objectius.length ? { numero: quin + 1, total: objectius.length, nom: objectius[quin]!.nom } : null} onObjectiu={() => setObjectiu(objectius[(quin + 1) % objectius.length]!.id)}
+          onGira={() => setDavant(!davant)} onAtura={() => setMirant(false)} apunt={mirant && !!v?.videoWidth} fent={fent} onFoto={() => void fesFoto()} darrera={darrera && darrera.fotos[darrera.millor]!} onDarrera={() => setFoto(darrera)}
+          avis={error || falla || sord || fetAra || nouAra} xips={(veu ?? []).map((o) => ({ nom: nomDe(o), quant: Math.round(100 * (o.seguretat ?? o.confianca)), avisa: avisa(o), toca: () => setTocat(o) }))}>
           <video ref={video} muted playsInline className="h-full w-full" style={{ transform: `scale(${retall(zoom, posada)})` }} onResize={(e) => { const v = e.currentTarget; if (v.videoWidth) setMida([v.videoWidth, v.videoHeight]) }} />
           {camera && <ZonesDe filtres={camera.filtres} />}
           {veu && <Requadres vistos={veu} nom={nomDe} grup={grup} segueix={{ rastre, zoom: volgut, clau: (o) => o.presa }} />}
           {sents.size > 0 && <p aria-hidden className="absolute inset-x-2 top-2 mx-auto w-fit max-w-[95%] truncate rounded-full bg-tinta/75 px-3 py-1 text-sm text-white">Se sent: {[...sents].map(anomena).join(', ')}</p>}
-          {vistos && <div role="group" aria-label="Zoom" className="absolute inset-x-0 bottom-2 mx-auto flex w-fit items-center rounded-full bg-tinta/75 text-white">
-            <button type="button" aria-label="Allunya" disabled={zoom <= 1} onClick={() => posaZoom(zoom / PAS)} className="size-11 rounded-full text-2xl leading-none disabled:opacity-40">−</button>
-            <button type="button" aria-label="Torna a la mida normal" disabled={zoom <= 1} onClick={() => posaZoom(1)} className="min-h-11 min-w-12 font-semibold tabular-nums">{MIDA.format(zoom)}×</button>
-            <button type="button" aria-label="Acosta" disabled={zoom >= (lent.current?.maxim ?? 1)} onClick={() => posaZoom(zoom * PAS)} className="size-11 rounded-full text-2xl leading-none disabled:opacity-40">+</button>
-          </div>}
-          {mirant && !!v?.videoWidth && <button type="button" aria-label="Fes una foto" title="Fes una foto" disabled={fent} onClick={() => void fesFoto()}
-            className="absolute right-3 bottom-3 size-14 rounded-full border-4 border-white bg-white/85 bg-clip-content p-1 shadow-[0_0_0_2px_rgb(0_0_0/.45)] active:scale-95 disabled:opacity-50" />}
-          {!vistos && <p role="status" className="absolute right-20 bottom-3 left-3 rounded-lg bg-tinta/85 px-3 py-2 text-sm text-white">Engegant. El primer cop triga prop de mig minut, perquè es carreguen els models…</p>}
-        </div>
+          {!vistos && !error && <p role="status" className="absolute inset-x-3 top-3 rounded-lg bg-tinta/85 px-3 py-2 text-sm text-white">Engegant. El primer cop triga prop de mig minut, perquè es carreguen els models…</p>}
+        </Visor>
         <section aria-label="El que es veu" className="caixa flex flex-col gap-2 px-5 py-4 lg:flex-1">
           <div className="flex items-baseline justify-between gap-2"><h2 className="text-base font-semibold">El que es veu</h2>{fluid > 0 && <span className="text-sm text-gris tabular-nums">{Math.round(fluid)} imatges per segon</span>}</div>
           {veu?.length ? TOTES.map((c) => veu.some((o) => classeDe(o) === c) && <div key={c}><h3 className="mt-1 text-sm tracking-normal text-gris">{CLASSES[c]}</h3><ul>{veu.filter((o) => classeDe(o) === c).map((o, i) => (
@@ -353,7 +352,7 @@ export function Viu() {
               {!camera && o.descripcio && <span className="w-full text-sm text-gris">{o.descripcio}</span>}
               {camera && <span className="w-full text-sm"><Regla vist={o} /></span>}</li>))}</ul></div>) : vistos && <p className="text-gris">{volen?.length ? 'El que es veu és d\'un grup, una mida o uns hàbits que no has triat.' : vistos.length ? 'Res del que has triat.' : 'Res que conegui.'}</p>}
           {!!veu?.length && <p className="text-sm text-gris">Toca un nom per veure'n la fitxa o dir que no és això.</p>}
-          {vistos && <p className="text-sm text-gris">Si es mou, toca el botó rodó: fa una foto i la mira quieta. Si és lluny, acosta-ho amb dos dits sobre la imatge o amb el botó +. Si no n'hi ha prou, fes-ne una foto amb la càmera del telèfon.</p>}
+          {vistos && <p className="text-sm text-gris">Si es mou, toca el botó gros: fa una foto i la mira quieta. Si és lluny, acosta-ho amb dos dits sobre la imatge o amb els números del zoom. Si no n'hi ha prou, fes-ne una foto amb la càmera del telèfon.</p>}
           {triga && !estalvi && triga[0] - triga[1] > XARXA_LENTA && <p role="status" className="text-sm text-gris">La xarxa va lenta. <Boto onClick={() => posaEstalvi(true)}>Estalvia dades</Boto></p>}
           {vistos && v && <details className="text-sm text-gris"><summary className="flex min-h-9 cursor-pointer items-center underline underline-offset-2">Dades de la càmera</summary>
             <ul className="mt-1 flex flex-col gap-1 tabular-nums">
@@ -436,6 +435,13 @@ export function Viu() {
       }} />}
     </div>
   )
+}
+
+/** El text, només uns segons des que canvia: a pantalla completa, un avís no s'ha de quedar a sobre de la imatge. */
+function useBreu(text: string): string {
+  const [ara, setAra] = useState('')
+  useEffect(() => { setAra(text); const t = setTimeout(() => setAra(''), BREU); return () => clearTimeout(t) }, [text])
+  return ara
 }
 
 function Opcio({ premut, onClick, children }: { premut: boolean; onClick: () => void; children: string }) {

@@ -1403,3 +1403,17 @@ l'ocell és més lluny. Es compta quantes surten amb el nom bo i amb un 70 % de 
 
 - Són fotos de prop reduïdes, no ocells llunyans de veritat, i n'hi ha 3 de cada espècie: diferències de dos o tres noms no volen dir res.
 - L'estalvi, els talls i les fotos que no s'envien s'han provat al navegador de l'ordinador, amb una càmera i models falsos. Amb un telèfon i dades mòbils, no.
+
+## 53. La foto dins de la prova en viu (2026-12-30)
+
+Provat amb un Chrome sense pantalla i models falsos. La càmera era un vídeo de 1.280 × 720 a uns 27 per segon, amb una figura que es mou i que només surt nítida en
+una de cada cinc imatges.
+
+- De 12 ràfegues, 11 tenien alguna imatge nítida, i a les 11 l'ha triada. A l'altra, totes cinc eren mogudes. S'ha comprovat amb una mesura a part. La foto surt a la pantalla entre 0,4 i 0,6 segons després de tocar el botó.
+- Mentre la foto és oberta no s'envia cap imatge en viu, i en tancar-la torna a començar. Amb zoom, la foto és el tros que es veu.
+- Sense xarxa, les fotos es queden a la pantalla i es poden tornar a enviar o desar.
+
+### Límits
+
+- No s'ha provat amb cap telèfon. Amb 4K pot trigar més, i amb poca llum totes cinc poden sortir mogudes.
+- La figura és dibuixada. No s'ha mesurat si, amb aus de veritat, la més nítida encerta més el nom.

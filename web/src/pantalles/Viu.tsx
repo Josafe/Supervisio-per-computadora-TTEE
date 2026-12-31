@@ -10,6 +10,7 @@ import { descriu, grupDeVist, GRUPS, GRUPS_ANIMALS, teHabit, type Grup, type Hab
 import { PAGINA } from '../marc.tsx'
 import { Noms } from '../noms.ts'
 import { curt, frase, Plomatges } from '../plomatge.ts'
+import { fesRafega, onMira } from '../rafega.ts'
 import { AMPLADA, hiEs, Rastre } from '../rastre.ts'
 import { useSessio } from '../sessio.ts'
 import { entreQuines, queEnFan, queEs, quiCanta, segurQue as segur } from '../text.ts'
@@ -21,7 +22,7 @@ import { CADA, comprimeix, enMB, LENTA as XARXA_LENTA, Paciencia } from '../xarx
 import { AfegeixPropi, enviaTros, type Presa } from './AfegeixPropi.tsx'
 import { cami } from './Colleccio.tsx'
 import { Detall } from './Detall.tsx'
-import { FotoTelefon } from './FotoTelefon.tsx'
+import { FotoTelefon, type Fotos } from './FotoTelefon.tsx'
 import { Orella } from './Orella.tsx'
 import { avisa, Requadres, type VistAqui } from './Requadres.tsx'
 
@@ -56,14 +57,14 @@ export function Viu() {
   const [tocat, setTocat] = useState<VistAqui | null>(null), [nova, setNova] = useState<{ presa: Presa; mena: Mena } | null>(null), [fet, setFet] = useState('')
   // Mentre es mira o s'afegeix una cosa, la imatge s'atura: la que s'ha tocat no ha de fugir.
   const imatge = useRef<Blob | null>(null), aturada = useRef(false)
-  aturada.current = !!tocat || !!nova
   triades.current = camera ? new Set(TOTES) : tria // les regles d'una càmera ja diuen què miren
   // El que s'envia és el que es veu: amb zoom, només el tros del mig, que així no perd detall quan s'encongeix.
   const [zoom, setZoom] = useState(1), [posada, setPosada] = useState(1), [feta, setFeta] = useState<Mida>([COSTAT, COSTAT]), volgut = useRef(1), marc = useRef<HTMLDivElement>(null)
   const rastre = useRef(new Rastre<Presa>()), [fluid, setFluid] = useState(0), [triga, setTriga] = useState<[number, number] | null>(null)
   const [estalvi, setEstalvi] = useState(() => localStorage.getItem(ESTALVI) === 'si'), estalvia = useRef(estalvi), [enviat, setEnviat] = useState(0)
   estalvia.current = estalvi
-  const [objectius, setObjectius] = useState<Objectiu[]>([]), [objectiu, setObjectiu] = useState(''), [foto, setFoto] = useState<File | null>(null), tornaHi = useRef(false)
+  const [objectius, setObjectius] = useState<Objectiu[]>([]), [objectiu, setObjectiu] = useState(''), [foto, setFoto] = useState<Fotos | null>(null), [fent, setFent] = useState(false), tornaHi = useRef(false)
+  aturada.current = !!tocat || !!nova || !!foto || fent
   const posaZoom = (z: number) => {
     volgut.current = limita(z, lent.current?.maxim ?? 1)
     setZoom(volgut.current)
@@ -277,7 +278,19 @@ export function Viu() {
   /** Mentre la càmera del telèfon és oberta, la d'aquí s'ha de deixar anar: no n'hi pot haver dues. */
   const deixaCamera = () => { if (mirant) { tornaHi.current = true; setMirant(false) } }
   const torna = () => { setFoto(null); if (tornaHi.current) { tornaHi.current = false; setMirant(true) } }
-  const rep = (e: ChangeEvent<HTMLInputElement>) => { setError(''); setFoto(e.target.files?.[0] ?? null); e.target.value = '' }
+  const rep = (e: ChangeEvent<HTMLInputElement>) => { setError(''); const f = e.target.files?.[0]; setFoto(f ? { fotos: [f], millor: 0, feta: false } : null); e.target.value = '' }
+  /** Una foto d'aquí mateix, sense esperar cap altra aplicació: l'animal potser ja no hi seria (RF-53). */
+  const fesFoto = async () => {
+    const v = video.current!
+    if (fent || !lent.current || v.readyState < 2) return
+    setFent(true)
+    setError('')
+    try {
+      const animals = (vistos ?? []).filter((o) => o.mena === 'animal').map((o) => rastre.current.on(o.presa) ?? o.caixa)
+      setFoto({ ...await fesRafega(v, retall(volgut.current, lent.current.posada), onMira(animals)), feta: true })
+    } catch (e) { setError(`${missatge(e)}.`) }
+    setFent(false)
+  }
   const cancela = useRef(torna)
   cancela.current = torna
   const entrada = useRef<HTMLInputElement>(null)
@@ -323,7 +336,9 @@ export function Viu() {
             <button type="button" aria-label="Torna a la mida normal" disabled={zoom <= 1} onClick={() => posaZoom(1)} className="min-h-11 min-w-12 font-semibold tabular-nums">{MIDA.format(zoom)}×</button>
             <button type="button" aria-label="Acosta" disabled={zoom >= (lent.current?.maxim ?? 1)} onClick={() => posaZoom(zoom * PAS)} className="size-11 rounded-full text-2xl leading-none disabled:opacity-40">+</button>
           </div>}
-          {!vistos && <p role="status" className="absolute inset-x-3 bottom-3 rounded-lg bg-tinta/85 px-3 py-2 text-sm text-white">Engegant. El primer cop triga prop de mig minut, perquè es carreguen els models…</p>}
+          {mirant && !!v?.videoWidth && <button type="button" aria-label="Fes una foto" title="Fes una foto" disabled={fent} onClick={() => void fesFoto()}
+            className="absolute right-3 bottom-3 size-14 rounded-full border-4 border-white bg-white/85 bg-clip-content p-1 shadow-[0_0_0_2px_rgb(0_0_0/.45)] active:scale-95 disabled:opacity-50" />}
+          {!vistos && <p role="status" className="absolute right-20 bottom-3 left-3 rounded-lg bg-tinta/85 px-3 py-2 text-sm text-white">Engegant. El primer cop triga prop de mig minut, perquè es carreguen els models…</p>}
         </div>
         <section aria-label="El que es veu" className="caixa flex flex-col gap-2 px-5 py-4 lg:flex-1">
           <div className="flex items-baseline justify-between gap-2"><h2 className="text-base font-semibold">El que es veu</h2>{fluid > 0 && <span className="text-sm text-gris tabular-nums">{Math.round(fluid)} imatges per segon</span>}</div>
@@ -338,7 +353,7 @@ export function Viu() {
               {!camera && o.descripcio && <span className="w-full text-sm text-gris">{o.descripcio}</span>}
               {camera && <span className="w-full text-sm"><Regla vist={o} /></span>}</li>))}</ul></div>) : vistos && <p className="text-gris">{volen?.length ? 'El que es veu és d\'un grup, una mida o uns hàbits que no has triat.' : vistos.length ? 'Res del que has triat.' : 'Res que conegui.'}</p>}
           {!!veu?.length && <p className="text-sm text-gris">Toca un nom per veure'n la fitxa o dir que no és això.</p>}
-          {vistos && <p className="text-sm text-gris">Si és lluny, acosta-ho amb dos dits sobre la imatge o amb el botó +. Si no n'hi ha prou, fes-ne una foto amb la càmera del telèfon.</p>}
+          {vistos && <p className="text-sm text-gris">Si es mou, toca el botó rodó: fa una foto i la mira quieta. Si és lluny, acosta-ho amb dos dits sobre la imatge o amb el botó +. Si no n'hi ha prou, fes-ne una foto amb la càmera del telèfon.</p>}
           {triga && !estalvi && triga[0] - triga[1] > XARXA_LENTA && <p role="status" className="text-sm text-gris">La xarxa va lenta. <Boto onClick={() => posaEstalvi(true)}>Estalvia dades</Boto></p>}
           {vistos && v && <details className="text-sm text-gris"><summary className="flex min-h-9 cursor-pointer items-center underline underline-offset-2">Dades de la càmera</summary>
             <ul className="mt-1 flex flex-col gap-1 tabular-nums">
@@ -410,7 +425,7 @@ export function Viu() {
       )}
       {camera && <p className="max-w-150 text-sm text-gris">Es veu què en faria {camera.nom} ara mateix, sense avisar ningú. Les zones es posen sobre la imatge d'aquest aparell. {comprova(camera)}</p>}
       {!mirant && !camera && <p className="max-w-150 text-gris">Diu l'espècie dels animals, les plantes i les algues, entre les del Delta i les invasores que hi poden arribar, i el nom de moltes coses. Escoltant, coneix ocells, granotes, gripaus i alguns mamífers.</p>}
-      {foto && <FotoTelefon fitxer={foto} torns={que.split(' ')} nom={nomDe} grup={grup} onToca={setTocat} onTanca={torna}
+      {foto && <FotoTelefon fotos={foto} torns={que.split(' ')} nom={nomDe} grup={grup} onToca={setTocat} onTanca={torna}
         tria={(tots) => senseFons(tots).filter((o) => triades.current.has(classeDe(o)))}
         detall={(o, mida) => o.especie ? (segur(o) ? `${descriu(fitxa(o.especie), lloc)} ${frase(o)}`.trim() : entreQuines(o, anomena)) + (o.mena === 'animal' && massaPetit(o, mida) ? ' Es veu petit i el nom pot fallar: fes més zoom.' : '') : o.descripcio ?? ''} />}
       {tocat && <Detall vist={tocat} presa={tocat.presa} lloc={lloc} cameres={cameres} camera={camera} onCanvi={refrescaCameres} onNoHoEs={() => afegeix(tocat)} onTanca={() => { setTocat(null); refrescaTinc() }} />}

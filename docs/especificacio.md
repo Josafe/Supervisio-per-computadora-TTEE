@@ -393,6 +393,15 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
   - Una petició penjada es talla al cap de 20 segons i es torna a provar. El primer cop s'esperen 150, perquè es carreguen els models.
   - Si una foto feta amb la càmera del telèfon no es pot enviar, es pot tornar a provar o desar al telèfon.
   - Sense cobertura no es reconeix res: els models són a l'ordinador.
+- **RF-53** Fer una foto sense sortir de la prova en viu i mirar-la quieta, per a les aus que es mouen. Demanat pel propietari el 2026-12-30. Els
+  detalls són una proposta, per confirmar.
+  - El botó rodó de sobre la imatge fa 5 fotos seguides, en uns 0,3 segons, i mira la més nítida. Es poden veure totes i tocar-ne una altra: es mira de nou.
+  - La nitidesa es compara a l'animal més gran que es veu o, si no se'n veu cap, al mig de la imatge.
+  - La foto és el que es veu a la pantalla, amb el zoom que hi hagi, i fa 1.920 píxels de llarg com a molt.
+  - Mentre es mira la foto, la prova en viu s'atura. En tancar-la, continua.
+  - Es pot fer sense cobertura, i tornar-ho a provar després. No es desa sola: hi ha «Desa la foto al telèfon», també a les de la càmera del telèfon. En
+    tancar-la es perd.
+  - No es demana la foto a la càmera (`takePhoto`), que dona més píxels però triga: l'au ja no hi seria. Per a això hi ha «Foto amb la càmera del telèfon».
 
 ## Com sabrem si funciona
 

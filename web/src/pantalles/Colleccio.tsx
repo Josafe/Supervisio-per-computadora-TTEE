@@ -37,7 +37,7 @@ export function Colleccio() {
       {!dades ? (error ? <ErrorServidor error={error} torna={refresca} /> : <Carregant que="la teva col·lecció" />) : <>
         <section aria-labelledby="quants" className="caixa flex flex-col gap-3 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="quants" className="text-lg">{quants(dades.length, 'espècie', 'espècies')}</h2>
-            <label className="flex items-center gap-2 text-sm whitespace-nowrap text-gris">Compara amb el<select value={lloc} onChange={(e) => setLloc(e.target.value as Lloc)} className="camp w-auto!">{(Object.keys(LLOCS) as Lloc[]).map((l) => <option key={l} value={l}>{LLOCS[l]}</option>)}</select></label></div>
+            <label className="flex flex-wrap items-center gap-x-2 text-sm text-gris">Compara amb el<select value={lloc} onChange={(e) => setLloc(e.target.value as Lloc)} className="camp w-auto!">{(Object.keys(LLOCS) as Lloc[]).map((l) => <option key={l} value={l}>{LLOCS[l]}</option>)}</select></label></div>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">{[...progres(especies, tinc, lloc)].map(([g, { tinc: fets, total }]) => (
             <button key={g} type="button" aria-pressed={grup === g} onClick={() => { setGrup(grup === g ? '' : g); setMostra(DE_COP) }} className={`flex flex-col gap-1.5 rounded-lg border p-3 text-left ${grup === g ? 'border-accent bg-accent-clar' : 'border-vora'}`}>
               <span className="font-semibold">{MOLTS[g] ?? g}</span><Barra fet={fets} total={total} nom={MOLTS[g] ?? g} /><span className="text-sm text-gris tabular-nums">{fets} de {total}</span></button>))}</div>

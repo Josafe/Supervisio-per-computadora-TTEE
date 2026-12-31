@@ -22,6 +22,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from PIL import Image
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.requests import ClientDisconnect
 
 from fauna import animals as detector_animals
 from fauna import filtres as motor
@@ -290,6 +291,11 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
     @app.exception_handler(Conflicte)
     async def conflicte(_request, error):
         return JSONResponse({"detail": str(error)}, 409)
+
+    @app.exception_handler(ClientDisconnect)
+    async def s_ha_tallat(_request, _error):
+        # Passa sovint amb poca cobertura (RF-52), i no és cap avaria. Ja no hi ha ningú per llegir la resposta.
+        return JSONResponse({"detail": "la connexió s'ha tallat a mitges"}, 400)
 
     # --- entrar i sortir (RF-20)
 

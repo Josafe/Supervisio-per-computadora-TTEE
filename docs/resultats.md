@@ -1429,3 +1429,25 @@ Provat amb un Chrome sense pantalla, tocs simulats, models falsos i vídeos com 
 ### Límits
 
 - No s'ha provat amb cap telèfon. La tecla d'enrere de l'Android s'ha provat amb la tecla Esc de l'ordinador, que fa el mateix segons el navegador.
+
+## 55. Les pantalles, provades soles (2026-12-31)
+
+`npm run pantalles --prefix web` engega l'aplicació amb dades a part i models falsos, obre un Chrome sense finestra i en fa vuit recorreguts: entrar, 14
+pantalles a tres mides, analitzar una foto i repassar-la, afegir i esborrar una càmera, la prova en viu, la prova en viu sense permís, i un convidat.
+Toca els botons amb el ratolí i no accepta un botó tapat. Triga mig minut.
+
+**Detecten errors.** En una còpia del projecte s'han posat vuit errors a posta, un per recorregut, i han fallat tots vuit. Per exemple: la càmera es
+quedava encesa en aturar-la, o una resposta de Repàs que no s'havia desat no ho deia.
+
+**El que han trobat de veritat:**
+
+- A «La meva col·lecció», en un telèfon de 320 píxels d'ample, un desplegable feia sortir la pàgina de la pantalla. Arreglat.
+- Si un telèfon tallava la connexió a mitja imatge, el servidor ho tractava com una avaria i n'escrivia l'error sencer. No es perdia res. Arreglat.
+- En obrir l'aplicació es baixen 1,2 MB de noms d'espècies sense comprimir, i el servidor triga 0,3 segons a preparar-los. **Per fer.**
+- Un convidat amb la invitació caducada que torna a obrir l'aplicació troba l'entrada amb usuari i contrasenya, sense cap explicació. **Per fer.**
+
+### Límits
+
+- És el Chrome d'ordinador fent de telèfon: ni un telèfon de veritat, ni un iPhone. La càmera és un dibuix.
+- Els models són falsos: no diu res de si els noms són bons.
+- No comprova si una pantalla és lletja, ni els recorreguts que no hi són: dibuixar zones, el mapa, el so, els avisos al telèfon i la càmera que es mou.

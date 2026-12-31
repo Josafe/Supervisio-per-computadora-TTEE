@@ -1,3 +1,4 @@
+import asyncio
 import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -27,6 +28,22 @@ class TestViu(ProvaAPI):
     def test_amb_l_estalvi_de_dades_arriba_en_webp(self):
         self.assertEqual(self.mira(foto(format="WEBP")), self.mira())
         self.mira(foto(format="PNG"), 422)
+
+    def test_si_el_telefon_penja_a_mitja_imatge_no_es_cap_avaria(self):
+        arriba = [{"type": "http.request", "body": foto()[:50], "more_body": True}, {"type": "http.disconnect"}]
+        respost = []
+
+        async def rep():
+            return arriba.pop(0) if arriba else {"type": "http.disconnect"}
+
+        async def envia(missatge):
+            respost.append(missatge)
+
+        peticio = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "POST", "scheme": "http", "path": "/api/viu", "raw_path": b"/api/viu",
+                   "query_string": b"", "root_path": "", "client": ("127.0.0.1", 1), "server": ("localhost", 80),
+                   "headers": [(b"host", b"localhost"), (b"cookie", b"fauna_sessio=sessio-de-prova")]}
+        asyncio.run(self.client.app(peticio, rep, envia))  # sense l'arranjament, aquí saltava ClientDisconnect
+        self.assertEqual(respost[0]["status"], 400)
 
     def test_ho_diu_tot_i_no_desa_res(self):
         abans = sorted(self.arrel.rglob("*"))

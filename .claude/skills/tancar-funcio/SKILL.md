@@ -14,8 +14,9 @@ Segueix els passos en ordre. Si un falla, arregla'l abans de continuar. Si no es
 
 ## 2. Prova-ho com ho faria una persona
 
-Si canvia una pantalla, obre-la al navegador amb una aplicació de prova: un altre port, una carpeta de resultats buida i models falsos.
-No facis servir l'aplicació del propietari ni les seves dades.
+Si canvia una pantalla, afegeix el recorregut nou a `web/pantalles/pantalles.test.ts`. Engega sol una aplicació de prova, amb dades a part i models
+falsos (`tests/servidor_pantalles.py`). No facis servir l'aplicació del propietari ni les seves dades. Mira també una imatge de com queda: les proves
+no diuen si és lleig.
 
 - Mides de telèfon dret (390 × 750), petit (320 × 560) i girat (780 × 340), i d'ordinador.
 - Botons de 44 píxels o més. Res tapat ni fora de la pantalla.

@@ -119,7 +119,8 @@ S'obre a http://localhost:8770, només des d'aquest ordinador. Per obrir-la al t
 http://localhost:8770/docs (necessita internet). Per programar les pantalles, amb el servidor
 engegat, `npm run dev` dins de `web`.
 
-Passar totes les proves, de Python i de la web, en poc més d'un minut:
+Passar totes les proves, en poc més d'un minut. Les de les pantalles obren l'aplicació en un Chrome o un Edge sense finestra,
+amb dades d'usar i llençar i models falsos (`npm run pantalles --prefix web`, si es volen soles):
 
 ```powershell
 .venv/Scripts/python -X utf8 scripts/proves.py

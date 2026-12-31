@@ -30,11 +30,13 @@ Què ve primer. És una proposta: el propietari en pot canviar l'ordre.
 
 **Ho pot fer l'assistent sol**, amb permís per al commit:
 
-1. Proves automàtiques de les pantalles principals al navegador (fase 3).
-2. Comptar quants n'hi ha alhora de la mateixa espècie, per notar que n'arriben més (fase 4). Abans cal mesurar fins a quants
+1. Que l'aplicació s'obri gastant menys dades: cada cop baixa 1,2 MB de noms d'espècies sense comprimir. Important per a la sortida al camp (RF-52).
+2. Que un convidat amb la invitació caducada, si torna a obrir l'aplicació, vegi que ha de demanar un enllaç nou. Ara li surt l'entrada amb
+   usuari i contrasenya, sense cap explicació.
+3. Comptar quants n'hi ha alhora de la mateixa espècie, per notar que n'arriben més (fase 4). Abans cal mesurar fins a quants
    compta bé: en un grup dens, el seguiment no serveix.
-3. Retirar les dues pàgines antigues (fase 3).
-4. Tornar a mesurar el seguiment amb vídeos nous (fase V). Cal permís per baixar-los.
+4. Retirar les dues pàgines antigues (fase 3).
+5. Tornar a mesurar el seguiment amb vídeos nous (fase V). Cal permís per baixar-los.
 
 **Ho ha de fer el propietari:**
 
@@ -151,7 +153,7 @@ Primer es dissenyen les pantalles i s'aproven; després es programen.
 - [x] Entrada amb usuari i contrasenya (`scripts/usuaris.py`, `fauna/usuaris.py`).
 - [x] Preparar el servidor per obrir-lo per una xarxa privada amb HTTPS (`--telefon`).
 - [x] Instal·lar Tailscale a l'ordinador i al telèfon, i provar-ho: [telefon.md](telefon.md). Fet pel propietari.
-- [ ] Tests automàtics dels camins principals al navegador. Ara es proven amb guions provisionals, que no es desen.
+- [x] Tests automàtics dels camins principals al navegador (`npm run pantalles --prefix web`; [resultats.md](resultats.md), 55).
 - [ ] Repassar els noms en català: gairebé tots venen de Wikidata.
 - [ ] Retirar les dues pàgines antigues.
 

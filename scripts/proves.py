@@ -1,4 +1,4 @@
-"""Passa totes les proves, les de Python i les de la web, en grups que van alhora.
+"""Passa totes les proves, les de Python, les de la web i les de les pantalles al navegador, en grups que van alhora.
 
     .venv/Scripts/python -X utf8 scripts/proves.py
 
@@ -53,7 +53,8 @@ def main():
     npm = shutil.which("npm")
     feines = [(nom, python + llista, ARREL, len(llista)) for nom, llista in grups() if llista]
     if npm:
-        feines += [("tipus de la web", [npm, "run", "check"], ARREL / "web"), ("web", [npm, "test"], ARREL / "web")]
+        feines += [("tipus de la web", [npm, "run", "check"], ARREL / "web"), ("web", [npm, "test"], ARREL / "web"),
+                   ("pantalles", [npm, "run", "pantalles"], ARREL / "web")]
     with ThreadPoolExecutor(len(feines)) as fils:
         fets = list(fils.map(lambda f: executa(*f), feines))
     print("".join(error for _, _, error in fets))

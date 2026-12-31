@@ -44,6 +44,7 @@ so ──────────> so.py (BirdNET+)
 | La prova en viu, al telèfon | `web/src/pantalles/Viu.tsx` i `Visor.tsx`; `noms.ts`, `rastre.ts`, `zoom.ts`, `rafega.ts`, `xarxa.ts`, `escolta.ts` |
 | Les adreces de l'API | `fauna/api.py`, i `web/src/api.ts` a l'altra banda |
 | Entrada, convidats i seguretat | `fauna/usuaris.py`, `fauna/proteccio.py`, `fauna/persones.py` |
+| Les proves de les pantalles | `web/pantalles/`, i `tests/servidor_pantalles.py`, l'aplicació de prova |
 | Espècies, orígens i fitxes | `dades/*.csv`, fets pels guions `llista_*.py`, `classifica_fauna.py` i `fa_fitxes.py`. No s'editen a mà si un guió els refà |
 
 Cada fitxer comença dient què fa.

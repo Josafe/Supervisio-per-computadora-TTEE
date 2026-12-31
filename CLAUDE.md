@@ -47,7 +47,14 @@ Comença per `docs/context.md`: és curt. De la resta, obre només el que calgui
 .venv/Scripts/python -X utf8 scripts/proves.py
 ```
 
-Passa totes les proves, de Python i de la web, en paral·lel. Una de sola: `.venv/Scripts/python -X utf8 -m unittest tests.test_filtres`.
+Passa totes les proves, de Python, de la web i de les pantalles al navegador, en paral·lel. Una de sola: `.venv/Scripts/python -X utf8 -m unittest tests.test_filtres`.
+
+```powershell
+npm run pantalles --prefix web
+```
+
+Només les pantalles: les obre en un navegador sense finestra i les toca com una persona, amb models falsos i dades a part. Si una falla, en diu
+on és la imatge. Els recorreguts són a `web/pantalles/pantalles.test.ts`.
 
 ```powershell
 npm run build --prefix web

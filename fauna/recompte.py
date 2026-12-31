@@ -1,4 +1,5 @@
 """Compara els ocells que ha comptat una persona amb els que troba el sistema (fase V del full de ruta)."""
+from statistics import median_low
 
 
 def llegeix_ocells(text):
@@ -30,3 +31,17 @@ def resum(files):
         video["perduts"] += max(0, ocells - trobats)
         video["sobren"] += max(0, trobats - ocells)
     return videos
+
+
+SEGUR = 0.4  # per comptar cal estar-ne més segur que per mirar: amb menys, un mateix ocell surt més sovint dues vegades
+
+
+def alhora(per_fotograma, fps):
+    """Quants n'hi ha junts, com a mínim, segons quants se n'han comptat a cada fotograma d'un vídeo.
+
+    És el màxim que s'aguanta: la mediana d'un segon. Un sol fotograma pot tenir una caixa de més o de menys.
+    """
+    tros = max(1, round(fps))
+    if not per_fotograma:
+        return 0
+    return max(median_low(per_fotograma[i:i + tros]) for i in range(max(1, len(per_fotograma) - tros + 1)))

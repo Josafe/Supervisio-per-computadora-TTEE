@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { avui, csv, deMes, dia, durada, encaraHiEra, noHoEs, nomLliure, percentatge, perQue, pla, propostes, quants, queHiFaElSo, queEnFan, entreQuines, queEs, queSHaMirat, quiCanta } from '../src/text.ts'
+import { avui, csv, deMes, dia, durada, encaraHiEra, noHoEs, nomLliure, percentatge, perQue, pla, propostes, quants, quantsAlhora, queHiFaElSo, queEnFan, entreQuines, queEs, queSHaMirat, quiCanta } from '../src/text.ts'
 
 test('dates en català', () => {
   assert.equal(dia('2026-05-14'), '14 de maig de 2026')
@@ -48,6 +48,11 @@ test('un animal que es queda davant de la càmera', () => {
   assert.equal(encaraHiEra([un(1, '07:42')]), "S'ha tornat a veure en 1 tros més. L'últim, a les 07:42.")
   assert.equal(encaraHiEra([un(9, '07:42'), un(0, null), un(12, '08:01')]), "S'ha tornat a veure en 12 trossos més. L'últim, a les 08:01.")
   assert.match(encaraHiEra([un(3, '07:42', 'cant')]), /tornat a sentir en 3/)
+})
+
+test('quants alhora', () => {
+  for (const res of [null, undefined, 0, 1]) assert.equal(quantsAlhora(res), '')
+  assert.equal(quantsAlhora(4), 'Com a mínim 4 alhora')
 })
 
 test('el que se sent', () => {

@@ -5,7 +5,7 @@ import { LlistaNoms, useCataleg } from '../cataleg.tsx'
 import { useDades } from '../dades.ts'
 import { Icona } from '../icones.tsx'
 import { PAGINA, useRefrescaPendents } from '../marc.tsx'
-import { dia, encaraHiEra, ETIQUETES, MESOS, noHoEs, percentatge, perQue, propostes, queHiFaElSo, sIdentifica, LLOCS } from '../text.ts'
+import { dia, encaraHiEra, ETIQUETES, MESOS, noHoEs, percentatge, perQue, propostes, quantsAlhora, queHiFaElSo, sIdentifica, LLOCS } from '../text.ts'
 import { Avis, Barra, Boto, Capcalera, Carregant, Enllac, ErrorServidor, Etiqueta, Reproductor, TiraMesos } from '../ui.tsx'
 
 const LIMIT = 200
@@ -157,6 +157,7 @@ function Casos({ inicials, primer, mes, torna }: { inicials: Objecte[][]; primer
             <span className="text-gris md:hidden"> · {percentatge(o.confianca)}</span></div>
           <p className="hidden md:block">{perQue(o, especie)}</p>
           {o.ajuda && <p>{queHiFaElSo(o, nom)}</p>}
+          {quantsAlhora(o.alhora) && <p>{quantsAlhora(o.alhora)}, de la mateixa espècie.</p>}
           </>}
           {repetit && <p>{repetit}</p>}
         </div>

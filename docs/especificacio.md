@@ -409,6 +409,13 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
   - Amb pantalla tàctil s'obre a pantalla completa. Els noms del que es veu surten a sobre de la imatge i es poden tocar. Amb la tecla d'enrere o el botó de reduir es torna a la pàgina, amb la càmera engegada.
   - Amb el telèfon girat, els botons van als costats i la imatge ocupa tota l'alçada.
   - No s'enganya amb l'enquadrament: es veu la imatge sencera, que és la que es reconeix, encara que quedin franges negres.
+- **RF-55** Dir quants ocells de la mateixa espècie hi ha alhora. Els detalls són una proposta, per confirmar.
+  - Sempre com a mínim: «Com a mínim 4 alhora». En un grup gran, o si són petits, se'n perden ([resultats.md](resultats.md), 57). Si n'hi ha un de sol no es diu res.
+  - En una foto compten els de la mateixa espècie, si el model n'està prou segur i el detector els veu amb un 40 % de seguretat o més. En un vídeo, el màxim que s'aguanta un segon.
+  - Surt a l'anàlisi, al repàs i a la llista d'espècies, on és el màxim que se n'ha vist mai o en aquell període.
+  - En una càmera en directe, si n'arriben més mentre el cas és obert (RF-26), el número del cas puja. No torna a avisar.
+  - Els animals que no són ocells no es compten: el seu detector no s'ha mesurat per a això.
+  - El que ja s'havia analitzat abans no té número.
 
 ## Com sabrem si funciona
 

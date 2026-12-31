@@ -121,6 +121,9 @@ export function encaraHiEra(cas: Pick<Objecte, 'tipus' | 'repeticions' | 'ultim_
   return `S'ha tornat a ${o.tipus === 'cant' ? 'sentir' : 'veure'} en ${quants(o.repeticions, 'tros', 'trossos')} més. L'últim, a les ${o.ultim_cop!.slice(11, 16)}.`
 }
 
+/** Sempre com a mínim: en un grup gran, o si són petits, se'n perden (docs/resultats.md, 57). */
+export const quantsAlhora = (alhora: number | null | undefined) => (alhora && alhora > 1 ? `Com a mínim ${alhora.toLocaleString('ca')} alhora` : '')
+
 /** Les espècies que el model proposa més vegades en un grup, amb quantes. */
 export function propostes(grup: Pick<Objecte, 'proposada'>[], quantes = 4): [string, number][] {
   const compte = new Map<string, number>()

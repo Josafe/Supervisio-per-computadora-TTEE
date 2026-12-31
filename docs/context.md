@@ -89,6 +89,7 @@ Abans de provar una idea, mira si és aquí.
 | Fotos | Fotos lliures, de prop i triades | Fotos llunyanes del Delta |
 | Vídeo | Cinc vídeos de Commons i un del propietari, en una terrassa | Vídeos que no hagin servit per ajustar-lo |
 | Telèfon | La prova en viu, pel propietari: requadres i zoom al seu Android (RF-46), i la foto (RF-53) | RF-47 a RF-52 i RF-54, un iPhone, el camp amb dades mòbils |
+| Comptar quants n'hi ha alhora | 84 fotos i 15 imatges de vídeo, fins a una desena d'ocells (57) | Un estol de veritat al Delta |
 | So | Gravacions fetes a prop, amb soroll inventat | Un telèfon a fora, un micròfon fix |
 | Càmera connectada | Càmeres simulades | Cap de veritat |
 | Càmera amb zoom | Càmera, vídeo i paisatge simulats | Cap de veritat |

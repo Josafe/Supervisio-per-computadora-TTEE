@@ -18,7 +18,7 @@ const WEB = resolve(import.meta.dirname, '..'), PROJECTE = resolve(WEB, '..')
 const FALLES = join(tmpdir(), 'fauna-pantalles')
 const PYTHON = ['.venv/Scripts/python.exe', '.venv/bin/python'].map((p) => join(PROJECTE, p)).find((p) => existsSync(p)) ?? 'python'
 
-let carpeta: string, servidor: ChildProcess, navegador: Navegador, app: { adreca: string; usuari: string; clau: string; foto: string }, sessio: string
+let carpeta: string, servidor: ChildProcess, navegador: Navegador, app: { adreca: string; usuari: string; clau: string; foto: string; estol: string }, sessio: string
 let queixes = '' // el que el servidor escriu quan alguna cosa va malament
 let camera: number // la que hi ha des del principi
 
@@ -81,7 +81,7 @@ function prova(nom: string, opcions: Opcions, fes: (p: Pagina) => Promise<void>)
 /** Puja una foto per una càmera i espera que estigui analitzada. */
 async function analitza(nom: string) {
   const { id } = await (await demana('/analisis', 'POST', { nom, camera, mes: 5 })).json()
-  await demana(`/analisis/${id}/fitxers/foto.jpg`, 'PUT', readFileSync(app.foto))
+  await demana(`/analisis/${id}/fitxers/foto.jpg`, 'PUT', readFileSync(app.estol))
   await demana(`/analisis/${id}/comenca`, 'POST')
   for (let k = 0; k < 100; k++) {
     const { estat, error } = await (await demana(`/analisis/${id}`)).json()
@@ -129,6 +129,7 @@ const PANTALLES: Record<string, string>[] = [
   { '/': 'Inici', '/repas': 'Repàs', '/cameres': 'Càmeres', '/cameres/nova': 'Afegeix una càmera', '/cameres/CAMERA': 'Bassa de prova', '/mapa': 'Mapa', '/viu': 'Prova en viu' },
   { '/analisis': 'Anàlisis', '/analisis/ANALISI': 'Pantalles 2', '/especies': 'Espècies', '/afegits': 'Afegits', '/colleccio': 'La meva col·lecció', '/compte': 'El teu compte', '/no-existeix': 'No hi és' },
 ]
+const AMB_DOS = ['/repas', '/analisis/ANALISI', '/especies'] // surten a la foto amb dos ocells
 PANTALLES.forEach((unes, k) => prova(`les pantalles es veuen bé a tres mides: ${Object.values(unes).join(', ')}`, {}, async (p) => {
   const analisi = await analitza(`Pantalles ${k + 1}`), malament: string[] = []
   for (const [cami, titol] of Object.entries(unes)) {
@@ -137,6 +138,7 @@ PANTALLES.forEach((unes, k) => prova(`les pantalles es veuen bé a tres mides: $
     for (const [ample, alt, dits] of MIDES) {
       await p.mida(ample, alt, dits)
       await p.fins(`screen.width === ${ample}`, 'la mida nova')
+      if (AMB_DOS.includes(cami)) await p.diu('Com a mínim 2 alhora')
       malament.push(...(await p.mira<string[]>(REVISA)).map((m) => `${cami}, a ${ample} × ${alt}: ${m}`))
     }
   }

@@ -32,7 +32,7 @@ from fauna.so import CANT
 PREPARANT, PENDENT, EN_MARXA, FETA, FALLADA, CANCELLADA = (
     "preparant", "pendent", "en_marxa", "feta", "fallada", "cancellada")
 VIVES = PREPARANT, PENDENT, EN_MARXA  # encara s'han de fer o s'estan fent
-VERSIO = 13
+VERSIO = 14
 DIES_COLLECCIO = 90  # el que es guarda la d'un convidat des de l'últim cop que l'ha fet servir
 COLLECCIONS_CONVIDAT, VISTOS_CONVIDAT = 100, 300  # quantes n'hi pot haver, i quants animals a cada una
 AMB_ESPECIE = (*IDENTIFICABLES, CANT)
@@ -61,6 +61,8 @@ REPETICIONS = """
 ALTER TABLE objectes ADD COLUMN ultim_cop TEXT;
 ALTER TABLE objectes ADD COLUMN repeticions INTEGER NOT NULL DEFAULT 0;
 """
+# Quants ocells de la mateixa espècie hi havia junts, com a mínim (RF-55). NULL: no se sap.
+ALHORA = "ALTER TABLE objectes ADD COLUMN alhora INTEGER;"
 # El nom no distingeix majúscules. caduca: segons des de 1970.
 USUARIS = """
 CREATE TABLE usuaris (
@@ -177,7 +179,7 @@ ALTER TABLE cameres ADD COLUMN recorre INTEGER NOT NULL DEFAULT 0;
 # De cada versió a la següent.
 MIGRACIONS = {1: CAMERES + "ALTER TABLE analisis ADD COLUMN camera INTEGER REFERENCES cameres(id) ON DELETE SET NULL;",
               2: USUARIS, 3: "ALTER TABLE objectes ADD COLUMN so TEXT;", 4: DIRECTE, 5: REPETICIONS, 6: TELEFONS,
-              7: CONVIDATS, 8: PROPIS, 9: COLLECCIO_USUARIS, 10: COLLECCIO + PASSA_COLLECCIONS, 11: PUNTS, 12: MOVIMENT}
+              7: CONVIDATS, 8: PROPIS, 9: COLLECCIO_USUARIS, 10: COLLECCIO + PASSA_COLLECCIONS, 11: PUNTS, 12: MOVIMENT, 13: ALHORA}
 ESQUEMA = CAMERES + USUARIS + """
 CREATE TABLE analisis (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -230,7 +232,7 @@ CREATE TABLE objectes (
 );
 CREATE INDEX objectes_analisi ON objectes(analisi);
 CREATE INDEX objectes_resultat ON objectes(resultat, veredicte);
-""" + DIRECTE + REPETICIONS + TELEFONS + CONVIDATS + PROPIS + COLLECCIO + PUNTS + MOVIMENT
+""" + DIRECTE + REPETICIONS + TELEFONS + CONVIDATS + PROPIS + COLLECCIO + PUNTS + MOVIMENT + ALHORA
 # Un objecte amb el que cal saber de la seva anàlisi.
 OBJECTES = f"""(SELECT o.*, a.nom analisi_nom, a.camera, c.nom camera_nom, coalesce(json_extract(a.filtres, '$.lloc'), '{EBRE}') lloc FROM objectes o
     JOIN analisis a ON a.id = o.analisi LEFT JOIN cameres c ON c.id = a.camera)"""
@@ -774,9 +776,13 @@ class BaseDades:
                  analisi["creada"], f"-{MINUTS_FORA} minutes")):
             oberts.setdefault((o["tipus"], o["proposada"], o["resultat"]), o["id"])
         repetides = [f for f in files if (f["objecte"], f["proposada"], f["resultat"]) in oberts]
-        casos = {oberts[f["objecte"], f["proposada"], f["resultat"]] for f in repetides}
-        con.executemany("UPDATE objectes SET ultim_cop = ?, repeticions = repeticions + 1 WHERE id = ?",
-                        [(analisi["creada"], cas) for cas in casos])
+        casos = {}  # {cas: quants n'hi ha junts ara}
+        for f in repetides:
+            cas = oberts[f["objecte"], f["proposada"], f["resultat"]]
+            casos[cas] = max(casos.get(cas, 0), int(f.get("alhora") or 0))
+        con.executemany("""UPDATE objectes SET ultim_cop = ?, repeticions = repeticions + 1,
+                                  alhora = nullif(max(coalesce(alhora, 0), ?), 0) WHERE id = ?""",
+                        [(analisi["creada"], junts, cas) for cas, junts in casos.items()])
         return repetides
 
     def importa(self, carpeta, filtres, files, respostes):
@@ -802,7 +808,7 @@ class BaseDades:
     @staticmethod
     def _desa_objectes(con, id_analisi, files, data):
         camps = ("fitxer", "numero", "tipus", "data", "mes", "proposada", "confianca", "resultat", "altres", "caixa",
-                 "primer_segon", "fotogrames", "vots", "retall", "so")
+                 "primer_segon", "fotogrames", "vots", "retall", "so", "alhora")
         con.executemany(f"INSERT INTO objectes (analisi, {', '.join(camps)}) VALUES (?, {_marques(camps)})",
                         [(id_analisi, *(f[c] for c in camps)) for f in (_objecte(f, data) for f in files)])
 
@@ -913,16 +919,17 @@ class BaseDades:
         «vegades» són animals trobats, no individus: el mateix animal pot sortir en moltes fotos. «sentides»
         són les que només és el seu cant.
         «objecte» és el que es pot ensenyar: el que té el retall més segur, o None.
+        «alhora» és el màxim que se n'ha vist junts, com a mínim, o None. Si algú ha canviat l'espècie, aquell no compta.
         «lloc» és el de l'última vegada. Amb dates, no hi surt el que no se sap de quin dia és.
         """
         with self._obre() as con:
             return [dict(f) for f in con.execute(f"""
                 SELECT nom especie, count(*) vegades, sum(tipus = '{CANT}') sentides, sum(veredicte IS NOT NULL) confirmades,
-                       coalesce(sum(que IN ({_marques(AVISEN)})), 0) avisen, min(data) primera, max(data) ultima,
+                       coalesce(sum(que IN ({_marques(AVISEN)})), 0) avisen, min(data) primera, max(data) ultima, max(junts) alhora,
                        substr(max(coalesce(data, '          ') || printf('%012d', id) || lloc), 23) lloc,
                        (SELECT id FROM objectes f WHERE f.retall != '' AND coalesce(f.especie, f.proposada) = nom
                         ORDER BY f.tipus = '{CANT}', f.confianca DESC LIMIT 1) objecte
-                FROM (SELECT id, tipus, lloc, veredicte, data, coalesce(resultat_repas, resultat) que, CASE WHEN veredicte IS NULL THEN proposada ELSE especie END nom
+                FROM (SELECT id, tipus, lloc, veredicte, data, CASE WHEN veredicte IS NULL OR especie = proposada THEN alhora END junts, coalesce(resultat_repas, resultat) que, CASE WHEN veredicte IS NULL THEN proposada ELSE especie END nom
                       FROM {OBJECTES}
                       WHERE {VISTES})
                 WHERE nom NOT IN ({_marques(ALTRES_TIPUS)}) AND (? IS NULL OR data >= ?) AND (? IS NULL OR data <= ?)
@@ -1107,7 +1114,7 @@ def _objecte(fila, data_analisi):
             "altres": json.dumps([a for a in (fila.get("altres") or "").split("; ") if a]),
             "caixa": None if None in caixa else json.dumps(caixa), "primer_segon": numero("primer_segon", float),
             "fotogrames": numero("fotogrames"), "vots": numero("vots"), "retall": fila["retall"],
-            "so": fila.get("so") or None}
+            "so": fila.get("so") or None, "alhora": numero("alhora")}
 
 
 def _llegible(fila):

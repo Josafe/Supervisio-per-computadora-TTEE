@@ -5,7 +5,7 @@ import { fotosDe } from '../colleccio.ts'
 import { useDades } from '../dades.ts'
 import { grupDe, GRUPS, GRUPS_ANIMALS, teHabit, type Grup, type Habit } from '../grups.ts'
 import { PAGINA } from '../marc.tsx'
-import { avui, csv, dia, mesDe, pla, quants, LLOCS } from '../text.ts'
+import { avui, csv, dia, mesDe, pla, quants, quantsAlhora, LLOCS } from '../text.ts'
 import { Avis, Boto, Capcalera, Carregant, Enllac, ErrorServidor, Etiqueta, Miniatura, Punt, TiraMesos, TriaHabit, TriaMida } from '../ui.tsx'
 import { Trobats } from './Elimina.tsx'
 import { FinestraFitxa } from './Fitxa.tsx'
@@ -71,7 +71,7 @@ export function Especies() {
                         <span className="flex items-center gap-1.5 text-sm"><Punt grup={grup(e)} />{GRUPS[grup(e)][0]}</span>
                         {avisa && <Etiqueta to="avis">{i?.vigilada ? 'Vigilada' : 'Inesperada'}</Etiqueta>}</div></div></th>
                     <td><div className="max-w-60">{i?.mesos.some(Boolean) ? <TiraMesos lloc={e.lloc} mesos={i.mesos} ara={mesDe(e.ultima)} to={avisa ? 'avis' : 'ok'} alt={28} /> : <span className="text-sm text-gris">Cap observació al {LLOCS[e.lloc]}</span>}</div></td>
-                    <td className="text-right">{e.vegades.toLocaleString('ca')}{e.sentides > 0 && <span className="block text-sm whitespace-nowrap text-gris">{e.sentides === e.vegades ? 'només pel so' : `${e.sentides.toLocaleString('ca')} pel so`}</span>}</td><td className="text-right">{e.confirmades.toLocaleString('ca')}</td><td>{dia(e.ultima) || 'Sense data'}</td>
+                    <td className="text-right">{e.vegades.toLocaleString('ca')}{e.sentides > 0 && <span className="block text-sm whitespace-nowrap text-gris">{e.sentides === e.vegades ? 'només pel so' : `${e.sentides.toLocaleString('ca')} pel so`}</span>}{quantsAlhora(e.alhora) && <span className="block text-sm text-gris">{quantsAlhora(e.alhora)}</span>}</td><td className="text-right">{e.confirmades.toLocaleString('ca')}</td><td>{dia(e.ultima) || 'Sense data'}</td>
                   </tr>
                 )
               })}</tbody>

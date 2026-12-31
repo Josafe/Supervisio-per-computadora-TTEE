@@ -1,6 +1,6 @@
 import unittest
 
-from fauna.recompte import falten, llegeix_ocells, resum
+from fauna.recompte import alhora, falten, llegeix_ocells, resum
 
 
 def fila(numero, ocells, trobats=0, fitxer="a.webm"):
@@ -14,6 +14,11 @@ class TestRecompte(unittest.TestCase):
         for dolent in ("", "~", "-1", "2,5", "molts", "²"):
             with self.assertRaises(ValueError, msg=dolent):
                 llegeix_ocells(dolent)
+
+    def test_quants_alhora_en_un_video(self):
+        for comptes, junts in (([], 0), ([2], 2), ([1] * 10 + [3] + [1] * 10, 1), ([1] * 10 + [3] * 6 + [1] * 10, 3),
+                               ([2] * 30 + [5] * 30 + [0] * 30, 5), ([3, 2], 2)):
+            self.assertEqual(alhora(comptes, 10), junts, comptes)
 
     def test_zero_ocells_no_es_que_falti(self):
         self.assertEqual(falten([fila(1, "0"), fila(2, ""), fila(3, " ")]), ["2", "3"])

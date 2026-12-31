@@ -1479,3 +1479,54 @@ les pantalles van després de les càmeres.
 - Són els KB que envia el servidor, mesurats a l'ordinador. No s'ha provat amb dades mòbils de veritat.
 - Les imatges de la prova en viu són a part, i gasten molt més: apartat 52.
 - Els convidats que hi van entrar abans d'avui no ho tenen apuntat fins que tornin a obrir l'aplicació amb la invitació encara bona.
+
+## 57. Comptar quants n'hi ha alhora (2026-12-31)
+
+**La pregunta:** es pot dir «n'hi ha quatre» i que sigui veritat? S'han comptat a ull els ocells de 84 fotos **abans** de passar-hi el sistema
+(`dades/recompte_grups.csv`), i s'hi han afegit les 15 imatges de vídeo de l'apartat 12. Ho repeteix `scripts/mesura_grups.py`.
+
+Ocells trobats, de qualsevol espècie, comptant només els que el detector veu amb un 40 % de seguretat o més:
+
+| Ocells a la imatge | Imatges | N'hi ha | En troba | Exacte | Falla de més d'un | En diu de més |
+|---|---|---|---|---|---|---|
+| 1 | 8 | 8 | 9 | 7 | 0 | 1 |
+| 2 o 3 | 48 | 116 | 117 | 47 | 0 | 1 |
+| 4 a 6 | 18 | 88 | 83 | 10 | 1 | 2 |
+| 7 a 11 | 13 | 109 | 105 | 9 | 0 | 0 |
+| 12 a 20 | 5 | 82 | 58 | 0 | 5 | 0 |
+| 21 o més | 7 | 274 | 80 | 0 | 7 | 0 |
+
+- **Fins a una desena, el número és bo**: en 86 de les 87 imatges falla d'un com a molt. A partir de dotze es queda curt sempre.
+- **Per comptar cal ser més exigent que per mirar.** Amb el 30 % de seguretat amb què l'aplicació mira els ocells, en diu de més en 13 imatges; amb el 40 %, en 4.
+- **Trossos més petits no ho arreglen**: en els grups grans en troben una mica més, però continuen lluny. No val la pena, perquè triguen més.
+- D'uns 80 periquitos molt junts no en troba cap.
+
+**El número que surt a la pantalla** és el dels que són de la mateixa espècie, i només els que el model té prou clars. En les 69 fotos amb una sola espècie:
+
+| Ocells a la foto | Fotos | N'hi ha | En diu | Exacte | En diu de més |
+|---|---|---|---|---|---|
+| 1 a 3 | 46 | 110 | 99 | 38 | 0 |
+| 4 a 11 | 19 | 121 | 101 | 10 | 0 |
+| 12 o més | 4 | 168 | 26 | 0 | 0 |
+
+En cap no en diu de més. Per això l'aplicació diu **«com a mínim»**, i no un número exacte.
+
+**En un vídeo** es compta a cada fotograma i es queda el màxim que s'aguanta un segon, perquè un sol fotograma pot tenir una caixa de més.
+Seguint tots els ocells, sense mirar-ne l'espècie:
+
+| Tros de vídeo | N'hi ha | En diu |
+|---|---|---|
+| Platja, 5 segons | 7 | 7 |
+| Arpella, 4 segons | 1 | 1 |
+| Gavià, 6 segons | 1, menjant-se un ocell mort | 2 |
+| Cigonyes, 6 segons | 12 de senceres, al segon 3,8 | 12 |
+
+### Límits
+
+- El recompte l'ha fet Claude, no una persona, i en els grups grans és aproximat.
+- Són fotos de prop, i de sobretot una espècie, l'ibis sagrat. Dels grups grans n'hi ha poques.
+- Les 15 fotos amb espècies barrejades s'han marcat després de veure els resultats, i no són a la segona taula.
+- Les cigonyes s'han tornat a comptar en aquell moment després de veure el resultat, perquè el recompte d'abans era d'un altre.
+- Un ocell mort, un reflex o una figura compten com un ocell.
+- Dels vídeos només se n'han mirat uns segons, i són els mateixos amb què s'havia ajustat el seguiment.
+- Si el grup passa per davant de la càmera sense cabre-hi sencer, només es compta el que es veu alhora.

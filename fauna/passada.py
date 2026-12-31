@@ -3,6 +3,7 @@
 Cada objecte és una fila: un diccionari amb les claus de COLUMNES_FOTO o COLUMNES_VIDEO.
 """
 import json
+from collections import Counter
 from contextlib import contextmanager
 
 import cv2
@@ -16,15 +17,16 @@ from fauna.detector import COCO, NOMS, OCELL, quadrat
 from fauna.filtres import ANIMALS, DESCARTAT, per_que_descarta
 from fauna.fotos import ERRORS, obre_foto
 from fauna.persones import a_prop, part_tapada, persones, tapa
+from fauna.recompte import SEGUR, alhora
 from fauna.revisio import AVISEN, CARPETES, DUBTOSA
 from fauna.seguiment import SEGONS_PER_AVISAR, crea_seguidor, es_pot_seguir, reparteix, vota
 
 TAPAT = 0.5  # d'un ocell dubtós més tapat que això ningú no en podria dir res
 MARGE_SO = 3  # segons abans i després de veure un ocell en què el seu cant l'ajuda
 COLUMNES_FOTO = ["foto", "numero", "objecte", "data", "mes", "proposada", "confianca", "resultat", "vigilada",
-                 "x1", "y1", "x2", "y2", "altres", "retall"]
+                 "x1", "y1", "x2", "y2", "altres", "retall", "alhora"]
 COLUMNES_VIDEO = ["video", "numero", "objecte", "primer_segon", "fotogrames", "vots", "proposada", "confianca",
-                  "resultat", "data", "mes", "retall", "so"]
+                  "resultat", "data", "mes", "retall", "so", "alhora"]
 
 
 class Illegible(Exception):
@@ -58,6 +60,8 @@ def mira_foto(foto, nom, numero_foto, analitzador, filtres, desti, mes=None):
     # El detector busca més avall de les regles per trobar persones: allò no compta com a trobat.
     trobats = [o for o in trobats if filtres.es_mira(o["tipus"])
                and o["confianca"] >= filtres.objectes[o["tipus"]].confianca]
+    junts = Counter(o["propostes"][0][0] for o in miren if o["tipus"] == OCELL and o["confianca"] >= SEGUR
+                    and o["propostes"][0][1] >= filtres.confianca_minima)
     files = []
     for i, objecte in enumerate(miren, 1):
         proposades = objecte["propostes"] or [(objecte["tipus"], objecte["confianca"])]
@@ -76,6 +80,7 @@ def mira_foto(foto, nom, numero_foto, analitzador, filtres, desti, mes=None):
             "vigilada": "si" if especie in analitzador.jutgen(filtres)[1] else "no",
             **{k: round(v) for k, v in zip(("x1", "y1", "x2", "y2"), objecte["caixa"])},
             "altres": "; ".join(altra for altra, _ in proposades[1:]), "retall": retall,
+            "alhora": junts[especie] if objecte["tipus"] == OCELL and confianca >= filtres.confianca_minima and junts[especie] else "",
         })
     return files, len(trobats) - len(files)
 
@@ -141,7 +146,7 @@ def mira_video(video, nom, prefix, analitzador, filtres, desti, mes=None, cada=5
         linia = sv.LineZone(sv.Point(x1 * amplada, y1 * alcada), sv.Point(x2 * amplada, y2 * alcada),
                             triggering_anchors=(sv.Position.CENTER,))
     objectes, fotogrames, gent = segueix(video, analitzador, cada, filtres, mes, linia, avanca, hora)
-    files, etiquetes, a_desar = [], {}, {}
+    files, etiquetes, a_desar, segurs = [], {}, {}, {}
     for numero, objecte in objectes.items():
         tipus, (seguretat, net, lloc, i) = objecte["tipus"], objecte["millor"]
         especie, confianca = vota(objecte["propostes"]) if tipus == OCELL else (tipus, seguretat)
@@ -154,6 +159,8 @@ def mira_video(video, nom, prefix, analitzador, filtres, desti, mes=None, cada=5
                 ajuda = {"abans": [especie, round(confianca, 4)], "sentides": [[e, round(n, 4)] for e, n in sentides[:3]]}
                 especie, confianca = so.ajuda(vots, dict(sentides))
                 sentida = especie if especie in dict(sentides) else sentides[0][0]
+        if tipus == OCELL and confianca >= filtres.confianca_minima:
+            segurs[numero] = especie
         que = analitzador.decideix(tipus, (especie, confianca), mes, filtres)
         segons = objecte["fotogrames"] / info.fps
         if tipus == OCELL and que in AVISEN and segons < SEGONS_PER_AVISAR:
@@ -175,6 +182,10 @@ def mira_video(video, nom, prefix, analitzador, filtres, desti, mes=None, cada=5
                       "fotogrames": objecte["fotogrames"], "vots": len(objecte["propostes"]), "proposada": especie,
                       "confianca": round(confianca, 4), "resultat": que, "data": "", "mes": mes or "", "retall": retall,
                       "so": ajuda and json.dumps(ajuda)})
+    per_fotograma = [Counter(segurs.get(int(n)) for n in f.tracker_id) for f in fotogrames]
+    junts = {especie: alhora([f[especie] for f in per_fotograma], info.fps) for especie in set(segurs.values())}
+    for fila, numero in zip(files, objectes):
+        fila["alhora"] = junts.get(segurs.get(numero)) or ""
     desa_trossos(video, a_desar, desti, dibuix=False)
     dibuixa(video, desti / f"{prefix}video.mp4", fotogrames, etiquetes, gent, linia)
     creuen = {} if linia is None else {

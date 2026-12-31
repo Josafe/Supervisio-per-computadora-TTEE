@@ -260,7 +260,7 @@ class TestRepeticions(ProvaAPI):
         super().setUp()
         self.llacuna = self.bd.crea_camera("Llacuna", Filtres())
 
-    def tros(self, minut, *objectes, camera=None, directe=True):
+    def tros(self, minut, *objectes, camera=None, directe=True, alhora=None):
         """Un tros gravat en aquell minut. objectes: (espècie, confiança, resultat). Retorna els que han sortit."""
         una = self.bd.crea("tros", "", Filtres(), mes=5, camera=camera or self.llacuna, directe=directe)
         self.bd.fitxer_rebut(una, self.bd.afegeix_fitxer(una, "v.mov"))
@@ -271,7 +271,7 @@ class TestRepeticions(ProvaAPI):
             moment = moment.astimezone(timezone(timedelta(hours=2 if minut < 30 else 1)))
             con.execute("UPDATE analisis SET creada = ? WHERE id = ?", (moment.isoformat(timespec="seconds"), una))
         files = [{"video": "v.mov", "numero": i, "objecte": "ocell", "proposada": especie, "confianca": confianca,
-                  "resultat": resultat, "primer_segon": 1, "retall": f"cua/{i}.jpg"}
+                  "resultat": resultat, "primer_segon": 1, "retall": f"cua/{i}.jpg", "alhora": alhora}
                  for i, (especie, confianca, resultat) in enumerate(objectes)]
         repetides = self.bd.acaba(una, files, {}, {}, f"tros{una}")
         surten = [(o["proposada"], o["resultat"]) for o in self.demana("GET", f"/api/objectes?analisi={una}")["objectes"]]
@@ -289,6 +289,13 @@ class TestRepeticions(ProvaAPI):
             self.assertEqual(self.tros(minut, ibis), [], minut)
         self.assertEqual(self.cas(ibis[0], "vigilada"), [(5, "02:06"), (0, None)])
         self.assertEqual(self.tros(47, ibis), [ibis[::2]])  # n'ha estat onze de fora
+
+    def test_si_n_arriben_mes_el_cas_ho_diu(self):
+        ibis = ("Threskiornis aethiopicus", 0.9, "vigilada")
+        for minut, alhora, junts in ((0, None, None), (1, None, None), (2, 1, 1), (3, 4, 4), (4, 2, 4), (5, None, 4)):
+            self.tros(minut, ibis, alhora=alhora)
+            objecte, = self.demana("GET", f"/api/objectes?especie={ibis[0]}")["objectes"]
+            self.assertEqual(objecte["alhora"], junts, minut)
 
     def test_al_cap_d_una_hora_torna_a_sortir(self):
         ibis = ("Threskiornis aethiopicus", 0.9, "vigilada")

@@ -4,7 +4,7 @@ import { demana, missatge, retall, so, type AnalisiSencera, type Objecte } from 
 import { useCataleg } from '../cataleg.tsx'
 import { useDades } from '../dades.ts'
 import { PAGINA, useRefrescaPendents } from '../marc.tsx'
-import { dia, encaraHiEra, esVideo, ETIQUETES, noHoEs, percentatge, quants, queHiFaElSo } from '../text.ts'
+import { dia, encaraHiEra, esVideo, ETIQUETES, noHoEs, percentatge, quants, quantsAlhora, queHiFaElSo } from '../text.ts'
 import { Avis, Barra, Boto, Capcalera, Carregant, Dialeg, Enllac, ErrorServidor, Etiqueta, Miniatura, Reproductor } from '../ui.tsx'
 import { useElimina } from './Elimina.tsx'
 import { ESTATS, VIVES, queHiHa, trobat } from './Analisis.tsx'
@@ -77,6 +77,7 @@ export function UnaAnalisi() {
                       <span><b className="font-semibold">{nom(corregit || o.proposada)}</b>
                         {o.tipus === 'cant' && <span className="block text-sm text-gris">Només s'ha sentit</span>}
                         {o.ajuda && <span className="block text-sm text-gris">{queHiFaElSo(o, nom)}</span>}
+                        {quantsAlhora(o.alhora) && <span className="block text-sm text-gris">{quantsAlhora(o.alhora)}</span>}
                         {o.repeticions > 0 && <span className="block text-sm text-gris">{encaraHiEra([o])}</span>}
                         {o.veredicte && <span className="block text-sm text-gris">{resposta(o) ?? (corregit ? `Corregit: el model deia ${nom(o.proposada)}` : 'Confirmat')}</span>}</span>
                     </div></th>

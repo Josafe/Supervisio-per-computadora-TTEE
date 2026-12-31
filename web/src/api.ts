@@ -227,6 +227,8 @@ export interface Objecte {
   /** D'una càmera en directe: en quants trossos més ha sortit, i l'últim cop. */
   repeticions: number
   ultim_cop: string | null
+  /** Quants ocells de la mateixa espècie hi havia junts, com a mínim (RF-55). null: no se sap. */
+  alhora: number | null
 }
 
 /** El que falta per repassar. Un cas és un objecte sol o, si en surten molts de dubtosos alhora, un grup. */
@@ -242,6 +244,7 @@ export interface EspecieVista {
   sentides: number
   confirmades: number
   avisen: number
+  alhora: number | null
   primera: string | null
   ultima: string | null
   objecte: number | null

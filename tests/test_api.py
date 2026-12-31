@@ -238,6 +238,28 @@ class TestAnalisi(ProvaAPI):
         self.demana("GET", f"/api/analisis/{analisi['id']}/videos/99", 404)
         self.assertEqual(self.entrades(), [])
 
+    def alhora(self, id_analisi):
+        return [o["alhora"] for o in self.demana("GET", f"/api/objectes?analisi={self.espera(id_analisi)['id']}")["objectes"] if o["tipus"] == "ocell"]
+
+    def test_quants_n_hi_ha_junts(self):
+        """RF-55: només compten els de la mateixa espècie, i si se n'està prou segur."""
+        un, dos, tres = (5, 5, 45, 45), (60, 5, 100, 45), (120, 5, 160, 45)
+        posa = lambda *trobats: mock.patch.object(DetectorFals, "deteccions", lambda _, imatge: [("ocell", c, s) for c, s in trobats])
+        for trobats, junts in (([(un, 0.9)], [1]), ([(un, 0.9), (dos, 0.5)], [2, 2]), ([(un, 0.9), (dos, 0.5), (tres, 0.35)], [2] * 3),
+                               ([(un, 0.35)], [None])):
+            with posa(*trobats):
+                self.assertEqual(self.alhora(self.nova({"f.jpg": foto()}, data="2026-05-03")), junts, trobats)
+        with posa((un, 0.9), (dos, 0.9)):
+            self.assertEqual(self.alhora(self.nova({"v.mp4": self.video(12).read_bytes()}, data="2026-05-03")), [2, 2])
+            propostes = [IBIS, [("Egretta garzetta", 0.9)]]
+            with mock.patch.object(IdentificadorFals, "identifica", lambda _, imatges, tots=False: propostes[:len(imatges)]):
+                self.assertEqual(self.alhora(self.nova({"f.jpg": foto()}, data="2026-05-03")), [1, 1])
+            with mock.patch.object(IdentificadorFals, "identifica", lambda _, imatges, tots=False: [[("Ardea alba", 0.3)]] * len(imatges)):
+                self.assertEqual(self.alhora(self.nova({"f.jpg": foto()}, data="2026-05-03")), [None, None])
+                self.assertEqual(self.alhora(self.nova({"v.mp4": self.video(12).read_bytes()}, data="2026-05-03")), [None, None])
+        ibis, = (e for e in self.demana("GET", "/api/especies") if e["especie"] == IBIS[0][0])
+        self.assertEqual(ibis["alhora"], 2)
+
     def test_un_fitxer_dolent_no_atura_la_resta(self):
         analisi = self.espera(self.nova({"mal.jpg": b"hola", "mal.mp4": b"hola", "be.png": foto(format="PNG")}))
         self.assertEqual((analisi["estat"], analisi["objectes"]), ("feta", 1))
@@ -515,7 +537,7 @@ class TestRepas(ProvaAPI):
     def test_especies(self):
         self.assertEqual(self.demana("GET", "/api/especies"), [
             {"especie": "Threskiornis aethiopicus", "vegades": 2, "sentides": 0, "confirmades": 0, "avisen": 2, "objecte": self.ids[0], "lloc": "ebre",
-             "primera": "2025-05-03", "ultima": "2026-05-03"}])
+             "primera": "2025-05-03", "ultima": "2026-05-03", "alhora": 1}])
         for dates, vegades in (("des_de=2026-01-01", 1), ("fins_a=2025-05-03", 1), ("des_de=2027-01-01", 0)):
             self.assertEqual(sum(e["vegades"] for e in self.demana("GET", f"/api/especies?{dates}")), vegades, dates)
         self.demana("PUT", f"/api/objectes/{self.ids[0]}/repas", json={"veredicte": "no_ocell"})

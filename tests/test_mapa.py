@@ -105,7 +105,7 @@ class TestMapa(ProvaAPI):
 
     def test_la_base_de_dades_d_abans(self):
         with self.bd._obre() as con:
-            con.executescript("ALTER TABLE cameres DROP COLUMN punt; ALTER TABLE cameres DROP COLUMN moviment; ALTER TABLE cameres DROP COLUMN recorre; PRAGMA user_version = 11;")
+            con.executescript("ALTER TABLE cameres DROP COLUMN punt; ALTER TABLE cameres DROP COLUMN moviment; ALTER TABLE cameres DROP COLUMN recorre; ALTER TABLE objectes DROP COLUMN alhora; PRAGMA user_version = 11;")
         nova = BaseDades(self.bd.cami)
         self.assertIsNone(nova.camera(self.camera)["punt"])
         self.assertTrue(self.bd.cami.with_name("fauna.db.versio11").exists())

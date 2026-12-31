@@ -16,7 +16,7 @@ ordre es construeix. En començar cada fase, els seus requisits s'escriuen prime
 |---|---|
 | Trobar ocells i dir-ne l'espècie en fotos | Fet i mesurat |
 | Altres animals, plantes i so | Fet i mesurat, amb fotos i gravacions fetes a prop |
-| Seguir ocells en vídeo | Fet, mesurat amb cinc vídeos reals. En un grup dens no serveix per comptar |
+| Seguir ocells en vídeo | Fet, mesurat amb cinc vídeos reals. Compta quants n'hi ha alhora, bé fins a una desena |
 | Filtres amb nom, amb una regla per tipus d'objecte | Fet |
 | Aplicació web, amb usuaris i convidats | Feta. S'hi entra des d'aquest ordinador i des del telèfon, per una xarxa privada |
 | Prova en viu amb el telèfon, fitxes i col·lecció | Fet. El propietari la fa servir; falta provar-la al camp |
@@ -30,10 +30,8 @@ Què ve primer. És una proposta: el propietari en pot canviar l'ordre.
 
 **Ho pot fer l'assistent sol**, amb permís per al commit:
 
-1. Comptar quants n'hi ha alhora de la mateixa espècie, per notar que n'arriben més (fase 4). Abans cal mesurar fins a quants
-   compta bé: en un grup dens, el seguiment no serveix.
-2. Retirar les dues pàgines antigues (fase 3).
-3. Tornar a mesurar el seguiment amb vídeos nous (fase V). Cal permís per baixar-los.
+1. Retirar les dues pàgines antigues (fase 3).
+2. Tornar a mesurar el seguiment amb vídeos nous (fase V). Cal permís per baixar-los.
 
 **Ho ha de fer el propietari:**
 
@@ -171,7 +169,8 @@ El pla sencer, amb el mapa, els contactes i els permisos: [miradors.md](miradors
 - [x] Rebre vídeo en directe i tornar a connectar sol si es talla (RF-25), a trossos de 20 segons. Provat amb càmeres
       simulades (`scripts/camera_simulada.py`), encara amb cap de veritat ([resultats.md](resultats.md), 23).
 - [x] No repetir el mateix ocell a cada tros (RF-26): surt un cop, i s'hi apunta fins quan s'ha vist.
-- [ ] Comptar quants n'hi ha alhora, per notar que n'arriben més de la mateixa espècie.
+- [x] Dir quants n'hi ha alhora de la mateixa espècie, com a mínim (RF-55). Bé fins a una desena; en grups grans es queda curt ([resultats.md](resultats.md), 57).
+- [ ] Avisar quan n'arriben molts més de cop, si es veu que fa falta.
 - [ ] Mirar més part del vídeo: menys fotogrames per segon, o només quan hi ha moviment.
 - [ ] Analitzar només quan hi ha moviment, si es comprova que no es perden ocells quiets.
 - [x] Desar només els trossos amb algun avís o cas per confirmar, i esborrar-ne els vídeos sols al cap de 30 dies (RF-25).

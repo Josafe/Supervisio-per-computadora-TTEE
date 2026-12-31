@@ -173,6 +173,15 @@ prova("s'analitza una foto i se'n repassa el que ha trobat", {}, async (p) => {
   await p.diu('Ja no queda res per repassar.')
   await p.ves(`/repas?analisi=${analisi}`)
   await p.diu('Tot repassat')
+  await p.diu("El nom era bo en 1 de 1 cas repassat.")
+
+  // Una resposta es pot canviar encara que ja s'hagi sortit del repàs.
+  await p.ves(`/analisis/${analisi}`)
+  await p.diu('Calia avisar en 1 de 1 avís.')
+  await p.toca('button', 'Torna a repassar Ibis sagrat')
+  await p.diu('En queden 1')
+  await p.toca('button', 'No és cap ocell')
+  await p.diu('Calia avisar en 0 de 1 avís.')
 })
 
 prova("s'afegeix una càmera, se'n canvien les regles i s'esborra", {}, async (p) => {

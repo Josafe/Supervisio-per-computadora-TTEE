@@ -7,6 +7,7 @@ import { PAGINA, useRefrescaPendents } from '../marc.tsx'
 import { dia, encaraHiEra, esVideo, ETIQUETES, noHoEs, percentatge, quants, quantsAlhora, queHiFaElSo } from '../text.ts'
 import { Avis, Barra, Boto, Capcalera, Carregant, Dialeg, Enllac, ErrorServidor, Etiqueta, Miniatura, Reproductor } from '../ui.tsx'
 import { useElimina } from './Elimina.tsx'
+import { Encerts } from './Encerts.tsx'
 import { ESTATS, VIVES, queHiHa, trobat } from './Analisis.tsx'
 import { progres } from './Inici.tsx'
 
@@ -29,6 +30,14 @@ export function UnaAnalisi() {
       refrescaPendents()
       void vesA(a?.directe ? '/analisis?directe' : '/analisis', { replace: true })
     } catch (e) { setFalla(`No s'ha pogut eliminar: ${missatge(e)}.`) }
+  }
+  const torna = async (o: Objecte) => {
+    setFalla('')
+    try {
+      await demana(`/objectes/${o.id}/repas`, { metode: 'DELETE' })
+      refrescaPendents()
+      void vesA(`/repas?analisi=${id}&objecte=${o.id}`)
+    } catch (e) { setFalla(`No s'ha pogut tornar a repassar: ${missatge(e)}.`) }
   }
   if (!a) return <div className={PAGINA}>{error ? <ErrorServidor error={error} torna={refresca} /> : <Carregant que="l'anàlisi" />}</div>
 
@@ -79,7 +88,9 @@ export function UnaAnalisi() {
                         {o.ajuda && <span className="block text-sm text-gris">{queHiFaElSo(o, nom)}</span>}
                         {quantsAlhora(o.alhora) && <span className="block text-sm text-gris">{quantsAlhora(o.alhora)}</span>}
                         {o.repeticions > 0 && <span className="block text-sm text-gris">{encaraHiEra([o])}</span>}
-                        {o.veredicte && <span className="block text-sm text-gris">{resposta(o) ?? (corregit ? `Corregit: el model deia ${nom(o.proposada)}` : 'Confirmat')}</span>}</span>
+                        {o.veredicte && <span className="block text-sm text-gris">{resposta(o) ?? (corregit ? `Corregit: el model deia ${nom(o.proposada)}` : 'Confirmat')}</span>}
+                        {o.veredicte && o.te_retall && <button type="button" onClick={() => void torna(o)} aria-label={`Torna a repassar ${nom(corregit || o.proposada)}`}
+                          className="min-h-8 text-left text-sm font-semibold text-accent underline-offset-2 hover:underline">Torna-ho a repassar</button>}</span>
                     </div></th>
                     <td>{e ? <Etiqueta to={e.to}>{e.curta}</Etiqueta> : { habitual: 'Habitual', registrat: 'Comptat', descartat: 'Descartat' }[o.resultat] ?? o.resultat}</td>
                     <td>{percentatge(o.confianca)}</td>
@@ -93,6 +104,7 @@ export function UnaAnalisi() {
             {objectes.dades.total > VISTOS && <p className="border-t border-linia py-3 text-sm text-gris">Es veuen els primers {VISTOS} de {objectes.dades.total.toLocaleString('ca')}.</p>}
           </section>
         ))}
+      {a.estat === 'feta' && <Encerts filtre={`analisi=${a.id}`} />}
       {falla && <Avis>{falla}</Avis>}
       {!VIVES.includes(a.estat) && <Boto estil="perill" className="self-start" onClick={() => setPregunta(true)}>Elimina l'anàlisi sencera</Boto>}
       {pregunta && <Dialeg titol={`Vols eliminar «${a.nom}»?`} perill accio="Elimina-la" onTanca={() => setPregunta(false)} onAccio={() => void elimina()}>S'esborra tot el que s'hi ha trobat, amb les imatges i els vídeos. No es pot desfer.</Dialeg>}

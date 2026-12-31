@@ -524,6 +524,32 @@ class TestRepas(ProvaAPI):
         self.demana("DELETE", cami, 204)
         self.assertEqual(self.demana("GET", "/api/objectes?repassat=false")["total"], 2)
 
+    def test_que_ha_encertat(self):
+        """RF-11. Un avís calia si l'animal havia d'avisar, i «No ho sé» no compta."""
+        res = dict(repassats=0, identificats=0, encerts=0, avisos=0, avisos_certs=0, de_la_cua=0)
+        self.assertEqual(self.demana("GET", "/api/repas/encerts"), res)
+        with mock.patch.object(IdentificadorFals, "identifica", lambda _, imatges, tots=False: [[("Egretta garzetta", 0.4)]] * len(imatges)):
+            dubtosa = self.espera(self.nova({"c.jpg": foto("2026:05:03 07:45:00")}))["id"]
+        de_la_cua, = self.demana("GET", f"/api/objectes?analisi={dubtosa}")["objectes"]
+        for id_objecte, resposta in ((self.ids[0], {"veredicte": "confirmada"}), (self.ids[1], {"veredicte": "corregida", "especie": "Egretta garzetta"}),
+                                     (de_la_cua["id"], {"veredicte": "corregida", "especie": "Threskiornis aethiopicus"})):
+            self.demana("PUT", f"/api/objectes/{id_objecte}/repas", json=resposta)
+        self.assertEqual(self.demana("GET", "/api/repas/encerts"),
+                         dict(repassats=3, identificats=3, encerts=1, avisos=2, avisos_certs=1, de_la_cua=1))
+        self.assertEqual(self.demana("GET", f"/api/repas/encerts?analisi={dubtosa}"), {**res, "repassats": 1, "identificats": 1, "de_la_cua": 1})
+        self.assertEqual(self.demana("GET", "/api/repas/encerts?camera=1"), res)
+        self.demana("PUT", f"/api/objectes/{self.ids[0]}/repas", json={"veredicte": "no_se"})
+        self.demana("PUT", f"/api/objectes/{self.ids[1]}/repas", json={"veredicte": "no_ocell"})
+        self.demana("DELETE", f"/api/objectes/{de_la_cua['id']}/repas", 204)
+        self.assertEqual(self.demana("GET", "/api/repas/encerts"), {**res, "repassats": 2, "identificats": 1, "avisos": 1})
+
+    def test_els_filtres_d_una_camera_per_als_scripts(self):
+        seus = filtres.Filtres(confianca_minima=0.8, linia=[0, 0.5, 1, 0.5])
+        self.bd.crea_camera("Llacuna nord", seus)
+        self.assertEqual(self.bd.filtres_de("Llacuna nord"), seus)
+        with self.assertRaises(LookupError):
+            self.bd.filtres_de("Una altra")
+
     def test_respostes_dolentes(self):
         cami = f"/api/objectes/{self.ids[0]}/repas"
         for dades in ({"veredicte": "inventat"}, {"veredicte": "corregida"}, {"veredicte": "corregida", "especie": "=1+1"}):

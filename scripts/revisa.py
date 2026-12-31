@@ -6,10 +6,10 @@ Crea una carpeta nova a resultats/ amb:
   cua/        retalls dels ocells «dubtosa», o «sense_data» si el resultat depèn del mes
 
 El mes i l'hora surten de la data de la foto (EXIF). El mes també es pot donar amb --mes.
-Els filtres es preparen amb scripts/panell.py i es trien amb --filtres.
+Els filtres són els que té una càmera a l'aplicació (--camera), o els d'un fitxer de filtres/ (--filtres).
 Les persones es tapen als retalls.
 
-Ús: .venv/Scripts/python scripts/revisa.py CARPETA [--mes 5] [--filtres general]
+Ús: .venv/Scripts/python scripts/revisa.py CARPETA [--mes 5] [--camera "Llacuna nord" | --filtres general]
 """
 import argparse
 import csv
@@ -21,6 +21,7 @@ from pathlib import Path
 ARREL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ARREL))
 from fauna.analisi import Analitzador  # noqa: E402
+from fauna.basedades import BaseDades, NoExisteix  # noqa: E402
 from fauna.filtres import DESCARTAT, carrega, escriu  # noqa: E402
 from fauna.fotos import EXTENSIONS  # noqa: E402
 from fauna.passada import COLUMNES_FOTO, Illegible, mira_foto, prepara  # noqa: E402
@@ -32,15 +33,16 @@ def main():
     opcions.add_argument("carpeta", type=Path)
     opcions.add_argument("--mes", type=int, choices=range(1, 13), help="per a les fotos sense data")
     opcions.add_argument("--filtres", default="general", help="nom dels filtres desats")
+    opcions.add_argument("--camera", help="fa servir els filtres d'aquesta càmera de l'aplicació")
     opcions = opcions.parse_args()
     fotos = sorted(f for f in opcions.carpeta.rglob("*") if f.suffix.lower() in EXTENSIONS)
     if not fotos:
         sys.exit(f"No hi ha cap foto a {opcions.carpeta}")
 
     try:
-        filtres = carrega(opcions.filtres)
-    except (OSError, ValueError) as error:
-        sys.exit(f"No es poden obrir els filtres «{opcions.filtres}»: {error}")
+        filtres = BaseDades(ARREL / "resultats" / "fauna.db").filtres_de(opcions.camera) if opcions.camera else carrega(opcions.filtres)
+    except (NoExisteix, OSError, ValueError) as error:
+        sys.exit(f"No es poden obrir els filtres: {error}")
     analitzador = Analitzador(filtres.llindar())
     desti = ARREL / "resultats" / f"revisio_{datetime.now():%Y%m%d_%H%M%S}"
     prepara(desti)
@@ -69,7 +71,7 @@ def main():
     print(f"Fotos amb avis: {amb_avis}. Fotos a la cua: {amb_cua}. Fotos on no s'ha trobat res: {sense_res}")
     for foto in illegibles:
         print(f"No s'ha pogut obrir: {foto}")
-    print(f"Resultats a {desti}\nPer repassar-los: scripts/repassa.py")
+    print(f"Resultats a {desti}\nPer repassar-los a l'aplicació: scripts/importa.py {desti}")
 
 
 if __name__ == "__main__":

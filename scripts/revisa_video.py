@@ -8,9 +8,10 @@ Per cada vídeo crea una carpeta a resultats/ amb:
 Un ocell que surt del pla i torna rep un número nou: el nombre d'ocells és aproximat.
 
 Ús: .venv/Scripts/python scripts/revisa_video.py VIDEO [VIDEO ...] [--mes 5]
-        [--cada 5] [--filtres general]
+        [--cada 5] [--camera "Llacuna nord" | --filtres general]
 
-Les regles, les zones i la línia surten dels filtres, que es preparen amb scripts/panell.py.
+Les regles, les zones i la línia són les que té una càmera a l'aplicació (--camera) o les d'un fitxer de
+filtres/ (--filtres).
 L'hora del vídeo no se sap: el filtre d'hores no hi descarta res.
 """
 import argparse
@@ -22,6 +23,7 @@ from pathlib import Path
 ARREL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ARREL))
 from fauna.analisi import Analitzador  # noqa: E402
+from fauna.basedades import BaseDades, NoExisteix  # noqa: E402
 from fauna.filtres import carrega, escriu  # noqa: E402
 from fauna.passada import COLUMNES_VIDEO, Illegible, info_video, mira_video, prepara  # noqa: E402
 
@@ -32,6 +34,7 @@ def main():
     opcions.add_argument("--mes", type=int, choices=range(1, 13))
     opcions.add_argument("--cada", type=int, default=5, help="identifica un de cada N fotogrames")
     opcions.add_argument("--filtres", default="general", help="nom dels filtres desats")
+    opcions.add_argument("--camera", help="fa servir els filtres d'aquesta càmera de l'aplicació")
     opcions = opcions.parse_args()
     if opcions.cada < 1:
         sys.exit("--cada ha de ser 1 o més")
@@ -42,9 +45,9 @@ def main():
             sys.exit(f"{video}: {error}")
 
     try:
-        filtres = carrega(opcions.filtres)
-    except (OSError, ValueError) as error:
-        sys.exit(f"No es poden obrir els filtres «{opcions.filtres}»: {error}")
+        filtres = BaseDades(ARREL / "resultats" / "fauna.db").filtres_de(opcions.camera) if opcions.camera else carrega(opcions.filtres)
+    except (NoExisteix, OSError, ValueError) as error:
+        sys.exit(f"No es poden obrir els filtres: {error}")
     analitzador = Analitzador(filtres.llindar())
 
     for video in opcions.videos:

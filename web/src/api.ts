@@ -238,6 +238,16 @@ export interface PerRepassar {
   casos: Objecte[][]
 }
 
+/** Què ha encertat el sistema en el que ja ha repassat una persona. «identificats» són tots menys els «No ho sé». */
+export interface Encerts {
+  repassats: number
+  identificats: number
+  encerts: number
+  avisos: number
+  avisos_certs: number
+  de_la_cua: number
+}
+
 export interface EspecieVista {
   especie: string
   vegades: number

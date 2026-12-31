@@ -6,6 +6,7 @@ import { useDades } from '../dades.ts'
 import { Icona } from '../icones.tsx'
 import { PAGINA, useRefrescaPendents } from '../marc.tsx'
 import { dia, encaraHiEra, ETIQUETES, MESOS, noHoEs, percentatge, perQue, propostes, quantsAlhora, queHiFaElSo, sIdentifica, LLOCS } from '../text.ts'
+import { Encerts } from './Encerts.tsx'
 import { Avis, Barra, Boto, Capcalera, Carregant, Enllac, ErrorServidor, Etiqueta, Reproductor, TiraMesos } from '../ui.tsx'
 
 const LIMIT = 200
@@ -25,6 +26,7 @@ export function Repas() {
           <Capcalera titol="Tot repassat" sota="No queda cap avís ni cap dubte pendent."><Enllac a="/analisis" estil="ple">Analitza més fotos</Enllac></Capcalera>
         ) : <Casos key={`${filtre}#${tanda}`} inicials={dades.casos} mes={dades.total > dades.casos.length}
           primer={Number(params.get('objecte'))} torna={() => { refresca(); setTanda((t) => t + 1) }} />}
+      <Encerts filtre={filtre.toString()} />
     </div>
   )
 }

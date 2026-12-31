@@ -22,7 +22,6 @@ ordre es construeix. En començar cada fase, els seus requisits s'escriuen prime
 | Prova en viu amb el telèfon, fitxes i col·lecció | Fet. El propietari la fa servir; falta provar-la al camp |
 | Càmeres connectades, i les que giren i fan zoom | Fet, provat només amb càmeres simulades |
 | El mapa | Fet, encara sense cap punt de veritat |
-| Panell de filtres i pàgina de repàs antics | Encara hi són, per als scripts |
 
 ## Ara mateix
 
@@ -30,8 +29,7 @@ Què ve primer. És una proposta: el propietari en pot canviar l'ordre.
 
 **Ho pot fer l'assistent sol**, amb permís per al commit:
 
-1. Retirar les dues pàgines antigues (fase 3).
-2. Tornar a mesurar el seguiment amb vídeos nous (fase V). Cal permís per baixar-los.
+1. Tornar a mesurar el seguiment amb vídeos nous (fase V). Cal permís per baixar-los.
 
 **Ho ha de fer el propietari:**
 
@@ -150,7 +148,9 @@ Primer es dissenyen les pantalles i s'aproven; després es programen.
 - [x] Instal·lar Tailscale a l'ordinador i al telèfon, i provar-ho: [telefon.md](telefon.md). Fet pel propietari.
 - [x] Tests automàtics dels camins principals al navegador (`npm run pantalles --prefix web`; [resultats.md](resultats.md), 55).
 - [ ] Repassar els noms en català: gairebé tots venen de Wikidata.
-- [ ] Retirar les dues pàgines antigues.
+- [x] Retirar les dues pàgines antigues, la dels filtres i la del repàs (2026-12-31). Abans s'han passat a l'aplicació tres coses que només feien elles:
+      quants avisos calien, canviar una resposta més tard i que els scripts facin servir els filtres d'una càmera. S'ha perdut, amb permís del
+      propietari, provar uns filtres amb moltes fotos alhora. El codi d'abans és a l'historial, al commit 295eadd.
 
 **Feta quan:** una persona que no conegui el projecte pot analitzar un vídeo, repassar els
 avisos i canviar un filtre sense obrir la terminal.

@@ -1,4 +1,4 @@
-"""El camí comú de les fotos, el vídeo i el panell: trobar, filtrar, identificar i decidir."""
+"""El camí comú de les fotos i el vídeo: trobar, filtrar, identificar i decidir."""
 import hashlib
 from functools import cached_property
 from importlib.metadata import version

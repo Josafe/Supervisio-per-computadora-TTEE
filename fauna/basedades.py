@@ -23,9 +23,9 @@ from urllib.parse import urlsplit
 
 from fauna.avisos import DUBTOSA
 from fauna.detector import ANIMAL, IDENTIFICABLES
-from fauna.filtres import ANIMALS, DESCARTAT, EBRE, REGISTRAT
+from fauna.filtres import ANIMALS, DESCARTAT, EBRE, REGISTRAT, Filtres
 from fauna.fotos import AUDIOS, VIDEOS
-from fauna.repas import ALTRES_TIPUS, NO_OCELL, NO_SE
+from fauna.repas import ALTRES_TIPUS, CONFIRMADA, NO_OCELL, NO_SE
 from fauna.revisio import A_LA_CUA, AVISEN
 from fauna.so import CANT
 
@@ -902,6 +902,23 @@ class BaseDades:
                 [(veredicte, especie, resultat, veredicte and ara(), id_objecte)
                  for id_objecte, veredicte, especie, resultat in respostes])
 
+    def encerts(self, analisi=None, camera=None):
+        """Què ha encertat el sistema en el que ja ha repassat una persona (RF-11). «No ho sé» només compta com a repassat.
+
+        Un avís calia si l'animal havia d'avisar, encara que l'espècie proposada fos una altra. «de_la_cua» són els dubtes que ho havien de fer.
+        """
+        avisen = _marques(AVISEN)
+        with self._obre() as con:
+            fila = con.execute(f"""
+                SELECT count(*) repassats, coalesce(sum(sap), 0) identificats, coalesce(sum(sap AND veredicte = '{CONFIRMADA}'), 0) encerts,
+                       coalesce(sum(sap AND avisava), 0) avisos, coalesce(sum(sap AND avisava AND calia), 0) avisos_certs,
+                       coalesce(sum(sap AND NOT avisava AND calia), 0) de_la_cua
+                FROM (SELECT o.veredicte, o.veredicte != '{NO_SE}' sap, o.resultat IN ({avisen}) avisava, o.resultat_repas IN ({avisen}) calia
+                      FROM objectes o JOIN analisis a ON a.id = o.analisi
+                      WHERE o.veredicte IS NOT NULL AND (? IS NULL OR a.id = ?) AND (? IS NULL OR a.camera = ?))""",
+                (*AVISEN, *AVISEN, analisi, analisi, camera, camera)).fetchone()
+        return dict(fila)
+
     def elimina(self, ids):
         """Treu aquests objectes, tot o res. Retorna [(anàlisi, carpeta, retall)]. Els que ja no hi són no fan nosa."""
         with self._obre() as con:
@@ -942,6 +959,14 @@ class BaseDades:
         with self._obre() as con, _nom_unic(nom):
             return con.execute("INSERT INTO cameres (nom, creada, filtres) VALUES (?, ?, ?)",
                                (nom, ara(), _text(filtres))).lastrowid
+
+    def filtres_de(self, nom):
+        """Els filtres de la càmera que es diu així, per als scripts."""
+        with self._obre() as con:
+            fila = con.execute("SELECT filtres FROM cameres WHERE nom = ?", (nom,)).fetchone()
+        if fila is None:
+            raise NoExisteix(f"no hi ha cap càmera que es digui {nom}")
+        return Filtres.de_dades(json.loads(fila["filtres"]))
 
     def camera(self, id_camera):
         with self._obre() as con:

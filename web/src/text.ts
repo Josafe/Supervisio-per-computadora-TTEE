@@ -1,5 +1,5 @@
 // Textos i dates. Sense React, perquè es pugui provar.
-import type { AlLloc, Connexio, Lloc, Mena, Objecte, Tipus, TipusTrobat, Vist } from './api.ts'
+import type { AlLloc, Connexio, Encerts, Lloc, Mena, Objecte, Tipus, TipusTrobat, Vist } from './api.ts'
 
 export const MESOS = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre',
   'novembre', 'desembre']
@@ -123,6 +123,16 @@ export function encaraHiEra(cas: Pick<Objecte, 'tipus' | 'repeticions' | 'ultim_
 
 /** Sempre com a mínim: en un grup gran, o si són petits, se'n perden (docs/resultats.md, 57). */
 export const quantsAlhora = (alhora: number | null | undefined) => (alhora && alhora > 1 ? `Com a mínim ${alhora.toLocaleString('ca')} alhora` : '')
+
+/** Els encerts en frases. El que no té cap cas no es diu. */
+export function queHaEncertat(e: Encerts): string[] {
+  return [
+    e.identificats > 0 && `El nom era bo en ${e.encerts.toLocaleString('ca')} de ${quants(e.identificats, 'cas repassat', 'casos repassats')}.`,
+    e.avisos > 0 && `Calia avisar en ${e.avisos_certs.toLocaleString('ca')} de ${quants(e.avisos, 'avís', 'avisos')}.`,
+    e.de_la_cua > 0 && `${quants(e.de_la_cua, 'dubte havia', 'dubtes havien')} de ser un avís.`,
+    e.repassats > e.identificats && `En ${quants(e.repassats - e.identificats, 'cas', 'casos')} no s'ha sabut què era.`,
+  ].filter((frase) => frase !== false)
+}
 
 /** Les espècies que el model proposa més vegades en un grup, amb quantes. */
 export function propostes(grup: Pick<Objecte, 'proposada'>[], quantes = 4): [string, number][] {

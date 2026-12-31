@@ -75,13 +75,14 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
   Regla provisional: mitjana de la confiança que rep cada espècie. Un ocell que es veu menys de
   mig segon no avisa: va a la cua com a *dubtosa*, encara que l'espècie sigui vigilada.
 - **RF-10** Ajustar els filtres en un panell gràfic, sense tocar el codi, i desar-los
-  a cada càmera (RF-18) o, per als scripts, amb un nom. Filtres: una regla per tipus d'objecte (RF-12), zones amb nom,
+  a cada càmera (RF-18). Els scripts fan servir els d'una càmera (`--camera`) o els d'un fitxer de `filtres/`. Filtres: una regla per tipus d'objecte (RF-12), zones amb nom,
   línia (només vídeo), seguretat de l'espècie, observacions per ser habitual, espècies
   que avisen sempre i espècies ignorades. Un objecte és a una zona si hi té el centre.
   Una espècie ignorada no avisa mai, ni que sigui del catàleg d'invasores.
 - **RF-11** Una persona repassa els avisos i la cua: confirma l'espècie, la corregeix, diu
   que no és cap ocell o que no ho sap. En corregir-la es torna a decidir si avisa. Pot
-  escriure una espècie que no és a cap llista. Es compta quants avisos calien de debò.
+  escriure una espècie que no és a cap llista. Es compta quants avisos calien de debò, i en quants casos el nom era bo:
+  surt al Repàs i a cada anàlisi. Una resposta es pot canviar després, des de la seva anàlisi («Torna-ho a repassar»).
 - **RF-12** Mirar altres objectes a més dels ocells: persona, bicicleta, cotxe, moto, camió,
   barca, gat, gos, cavall, ovella i vaca. Per defecte només es miren els ocells.
   - Cada tipus té una regla amb una acció: *avisa*, *registra* (surt a la taula i prou) o

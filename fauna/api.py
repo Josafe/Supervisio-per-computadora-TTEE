@@ -981,6 +981,11 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
         total, objectes, casos = bd.casos(analisi, camera, limit, salta)
         return {"total": total, "objectes": objectes, "casos": casos}
 
+    @app.get("/api/repas/encerts")
+    def encerts(analisi: int | None = None, camera: int | None = None):
+        """Què ha encertat el sistema, segons el que ja han repassat les persones."""
+        return bd.encerts(analisi, camera)
+
     @app.put("/api/repas", status_code=204)
     def repassa_molts(resposta: RespostaDeMolts):
         """La mateixa resposta per a tots aquests objectes, tot o res."""

@@ -68,27 +68,21 @@ Revisar una carpeta de fotos o un vídeo:
 .venv/Scripts/python scripts/revisa_video.py VIDEO --mes 5
 ```
 
-Ajustar els filtres mirant les teves fotos i vídeos, i després fer-los servir:
+Amb els filtres que té una càmera a l'aplicació:
 
 ```powershell
-.venv/Scripts/python scripts/panell.py CARPETA
-.venv/Scripts/python scripts/revisa.py CARPETA --filtres llacuna-1
+.venv/Scripts/python scripts/revisa.py CARPETA --camera "Llacuna nord"
 ```
 
-Per defecte només es miren els ocells. Al panell es pot dir què es fa amb persones, vehicles,
+Sense `--camera` només es miren els ocells. A la pantalla de cada càmera es pot dir què es fa amb persones, vehicles,
 barques, gossos, gats i bestiar, i en quines zones, mesos i hores. Les persones es tapen sempre
 als retalls i als vídeos que es desen.
 
-El panell s'obre a http://localhost:8765, només des d'aquest ordinador. Els filtres es
-desen a `filtres/NOM.json`. Sense `--filtres` es fan servir els de `general`.
-
-Repassar al navegador els avisos i la cua (sense carpeta, els últims resultats):
+Per repassar a l'aplicació el que han trobat, primer s'hi ha de portar (sense carpeta, totes les que encara no hi siguin):
 
 ```powershell
-.venv/Scripts/python scripts/repassa.py
+.venv/Scripts/python scripts/importa.py
 ```
-
-Les respostes es desen a `repas.csv`, dins de la carpeta de resultats.
 
 ## L'aplicació
 

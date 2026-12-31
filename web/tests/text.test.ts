@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { avui, csv, deMes, dia, durada, encaraHiEra, noHoEs, nomLliure, percentatge, perQue, pla, propostes, quants, quantsAlhora, queHiFaElSo, queEnFan, entreQuines, queEs, queSHaMirat, quiCanta } from '../src/text.ts'
+import { avui, queHaEncertat, csv, deMes, dia, durada, encaraHiEra, noHoEs, nomLliure, percentatge, perQue, pla, propostes, quants, quantsAlhora, queHiFaElSo, queEnFan, entreQuines, queEs, queSHaMirat, quiCanta } from '../src/text.ts'
 
 test('dates en català', () => {
   assert.equal(dia('2026-05-14'), '14 de maig de 2026')
@@ -53,6 +53,13 @@ test('un animal que es queda davant de la càmera', () => {
 test('quants alhora', () => {
   for (const res of [null, undefined, 0, 1]) assert.equal(quantsAlhora(res), '')
   assert.equal(quantsAlhora(4), 'Com a mínim 4 alhora')
+})
+
+test('què ha encertat', () => {
+  const res = { repassats: 0, identificats: 0, encerts: 0, avisos: 0, avisos_certs: 0, de_la_cua: 0 }
+  assert.deepEqual(queHaEncertat(res), [])
+  assert.deepEqual(queHaEncertat({ repassats: 12, identificats: 10, encerts: 7, avisos: 4, avisos_certs: 3, de_la_cua: 1 }),
+    ["El nom era bo en 7 de 10 casos repassats.", 'Calia avisar en 3 de 4 avisos.', '1 dubte havia de ser un avís.', "En 2 casos no s'ha sabut què era."])
 })
 
 test('el que se sent', () => {

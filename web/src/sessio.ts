@@ -13,8 +13,16 @@ function posa(nova: Sessio) {
   qui.forEach((avisa) => avisa())
 }
 
+const CONVIDAT = 'fauna.convidat'
+/** Si l'últim que va entrar des d'aquest navegador era un convidat. Sense això, quan la invitació caduca, se li demanaria una contrasenya que no té. */
+export const eraConvidat = () => localStorage.getItem(CONVIDAT) === 'si'
+
 export const useSessio = () => useSyncExternalStore((avisa) => { qui.add(avisa); return () => qui.delete(avisa) }, () => actual)
-export const haEntrat = ({ nom, convidat }: { nom: string; convidat: boolean }) => posa({ nom, convidat, dins: true })
+export const haEntrat = ({ nom, convidat }: { nom: string; convidat: boolean }) => {
+  if (convidat) localStorage.setItem(CONVIDAT, 'si')
+  else localStorage.removeItem(CONVIDAT)
+  posa({ nom, convidat, dins: true })
+}
 export const haSortit = () => posa({ nom: null, dins: false, convidat: false })
 /** El servidor diu que cal tornar a entrar. Es recorda qui era, per no perdre el que tenia a mitges. */
 export const haCaducat = () => posa({ nom: actual?.nom ?? null, dins: false, convidat: actual?.convidat ?? false })

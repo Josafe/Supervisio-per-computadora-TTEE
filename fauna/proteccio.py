@@ -1,9 +1,12 @@
 """El que protegeix totes les adreces alhora, abans que cap codi de l'aplicació les atengui (RF-32)."""
+import gzip
 import re
+from functools import lru_cache
+from hashlib import sha256
 
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.exceptions import HTTPException
-from starlette.responses import JSONResponse
+from starlette.responses import FileResponse, JSONResponse, Response
 
 COS_MAXIM = 1024 ** 2  # 1 MB: cap formulari no s'hi acosta
 # Les que reben fitxers. Compten elles mateixes el que arriba, i només després de saber qui l'envia.
@@ -18,6 +21,8 @@ CAPCALERES = {
 }
 DE_PROVES = ("/docs", "/redoc")  # carreguen codi d'una altra web; només hi són si l'aplicació no surt de l'ordinador
 MASSA = "això és massa gran"
+# El que val la pena comprimir de les pantalles, per a qui hi entra amb dades mòbils. Les fotos i les lletres ja ho estan.
+TEXT_WEB = {".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml"}
 
 
 class Proteccio:
@@ -62,3 +67,33 @@ def fitxer_web(web, cami):
     arrel = web.resolve()
     fitxer = (arrel / cami).resolve()
     return fitxer if fitxer.is_relative_to(arrel) and fitxer.is_file() else None
+
+
+class Text:
+    """Un text que es demana sovint i canvia poc: comprimit un sol cop, i sense tornar-lo a enviar a qui ja el té."""
+
+    def __init__(self, dades, tipus):
+        self.dades, self.tipus = dades, tipus
+        self.comprimit = gzip.compress(dades, 6, mtime=0)
+        self.marca = f'W/"{sha256(dades).hexdigest()[:32]}"'
+
+    def respon(self, request, cau):
+        capcaleres = {"ETag": self.marca, "Cache-Control": cau, "Vary": "Accept-Encoding"}
+        if self.marca in request.headers.get("if-none-match", ""):
+            return Response(status_code=304, headers=capcaleres)
+        if "gzip" in request.headers.get("accept-encoding", ""):
+            return Response(self.comprimit, media_type=self.tipus, headers={**capcaleres, "Content-Encoding": "gzip"})
+        return Response(self.dades, media_type=self.tipus, headers=capcaleres)
+
+
+@lru_cache(maxsize=32)
+def _text_web(fitxer, _canviat):
+    return Text(fitxer.read_bytes(), TEXT_WEB[fitxer.suffix])
+
+
+def respon_web(request, fitxer, cami):
+    """Un fitxer de les pantalles. Els d'assets/ porten una marca del contingut al nom: si canvien, l'adreça és una altra."""
+    cau = "public, max-age=31536000, immutable" if cami.startswith("assets/") else "no-cache"
+    if fitxer.suffix in TEXT_WEB:
+        return _text_web(fitxer, fitxer.stat().st_mtime_ns).respon(request, cau)
+    return FileResponse(fitxer, headers={"Cache-Control": cau})

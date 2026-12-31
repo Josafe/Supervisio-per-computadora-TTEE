@@ -6,6 +6,7 @@ La documentació, per provar-la al navegador, és a /docs.
 import asyncio
 import base64
 import io
+import json
 import shutil
 from contextlib import asynccontextmanager
 from dataclasses import asdict
@@ -37,7 +38,7 @@ from fauna.directe import Directe, valida
 from fauna.fitxes import fitxer_foto, mida
 from fauna.fotos import AUDIOS, EXTENSIONS, VIDEOS
 from fauna.identificador import amplia
-from fauna.proteccio import Proteccio, fitxer_web
+from fauna.proteccio import Proteccio, Text, fitxer_web, respon_web
 from fauna.ptz import NoEsMou
 from fauna.recorregut import Mirada
 from fauna.repas import ALTRES_TIPUS, CONFIRMADA, CORREGIDA, VEREDICTES, jutja
@@ -243,6 +244,7 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
         llistes = amplia(de_base, acceptats)
 
     llegeix_propis()
+    cataleg_fet = (None, None)  # les llistes amb què es va fer, i el text
 
     def per_https(request):
         # L'intermediari ens parla sense xifrar: el nom diu si el navegador hi ha arribat per HTTPS.
@@ -400,8 +402,16 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
     # --- catàleg i filtres
 
     @app.get("/api/cataleg")
-    def cataleg():
+    def cataleg(request: Request):
         """El que cal per omplir formularis: tipus d'objecte, accions, espècies (també de plantes) i veredictes."""
+        nonlocal cataleg_fet
+        ara, (abans, text) = llistes, cataleg_fet  # llegeix_propis() en fa unes de noves cada cop
+        if abans is not ara:
+            text = Text(json.dumps(fes_cataleg(ara), ensure_ascii=False, separators=(",", ":")).encode(), "application/json")
+            cataleg_fet = ara, text
+        return text.respon(request, "private, no-cache")  # es pregunta cada cop, i si no ha canviat no es torna a enviar
+
+    def fes_cataleg(llistes):
         primer = llistes[motor.EBRE]  # els noms i els grups són els mateixos a tots els llocs
         return {"accions": {tipus: motor.accions(tipus) for tipus in TIPUS}, "regla": asdict(motor.Regla()),
                 "especies": [{"especie": e, "nom": noms.get(e, ""), "grup": primer.llista.get(e, {}).get("grup", "ocell"),
@@ -988,13 +998,13 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
     # --- les pantalles
 
     @app.get("/{cami:path}", include_in_schema=False)
-    def pantalla(cami: str):
+    def pantalla(cami: str, request: Request):
         if cami == "api" or cami.startswith("api/"):
             raise HTTPException(404, "aquesta adreça no existeix")
         if web is None or not (web / "index.html").is_file():
             raise HTTPException(404, "les pantalles no estan construïdes: npm run build a la carpeta web")
         if fitxer := fitxer_web(web, cami):
-            return FileResponse(fitxer)
+            return respon_web(request, fitxer, cami)
         # Qualsevol altra adreça és una pantalla. Sense memòria cau: en actualitzar, s'ha de veure la nova.
         return FileResponse(web / "index.html", headers={"Cache-Control": "no-cache"})
 

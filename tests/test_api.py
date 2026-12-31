@@ -784,6 +784,27 @@ class TestPantalles(ProvaAPI):
         self.assertEqual(client.get("/api/no-hi-es").status_code, 404)
         self.assertEqual(client.get("/api/cameres").status_code, 401)  # les pantalles s'obren; les dades, no
 
+    def test_el_que_ja_es_te_no_es_torna_a_enviar(self):
+        web = self.arrel / "web"
+        (web / "assets").mkdir(parents=True)
+        (web / "index.html").write_text("inici", encoding="utf-8")
+        (web / "assets" / "a.js").write_text("codi" * 500, encoding="utf-8")
+        (web / "avisos.js").write_text("avisos", encoding="utf-8")
+        client = TestClient(api.crea_app(self.bd, self.treballador, LLISTES, web=web), base_url="http://localhost")
+        client.cookies.set(api.GALETA, "sessio-de-prova")
+        for cami, cau in (("/api/cataleg", "private, no-cache"), ("/assets/a.js", "public, max-age=31536000, immutable"), ("/avisos.js", "no-cache")):
+            pla = client.get(cami, headers={"Accept-Encoding": "identity"})
+            comprimit = client.get(cami, headers={"Accept-Encoding": "gzip"})
+            self.assertEqual((pla.headers.get("content-encoding"), comprimit.headers["content-encoding"]), (None, "gzip"), cami)
+            self.assertEqual((pla.content, pla.headers["cache-control"]), (comprimit.content, cau))
+            altre = client.get(cami, headers={"If-None-Match": pla.headers["etag"]})
+            self.assertEqual((altre.status_code, altre.content), (304, b""), cami)
+        (web / "avisos.js").write_text("uns altres avisos", encoding="utf-8")
+        self.assertEqual(client.get("/avisos.js").text, "uns altres avisos")
+        client.cookies.clear()  # tenir-ne la marca no estalvia haver d'entrar
+        marca = self.client.get("/api/cataleg").headers["etag"]
+        self.assertEqual(client.get("/api/cataleg", headers={"If-None-Match": marca}).status_code, 401)
+
     def test_el_cataleg_porta_noms_i_mesos(self):
         app = api.crea_app(self.bd, self.treballador, {"ebre": Llistes(LLISTA, VIGILATS, ["Egretta garzetta", "Threskiornis aethiopicus"], ["Pelophylax perezi"]),
                                                           "llobregat": LLISTES["llobregat"]}, {"Egretta garzetta": "Martinet blanc"}, {"Egretta garzetta": {"origen": "autòctona", "presencia": "tot l'any", "social": "", "cria": ""}})

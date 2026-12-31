@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from pathlib import Path
 
 ARREL = Path(__file__).resolve().parent.parent
@@ -53,10 +53,14 @@ def main():
     npm = shutil.which("npm")
     feines = [(nom, python + llista, ARREL, len(llista)) for nom, llista in grups() if llista]
     if npm:
-        feines += [("tipus de la web", [npm, "run", "check"], ARREL / "web"), ("web", [npm, "test"], ARREL / "web"),
-                   ("pantalles", [npm, "run", "pantalles"], ARREL / "web")]
-    with ThreadPoolExecutor(len(feines)) as fils:
-        fets = list(fils.map(lambda f: executa(*f), feines))
+        feines += [("tipus de la web", [npm, "run", "check"], ARREL / "web"), ("web", [npm, "test"], ARREL / "web")]
+    with ThreadPoolExecutor(len(feines) + 1) as fils:
+        fets = [fils.submit(executa, *f) for f in feines]
+        if npm:
+            # El navegador carrega molt l'ordinador, i les càmeres en directe van amb el rellotge: no van alhora.
+            wait([fet for fet, f in zip(fets, feines) if f[0].startswith("test_directe")])
+            fets.append(fils.submit(executa, "pantalles", [npm, "run", "pantalles"], ARREL / "web"))
+        fets = [fet.result() for fet in fets]
     print("".join(error for _, _, error in fets))
     if not npm:
         print("No s'ha trobat npm: les proves de la web NO s'han passat.")

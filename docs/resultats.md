@@ -1443,11 +1443,39 @@ quedava encesa en aturar-la, o una resposta de Repàs que no s'havia desat no ho
 
 - A «La meva col·lecció», en un telèfon de 320 píxels d'ample, un desplegable feia sortir la pàgina de la pantalla. Arreglat.
 - Si un telèfon tallava la connexió a mitja imatge, el servidor ho tractava com una avaria i n'escrivia l'error sencer. No es perdia res. Arreglat.
-- En obrir l'aplicació es baixen 1,2 MB de noms d'espècies sense comprimir, i el servidor triga 0,3 segons a preparar-los. **Per fer.**
-- Un convidat amb la invitació caducada que torna a obrir l'aplicació troba l'entrada amb usuari i contrasenya, sense cap explicació. **Per fer.**
+- En obrir l'aplicació es baixen 1,2 MB de noms d'espècies sense comprimir, i el servidor triga 0,3 segons a preparar-los. Arreglat: apartat 56.
+- Un convidat amb la invitació caducada que torna a obrir l'aplicació troba l'entrada amb usuari i contrasenya, sense cap explicació. Arreglat: apartat 56.
 
 ### Límits
 
 - És el Chrome d'ordinador fent de telèfon: ni un telèfon de veritat, ni un iPhone. La càmera és un dibuix.
 - Els models són falsos: no diu res de si els noms són bons.
 - No comprova si una pantalla és lletja, ni els recorreguts que no hi són: dibuixar zones, el mapa, el so, els avisos al telèfon i la càmera que es mou.
+
+## 56. Obrir l'aplicació amb poques dades, i la invitació caducada (2026-12-31)
+
+El que es baixa en obrir la prova en viu, sense les lletres ni les icones, en KB:
+
+| | Abans | Ara |
+|---|---|---|
+| Noms de les espècies | 1.201 | 100 |
+| Codi i estils | 601 | 186 |
+| **El primer cop** | **1.802** | **286** |
+| Noms de les espècies, els altres cops | 1.201 | 0, si no han canviat |
+
+Els noms i el codi s'envien comprimits. El navegador pregunta cada cop si els noms han canviat, i el servidor només els torna a enviar si és que sí. Els
+fitxers de codi porten una marca al nom i no es tornen a demanar. Preparar els noms triga 0,1 segons el primer cop i després ja estan fets; abans,
+0,3 cada cop. Les proves de pantalles comproven que el segon cop es baixen menys de 20 KB en total.
+
+**La invitació caducada.** El navegador recorda que l'últim que hi va entrar era un convidat. Si torna a obrir l'aplicació, se li diu que ha d'obrir
+l'enllaç de la invitació o demanar-ne un de nou, i no se li demana una contrasenya. Hi ha un botó per a qui sí que en té.
+
+**Proves que fallaven segons com anava l'ordinador.** En passar-ho tot alhora en van fallar dues que soles passaven. Una tocava un botó mentre la
+finestra encara creixia; l'altra, de càmeres en directe, es quedava sense temps perquè el navegador ocupava l'ordinador. Ara la primera s'espera, i
+les pantalles van després de les càmeres.
+
+### Límits
+
+- Són els KB que envia el servidor, mesurats a l'ordinador. No s'ha provat amb dades mòbils de veritat.
+- Les imatges de la prova en viu són a part, i gasten molt més: apartat 52.
+- Els convidats que hi van entrar abans d'avui no ho tenen apuntat fins que tornin a obrir l'aplicació amb la invitació encara bona.

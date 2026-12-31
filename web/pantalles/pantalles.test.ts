@@ -103,6 +103,10 @@ prova("s'entra amb la contrasenya bona i no amb una de dolenta", { dins: false }
   await p.escriu('Contrasenya', app.clau)
   await p.tecla('Enter')
   await p.fins(`!!prova.troba('h1', 'Espècies')`, 'la pantalla que es demanava')
+  const baixat = `performance.getEntriesByType('resource').reduce((suma, r) => suma + r.transferSize, 0)`
+  await p.ves('/viu')
+  await p.fins(`!!prova.troba('h1', 'Prova en viu')`, 'la prova en viu')
+  assert.ok(await p.mira<number>(baixat) < 20_000, 'el segon cop gairebé no es baixa res')
   await p.ves('/compte')
   await p.toca('button', 'Surt')
   await p.fins(`!!prova.troba('input', 'Contrasenya')`, "l'entrada, un cop fora")
@@ -207,7 +211,9 @@ prova('la prova en viu: càmera, foto, fitxa i aturar-la', { permisos: ['videoCa
   }
   await p.mida(390, 750)
 
-  const tanca = async () => { await p.toca('dialog button', 'Tanca'); await p.fins(`document.querySelectorAll('dialog[open]').length === 1`, 'només la càmera oberta') }
+  // Una finestra creix, i el botó es mou, fins que hi ha arribat tot.
+  const sencera = `(() => { const d = [...document.querySelectorAll('dialog:modal')].at(-1); return [...d.querySelectorAll('img')].every((i) => i.complete) && ![...d.querySelectorAll('[role=status]')].some((e) => /^(S'est|Carregant)/.test(e.innerText)) })()`
+  const tanca = async () => { await p.fins(sencera, 'la finestra, ja sencera'); await p.toca('dialog button', 'Tanca'); await p.fins(`document.querySelectorAll('dialog[open]').length === 1`, 'només la càmera oberta') }
   await p.toca('dialog button', 'Zoom de 2')
   await p.fins(`!!prova.troba('dialog button[aria-pressed=true]', 'Zoom de 2')`, 'el zoom de 2')
   await p.toca('dialog button', 'Fes una foto')
@@ -262,6 +268,10 @@ prova('un convidat hi entra amb el seu enllaç i no veu res més', {}, async (p)
     await p.fins(`!prova.troba('button', 'Treu Visita de prova')`, 'la invitació treta')
     await altre.toca('a', 'Prova en viu')
     await altre.diu('Demana un enllaç nou')
+    await altre.ves('/') // i si ho torna a obrir l'endemà, també
+    await altre.diu("torna a obrir l'enllaç de la teva invitació")
+    await altre.toca('button', 'Tinc usuari i contrasenya')
+    await altre.fins(`!!prova.troba('input', 'Contrasenya')`, "l'entrada amb contrasenya")
   } finally { await altre.tanca() }
 })
 })

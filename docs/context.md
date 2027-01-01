@@ -1,7 +1,7 @@
 # Per situar-se
 
 Un resum per a qui s'hi posa de nou, persona o assistent. No repeteix els detalls: diu on són. Els números entre parèntesis són les
-seccions de [resultats.md](resultats.md). Al dia el 2026-12-31.
+seccions de [resultats.md](resultats.md). Al dia el 2027-01-01.
 
 ## Què és
 
@@ -40,7 +40,7 @@ so ──────────> so.py (BirdNET+)
 | El camí comú de fotos i vídeos | `fauna/analisi.py`, `fauna/passada.py`, `fauna/seguiment.py` |
 | La cua d'anàlisis i les càmeres connectades | `fauna/cua.py`, `fauna/directe.py`, `fauna/vigila.py` |
 | La càmera que gira i fa zoom | `fauna/recorregut.py` (cap on), `ptz.py` (moure-la), `video.py` (la imatge), `guaita.py` (què se'n fa), `ronda.py` (tot junt) |
-| La prova en viu, al servidor | `fauna/viu.py`, `fauna/plomatges.py` |
+| La prova en viu, al servidor | `fauna/viu.py`, `fauna/plomatges.py`, i `fauna/torns.py` (qui passa primer) |
 | La prova en viu, al telèfon | `web/src/pantalles/Viu.tsx` i `Visor.tsx`; `noms.ts`, `rastre.ts`, `zoom.ts`, `rafega.ts`, `xarxa.ts`, `escolta.ts` |
 | Les adreces de l'API | `fauna/api.py`, i `web/src/api.ts` a l'altra banda |
 | Entrada, convidats i seguretat | `fauna/usuaris.py`, `fauna/proteccio.py`, `fauna/persones.py` |
@@ -75,7 +75,14 @@ Abans de provar una idea, mira si és aquí.
 
 - El vídeo arriba tard: quan la càmera diu que ja és quieta, encara ensenya el lloc d'abans. Cal mirar el vídeo mateix (51).
 - Recórrer el paisatge per franges va sis vegades millor que fer-ho tot amb el màxim zoom, segons el càlcul (47).
-- En un grup dens, el seguiment no serveix per comptar (14).
+- En un grup dens, el seguiment no serveix per comptar (14). Amb reflexos a l'aigua o taques de fang, tampoc: surten molts més números que ocells. Els
+  noms i els avisos aguanten, però Repàs s'omple (59).
+- Amb una targeta de 12 GB, la prova en viu dona unes 3 imatges per segon **entre tots** els telèfons. Dos terços del temps són de Grounding DINO (60).
+
+**Pantalles**
+
+- El navegador avisa que una finestra s'ha tancat una mica més tard. Si mentrestant s'ha tornat a obrir, l'avís vell la tancava. Passava en tornar molt de
+  pressa de la càmera del telèfon; ara té prova.
 
 **Dades**
 
@@ -87,8 +94,9 @@ Abans de provar una idea, mira si és aquí.
 | | Provat | No provat |
 |---|---|---|
 | Fotos | Fotos lliures, de prop i triades | Fotos llunyanes del Delta |
-| Vídeo | Cinc vídeos de Commons i un del propietari, en una terrassa | Vídeos que no hagin servit per ajustar-lo |
-| Telèfon | La prova en viu, pel propietari: requadres i zoom al seu Android (RF-46), i la foto (RF-53) | RF-47 a RF-52 i RF-54, un iPhone, el camp amb dades mòbils |
+| Vídeo | Divuit vídeos de Commons, tretze sense haver-los fet servir per ajustar res (59), i un del propietari, en una terrassa | Una càmera fixa al Delta |
+| Molts telèfons alhora | Fins a 24 de simulats, amb els models de veritat (60) | Telèfons i xarxes de veritat |
+| Telèfon | La prova en viu, pel propietari: requadres i zoom al seu Android (RF-46), i la foto (RF-53) | RF-47 a RF-52, RF-54 i RF-56, un iPhone, el camp amb dades mòbils |
 | Comptar quants n'hi ha alhora | 84 fotos i 15 imatges de vídeo, fins a una desena d'ocells (57) | Un estol de veritat al Delta |
 | So | Gravacions fetes a prop, amb soroll inventat | Un telèfon a fora, un micròfon fix |
 | Càmera connectada | Càmeres simulades | Cap de veritat |

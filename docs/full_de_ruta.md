@@ -1,6 +1,6 @@
 # Full de ruta
 
-Estat: **aprovat pel propietari el 2026-12-23**. Al dia el 2026-12-31. Fases 1, 2 i 3 en ús, amb peces soltes per acabar. La 4 està
+Estat: **aprovat pel propietari el 2026-12-23**. Al dia el 2027-01-01. Fases 1, 2 i 3 en ús, amb peces soltes per acabar. La 4 està
 programada i provada només amb càmeres simulades. La 5 i la 6 funcionen i s'han d'anar provant al camp.
 
 Si comences de nou, llegeix abans [context.md](context.md).
@@ -16,7 +16,7 @@ ordre es construeix. En començar cada fase, els seus requisits s'escriuen prime
 |---|---|
 | Trobar ocells i dir-ne l'espècie en fotos | Fet i mesurat |
 | Altres animals, plantes i so | Fet i mesurat, amb fotos i gravacions fetes a prop |
-| Seguir ocells en vídeo | Fet, mesurat amb cinc vídeos reals. Compta quants n'hi ha alhora, bé fins a una desena |
+| Seguir ocells en vídeo | Fet, mesurat amb divuit vídeos reals. Compta quants n'hi ha alhora, bé fins a una desena, però els reflexos a l'aigua l'enganyen |
 | Filtres amb nom, amb una regla per tipus d'objecte | Fet |
 | Aplicació web, amb usuaris i convidats | Feta. S'hi entra des d'aquest ordinador i des del telèfon, per una xarxa privada |
 | Prova en viu amb el telèfon, fitxes i col·lecció | Fet. El propietari la fa servir; falta provar-la al camp |
@@ -29,13 +29,98 @@ Què ve primer. És una proposta: el propietari en pot canviar l'ordre.
 
 **Ho pot fer l'assistent sol**, amb permís per al commit:
 
-1. Tornar a mesurar el seguiment amb vídeos nous (fase V). Cal permís per baixar-los.
+1. Treure els reflexos i les taques que omplen Repàs (fase V). Per comprovar-ho calen vídeos nous, i permís per baixar-los.
+2. La llista del propietari, començant pel so i per què fa l'animal. També calen permisos per baixar coses.
 
 **Ho ha de fer el propietari:**
 
 1. Provar la prova en viu a la reserva, amb dades mòbils ([telefon.md](telefon.md)).
 2. Triar una càmera per a l'àtic, i posar-la al mapa amb «Només la zona» ([miradors.md](miradors.md)).
 3. Les dues peces marcades amb **(tu)**.
+
+## La llista del propietari (2027-01-01)
+
+Sis millores demanades pel propietari. Aquí hi ha què se'n sap i per on es pot començar: l'ordre i els detalls són una proposta. **Res del que diu
+«mesurar» no es promet a la pantalla fins que es mesuri.**
+
+| # | Què | Estat | Què cal del propietari |
+|---|---|---|---|
+| 1 | Sentir els animals per sobre del soroll | Es pot continuar ara | Permís per baixar sorolls i, si convé, un model |
+| 2 | Càmera de prova a l'àtic | Esperant el material | Triar càmera (hi ha pressupost a [miradors.md](miradors.md)) |
+| 3 | Aguantar molts telèfons alhora | **Fet** (RF-57): bé fins a uns 8 alhora | Provar-ho amb uns quants amics |
+| 4 | Dir què fa l'animal | Es pot començar ara | Permís per baixar vídeos |
+| 5 | La mida i el pes de cada exemplar | La mida, després del 2 i el 6. El pes, només un marge | Res, de moment |
+| 6 | El relleu davant del mirador | Es pot començar sense dron | Dir quin mirador |
+
+**1. El so, «com Shazam».** Shazam busca una gravació idèntica a una que ja té. Un ocell no canta mai dos cops igual: el que fa aquesta feina és BirdNET, que
+ja hi és. Netejar el so amb filtres **ja s'ha provat i ho empitjora** ([resultats.md](resultats.md), 44). Queda per provar:
+
+- [ ] Separar en lloc de netejar: un model que reparteix la gravació en quatre o vuit pistes, una per cada cosa que sona. Candidat:
+      [Bird MixIT](https://github.com/google-research/sound-separation/tree/master/models/bird_mixit), de Google (Apache 2.0). L'estudi que
+      l'acompanya diu que hi guanya. El projecte ja no es manté i demana TensorFlow: cal veure si es pot fer anar.
+- [ ] Repetir la prova amb vent, onades i trànsit gravats de debò, no inventats.
+- [ ] Un botó «Què sona?»: gravar 15 segons, sumar tot el que s'hi ha sentit i donar una sola resposta. Serveix per a qui no vol deixar el micròfon obert.
+- [ ] Un so més net **per a les persones**, en tornar a escoltar un cant a Repàs. El model continuaria sentint l'original.
+
+**2. La càmera de l'àtic.** El pressupost és a [miradors.md](miradors.md). Un telèfon vell ja serveix per provar la connexió, sense gastar res.
+
+**3. Estrès.** Fet amb telèfons simulats i els models de veritat ([resultats.md](resultats.md), 60). El sostre són unes 3 imatges per segon entre tots. Ja no es queda ningú
+sense resposta ni s'encalla la resta de l'aplicació.
+
+- [ ] Provar-ho amb telèfons de veritat i gent de veritat.
+- [ ] La prova de pantalles «la prova en viu: càmera, foto, fitxa i aturar-la» va fallar una vegada el 2027-01-01: tocar un nom no va obrir la fitxa. No s'ha
+  pogut repetir en més de vint intents. Potser la llista de noms es mou just quan es toca. Si torna a passar, començar per aquí.
+- [ ] Per aguantar més gent: mesurar si n'hi ha prou de passar el detector lent a una imatge de cada dues. Gasta dos terços del temps.
+- [ ] Una prova de diverses hores, amb una càmera connectada alhora.
+
+**4. Què fa l'animal.** N'hi ha de dues menes, i no costen igual:
+
+- [ ] Les que es veuen amb el moviment: vola, neda, camina, està quiet.
+- [ ] Les que demanen entendre l'escena: menja, s'arregla les plomes, vigila. [Visual WetlandBirds](https://zenodo.org/records/15696105) (CC BY 4.0) té 178
+      vídeos d'aiguamolls d'Alacant amb tretze espècies, gairebé totes del Delta, i set accions marcades: menjar, arreglar-se les plomes, nedar,
+      caminar, vigilar, volar i reposar. Tot fa 9,4 GB, però se'n pot baixar una part.
+- [ ] **Festeig i baralles:** aquell recull no en té. Cal buscar vídeos a part, i són accions de dos o més animals alhora. Van al final.
+
+**5. Mida i pes.** La mida i el pes **habituals** de l'espècie ja surten a la fitxa. Els d'aquell exemplar demanen saber a quina distància és: un ocell petit a prop i un de gros
+lluny fan els mateixos píxels. Amb una càmera fixa se sap el zoom, i la distància la pot donar el relleu (punt 6).
+
+- [ ] Mida: amb el zoom i la distància. L'ocell, a més, ha d'estar de costat.
+- [ ] Pes: **no surt de la imatge.** Es pot calcular de la mida, però un error del 10 % en la llargada ja és d'un 30 % en el pes. Com a molt, un marge.
+
+**6. El relleu.** No cal esperar el dron: l'[Institut Cartogràfic](https://www.icgc.cat/en/Geoinformation-and-Maps/Data-and-products/Elevations/Territorial-elevations/Elevation-models)
+té l'altura del terreny de tot Catalunya, metre a metre, amb llicència CC BY 4.0. El Delta és molt pla, i això ajuda: amb l'altura de la càmera i cap on
+apunta ja surt la distància.
+
+- [ ] Amb el lloc i l'altura d'un mirador, calcular a quina distància és cada punt de la imatge i quina part queda tapada.
+- [ ] Dir-ho al recorregut (RF-51), que ara suposa que tot és pla.
+- **El dron:** dins del Parc Natural cal autorització del Parc, segons la [premsa local](https://ebredigital.cat/2019/05/30/lus-dels-drons-als-espais-naturals-del-delta-de-lebre-a-debat)
+  (2019). S'ha de confirmar amb el Parc abans de volar, i no fer-ho mai a prop d'ocells que crien. Afegiria el que l'altura del terreny no diu: el canyís i els arbres d'ara.
+
+**Invitar amics a provar-la** (demanat el mateix dia, per fer després):
+
+- [ ] Una imatge petita i bonica de l'aplicació per enviar als amics, amb l'enllaç per demanar accés.
+- [ ] Una pantalla per demanar-lo: nom, correu, usuari i contrasenya, que cadascú pot canviar després. Textos propers, amb el nom de la persona.
+- [ ] Un panell d'administrador per acceptar o rebutjar les peticions i treure qui calgui.
+- Ara tots els usuaris ho poden fer tot, també esborrar anàlisis i convidar. Abans cal separar qui administra de qui només prova.
+- El correu és una dada personal: s'ha de dir per a què es vol, deixar-lo esborrar i no ensenyar-lo a ningú més. L'aplicació no sap enviar correus: l'avís de
+  «ja pots entrar» l'hauria d'enviar el propietari, o s'hauria de veure en tornar-hi.
+- Mentre vagi per Tailscale, a cada amic també se li ha de compartir l'ordinador des d'allà: sense això no s'obre ni la pantalla de demanar accés.
+- Per respondre: el nom que hi ha de sortir, el to, i si un amic ha de veure alguna cosa més que un convidat.
+
+**El nom i cap on va** (el propietari, el mateix dia). El nom triat és **DeltaView**, perquè s'entengui arreu: al Delta hi ha molts turistes d'Europa, d'Amèrica i d'altres
+llocs. La idea és adaptar-la al Parc Natural, de pagament o amb donatius, per mantenir la infraestructura i ajudar a mantenir el Delta.
+
+- [ ] Comprovar que el nom és lliure, a l'oficina de marques i als dominis, abans de posar-lo a cap imatge o enviar-lo a ningú. L'aplicació encara es diu «Fauna del Delta».
+      Mirat per sobre: «DeltaView» era un programa per comparar documents. Les marques dels Estats Units consten com a cancel·lades el 2021, i una del
+      [Canadà](https://ised-isde.canada.ca/cipo/trademark-search/1041798), com a vigent. No s'ha trobat cap aplicació d'animals amb aquest nom. Falta mirar Espanya i la Unió Europea.
+- [ ] Idiomes: ara tots els textos són en català. Primer castellà i anglès; després, els que digui el Parc segons qui hi va. De les espècies també calen els noms i les fitxes.
+- [ ] Pagament o donatius: qui els rep, com s'expliquen els comptes i quins permisos calen s'ha d'acordar amb el Parc. No es programa res de diners abans.
+- [ ] Repassar les llicències de tot el que es mostra abans de cobrar: el que sigui «no comercial» no hi pot ser (RF-7), i els textos de la Viquipèdia han de continuar dient d'on surten.
+
+**Dues propostes més de l'assistent**, perquè les sis comparteixen el mateix forat, que és no tenir dades pròpies:
+
+- [ ] Un mode «sortida de camp»: desar, amb permís, les fotos, els sons i el que la persona diu que eren. Serviria per mesurar-ho tot amb coses del Delta.
+- [ ] Un resum setmanal de cada càmera: què ha passat, quan i quants alhora. És el que primer demanaria un responsable del Parc.
 
 ## Ordre
 
@@ -52,7 +137,7 @@ els ocells petits i llunyans, cal saber-ho abans de comprar res.
 ## Fase V. Vídeos reals
 
 - [x] Buscar vídeos amb llicència CC BY o CC0 i apuntar-ne l'origen, l'autor i la llicència: cinc,
-      a `dades/videos_reals.csv`. Encara no n'hi ha cap de flamencs ni d'ardeids.
+      a `dades/videos_reals.csv`. El 2027-01-01, tretze més, també de flamencs i ardeids.
 - [ ] Triar-ne de difícils: lluny, en grup, volant, amb vegetació que es mou, amb poca llum.
 - [x] Comptar els ocells de 15 imatges **abans** de passar el sistema (`dades/recompte_videos.csv`).
       Tres per vídeo, a 1/6, 1/2 i 5/6 de la durada. Ho ha fet Claude: falta que ho repassi una persona.
@@ -65,7 +150,9 @@ els ocells petits i llunyans, cal saber-ho abans de comprar res.
 - [x] Arreglar el seguiment: l'arpella passa de 10 números a 2 i la platja en té els 7 justos.
 - [x] Un ocell vist menys de mig segon no avisa: va a la cua.
 - [x] Que un grup gran no ompli la cua: els dubtosos que surten junts són un sol cas per repassar (RF-22).
-- [ ] Tornar a mesurar el seguiment amb vídeos que no s'hagin fet servir per ajustar-lo.
+- [x] Tornar a mesurar el seguiment amb vídeos que no s'hagin fet servir per ajustar-lo ([resultats.md](resultats.md), 59): els noms i els avisos aguanten, el recompte de números no.
+- [ ] Treure els reflexos: un ocell a l'aigua quieta surt dues vegades, i una vegada ha fet dir «com a mínim 2» quan n'hi havia un.
+- [ ] Que les taques i els insectes vistos un instant no vagin a Repàs, sense perdre cap ocell de veritat.
 
 **Feta quan:** els resultats són a [resultats.md](resultats.md), també el que falla.
 
@@ -300,6 +387,7 @@ Demanat pel propietari el 2026-12-28, per fer:
 - [x] Dades mòbils i poca cobertura a la prova en viu (RF-52), i com preparar una sortida (docs/telefon.md). **Falta** provar-ho amb un telèfon, al camp.
 - [x] Una foto sense sortir de la prova en viu, per a les aus que es mouen (RF-53). El propietari l'ha provada i li va bé. **Falta** mesurar quant hi ajuda.
 - [x] La prova en viu, amb els botons com a l'aplicació de càmera d'un telèfon i a pantalla completa (RF-54). **Falta** provar-ho amb un telèfon.
+- [x] Les fotos de la càmera del telèfon, amb tot el detall i mirades a trossos (RF-56). **Falta** provar-ho amb el telèfon i mesurar-ho amb més fotos.
 - [ ] Que hi pugui entrar tothom. Decisió del propietari (2026-12-29): de moment, amb Tailscale i el seu ordinador. Ara només s'hi arriba per la xarxa privada i un sol ordinador. Cal un servidor públic, límits
       d'ús i dir què es fa amb les fotos. **No ensenyar mai on s'ha vist una espècie amenaçada.**
 

@@ -26,6 +26,21 @@ s'ha provat amb cap de veritat.
 | Un telèfon vell amb una aplicació de càmera IP | 0 € | Provar la connexió i l'estabilitat. No té prou zoom per a ocells llunyans |
 | Una càmera que gira i fa zoom òptic de 25, amb ONVIF i RTSP | Una de les trobades val 700 € | La prova de veritat, i el recorregut |
 
+**Pressupost (2027-01-01).** Els preus de les càmeres són els que deien les botigues aquell dia. Els dels accessoris són estimats.
+
+| | A. Provar la connexió | B. Veure-hi lluny | C. El recorregut sencer |
+|---|---|---|---|
+| Càmera | Un telèfon vell | [Reolink RLC-823S2](https://reolink.com/es/product/rlc-823s2/), 4K, zoom de 16: 323 € | [Hikvision DS-2DE5425IW-AE](https://www.ldlc.com/es-es/ficha/PB00545011.html), zoom de 25: 800 € |
+| Corrent pel cable de xarxa, cable d'exterior i suport | 0 € | uns 80 € | uns 80 € |
+| **Total** | **0 €** | **uns 400 €** | **uns 880 €** |
+| Fins on un ocell de 30 cm fa 70 píxels (calculat) | uns pocs metres | uns 260 m | uns 245 m, si l'objectiu és el de 4,8 a 120 mm |
+| La pot moure el nostre recorregut (RF-51) | No | **Potser no** | Segurament, per confirmar |
+
+- **Abans de comprar cal saber si accepta l'ordre `AbsoluteMove` d'ONVIF i diu on apunta (`GetStatus`).** El recorregut en depèn. Al
+  [fòrum de Reolink](https://community.reolink.com/topic/17870/onvif-ptz-support-for-frigate-autotracking) es diu que les seves càmeres no fan el que necessita un programa semblant.
+  La B, doncs, es pot moure a mà i deixar mirant un lloc, però potser no es pot recórrer sola.
+- **Proposta:** començar amb la A, que no costa res i prova la connexió, i preguntar a la botiga per la C. Si es pot tornar, provar-la una setmana.
+
 **Privacitat.** Segons l'Agència Espanyola de Protecció de Dades, una càmera a casa no pot captar el carrer, més enllà d'una franja mínima, ni
 les cases dels veïns; i si gira o fa zoom, cal posar-hi màscares de privacitat. A l'àtic ha de mirar el cel, els camps o l'aigua. Cal llegir la
 [guia](https://www.aepd.es/guias/guia-videovigilancia.pdf) abans d'instal·lar-la.

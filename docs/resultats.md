@@ -1530,3 +1530,137 @@ Seguint tots els ocells, sense mirar-ne l'espècie:
 - Un ocell mort, un reflex o una figura compten com un ocell.
 - Dels vídeos només se n'han mirat uns segons, i són els mateixos amb què s'havia ajustat el seguiment.
 - Si el grup passa per davant de la càmera sense cabre-hi sencer, només es compta el que es veu alhora.
+
+## 58. Les fotos amb tot el detall de la càmera del telèfon (2027-01-01)
+
+**La pregunta:** el propietari va fer dues fotos del mateix lloc amb zoom ×5, una amb la nostra prova en viu i una amb l'aplicació de càmera del seu telèfon.
+A la bona s'hi compten a ull set gavines: cinc a l'aigua, una a la vora i una dalt del tobogan. La segona es veu molt millor. Ho aprofita, l'aplicació?
+
+**No ho feia.** Totes les fotos s'encongien a 1.920 píxels i es miraven senceres, i el detector les torna a encongir a 576. Una gavina de 50 píxels en feia
+uns 15. Amb la funció de la prova en viu (`viu.mira`), abans i després de RF-56:
+
+| Foto | Abans | Ara |
+|---|---|---|
+| Feta amb la prova en viu, 1.080 × 1.920 | 0 gavines | 0 gavines |
+| Feta amb l'aplicació del telèfon, 1.659 × 2.212 | 1 de 7 | 6 de 7 |
+
+- **Tan important és mirar-la a trossos com que la foto sigui bona.** La bona, mirada com abans, gairebé no servia.
+- La que falta és la del tobogan, blanca sobre blau clar. De les sis, dues tenen un nom prou segur per dir-lo (més del 70 %): gavià argentat. Una tercera surt com a *Larus delawarensis*, una gavina americana, amb un
+  87 %: segurament està malament. De les altres tres, cap nom segur. L'espècie no l'ha confirmat ningú.
+- Una gavina surt dues vegades, perquè els dos detectors en fan caixes massa diferents.
+- També surten com a ocells dues plantes amb test. Els noms no són segurs. Una ja hi sortia abans.
+
+**Un navegador no pot donar la mateixa foto.** `takePhoto` demana a la càmera una foto de més píxels amb el zoom que hi ha, segons el codi del Chromium, però no
+fa servir el processament de l'aplicació del fabricant. Per això el botó del visor obre l'aplicació del telèfon.
+
+### Límits
+
+- **Són dues fotos**, d'un sol lloc, i han arribat per un xat que potser les ha encongit. No es pot dir quant hi ajuda en general.
+- Mesurat amb el processador i només amb noms d'ocells. Amb tots els noms, com a l'aplicació, no s'ha mirat.
+- No s'ha mesurat quant triga amb una foto de 4.096 píxels, que són tretze mirades i no una.
+- El botó s'ha provat en un navegador d'ordinador, posant-hi una foto com si vingués de la càmera. **Amb un telèfon de veritat, no.** Si al telèfon li falta memòria, l'Android
+  pot tancar la pàgina mentre la càmera és oberta, i la foto es perdria.
+
+## 59. El seguiment, amb vídeos que no ha vist mai (2027-01-01)
+
+**La pregunta:** la secció 14 va arreglar el seguiment i el va mesurar amb els mateixos cinc vídeos. Amb vídeos nous, aguanta?
+
+Tretze vídeos lliures de Wikimedia Commons (`dades/videos_reals.csv`), triats per espècie i situació: flamencs, becplaners, capons reials, cames llargues, ardeids,
+gavines. Claude en va comptar els ocells a ull **abans** de passar-hi el sistema (`dades/recompte_seguiment.csv`): nou es poden comptar i quatre no. No s'ha ajustat res.
+
+**Quants números dona** (`python scripts/mesura_seguiment.py`, sense mirar l'espècie):
+
+| Vídeo | Quant es mou la imatge | Ocells | Números | De mig segon o més |
+|---|---|---|---|---|
+| Becplaners pescant | 2,4 % | 5 | 6 | **5** |
+| Esplugabous | 0,3 % | 5 | 6 | 6 |
+| Flamencs | 5,1 % | 3 | 5 | 4 |
+| Gavines a la vora | 0,6 % | 7 o 8 | 12 | 11 |
+| Becplaners que volen | 5,8 % | 7 o 8 | 21 | 11 |
+| Martinet blanc | 3,8 % | 2 | 17 | 11 |
+| Fredeluga | 6,8 % | 1 | 21 | 9 |
+| Capons reials, tres plans tallats | 0,9 % | 12 a 14 | 43 | 29 |
+| Cames llargues | 3,8 % | 2 | 122 | 49 |
+
+«Quant es mou» és el desplaçament típic de la imatge en mig segon, en tant per cent de la seva amplada.
+
+**Dels quatre primers en surt un número raonable. Dels altres, molts més que ocells.** Que la càmera es mogui no ho explica sol: els flamencs també es filmen en moviment i surten
+bé. Mirant les caixes dibuixades de tres vídeos (cames llargues, fredeluga i becplaners que volen), es veuen tres causes:
+
+- **Els reflexos.** Un ocell damunt d'aigua quieta surt dues vegades: ell i el seu reflex. De vegades s'intercanvien el número.
+- **Taques de fang, brosses i insectes.** Cada un és una caixa fluixa, i quan la càmera es mou en rep un número nou cada vegada. Són la majoria dels 122 de les cames llargues.
+- **La càmera que persegueix un ocell de pressa.** El seguidor espera que sigui a prop d'on era, i tot el paisatge s'ha mogut.
+
+**Què en veu qui fa servir l'aplicació.** Els cinc més difícils, amb el sistema sencer (`scripts/revisa_video.py`, mes de maig):
+
+| Vídeo | Espècie | Avisos falsos | Números que van a Repàs | «Com a mínim N alhora» | N'hi ha |
+|---|---|---|---|---|---|
+| Capons reials | bé | 0 | 21 | 7 | 7 |
+| Gavines a la vora | gavina vulgar, sense confirmar | 0 | 2 | 7 | 7 |
+| Cames llargues | bé | 0 | 116 | 2 | 2 |
+| Fredeluga | bé | 0 | 16 | 1 | 1 |
+| Martinet blanc | bé, i l'ànec també | 0 | 12 | **2** | **1** |
+
+- **El nom i els avisos aguanten.** Als reflexos i a les taques gairebé mai els dona un nom segur: no avisen ni es compten.
+- **El que falla és la feina que dona.** Un vídeo de 45 segons amb dos ocells deixa 116 números dubtosos, 73 dels quals s'han vist menys de mig segon. Repàs els agrupa (RF-22),
+  però són soroll.
+- **«Com a mínim» no és sempre cert.** El reflex del martinet va rebre un nom prou segur (63 %), i en diu dos quan n'hi ha un. La secció 57 no ho va trobar perquè eren fotos sense reflexos clars.
+
+**El que se'n treu:**
+
+- Els noms i els avisos no depenen del nombre de números, i han aguantat. El nombre de números no es pot fer servir per dir quants ocells han passat.
+- Una càmera que gira s'ha de mirar quan s'atura, com ja fa el recorregut (RF-51).
+- El primer arranjament hauria de ser treure els reflexos: una caixa just a sota d'una altra, igual d'ampla, més fluixa i que es mou a la vegada. En una llacuna n'hi haurà cada dia.
+- El segon, no portar a Repàs el que s'ha vist un instant i no s'assembla a res. Cal comprovar que no es perd cap ocell de veritat.
+- Com que aquests vídeos han servit per trobar els errors, per donar per bo l'arranjament en caldran uns altres.
+
+### Límits
+
+- Ha comptat a ull una sola persona, que és Claude. Falta que ho repassi algú.
+- L'espècie es dona per bona pel nom del fitxer a Commons. El de les gavines no la diu.
+- Són nou vídeos curts, de persones que filmen amb la càmera a la mà. Una càmera fixa del Delta no s'ha provat.
+- Els altres quatre comptables no s'han passat amb el sistema sencer.
+
+## 60. Molts telèfons alhora (2027-01-01)
+
+**La pregunta:** quanta gent pot fer servir la prova en viu alhora, amb l'ordinador d'ara (una targeta de 12 GB), i què es trenca primer.
+
+`scripts/prova_estres.py` engega un servidor a part, amb els models de veritat i dades d'usar i llençar, i telèfons simulats que demanen com la pantalla: dues imatges en
+camí per usuari i una per convidat, buscant aus. Deu segons cada cas. L'aplicació del propietari era oberta, sense ningú mirant-hi.
+
+**El sostre són unes 3 imatges per segon en total**, i es reparteixen. Amb un sol telèfon en surten gairebé 4.
+
+| Telèfons | Cadascú rep una resposta cada | Quant triga |
+|---|---|---|
+| 1 | menys de mig segon | 0,5 s |
+| 4 | 1 segon | 2 s |
+| 8 | 2 o 3 segons | 4 s |
+| 24 | 7 o 11 segons | 11 s |
+| 8 convidats | 2 o 3 segons | 2 s |
+
+- **Fins a uns 8 alhora es pot fer servir.** Els requadres continuen movent-se, perquè els mou el telèfon (RF-46), però el nom triga. Amb 24, no val la pena.
+- **Ningú rep la resposta d'un altre:** de centenars d'imatges de 24 espècies, totes han tornat el mateix que d'una en una.
+
+**Què fallava, i com ha quedat (RF-57).** La mateixa prova abans i després de fer-los esperar per torns:
+
+| | Abans | Ara |
+|---|---|---|
+| 8 convidats: qui menys en rep | **cap resposta** en tota la prova, i 20 peticions rebutjades | una cada 3 segons, cap rebutjada |
+| 24 telèfons: obrir una altra pantalla | 1,5 s, i fins a 3,4 | 0,01 s, i fins a 0,2 |
+| 24 telèfons: memòria de la targeta | 11,9 GB de 12,2 | 9,7 GB |
+| 24 telèfons: imatges per segon | 3,2 | 3,3 |
+
+- Abans, cada imatge que s'esperava ocupava un fil del servidor. Amb 48 imatges esperant no en quedava cap per a la resta.
+- **No va més de pressa:** reparteix millor.
+
+**On se'n va el temps.** D'una imatge de 1.280 píxels que en triga 340 mil·lèsimes, 210 són de Grounding DINO, que troba els animals que el ràpid no veu. RF-DETR en gasta 40 i
+BioCLIP, 50. Per aguantar més gent, el primer a mirar és si cal passar Grounding DINO a totes les imatges o n'hi ha prou amb una de cada dues. S'ha de mesurar què s'hi perd.
+
+**Amb altres feines alhora, també després del canvi:** amb quatre telèfons mirant, si els mateixos quatre escolten, el so torna en 0,8 segons. Una foto sencera de 4.096 píxels (RF-56)
+en triga uns 4 i no atura els altres: passen d'esperar 2 segons a esperar-ne 3.
+
+### Límits
+
+- Els telèfons simulats són al mateix ordinador: no hi ha Wi-Fi ni dades mòbils, i gasten una part del processador.
+- Deu segons no diuen res de la calor ni de la memòria després d'hores. No s'ha provat amb una càmera connectada o una anàlisi en marxa alhora.
+- Una altra targeta donaria uns altres números.

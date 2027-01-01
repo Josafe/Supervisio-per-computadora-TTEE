@@ -157,6 +157,30 @@ class TestViu(ProvaAPI):
         with mock.patch.object(animals, "hi_es", lambda: False):
             self.mira(camera=self.bd.cameres()[0]["id"], codi=409)
 
+    def test_una_foto_es_mira_a_trossos(self):
+        """RF-56. Un ocell petit no es veu a la imatge sencera: només quan es mira com les anàlisis."""
+        petits = [("ocell", (30 * k, 50, 30 * k + 20, 65), 0.8) for k in range(40)]
+        demanat = {}
+        def deteccions(_, imatge, llindar=None, noms=None):
+            demanat.update(llindar=llindar, noms=noms)
+            return [*petits, ("tassa", (0, 900, 40, 940), 0.7)]
+        self.vist = []
+        gran = foto(mida=(4096, 3072))
+        with (mock.patch.object(DetectorFals, "deteccions", deteccions),
+              mock.patch.object(IdentificadorFals, "identifica", lambda _, imatges, tots=False, plantes=False: [IBIS] * len(imatges))):
+            vistos = self.mira(gran, detall=True)
+            self.assertEqual(self.mira(), [])  # les imatges del vídeo, com abans
+        self.assertEqual((len(vistos), sum(o["especie"] is not None for o in vistos)), (41, viu.IDENTIFICA_FOTO))
+        self.assertIn("tassa", [o["nom"] for o in vistos])
+        self.assertEqual(demanat, {"llindar": viu.LLINDAR, "noms": viu.NOMS})
+        self.mira(gran, 413)  # al vídeo no li cal tant
+        self.mira(foto(mida=(4097, 10)), 413, detall=True)
+        self.mira(b"0" * 12_000_001, 413, detall=True)
+
+    def test_d_una_foto_gran_se_n_pot_desar_l_animal(self):
+        self.demana("PUT", "/api/colleccio/Egretta garzetta", 204)
+        self.demana("PUT", "/api/colleccio/Egretta garzetta/foto", 204, content=foto(mida=(4096, 3072)), params={"x1": 0, "y1": 0, "x2": 0.1, "y2": 0.1})
+
     def test_el_que_no_es_una_imatge(self):
         for dolenta in (b"", b"res", foto(format="PNG"), foto()[:300]):
             self.mira(dolenta, 422)

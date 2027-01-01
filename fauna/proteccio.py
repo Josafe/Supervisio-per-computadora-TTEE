@@ -10,7 +10,7 @@ from starlette.responses import FileResponse, JSONResponse, Response
 
 COS_MAXIM = 1024 ** 2  # 1 MB: cap formulari no s'hi acosta
 # Les que reben fitxers. Compten elles mateixes el que arriba, i només després de saber qui l'envia.
-REBEN_FITXERS = re.compile(r"/api/(viu|viu/so|propis/\d+/fotos|cameres/\d+/foto|analisis/\d+/fitxers/[^/]+)")
+REBEN_FITXERS = re.compile(r"/api/(viu|viu/so|propis/\d+/fotos|colleccio/[^/]+/foto|cameres/\d+/foto|analisis/\d+/fitxers/[^/]+)")
 CAPCALERES = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",

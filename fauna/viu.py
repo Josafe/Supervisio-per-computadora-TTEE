@@ -16,6 +16,7 @@ from fauna.identificador import ALGA, PLANTA
 
 LLINDAR = 0.4
 IDENTIFICA_MAXIM = 6  # de cada imatge, els més grans: identificar és la part lenta
+IDENTIFICA_FOTO = 30  # d'una foto sí que es pot esperar
 SEMBLA = 0.3  # si cap espècie hi arriba, no se'n diu cap
 POTSER = 0.05  # de les tres més probables, les que val la pena ensenyar
 # Els 80 objectes de COCO, amb el seu número.
@@ -69,7 +70,7 @@ def _coses(detector, imatge, quins):
     return queden
 
 
-def mira(analitzador, imatge, tots=False, filtres=None, quan=None, coses=None, propis=None):
+def mira(analitzador, imatge, tots=False, filtres=None, quan=None, coses=None, propis=None, detall=False):
     """[{"nom", "mena", "rapid", "caixa", "confianca", "especie", "seguretat", "podria_ser", "vigilada", "plomatge", "regla"}], de gran a petit. La caixa va de 0 a 1.
 
     tots: busca també els animals que RF-DETR no coneix, i les plantes. És més lent. Amb filtres ho diuen ells, i només hi ha animals.
@@ -77,13 +78,17 @@ def mira(analitzador, imatge, tots=False, filtres=None, quan=None, coses=None, p
     coses: un dels grups(), «propis» o «tot». És més lent, i amb filtres no val.
     propis: els objectes afegits des de l'aplicació (RF-36), {nom en anglès: la seva fila}. També els mira «tot».
     plomatge: si és mascle o femella, adult o jove, o amb quin plomatge, com a plomatges.diu().
+    detall: és una foto i no una imatge del vídeo. Es mira a trossos, com a les anàlisis: triga més i troba els animals petits (RF-56).
     filtres: els d'una càmera. «regla» és llavors què en farien ara mateix, com a prova(): {"resultat", "grup", "motiu"}.
     """
     tots = filtres.mira == ANIMALS if filtres else tots
     llindar = filtres.llindar() if filtres else LLINDAR
-    trobats = [(NOMS[numero], caixa, confianca) for numero, caixa, confianca in analitzador.detector.numeros([imatge], llindar)[0]
-               if numero in NOMS]
-    trobats = [trobats[i] for i in sense_repetits(trobats)]
+    if detall:
+        trobats = analitzador.detector.deteccions(imatge, llindar=llindar, noms=NOMS)
+    else:
+        trobats = [(NOMS[numero], caixa, confianca) for numero, caixa, confianca in analitzador.detector.numeros([imatge], llindar)[0]
+                   if numero in NOMS]
+        trobats = [trobats[i] for i in sense_repetits(trobats)]
     rapids = {caixa for _, caixa, _ in trobats}
     coses = coses if not filtres else None
     if coses:
@@ -111,7 +116,8 @@ def mira(analitzador, imatge, tots=False, filtres=None, quan=None, coses=None, p
         trobats = _els_que_diuen_alguna_cosa(trobats)
     else:
         # Es compara amb tots els noms: un «ocell» pot ser una granota, i una «planta», un musclo. Un test de casa no cal mirar-lo.
-        _identifica(analitzador, imatge, [o for o in trobats if o["tipus"] in (NATURALS if tots else IDENTIFICABLES)][:IDENTIFICA_MAXIM], plantes=True)
+        _identifica(analitzador, imatge, [o for o in trobats if o["tipus"] in (NATURALS if tots else IDENTIFICABLES)][:IDENTIFICA_FOTO if detall else IDENTIFICA_MAXIM],
+                    plantes=True)
         trobats = _sense_el_nom_del_costat(trobats, rapids, imatge.size)
         grups_de = analitzador.jutgen(Filtres())[0]
         for objecte in trobats:

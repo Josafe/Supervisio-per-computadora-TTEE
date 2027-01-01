@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { demana, missatge, type Vist } from '../api.ts'
 import type { Grup } from '../grups.ts'
 import { ajunta } from '../torns.ts'
+import { comprimeix } from '../xarxa.ts'
 import { Avis, Boto, Finestra, Punt } from '../ui.tsx'
 import type { Mida } from '../descobriments.ts'
 import type { Presa } from './AfegeixPropi.tsx'
@@ -9,38 +10,36 @@ import { Requadres, type VistAqui } from './Requadres.tsx'
 
 const CADUCA = 150_000 // mil·lisegons: el primer cop es carreguen els models
 
-const GRAN = 1920 // el que accepta el servidor
+const SENCERA = 4096, PETITA = 1280 // píxels de llarg: el que accepta el servidor per a una foto, i com les imatges del vídeo
 
-/** La foto feta amb la càmera del telèfon, dreta i de la mida que s'envia. Les d'aquí ja ho són, i tornar-les a comprimir en perdria detall. */
-async function prepara(fitxer: Blob, feta: boolean): Promise<{ imatge: Blob; mida: Mida }> {
+/** La foto, dreta i de la mida que s'envia. Les d'aquí ja ho són, i tornar-les a comprimir en perdria detall. Al llenç es perd on s'ha fet, que la foto del telèfon pot portar apuntat. */
+async function prepara(fitxer: Blob, feta: boolean, gran: number, estalvia: boolean): Promise<{ imatge: Blob; mida: Mida }> {
   const foto = await createImageBitmap(fitxer).catch(() => { throw new Error('Aquest fitxer no és cap foto que es pugui obrir') })
   if (feta) {
     const mida: Mida = [foto.width, foto.height]
     foto.close()
     return { imatge: fitxer, mida }
   }
-  const escala = Math.min(1, GRAN / Math.max(foto.width, foto.height)), llenc = document.createElement('canvas')
+  const escala = Math.min(1, gran / Math.max(foto.width, foto.height)), llenc = document.createElement('canvas')
   llenc.width = Math.round(foto.width * escala)
   llenc.height = Math.round(foto.height * escala)
   const pinzell = llenc.getContext('2d')!
   pinzell.imageSmoothingQuality = 'high'
   pinzell.drawImage(foto, 0, 0, llenc.width, llenc.height)
   foto.close()
-  const imatge = await new Promise<Blob | null>((r) => llenc.toBlob(r, 'image/jpeg', 0.9))
-  if (!imatge) throw new Error("No s'ha pogut preparar la foto")
-  return { imatge, mida: [llenc.width, llenc.height] }
+  return { imatge: await comprimeix(llenc, estalvia, 0.9), mida: [llenc.width, llenc.height] }
 }
 
 /** El que s'ha fotografiat: una foto de l'aplicació de càmera del telèfon, que té tots els seus objectius i tot el zoom (RF-46), o una ràfega feta aquí (RF-53). */
 export interface Fotos { fotos: File[]; millor: number; feta: boolean }
 
 /** Què hi ha en una foto. No es desa. D'una ràfega es mira la més nítida, i se'n pot triar una altra. */
-export function FotoTelefon({ fotos: { fotos, millor, feta }, torns, tria, nom, grup, detall, onToca, onTanca }: {
-  fotos: Fotos; torns: string[]; tria: (vistos: Vist[]) => Vist[]; nom: (o: Vist) => string; grup: (o: Vist) => Grup; detall: (o: Vist, mida: Mida) => string
+export function FotoTelefon({ fotos: { fotos, millor, feta }, torns, estalvia, tria, nom, grup, detall, onToca, onTanca }: {
+  fotos: Fotos; torns: string[]; estalvia: boolean; tria: (vistos: Vist[]) => Vist[]; nom: (o: Vist) => string; grup: (o: Vist) => Grup; detall: (o: Vist, mida: Mida) => string
   onToca: (o: VistAqui) => void; onTanca: () => void
 }) {
   const [foto, setFoto] = useState<{ url: string; presa: Presa; mida: Mida } | null>(null), [vistos, setVistos] = useState<Vist[]>([]), [falten, setFalten] = useState(true), [error, setError] = useState('')
-  const que = useRef(torns), [cops, setCops] = useState(0), [quina, setQuina] = useState(millor), [originals, setOriginals] = useState<string[]>([]), fitxer = fotos[quina]!
+  const que = useRef(torns), estalvi = useRef(estalvia), [cops, setCops] = useState(0), [quina, setQuina] = useState(millor), [originals, setOriginals] = useState<string[]>([]), fitxer = fotos[quina]!
   useEffect(() => { const adreces = fotos.map((f) => URL.createObjectURL(f)); setOriginals(adreces); return () => adreces.forEach((a) => URL.revokeObjectURL(a)) }, [fotos])
   useEffect(() => {
     const talla = new AbortController()
@@ -50,13 +49,16 @@ export function FotoTelefon({ fotos: { fotos, millor, feta }, torns, tria, nom, 
     setFalten(true)
     void (async () => {
       try {
-        const { imatge, mida } = await prepara(fitxer, feta)
+        const { imatge, mida } = await prepara(fitxer, feta, SENCERA, estalvi.current)
         if (talla.signal.aborted) return
         url = URL.createObjectURL(imatge)
         setFoto({ url, presa: { imatge, tros: [0, 0, 1, 1] }, mida })
         let tots: Vist[] = []
-        for (const torn of new Set(que.current)) {
-          const { objectes } = await demana<{ objectes: Vist[] }>(`/viu?${torn}`, { metode: 'POST', cos: imatge, senyal: talla.signal, caduca: CADUCA })
+        const [primer, ...altres] = new Set(que.current), petita = altres.length ? (await prepara(imatge, false, PETITA, estalvi.current)).imatge : imatge
+        // Tota la foto només viatja un cop: els altres torns busquen coses grans, i el seu model ja l'encongiria.
+        for (const torn of [`${primer}&detall=true`, ...altres]) {
+          if (talla.signal.aborted) return
+          const { objectes } = await demana<{ objectes: Vist[] }>(`/viu?${torn}`, { metode: 'POST', cos: altres.includes(torn) ? petita : imatge, senyal: talla.signal, caduca: CADUCA })
           tots = ajunta(objectes.map((o) => ({ ...o, rapid: false })), [tots]) // res no se n'ha anat: és la mateixa foto
           setVistos(tots)
         }

@@ -18,7 +18,7 @@ const WEB = resolve(import.meta.dirname, '..'), PROJECTE = resolve(WEB, '..')
 const FALLES = join(tmpdir(), 'fauna-pantalles')
 const PYTHON = ['.venv/Scripts/python.exe', '.venv/bin/python'].map((p) => join(PROJECTE, p)).find((p) => existsSync(p)) ?? 'python'
 
-let carpeta: string, servidor: ChildProcess, navegador: Navegador, app: { adreca: string; usuari: string; clau: string; foto: string; estol: string }, sessio: string
+let carpeta: string, servidor: ChildProcess, navegador: Navegador, app: { adreca: string; usuari: string; clau: string; foto: string; estol: string; gran: string }, sessio: string
 let queixes = '' // el que el servidor escriu quan alguna cosa va malament
 let camera: number // la que hi ha des del principi
 
@@ -244,6 +244,30 @@ prova('la prova en viu: càmera, foto, fitxa i aturar-la', { permisos: ['videoCa
   await p.toca('button', 'Atura la càmera')
   await p.fins(`!!prova.troba('button', 'Engega la càmera')`, 'la càmera aturada')
   assert.deepEqual(await p.mira(`document.querySelector('video').srcObject.getTracks().map((t) => t.readyState)`), ['ended'], 'la càmera de debò també s\'apaga')
+})
+
+prova("des del visor s'obre la càmera del telèfon, i la foto es mira amb detall", { permisos: ['videoCapture', 'audioCapture', 'cameraPanTiltZoom'] }, async (p) => {
+  const ENTRADA = 'input[type=file][capture]', boto = "Fes la foto amb l'aplicació de càmera del telèfon", engegada = `${OBERT} && document.querySelector('video').srcObject?.getTracks().every((t) => t.readyState === 'live')`
+  await p.ves('/viu')
+  await p.senseFinestres()
+  await p.toca('button', 'Engega la càmera')
+  await p.fins(engegada, 'la càmera a pantalla completa')
+  await p.toca('dialog button', boto)
+  await p.fins(`!${OBERT}`, "la càmera d'aquí, apagada: el telèfon no en deixa tenir dues")
+  await p.cancela(ENTRADA)
+  await p.fins(engegada, 'un altre cop la càmera, a pantalla completa, sense haver fet cap foto')
+  // Si es torna abans que el navegador avisi que la pantalla completa s'ha tancat, l'avís vell no l'ha de treure.
+  await p.mira(`(async () => { prova.troba('dialog button', ${JSON.stringify(boto)}).click(); for (let i = 0; i < 20; i++) await null; document.querySelector('${ENTRADA}').dispatchEvent(new Event('cancel')); await new Promise((r) => setTimeout(r, 400)) })()`)
+  await p.fins(engegada, 'la càmera encara a pantalla completa, tot i tornar-hi de seguida')
+
+  await p.toca('dialog button', boto)
+  await p.fins(`!${OBERT}`, "la càmera d'aquí, apagada")
+  await p.posaFitxer(ENTRADA, app.gran)
+  await p.fins(`!!prova.troba('dialog ul button', 'Ibis sagrat') && !prova.troba('dialog [role=alert]')`, "l'animal de la foto")
+  assert.equal(await p.mira(`performance.getEntriesByType('resource').filter((r) => r.name.includes('detall=true')).length`), 1, 'la foto sencera només viatja un cop')
+  assert.deepEqual(await p.mira(`(() => { const i = prova.troba('dialog img', 'La foto que has fet'); return [i.naturalWidth, i.naturalHeight] })()`), [4096, 2731])
+  await p.toca('dialog button', 'Tanca')
+  await p.fins(engegada, 'la càmera, com estava')
 })
 
 prova('la prova en viu diu per què no va, si no té permís', { permisos: [] }, async (p) => {

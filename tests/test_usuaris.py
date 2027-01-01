@@ -1,13 +1,15 @@
+import asyncio
 import re
 import unittest
 from argparse import ArgumentTypeError
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
-from threading import Event
+from threading import Lock
 from time import monotonic, sleep
 from unittest import mock
 
+import httpx
 from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
@@ -220,29 +222,40 @@ class TestConvidats(ProvaAPI):
         with mock.patch.object(DetectorFals, "numeros", lambda _, imatges, llindar: [[(47, (0, 0, 10, 10), 0.6)]], create=True):
             self.assertEqual(client.post("/api/viu", content=foto()).json()["objectes"][0]["nom"], "tassa")
         with mock.patch.object(so, "hi_es", lambda: True), mock.patch.object(Analitzador, "escolta_en_viu", lambda *_: [{"Egretta garzetta": 0.6}]):
-            for _ in range(api.CONVIDATS_ALHORA + 1):  # cada un deixa el lloc en acabar
+            for _ in range(api.ESCOLTEN + 1):  # cada un deixa el lloc en acabar
                 self.assertEqual(client.post("/api/viu/so", content=gravacio(3, canals=1)).json()["trossos"], [[["Egretta garzetta", 0.6]]])
         for dolent in ("camera=1", "coses=tot"):
             self.assertEqual(client.post(f"/api/viu?{dolent}", content=foto()).status_code, 403)
 
-    def test_no_passen_tots_alhora(self):
-        client = self.convidat(self.convida()["codi"])
-        dins, porta = [Event() for _ in range(api.CONVIDATS_ALHORA)], Event()
-        def mira(*_):
-            next((d for d in dins if not d.is_set()), porta).set()
-            porta.wait(10)
+    def test_per_molts_convidats_que_hi_hagi_tothom_te_resposta(self):
+        """RF-57: s'esperen, per ordre, i un usuari hi passa abans que els convidats que ja feien cua."""
+        codi, passen, miren, maxim = self.convida()["codi"], [], 0, 0
+        pany, noms = Lock(), ["c1", "c2", "c3", "c4", "c5", "c6", "c7", "u1"]
+        claus = {nom: self.client.cookies[api.GALETA] if nom == "u1" else self.convidat(codi).cookies[api.GALETA] for nom in noms}
+
+        def mira(_, imatge, *__):
+            nonlocal miren, maxim
+            with pany:
+                miren, maxim = miren + 1, max(maxim, miren + 1)
+                passen.append(imatge.width)
+            sleep(0.1)
+            with pany:
+                miren -= 1
             return []
-        with mock.patch.object(viu, "mira", mira), ThreadPoolExecutor() as fils:
-            # Un client per fil: els de prova no es poden compartir.
-            clients = [TestClient(client.app, base_url="http://localhost", cookies=dict(client.cookies)) for _ in dins]
-            peticions = []
-            for un, d in zip(clients, dins):
-                peticions.append(fils.submit(un.post, "/api/viu", content=foto()))
-                self.assertTrue(d.wait(10))
-            self.assertEqual(client.post("/api/viu", content=foto()).status_code, 429)
-            porta.set()
-            self.assertEqual({p.result().status_code for p in peticions}, {200})
-            self.assertEqual(client.post("/api/viu", content=foto()).status_code, 200)  # tornen a tenir lloc
+
+        async def tots():
+            # Tots al mateix bucle, com al servidor de veritat.
+            transport = httpx.ASGITransport(app=self.client.app)
+            async with httpx.AsyncClient(transport=transport, base_url="http://localhost") as client:
+                async def un(i, nom):
+                    await asyncio.sleep(0.01 * i)
+                    return (await client.post("/api/viu", content=foto(mida=(100 + i, 100)), headers={"Cookie": f"{api.GALETA}={claus[nom]}"})).status_code
+                return await asyncio.gather(*(un(i, nom) for i, nom in enumerate(noms)))
+
+        with mock.patch.object(viu, "mira", mira):
+            self.assertEqual(asyncio.run(tots()), [200] * len(noms))
+        self.assertEqual(maxim, api.MIREN)
+        self.assertLess(passen.index(107), 6)  # ha arribat l'últim, amb quatre convidats esperant
 
     def test_treure_la_invitacio_els_fa_fora(self):
         una = self.convida()
@@ -309,7 +322,8 @@ class TestProteccio(ProvaAPI):
     def test_les_que_reben_fitxers_miren_abans_qui_es(self):
         """Són les úniques sense aquest límit: no poden llegir res si no s'ha entrat."""
         self.client.cookies.clear()
-        for metode, cami in (("POST", "/api/viu"), ("PUT", "/api/cameres/1/foto"), ("PUT", "/api/analisis/1/fitxers/a.mp4")):
+        for metode, cami in (("POST", "/api/viu"), ("PUT", "/api/cameres/1/foto"), ("PUT", "/api/colleccio/Egretta garzetta/foto"),
+                             ("PUT", "/api/analisis/1/fitxers/a.mp4")):
             self.assertTrue(REBEN_FITXERS.fullmatch(cami))
             self.assertEqual(self.client.request(metode, cami, content=b"x" * 2 * COS_MAXIM).status_code, 401)
 

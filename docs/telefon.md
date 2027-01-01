@@ -81,7 +81,7 @@ El botó de dalt a la dreta, o la tecla d'enrere, torna a la pàgina amb la càm
 Si l'animal es mou, toca el **botó gros** de sota la imatge. Fa 5 fotos seguides i diu què hi ha a la més nítida, sense que s'escapi. Si es veu millor en una
 altra, toca-la. L'última es pot tornar a obrir tocant la miniatura mentre no surtis de la pantalla. No es desen soles: per quedar-te'n una, «Desa la foto al telèfon».
 
-Si no n'hi ha prou, «Foto amb la càmera del telèfon» obre la càmera de l'aparell amb tot el seu zoom i després diu què hi ha a la foto.
+Si no n'hi ha prou, el botó del telèfon, al costat del de fer la foto, obre la càmera de l'aparell amb tot el seu zoom i la seva qualitat, i després diu què hi ha a la foto. Cada foto sencera pot gastar uns quants MB.
 Per posar un animal a la teva col·lecció, toca'n el nom i després **Desa'l**. D'entrada
 reconeix aus. A «Què vols reconèixer?» pots afegir-hi altres animals, plantes, vehicles, objectes o persones. A «Regles» pots triar una càmera i veure què en farien les seves zones
 i filtres. Amb «Canvia les regles» els edites; quan els has desat, torna enrere i ja valen.

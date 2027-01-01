@@ -19,9 +19,9 @@ type Llenc = Pick<HTMLCanvasElement, 'toBlob'>
 const enBlob = (llenc: Llenc, tipus: string, qualitat: number) => new Promise<Blob | null>((r) => llenc.toBlob(r, tipus, qualitat))
 
 /** La imatge que s'envia. Amb l'estalvi, en WebP: pesa menys i es reconeix igual de bé. L'iPhone no en sap fer, i en dona una PNG, que pesaria molt més. */
-export async function comprimeix(llenc: Llenc, estalvia: boolean): Promise<Blob> {
+export async function comprimeix(llenc: Llenc, estalvia: boolean, qualitat = QUALITAT): Promise<Blob> {
   const webp = estalvia ? await enBlob(llenc, 'image/webp', QUALITAT) : null
-  const imatge = webp?.type === 'image/webp' ? webp : await enBlob(llenc, 'image/jpeg', QUALITAT)
+  const imatge = webp?.type === 'image/webp' ? webp : await enBlob(llenc, 'image/jpeg', qualitat)
   if (!imatge) throw new Error("No s'ha pogut preparar la imatge")
   return imatge
 }

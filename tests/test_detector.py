@@ -150,6 +150,7 @@ class TestTrossos(unittest.TestCase):
         self.assertEqual(detector.deteccions(Image.new("RGB", self.MIDA)), [("ocell", (740, 50, 780, 90), 0.7)])
         self.assertEqual(detector.deteccions(Image.new("RGB", (640, 480))), [("ocell", (100, 50, 140, 90), 0.7)])
         self.assertEqual(mides, [[self.MIDA, (1280, 1080), (1280, 1080)], [(640, 480)]])
+        self.assertEqual(sorted(o[0] for o in detector.deteccions(Image.new("RGB", (640, 480)), noms={16: "ocell", 77: "telèfon"})), ["ocell", "telèfon"])
 
 
 class TestConfirma(unittest.TestCase):

@@ -182,6 +182,10 @@ export class Pagina {
     await this.envia('DOM.setFileInputFiles', { nodeId, files: [cami] })
   }
 
+  /** Que en demanar un fitxer no s'obri cap finestra del sistema. */
+  senseFinestres = () => this.envia('Page.setInterceptFileChooserDialog', { enabled: true })
+  /** Com si es tanqués la càmera del telèfon sense fer cap foto. */
+  cancela = (tria: string) => this.mira(`document.querySelector(${JSON.stringify(tria)}).dispatchEvent(new Event('cancel'))`)
   xarxa = (engegada: boolean) => this.envia('Network.emulateNetworkConditions', { offline: !engegada, latency: 0, downloadThroughput: -1, uploadThroughput: -1 })
   galeta = (name: string, value: string) => this.envia('Network.setCookie', { name, value, url: this.arrel })
   foto = async (cami: string) => writeFileSync(cami, Buffer.from((await this.envia('Page.captureScreenshot')).data, 'base64'))

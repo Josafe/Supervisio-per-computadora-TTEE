@@ -13,7 +13,7 @@ from dataclasses import asdict
 from datetime import date, datetime
 from pathlib import Path
 from secrets import token_urlsafe
-from threading import BoundedSemaphore, Lock
+from threading import Lock
 from time import perf_counter
 from typing import Annotated, Literal
 
@@ -45,6 +45,7 @@ from fauna.repas import ALTRES_TIPUS, CONFIRMADA, CORREGIDA, VEREDICTES, jutja
 from fauna.so import CANT
 from fauna.telefon import Missatger, NoArriba, clau_publica
 from fauna.telefon import valida as valida_telefon
+from fauna.torns import Ple, Torns
 from fauna.usuaris import DIES, MassaErrors, Porter, resum_sessio
 
 MIDA_MAXIMA = 4 * 1024 ** 3  # 4 GB per fitxer
@@ -60,7 +61,8 @@ COSTAT_COLLECCIO = 640  # píxels de les fotos de la col·lecció: van a la base
 PENDENTS_CONVIDAT = 20  # quantes coses pot proposar una invitació abans que ningú se les miri (RF-36)
 APARELLS = 10  # quants poden entrar amb una mateixa invitació
 SENSE_CLASSIFICAR = dict.fromkeys(CAMPS[1:], "")
-CONVIDATS_ALHORA = 4  # imatges de convidats que es miren o s'esperen alhora: que no deixin els altres sense lloc
+# Quants fan servir els models alhora a la prova en viu, i quants s'hi poden esperar (RF-57). Mentre un fa servir la targeta, els altres preparen la seva imatge.
+MIREN, ESCOLTEN, ESPEREN = 3, 2, 60
 Limit = Annotated[int, Query(ge=1, le=200)]
 Salta = Annotated[int, Query(ge=0)]
 DeZeroAU = Annotated[float, Query(ge=0, le=1)]
@@ -188,6 +190,7 @@ class NouTelefon(BaseModel):
 
 
 MIDA_VIU, COSTAT_VIU, SEGONS_VIU = 4_000_000, 1920, 15
+MIDA_FOTO, COSTAT_FOTO, SEGONS_FOTO = 12_000_000, 4096, 60  # una foto sencera d'un telèfon, també amb dades mòbils (RF-56)
 COSTAT_MOVIMENT = 1280  # la imatge que s'ensenya mentre es mou una càmera a mà
 MIDA_SO_VIU = 1_000_000  # deu segons del que grava un telèfon
 
@@ -232,7 +235,7 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
     noms, classificacio, fitxes = dict(noms or {}), classificacio or {}, fitxes or {}
     de_base, fotos_propies = llistes, treballador.resultats / "propis"
     porter, directe = Porter(bd), Directe(bd, treballador)
-    lloc_de_convidat, orella_de_convidat = BoundedSemaphore(CONVIDATS_ALHORA), BoundedSemaphore(CONVIDATS_ALHORA)
+    miren, escolten = Torns(MIREN, ESPEREN), Torns(ESCOLTEN, ESPEREN)
     missatger, mou_se_una = Missatger(bd, noms), Lock()
     treballador.avisa, directe.avisa = missatger.analisi_feta, missatger.camera_canvia
 
@@ -450,18 +453,13 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
     # --- prova en viu (RF-29)
 
     @app.post("/api/viu")
-    async def en_viu(request: Request, animals: bool = False, coses: Literal["tot", "propis", *viu.grups()] | None = None, camera: int | None = None):
-        """Què es veu en una imatge i, si es diu una càmera, què en farien ara les seves regles. No se'n desa res."""
+    async def en_viu(request: Request, animals: bool = False, coses: Literal["tot", "propis", *viu.grups()] | None = None, camera: int | None = None,
+                     detall: bool = False):
+        """Què es veu en una imatge i, si es diu una càmera, què en farien ara les seves regles. No se'n desa res. detall: és una foto."""
         if request.state.convidat:
             if camera is not None or coses == "tot":
                 raise HTTPException(403, "els convidats no poden fer servir les càmeres ni buscar totes les coses alhora")
-            if not lloc_de_convidat.acquire(blocking=False):
-                raise HTTPException(429, "ara hi ha massa convidats mirant alhora")
-            try:
-                return await mira_en_viu(request, animals, coses, None)
-            finally:
-                lloc_de_convidat.release()
-        return await mira_en_viu(request, animals, coses, camera)
+        return await mira_en_viu(request, animals, coses, camera, detall)
 
     @app.post("/api/viu/so")
     async def en_viu_so(request: Request):
@@ -471,30 +469,34 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
         """
         if not oida.hi_es():
             raise Conflicte("falta el model per escoltar: el README diu com baixar-lo")
-        if request.state.convidat and not orella_de_convidat.acquire(blocking=False):
-            raise HTTPException(429, "ara hi ha massa convidats escoltant alhora")
+        dades = await rep_cos(request, MIDA_SO_VIU, "el so")
+
+        def escolta():
+            tros = oida.del_telefon(dades)
+            analitzador = treballador.models()
+            return analitzador.escolta_en_viu(tros), analitzador.jutgen(motor.Filtres())[1]
+
         try:
-            dades = await rep_cos(request, MIDA_SO_VIU, "el so")
+            trossos, vigilats = await quan_li_toqui(request, escolten, escolta)
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from None
+        return {"trossos": [list(tros.items()) for tros in trossos], "vigilades": sorted({nom for tros in trossos for nom in tros} & vigilats)}
 
-            def escolta():
-                tros = oida.del_telefon(dades)
-                analitzador = treballador.models()
-                return analitzador.escolta_en_viu(tros), analitzador.jutgen(motor.Filtres())[1]
+    async def quan_li_toqui(request, torns, feina):
+        """Fa la feina quan queda un lloc. Si mentre s'esperava qui la demanava se n'ha anat, no es fa: ningú en llegiria la resposta."""
+        try:
+            async with torns.torn(request.state.convidat):
+                if await request.is_disconnected():
+                    raise ClientDisconnect
+                return await run_in_threadpool(feina)
+        except Ple:
+            raise HTTPException(429, "ara hi ha massa gent alhora") from None
 
-            try:
-                trossos, vigilats = await run_in_threadpool(escolta)
-            except ValueError as error:
-                raise HTTPException(422, str(error)) from None
-            return {"trossos": [list(tros.items()) for tros in trossos], "vigilades": sorted({nom for tros in trossos for nom in tros} & vigilats)}
-        finally:
-            if request.state.convidat:
-                orella_de_convidat.release()
-
-    async def rep_cos(request, maxim, que):
+    async def rep_cos(request, maxim, que, segons=SEGONS_VIU):
         """El que envia el navegador, a la memòria i sense desar-ho enlloc."""
         dades = bytearray()
         try:
-            async with asyncio.timeout(SEGONS_VIU):  # qui l'enviés a poc a poc ocuparia el lloc d'un altre
+            async with asyncio.timeout(segons):  # qui l'enviés a poc a poc ocuparia el lloc d'un altre
                 async for tros in request.stream():
                     dades += tros
                     if len(dades) > maxim:
@@ -503,13 +505,15 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
             raise HTTPException(408, f"{que} ha trigat massa a arribar") from None
         return dades
 
-    async def rep_imatge(request):
-        dades = await rep_cos(request, MIDA_VIU, "la imatge")
+    async def rep_imatge(request, foto=True):
+        """foto: pot ser sencera, com surt del telèfon, i no només una imatge del vídeo."""
+        mida, costat, segons = (MIDA_FOTO, COSTAT_FOTO, SEGONS_FOTO) if foto else (MIDA_VIU, COSTAT_VIU, SEGONS_VIU)
+        dades = await rep_cos(request, mida, "la imatge", segons)
 
         def obre():
             try:
                 with Image.open(io.BytesIO(dades), formats=("JPEG", "WEBP")) as rebuda:
-                    if max(rebuda.size) > COSTAT_VIU:
+                    if max(rebuda.size) > costat:
                         raise HTTPException(413, "la imatge és massa gran")
                     return rebuda.convert("RGB")
             except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
@@ -517,18 +521,18 @@ def crea_app(bd, treballador, llistes, noms=None, classificacio=None, web=None, 
 
         return await run_in_threadpool(obre)
 
-    async def mira_en_viu(request, animals, coses, camera):
-        imatge = await rep_imatge(request)
+    async def mira_en_viu(request, animals, coses, camera, detall):
+        imatge = await rep_imatge(request, detall)
 
         def mira():
             filtres = None if camera is None else motor.Filtres.de_dades(bd.camera(camera)["filtres"])
             if filtres and filtres.mira == motor.ANIMALS and not detector_animals.hi_es():
                 raise Conflicte("aquesta càmera mira tots els animals, i el seu detector no hi és: mira el README")
             return viu.mira(treballador.models(), imatge, animals and detector_animals.hi_es(), filtres, datetime.now(),
-                            coses if detector_animals.hi_es() else None, propis.per_buscar(bd.propis(acceptats=True)) if coses else None)
+                            coses if detector_animals.hi_es() else None, propis.per_buscar(bd.propis(acceptats=True)) if coses else None, detall)
 
-        abans = perf_counter()
-        objectes = await run_in_threadpool(mira)
+        abans = perf_counter()  # també el que s'espera: si no, la pantalla es pensaria que la xarxa va lenta
+        objectes = await quan_li_toqui(request, miren, mira)
         return {"objectes": objectes, "ms": round(1000 * (perf_counter() - abans))}
 
     # --- les fitxes (RF-35)

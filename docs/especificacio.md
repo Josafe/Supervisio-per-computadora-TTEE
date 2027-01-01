@@ -417,6 +417,21 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
   - En una càmera en directe, si n'arriben més mentre el cas és obert (RF-26), el número del cas puja. No torna a avisar.
   - Els animals que no són ocells no es compten: el seu detector no s'ha mesurat per a això.
   - El que ja s'havia analitzat abans no té número.
+- **RF-56** Aprofitar tota la resolució de la càmera del telèfon. Demanat pel propietari l'1 de gener de 2027: la seva foto amb zoom ×5 es veia molt millor
+  amb l'aplicació del telèfon que amb la nostra. Els detalls són una proposta, per confirmar.
+  - Al visor, el botó del telèfon obre l'aplicació de càmera de l'aparell, amb els seus objectius i el seu processament. En tornar es diu què hi ha a la foto.
+    Si no se'n fa cap, la càmera del visor es torna a engegar com estava.
+  - La foto s'envia amb 4.096 píxels de llarg com a molt, i no 1.920. No s'envia on s'ha fet, encara que el telèfon ho hagi apuntat a la foto.
+  - Les fotos es miren a trossos, com a les anàlisis, també les del botó rodó. Se'n diu l'espècie dels 30 animals més grans. Les imatges del vídeo es miren com fins ara.
+  - Amb «Estalvia dades mòbils» la foto va en WebP, que pesa menys. Sencera només viatja un cop, encara que s'hi busquin objectes de tot.
+  - Un navegador no pot fer servir el processament de la càmera dins de la nostra pantalla: per això s'obre l'aplicació del telèfon. El zoom s'hi ha de tornar a posar.
+- **RF-57** Que la prova en viu aguanti molts telèfons alhora. Demanat pel propietari l'1 de gener de 2027 («proves d'estrès simulant diversos
+  dispositius simultàniament»). Els detalls són una proposta, per confirmar.
+  - Tres imatges fan servir els models alhora, i la resta s'espera per ordre d'arribada. Els usuaris i els convidats fan cues a part, i quan
+    queda un lloc passen un de cada: ningú deixa l'altre sense resposta. Amb el so és igual, de dos en dos.
+  - Cap convidat és rebutjat perquè n'hi hagi d'altres, com passava abans del cinquè. Només si ja n'hi ha 60 esperant a la seva cua.
+  - Mentre es mira o s'espera, la resta de l'aplicació continua responent.
+  - Si qui la demanava ja se n'ha anat, la imatge no es mira.
 
 ## Com sabrem si funciona
 

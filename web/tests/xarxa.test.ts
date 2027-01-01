@@ -10,6 +10,9 @@ test("amb l'estalvi s'envia WebP, i si l'aparell no en sap fer, JPEG", async () 
   assert.equal(await tipus(['image/webp', 'image/jpeg'], false), 'image/jpeg')
   assert.equal(await tipus(['image/jpeg'], true), 'image/jpeg')
   await assert.rejects(comprimeix({ toBlob: (r: BlobCallback) => r(null) }, true))
+  let demanada = 0 // una foto quieta es comprimeix menys
+  await comprimeix({ toBlob: (r, tipus, q) => { demanada = q as number; r(new Blob(['x'], { type: tipus! })) } }, false, 0.9)
+  assert.equal(demanada, 0.9)
 })
 
 test("el primer cop s'espera molt, després poc, i més cada cop que falla", () => {

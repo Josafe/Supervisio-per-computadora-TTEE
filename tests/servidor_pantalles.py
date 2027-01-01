@@ -33,7 +33,7 @@ AMPLE_ESTOL = 1200
 class Detector(DetectorFals):
     """Un ocell a cada imatge, sempre al mateix lloc. A la foto més ampla, dos."""
 
-    def deteccions(self, imatge, *_):
+    def deteccions(self, imatge, *_, **__):
         w, h = imatge.size
         un = ("ocell", (w * 0.3, h * 0.3, w * 0.7, h * 0.7), 0.9)
         return [un, ("ocell", (0, 0, w * 0.2, h * 0.3), 0.9)] if w == AMPLE_ESTOL else [un]
@@ -56,6 +56,7 @@ def main():
     ImageDraw.Draw(foto).ellipse((300, 200, 600, 400), fill=(60, 50, 40))
     foto.save(carpeta / "foto.jpg")
     foto.resize((AMPLE_ESTOL, 800)).save(carpeta / "estol.jpg")
+    foto.resize((6000, 4000)).save(carpeta / "gran.jpg")  # més que el que accepta el servidor
 
     bd, clau = BaseDades(carpeta / "resultats" / "fauna.db"), secrets.token_urlsafe(12)
     bd.crea_usuari("Prova", resum_clau(clau))
@@ -71,7 +72,8 @@ def main():
 
     Thread(target=espera_el_final, daemon=True).start()
     print(json.dumps({"adreca": f"http://127.0.0.1:{port.getsockname()[1]}", "usuari": "Prova", "clau": clau,
-                      "foto": str(carpeta / "foto.jpg"), "estol": str(carpeta / "estol.jpg")}), flush=True)
+                      "foto": str(carpeta / "foto.jpg"), "estol": str(carpeta / "estol.jpg"),
+                      "gran": str(carpeta / "gran.jpg")}), flush=True)
     servidor.run(sockets=[port])
 
 

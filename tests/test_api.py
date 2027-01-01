@@ -98,8 +98,8 @@ def analitzador_fals(detector):
     return analitzador
 
 
-def foto(data=None, format="JPEG"):
-    imatge, sortida = Image.new("RGB", (200, 100), (255, 255, 255)), io.BytesIO()
+def foto(data=None, format="JPEG", mida=(200, 100)):
+    imatge, sortida = Image.new("RGB", mida, (255, 255, 255)), io.BytesIO()
     exif = Image.Exif()
     if data:
         exif[0x0132] = data

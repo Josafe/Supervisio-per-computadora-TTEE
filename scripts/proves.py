@@ -23,7 +23,7 @@ def proves(fitxer):
     arbre = ast.parse(fitxer.read_text(encoding="utf-8"))
     return [f"tests.{fitxer.stem}.{classe.name}.{f.name}"
             for classe in arbre.body if isinstance(classe, ast.ClassDef)
-            for f in classe.body if isinstance(f, ast.FunctionDef) and f.name.startswith("test")]
+            for f in classe.body if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef)) and f.name.startswith("test")]
 
 
 def grups():

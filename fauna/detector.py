@@ -146,22 +146,23 @@ class Detector:
         self.llindar = llindar
         self.pany = Lock()  # el fan servir la cua d'anàlisis i les proves en viu
 
-    def deteccions(self, imatge, costat=TROS, solapen=SOLAPEN, llindar=None):
+    def deteccions(self, imatge, costat=TROS, solapen=SOLAPEN, llindar=None, noms=NOMS):
         """Retorna [(tipus, caixa, confiança)] amb els objectes de COCO. Amb trossos més petits en troba de més petits, però s'enganya més.
 
         llindar: per no dependre del de l'anàlisi que s'estigui fent, que és el que val si no se'n diu cap.
+        noms: quins objectes de COCO es volen, pel seu número.
         """
         talls = trossos(*imatge.size, costat, solapen)
-        sencera, *per_tros = self._mira([imatge, *map(imatge.crop, talls)], llindar)
+        sencera, *per_tros = self._mira([imatge, *map(imatge.crop, talls)], llindar, noms)
         situats = [(tros, [(tipus, (x1 + tros[0], y1 + tros[1], x2 + tros[0], y2 + tros[1]), confianca)
                            for tipus, (x1, y1, x2, y2), confianca in objectes])
                    for tros, objectes in zip(talls, per_tros)]
         objectes = ajunta(sencera, situats, imatge.size)
         return [objectes[i] for i in sense_repetits(objectes)]
 
-    def _mira(self, imatges, llindar=None):
-        """El que troba el model a cada imatge, només dels tipus que coneixen els filtres."""
-        return [[(NOMS[numero], caixa, confianca) for numero, caixa, confianca in trobats if numero in NOMS]
+    def _mira(self, imatges, llindar=None, noms=NOMS):
+        """El que troba el model a cada imatge. Si no es diu res, només dels tipus que coneixen els filtres."""
+        return [[(noms[numero], caixa, confianca) for numero, caixa, confianca in trobats if numero in noms]
                 for trobats in self.numeros(imatges, self.llindar if llindar is None else llindar)]
 
     def numeros(self, imatges, llindar):

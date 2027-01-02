@@ -433,6 +433,14 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
   - Mentre es mira o s'espera, la resta de l'aplicació continua responent.
   - Si qui la demanava ja se n'ha anat, la imatge no es mira.
 
+- **RF-58** Que ni els reflexos ni les taques omplin Repàs. Demanat pel propietari l'1 de gener de 2027. Els detalls són una proposta, per confirmar.
+  - En un vídeo, el reflex d'un ocell a l'aigua no és un altre ocell: no rep número, no es compta i no va a Repàs. És a sota de l'ocell i n'és la còpia cap per avall.
+  - Un ocell de veritat que passa per davant d'un reflex es queda.
+  - En un vídeo, un dubte de menys de 32 píxels no va a Repàs: una persona tampoc en sabria dir res.
+  - Un dubte que és igual per dalt que per baix, com una illeta de fang o una canya amb el seu reflex, tampoc hi va. Val per a les fotos, els vídeos i les càmeres.
+  - El que té un nom segur no es perd per petit: avisa com sempre, o va a Repàs si només s'ha vist un moment.
+  - Encara surten com un ocell més els reflexos de les fotos, i els dels vídeos on només es veu una part de l'ocell, com el cap d'un ànec que neda.
+
 ## Com sabrem si funciona
 
 Prova principal, **simular una arribada**: barrejar fotos d'espècies habituals amb

@@ -16,7 +16,7 @@ ordre es construeix. En començar cada fase, els seus requisits s'escriuen prime
 |---|---|
 | Trobar ocells i dir-ne l'espècie en fotos | Fet i mesurat |
 | Altres animals, plantes i so | Fet i mesurat, amb fotos i gravacions fetes a prop |
-| Seguir ocells en vídeo | Fet, mesurat amb divuit vídeos reals. Compta quants n'hi ha alhora, bé fins a una desena, però els reflexos a l'aigua l'enganyen |
+| Seguir ocells en vídeo | Fet, mesurat amb vint-i-set vídeos reals. Compta quants n'hi ha alhora, bé fins a una desena. Els reflexos sencers a l'aigua ja no hi compten; els que només són el cap, encara |
 | Filtres amb nom, amb una regla per tipus d'objecte | Fet |
 | Aplicació web, amb usuaris i convidats | Feta. S'hi entra des d'aquest ordinador i des del telèfon, per una xarxa privada |
 | Prova en viu amb el telèfon, fitxes i col·lecció | Fet. El propietari la fa servir; falta provar-la al camp |
@@ -29,7 +29,7 @@ Què ve primer. És una proposta: el propietari en pot canviar l'ordre.
 
 **Ho pot fer l'assistent sol**, amb permís per al commit:
 
-1. Treure els reflexos i les taques que omplen Repàs (fase V). Per comprovar-ho calen vídeos nous, i permís per baixar-los.
+1. Mirar per què dos ocells borrosos han sortit com un pelicà i haurien avisat (fase V).
 2. La llista del propietari, començant pel so i per què fa l'animal. També calen permisos per baixar coses.
 
 **Ho ha de fer el propietari:**
@@ -151,8 +151,12 @@ els ocells petits i llunyans, cal saber-ho abans de comprar res.
 - [x] Un ocell vist menys de mig segon no avisa: va a la cua.
 - [x] Que un grup gran no ompli la cua: els dubtosos que surten junts són un sol cas per repassar (RF-22).
 - [x] Tornar a mesurar el seguiment amb vídeos que no s'hagin fet servir per ajustar-lo ([resultats.md](resultats.md), 59): els noms i els avisos aguanten, el recompte de números no.
-- [ ] Treure els reflexos: un ocell a l'aigua quieta surt dues vegades, i una vegada ha fet dir «com a mínim 2» quan n'hi havia un.
-- [ ] Que les taques i els insectes vistos un instant no vagin a Repàs, sense perdre cap ocell de veritat.
+- [x] Treure els reflexos dels vídeos: un ocell a l'aigua quieta sortia dues vegades (RF-58; [resultats.md](resultats.md), 61).
+- [x] Que les taques no vagin a Repàs, sense perdre cap ocell que una persona pugui reconèixer (RF-58).
+- [x] Comprovar totes dues coses amb nou vídeos que no s'havien fet servir per ajustar-les: no es perd cap ocell, però només treu el 56 % dels reflexos.
+- [ ] Treure els reflexos on només es veu el cap de l'ocell, o que surten aixafats, com els d'un ànec que neda.
+- [ ] Evitar l'avís fals del pelicà: dos esplugabous borrosos amb una canya al davant (61).
+- [ ] Treure també els reflexos de les fotos. Se n'han trobat massa pocs per ajustar-ho.
 
 **Feta quan:** els resultats són a [resultats.md](resultats.md), també el que falla.
 

@@ -1664,3 +1664,103 @@ en triga uns 4 i no atura els altres: passen d'esperar 2 segons a esperar-ne 3.
 - Els telèfons simulats són al mateix ordinador: no hi ha Wi-Fi ni dades mòbils, i gasten una part del processador.
 - Deu segons no diuen res de la calor ni de la memòria després d'hores. No s'ha provat amb una càmera connectada o una anàlisi en marxa alhora.
 - Una altra targeta donaria uns altres números.
+
+## 61. Ni els reflexos ni les taques a Repàs (2027-01-01)
+
+**La pregunta:** si es poden treure els reflexos i les taques que omplen Repàs (59) sense perdre cap ocell de veritat.
+
+**El que es demanava, escrit abans de provar cap regla:**
+
+- Treure 8 de cada 10 reflexos als tres vídeos on n'hi ha, i que el del martinet digui «com a mínim 1».
+- Treure per error com a molt un ocell de cada 200.
+- Deixar Repàs amb la meitat o menys de casos que no són cap ocell, sense perdre'n cap que una persona pugui reconèixer.
+
+### Els reflexos
+
+Un reflex és la còpia cap per avall de l'ocell que té a sobre. El programa gira l'ocell i busca la còpia a la zona de sota. Una caixa que hi cau a sobre, i que s'assembla més a
+l'ocell girat que a l'ocell dret, és el reflex. Es treu abans de seguir els ocells, perquè el número no salti de l'un a l'altre.
+
+| Vídeo | Caixes de reflex | Tretes |
+|---|---|---|
+| Cames llargues | 720 | 687 (95 %) |
+| Fredeluga | 654 | 615 (94 %) |
+| Martinet blanc | 280 | 258 (92 %) |
+
+- **Als nou vídeos sense reflexos no treu res:** cap de les 59.035 caixes.
+- **Als becs d'alena en treu 1.795 de 9.551.** S'hi passeja una fredeluga de veritat, just a sobre del reflex d'un bec d'alena: hi surt 332 vegades i en perd 13, però continua sent un
+  sol ocell. Exigir més semblança no li'n torna cap i deixa passar més reflexos.
+- Comparar també amb l'ocell dret és el que evita els errors: dos ocells iguals, l'un darrere l'altre, s'assemblen més del dret que del revés.
+
+**A les fotos no es fa servir.** En 3.623 fotos, amb 5.758 ocells trobats, la regla n'ha marcat sis: quatre reflexos i dos errors (dos ibis volant l'un sobre l'altre i dues gallines
+en una gàbia). En una foto no hi ha un abans i un després per assegurar-se'n, i n'hi ha massa pocs per ajustar-ho.
+
+### Les taques
+
+S'han mirat a ull els 167 dubtes dels cinc vídeos difícils. Uns 146 no són res: illetes de fang, pals, una ploma. La confiança de l'espècie no els separa, perquè corbs marins de
+veritat treuen la mateixa nota. Hi ha dues coses que sí:
+
+- **La mida.** Per sota de 32 píxels no s'hi reconeix res. Entre 37 i 41 ja s'hi veuen corbs marins.
+- **La simetria.** Una illeta amb el seu reflex és igual per dalt que per baix. Un ocell, gairebé mai: només 9 de 5.758 a les fotos, i en cinc
+  d'aquests no s'hi reconeix res.
+
+Dels 167, la mida en treu 75 i la simetria 29. Mirats un per un, cap d'aquests 29 no és un ocell.
+
+### Els cinc vídeos difícils, amb el sistema sencer
+
+`scripts/revisa_video.py`, mes de maig, abans i després:
+
+| Vídeo | Casos a Repàs, abans | Ara | «Com a mínim», abans | Ara | N'hi ha |
+|---|---|---|---|---|---|
+| Cames llargues | 116 | 18 | 2 | 2 | 2 |
+| Capons reials | 21 | 13 | 7 | 7 | 7 |
+| Fredeluga | 16 | 13 | 1 | 1 | 1 |
+| Martinet blanc | 12 | 6 | **2** | **1** | 1 |
+| Gavines a la vora | 2 | 2 | 7 | 7 | 7 |
+| **Total** | **167** | **52** | | | |
+
+- Mirats un per un, els que ja no van a Repàs són taques, pals i reflexos. Cap no és un ocell. Hi continuen els cinc capons reials i la gavina que una persona podria reconèixer.
+- Els noms i els avisos són els mateixos. Cap avís fals.
+- El que queda són sobretot bonys de fang i una ploma: ni petits ni simètrics.
+
+### La comprovació, amb nou vídeos que no havia vist mai
+
+Nou vídeos lliures de Wikimedia Commons (`dades/videos_reals.csv`, carpeta `reflexos`), amb els ocells comptats a ull abans de passar-hi res (`dades/recompte_reflexos.csv`).
+`scripts/mesura_reflexos.py` mira cada vídeo dues vegades amb el sistema sencer i les mateixes deteccions, amb la regla i sense. Les regles no s'han tocat.
+
+| Vídeo | Casos a Repàs, sense | Amb la regla | Reflexos que troba el detector | Trets |
+|---|---|---|---|---|
+| Cames llargues | 55 | 10 | 0 | |
+| Agró blanc | 0 | 0 | 16 | 16 |
+| Becplaners | 13 | 12 | 0 | |
+| Bec d'alena menjant | 3 | 3 | 0 | |
+| Dos becs d'alena joves | 5 | 1 | 0 | |
+| Bec d'alena | 14 | 4 | 0 | |
+| Martinet blanc | 1 | 1 | 0 | |
+| Collverd | 2 | 1 | 45 | 18 |
+| Esplugabous | 101 | 100 | 0 | |
+| **Total** | **194** | **132** | **61** | **34** |
+
+| El que es demanava | Ha sortit | |
+|---|---|---|
+| Treure 8 de cada 10 reflexos | 34 de 61, el 56 % | **no** |
+| Com a molt un ocell perdut de cada 200 caixes | cap de 27.800 | sí |
+| «Com a mínim» no diu mai més ocells dels que hi ha, ni menys que sense la regla | igual amb la regla i sense | sí |
+| Cap cas perdut on es pugui reconèixer un ocell | cap dels 62 | sí |
+
+- **El que falla és el reflex del cap.** El collverd neda, i sovint l'aigua només en reflecteix el cap: 22 dels 27 que s'escapen fan menys de la meitat de l'amplada de
+  l'ocell, i la regla demana que siguin gairebé igual d'amples. Els altres 5 són prou amples, però surten aixafats. En tot el vídeo, en queda un sol cas a Repàs.
+- **A set dels nou vídeos el detector no veu cap reflex,** encara que una persona sí. Amb l'aigua moguda no cal cap regla.
+- **Les taques sí que es generalitzen.** Sense els esplugabous, que són ocells de veritat, Repàs passa de 93 casos a 32.
+
+**Un avís fals, que no ve d'aquesta regla.** Dos esplugabous junts, borrosos i amb una canya que els passa per davant com si fos un bec, surten com un pelicà (*Pelecanus onocrotalus*,
+72 %) i avisarien. Passa igual sense la regla. Al mateix vídeo, 35 dels 102 números proposen un pelicà, però només aquest arriba a avisar.
+Als cinc vídeos de la secció 59 passats amb el sistema sencer no n'hi va haver cap.
+
+### Límits
+
+- Els reflexos dels vídeos nous són pocs, 61 de dos ocells: el 56 % pot canviar molt amb uns altres.
+- Si només es reflecteix una part de l'ocell, el reflex es queda.
+- Ha mirat i comptat una sola persona, que és Claude.
+- Si l'ocell és fora de la imatge i només se'n veu el reflex, el reflex es queda.
+- Amb ones, o amb un ocell de menys de 40 píxels, el reflex no es reconeix.
+- Un ocell amb el seu reflex dins de la mateixa caixa pot semblar simètric. Si a més és un dubte, no anirà a Repàs.

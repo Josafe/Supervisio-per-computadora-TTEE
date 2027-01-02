@@ -18,10 +18,12 @@ from fauna.filtres import ANIMALS, DESCARTAT, per_que_descarta
 from fauna.fotos import ERRORS, obre_foto
 from fauna.persones import a_prop, part_tapada, persones, tapa
 from fauna.recompte import SEGUR, alhora
+from fauna.reflexos import Seguits, es_simetric
 from fauna.revisio import AVISEN, CARPETES, DUBTOSA
 from fauna.seguiment import SEGONS_PER_AVISAR, crea_seguidor, es_pot_seguir, reparteix, vota
 
 TAPAT = 0.5  # d'un ocell dubtós més tapat que això ningú no en podria dir res
+MASSA_PETIT = 45  # píxels del retall: 32 d'ocell i el marge. De més petit, una persona tampoc en sabria dir res (docs/resultats.md, 61)
 MARGE_SO = 3  # segons abans i després de veure un ocell en què el seu cant l'ajuda
 COLUMNES_FOTO = ["foto", "numero", "objecte", "data", "mes", "proposada", "confianca", "resultat", "vigilada",
                  "x1", "y1", "x2", "y2", "altres", "retall", "alhora"]
@@ -40,8 +42,8 @@ def prepara(desti):
 
 
 def es_podra_repassar(retall, gent, origen, analitzador):
-    """Si val la pena que algú miri aquest ocell dubtós: es veu, i de prop continua semblant un ocell."""
-    return part_tapada(retall.size, gent, origen) < TAPAT and analitzador.detector.confirma(retall)
+    """Si val la pena que algú miri aquest ocell dubtós: es veu, no és una taca amb el seu reflex, i de prop continua semblant un ocell."""
+    return not es_simetric(retall) and part_tapada(retall.size, gent, origen) < TAPAT and analitzador.detector.confirma(retall)
 
 
 def mira_foto(foto, nom, numero_foto, analitzador, filtres, desti, mes=None):
@@ -168,7 +170,9 @@ def mira_video(video, nom, prefix, analitzador, filtres, desti, mes=None, cada=5
         if segons < filtres.objectes[tipus].segons_minims:
             que = DESCARTAT  # es veu massa poc
         gent_a_prop = a_prop(gent, i, marge_persones(info.fps))
-        if tipus == OCELL and que == DUBTOSA and not es_podra_repassar(net, gent_a_prop, lloc[:2], analitzador):
+        # Un de petit que té nom i és dubtós perquè només s'ha vist un moment no es perd. En una foto, cap (docs/resultats.md, 3).
+        no_es_veu = confianca < filtres.confianca_minima and max(net.size) < MASSA_PETIT
+        if tipus == OCELL and que == DUBTOSA and (no_es_veu or not es_podra_repassar(net, gent_a_prop, lloc[:2], analitzador)):
             que = DESCARTAT
         etiquetes[numero] = f"#{numero} {especie} {confianca:.2f} {que}"
         retall = ""
@@ -213,14 +217,19 @@ def segueix(video, analitzador, cada, filtres, mes=None, linia=None, avanca=lamb
     # Un seguidor per tipus: si no, un gos podria heretar el número d'un ocell que passa per davant.
     seguidors = {tipus: crea_seguidor(info.fps, regla.confianca)
                  for tipus, regla in filtres.objectes.items() if filtres.es_mira(tipus)}
-    objectes, numeros, fotogrames, persones_vistes = {}, {}, [], []
+    objectes, numeros, fotogrames, persones_vistes, reflexos = {}, {}, [], [], Seguits(info.fps)
     for i, fotograma in enumerate(sv.get_video_frames_generator(str(video))):
-        imatge = Image.fromarray(fotograma[:, :, ::-1].copy())  # el vídeo ve en BGR
+        matriu = fotograma[:, :, ::-1].copy()  # el vídeo ve en BGR
+        imatge = Image.fromarray(matriu)
         trobats = analitzador.detector.deteccions(imatge)
         persones_vistes.append(persones(trobats))
         es_miren = [(tipus, caixa, confianca) for tipus, caixa, confianca in trobats if tipus in seguidors
                     and not per_que_descarta(tipus, caixa, es_pot_seguir(confianca, filtres.objectes[tipus].confianca),
                                              imatge.size, filtres, mes, hora)]
+        # Abans de seguir-los: si no, el número salta de l'ocell al seu reflex.
+        ocells = [o for o in es_miren if o[0] == OCELL]
+        fora = [ocells[j] for j in reflexos.mira(matriu, [caixa for _, caixa, _ in ocells])]
+        es_miren = [o for o in es_miren if o not in fora]
 
         caixes, a_mirar = [], []
         for tipus, seguidor in seguidors.items():

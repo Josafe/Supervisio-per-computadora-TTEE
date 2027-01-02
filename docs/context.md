@@ -75,8 +75,10 @@ Abans de provar una idea, mira si és aquí.
 
 - El vídeo arriba tard: quan la càmera diu que ja és quieta, encara ensenya el lloc d'abans. Cal mirar el vídeo mateix (51).
 - Recórrer el paisatge per franges va sis vegades millor que fer-ho tot amb el màxim zoom, segons el càlcul (47).
-- En un grup dens, el seguiment no serveix per comptar (14). Amb reflexos a l'aigua o taques de fang, tampoc: surten molts més números que ocells. Els
-  noms i els avisos aguanten, però Repàs s'omple (59).
+- En un grup dens, el seguiment no serveix per comptar (14): surten molts més números que ocells. Els noms i els avisos aguanten (59).
+- Un reflex a l'aigua es reconeix perquè és la còpia cap per avall de l'ocell que té a sobre. S'ha de comparar també amb l'ocell dret: si no, es treuen
+  ocells de veritat. La confiança de l'espècie no separa una taca d'un ocell; la mida i la simetria sí (61).
+- Un ocell borrós amb alguna cosa al davant pot semblar una altra espècie amb prou confiança per avisar: dos esplugabous i una canya, un pelicà (61).
 - Amb una targeta de 12 GB, la prova en viu dona unes 3 imatges per segon **entre tots** els telèfons. Dos terços del temps són de Grounding DINO (60).
 
 **Pantalles**

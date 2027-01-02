@@ -29,8 +29,7 @@ Què ve primer. És una proposta: el propietari en pot canviar l'ordre.
 
 **Ho pot fer l'assistent sol**, amb permís per al commit:
 
-1. Mirar per què dos ocells borrosos han sortit com un pelicà i haurien avisat (fase V).
-2. La llista del propietari, començant pel so i per què fa l'animal. També calen permisos per baixar coses.
+1. La llista del propietari, començant pel so i per què fa l'animal. També calen permisos per baixar coses.
 
 **Ho ha de fer el propietari:**
 
@@ -155,7 +154,8 @@ els ocells petits i llunyans, cal saber-ho abans de comprar res.
 - [x] Que les taques no vagin a Repàs, sense perdre cap ocell que una persona pugui reconèixer (RF-58).
 - [x] Comprovar totes dues coses amb nou vídeos que no s'havien fet servir per ajustar-les: no es perd cap ocell, però només treu el 56 % dels reflexos.
 - [ ] Treure els reflexos on només es veu el cap de l'ocell, o que surten aixafats, com els d'un ànec que neda.
-- [ ] Evitar l'avís fals del pelicà: dos esplugabous borrosos amb una canya al davant (61).
+- [x] Evitar l'avís fals del pelicà: dos esplugabous borrosos que es toquen (RF-59, 62).
+- [ ] Mirar si a les fotos també passa, quan dos ocells es toquen.
 - [ ] Treure també els reflexos de les fotos. Se n'han trobat massa pocs per ajustar-ho.
 
 **Feta quan:** els resultats són a [resultats.md](resultats.md), també el que falla.

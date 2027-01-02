@@ -16,10 +16,11 @@ from fauna.analisi import motius
 from fauna.detector import COCO, NOMS, OCELL, quadrat
 from fauna.filtres import ANIMALS, DESCARTAT, per_que_descarta
 from fauna.fotos import ERRORS, obre_foto
+from fauna.junts import noms_de_sols
 from fauna.persones import a_prop, part_tapada, persones, tapa
 from fauna.recompte import SEGUR, alhora
 from fauna.reflexos import Seguits, es_simetric
-from fauna.revisio import AVISEN, CARPETES, DUBTOSA
+from fauna.revisio import AVISEN, CARPETES, DUBTOSA, INESPERADA
 from fauna.seguiment import SEGONS_PER_AVISAR, crea_seguidor, es_pot_seguir, reparteix, vota
 
 TAPAT = 0.5  # d'un ocell dubtós més tapat que això ningú no en podria dir res
@@ -149,6 +150,9 @@ def mira_video(video, nom, prefix, analitzador, filtres, desti, mes=None, cada=5
                             triggering_anchors=(sv.Position.CENTER,))
     objectes, fotogrames, gent = segueix(video, analitzador, cada, filtres, mes, linia, avanca, hora)
     files, etiquetes, a_desar, segurs = [], {}, {}, {}
+    ocells = {numero: objecte for numero, objecte in objectes.items() if objecte["tipus"] == OCELL}
+    noms_segurs = noms_de_sols(ocells, [{int(n): caixa for n, caixa in zip(f.tracker_id, f.xyxy) if int(n) in ocells} for f in fotogrames],
+                               info.fps, filtres.confianca_minima)
     for numero, objecte in objectes.items():
         tipus, (seguretat, net, lloc, i) = objecte["tipus"], objecte["millor"]
         especie, confianca = vota(objecte["propostes"]) if tipus == OCELL else (tipus, seguretat)
@@ -167,12 +171,17 @@ def mira_video(video, nom, prefix, analitzador, filtres, desti, mes=None, cada=5
         segons = objecte["fotogrames"] / info.fps
         if tipus == OCELL and que in AVISEN and segons < SEGONS_PER_AVISAR:
             que = DUBTOSA  # s'ha vist un moment: no avisa, però tampoc es perd
+        # Una vigilada avisa sempre. I si l'ha ajudat el cant, el nom no surt només de la imatge.
+        es_toquen = tipus == OCELL and que == INESPERADA and sentida is None and especie not in noms_segurs
+        if es_toquen:
+            que = DUBTOSA  # tocava un altre ocell, i cap de sol no té aquest nom: que ho miri una persona
+            segurs.pop(numero, None)
         if segons < filtres.objectes[tipus].segons_minims:
             que = DESCARTAT  # es veu massa poc
         gent_a_prop = a_prop(gent, i, marge_persones(info.fps))
         # Un de petit que té nom i és dubtós perquè només s'ha vist un moment no es perd. En una foto, cap (docs/resultats.md, 3).
         no_es_veu = confianca < filtres.confianca_minima and max(net.size) < MASSA_PETIT
-        if tipus == OCELL and que == DUBTOSA and (no_es_veu or not es_podra_repassar(net, gent_a_prop, lloc[:2], analitzador)):
+        if tipus == OCELL and que == DUBTOSA and not es_toquen and (no_es_veu or not es_podra_repassar(net, gent_a_prop, lloc[:2], analitzador)):
             que = DESCARTAT
         etiquetes[numero] = f"#{numero} {especie} {confianca:.2f} {que}"
         retall = ""
@@ -236,7 +245,7 @@ def segueix(video, analitzador, cada, filtres, mes=None, linia=None, avanca=lamb
             for numero, caixa, confianca in seguits_de([o for o in es_miren if o[0] == tipus], seguidor):
                 numero = numeros.setdefault((tipus, numero), len(numeros))
                 objecte = objectes.setdefault(numero, {
-                    "tipus": tipus, "propostes": [], "fotogrames": 0, "primer_segon": round(i / info.fps, 1),
+                    "tipus": tipus, "propostes": [], "moments": [], "fotogrames": 0, "primer_segon": round(i / info.fps, 1),
                     "millor": (0, None, None, None)})
                 caixes.append((numero, tipus, caixa, confianca))
                 # Mirar tots els fotogrames és lent i són gairebé iguals: un de cada uns quants.
@@ -245,6 +254,7 @@ def segueix(video, analitzador, cada, filtres, mes=None, linia=None, avanca=lamb
                     retall = imatge.crop(lloc)
                     if tipus == OCELL:
                         a_mirar.append((objecte, retall))
+                        objecte["moments"].append(i)
                     if confianca > objecte["millor"][0]:
                         objecte["millor"] = (confianca, retall, lloc, i)
                 objecte["fotogrames"] += 1

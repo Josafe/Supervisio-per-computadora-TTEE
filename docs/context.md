@@ -78,7 +78,8 @@ Abans de provar una idea, mira si és aquí.
 - En un grup dens, el seguiment no serveix per comptar (14): surten molts més números que ocells. Els noms i els avisos aguanten (59).
 - Un reflex a l'aigua es reconeix perquè és la còpia cap per avall de l'ocell que té a sobre. S'ha de comparar també amb l'ocell dret: si no, es treuen
   ocells de veritat. La confiança de l'espècie no separa una taca d'un ocell; la mida i la simetria sí (61).
-- Un ocell borrós amb alguna cosa al davant pot semblar una altra espècie amb prou confiança per avisar: dos esplugabous i una canya, un pelicà (61).
+- Dos ocells borrosos que es toquen poden semblar una altra espècie amb prou confiança per avisar: dos esplugabous, un pelicà (61). No n'hi ha prou de mirar si les
+  caixes se solapen en aquell moment: de vegades en fan una de sola. Ho evita demanar que un ocell sol digui el mateix nom (62).
 - Amb una targeta de 12 GB, la prova en viu dona unes 3 imatges per segon **entre tots** els telèfons. Dos terços del temps són de Grounding DINO (60).
 
 **Pantalles**

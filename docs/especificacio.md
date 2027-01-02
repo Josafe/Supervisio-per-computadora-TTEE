@@ -440,6 +440,12 @@ només es miren a les fotos (RF-23), però sí que s'escolten (RF-24).
   - Un dubte que és igual per dalt que per baix, com una illeta de fang o una canya amb el seu reflex, tampoc hi va. Val per a les fotos, els vídeos i les càmeres.
   - El que té un nom segur no es perd per petit: avisa com sempre, o va a Repàs si només s'ha vist un moment.
   - Encara surten com un ocell més els reflexos de les fotos, i els dels vídeos on només es veu una part de l'ocell, com el cap d'un ànec que neda.
+- **RF-59** Que dos ocells que es toquen no avisin d'una espècie que no hi és. Demanat pel propietari el 2 de gener de 2027. Els detalls són una proposta, per confirmar.
+  - En un vídeo, una espècie inesperada només avisa si algun ocell que no en toqui cap altre, al mateix vídeo, també té aquest nom prou segur. Pot ser el mateix ocell en un altre moment.
+  - Si no, va a Repàs. No es perd mai.
+  - Les vigilades avisen sempre, es toquin o no.
+  - Si el nom l'ha confirmat el cant, avisa igualment.
+  - A les fotos no s'hi fa res: no hi ha cap altre moment per comparar.
 
 ## Com sabrem si funciona
 

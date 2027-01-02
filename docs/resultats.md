@@ -1752,7 +1752,7 @@ Nou vídeos lliures de Wikimedia Commons (`dades/videos_reals.csv`, carpeta `ref
 - **A set dels nou vídeos el detector no veu cap reflex,** encara que una persona sí. Amb l'aigua moguda no cal cap regla.
 - **Les taques sí que es generalitzen.** Sense els esplugabous, que són ocells de veritat, Repàs passa de 93 casos a 32.
 
-**Un avís fals, que no ve d'aquesta regla.** Dos esplugabous junts, borrosos i amb una canya que els passa per davant com si fos un bec, surten com un pelicà (*Pelecanus onocrotalus*,
+**Un avís fals, que no ve d'aquesta regla.** Dos esplugabous borrosos que es toquen, amb l'ala de l'un que sembla un bec llarg, surten com un pelicà (*Pelecanus onocrotalus*,
 72 %) i avisarien. Passa igual sense la regla. Al mateix vídeo, 35 dels 102 números proposen un pelicà, però només aquest arriba a avisar.
 Als cinc vídeos de la secció 59 passats amb el sistema sencer no n'hi va haver cap.
 
@@ -1764,3 +1764,48 @@ Als cinc vídeos de la secció 59 passats amb el sistema sencer no n'hi va haver
 - Si l'ocell és fora de la imatge i només se'n veu el reflex, el reflex es queda.
 - Amb ones, o amb un ocell de menys de 40 píxels, el reflex no es reconeix.
 - Un ocell amb el seu reflex dins de la mateixa caixa pot semblar simètric. Si a més és un dubte, no anirà a Repàs.
+
+## 62. Dos ocells que es toquen no són un pelicà (2027-01-02)
+
+**La pregunta:** per què dos esplugabous han sortit com un pelicà amb un 72 % (61), i com s'evita sense fer callar els avisos bons.
+
+**D'on surt.** Els dos ocells es toquen, i al retall hi surten tots dos: l'ala de l'un sembla un bec llarg. En 10 dels 14 vots el nom és pelicà amb més d'un 75 %. Mirar
+només els moments en què les caixes no se solapen no ho arregla, perquè aleshores el detector de vegades fa una sola caixa de tots dos.
+
+**El que es demanava, escrit abans de provar cap regla:**
+
+- Que el pelicà no avisi, i que no surti cap avís fals nou.
+- Que cap vídeo perdi l'avís bo, fent veure que la seva espècie no s'ha vist mai al Delta.
+- Que com a molt 1 de cada 10 ocells que avisarien bé passi a Repàs, i que no se'n descarti cap.
+
+**És la causa?** En 25 vídeos, sense el del pelicà, dels vots segurs són equivocats el 15 % quan un altre ocell toca, i el 10 % quan és sol. S'esperava el doble i no hi arriba:
+tocar-se hi té a veure, però no ho explica tot. Una part d'aquests «equivocats» són ocells que hi eren de veritat i no s'havien apuntat.
+
+**La primera regla** no comptava els vots de mig segon abans i després de tocar-ne un altre. Feia callar el pelicà, però als 12 primers vídeos enviava a Repàs 6 dels 36 avisos
+bons. **La segona**, que és la que s'hi ha posat, es va deixar escrita abans de mirar els altres 14: una espècie inesperada només avisa si algun ocell del mateix vídeo, en un
+moment en què no en toca cap altre, també té aquest nom prou segur. Si no, va a Repàs.
+
+Amb el programa de veritat (`python scripts/mesura_junts.py`), fent veure que cap espècie no s'ha vist mai al Delta:
+
+| | Vídeos | Avisos bons, sense la regla | Amb la regla | Dolents, sense | Amb la regla |
+|---|---|---|---|---|---|
+| Vistos abans de triar-la | 12 | 40 | 40 | 1 | **0** |
+| No vistos | 14 | 123 | 120 | 0 | 0 |
+| **Total** | **26** | **163** | **160** | **1** | **0** |
+
+- **Cap vídeo perd l'avís bo:** en tenen 24, amb la regla i sense. Als altres dos cap ocell té un nom prou segur.
+- **Passa a Repàs el 2 % dels que avisaven bé,** i se n'acceptava un 10 %. Cap no queda descartat.
+
+- **Les vigilades avisen sempre**, es toquin o no: així ho va decidir el propietari.
+- **El preu.** Els tres que passen a Repàs són esplugabous de veritat que no se separen mai d'una oca. Si fossin una espècie nova al Delta, aquell vídeo no n'avisaria: caldria
+  que algú mirés Repàs.
+
+### Límits
+
+- **Un sol avís fals** ha servit per trobar la regla i per comprovar que el fa callar. Els vídeos nous diuen quant costa, no quants n'evitarà.
+- Les espècies de cada vídeo són les que en diu l'autor. Una fotja, una gavina, un martinet, un cames llargues i els tres esplugabous els va afegir Claude mirant els retalls,
+  després de mesurar (`dades/especies_videos.csv`).
+- Si al mateix vídeo un ocell sol també rep el nom equivocat, avisa igualment.
+- Si sempre surten junts en una sola caixa, des del principi, la regla no se n'adona.
+- A les fotos no s'hi fa res, i el mateix error hi pot sortir.
+- Falta el vídeo dels corbs marins, que és de 4K i molt llarg.

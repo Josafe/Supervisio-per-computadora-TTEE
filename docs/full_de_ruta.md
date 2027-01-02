@@ -57,7 +57,10 @@ ja hi és. Netejar el so amb filtres **ja s'ha provat i ho empitjora** ([resulta
 - [ ] Separar en lloc de netejar: un model que reparteix la gravació en quatre o vuit pistes, una per cada cosa que sona. Candidat:
       [Bird MixIT](https://github.com/google-research/sound-separation/tree/master/models/bird_mixit), de Google (Apache 2.0). L'estudi que
       l'acompanya diu que hi guanya. El projecte ja no es manté i demana TensorFlow: cal veure si es pot fer anar.
-- [ ] Repetir la prova amb vent, onades i trànsit gravats de debò, no inventats.
+- [x] Repetir la prova amb vent, onades i trànsit gravats de debò, no inventats ([resultats.md](resultats.md), 63 i 64): netejar el so tampoc no hi ajuda.
+- [ ] Dir «Potser», i no un nom segur, entre el 50 i el 70 %: amb gent xiulant o parlant surten noms que no toquen.
+      Amb 120 gravacions noves no ha passat ([resultats.md](resultats.md), 65): falta que algú n'escolti 30 i digui on hi ha un animal de debò.
+- [x] Fer anar el model del so amb vuit nuclis i no tots: una petició de la prova en viu baixa de 0,64 a 0,18 s ([resultats.md](resultats.md), 65).
 - [ ] Un botó «Què sona?»: gravar 15 segons, sumar tot el que s'hi ha sentit i donar una sola resposta. Serveix per a qui no vol deixar el micròfon obert.
 - [ ] Un so més net **per a les persones**, en tornar a escoltar un cant a Repàs. El model continuaria sentint l'original.
 
@@ -330,7 +333,7 @@ Com es pot mirar cada grup:
 - [x] Mesurar-ho amb gravacions dels ocells que la imatge confon ([resultats.md](resultats.md), 22).
 - [x] Escoltar amb el micròfon del telèfon a la prova en viu, amb vent i soroll (RF-48; [resultats.md](resultats.md), 44). **Falta** provar-ho amb un
       telèfon, a fora.
-- [ ] Repetir la prova del soroll amb vent, onades i trànsit gravats de debò: els d'ara són inventats.
+- [x] Repetir la prova del soroll amb vent, onades i trànsit gravats de debò ([resultats.md](resultats.md), 64).
 - [ ] Mesurar-ho amb vídeos reals d'ocells dubtosos que cantin.
 - [ ] Una detecció de veus millor que la de BirdNET, que no en sent moltes sota un cant fort.
 - [ ] Provar el so amb gravacions llargues de nit d'un micròfon fix, amb vent i sense ningú a prop.

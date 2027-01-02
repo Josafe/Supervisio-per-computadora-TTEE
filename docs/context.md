@@ -67,7 +67,7 @@ Abans de provar una idea, mira si és aquí.
 **So**
 
 - BirdNET+ 3.0.1 encerta 59 de 67 gravacions d'amfibis i ocells de nit (20), i 47 de 57 de gavines, xatracs i gambes (22).
-- Netejar el so abans d'escoltar-lo ho **empitjora**, i la cancel·lació del navegador també. El vent molesta poc; l'aigua i les fulles, molt (44).
+- Netejar el so abans d'escoltar-lo ho **empitjora**, i la cancel·lació del navegador també. El vent molesta poc; la pluja i les onades, molt (44, i 64 amb soroll gravat).
 - El cant ajuda a decidir un ocell dubtós, però només entre les espècies que ja proposa la imatge (22).
 - El filtre de veus no és prou bo per deixar un micròfon fix on passi gent (21).
 
@@ -101,7 +101,7 @@ Abans de provar una idea, mira si és aquí.
 | Molts telèfons alhora | Fins a 24 de simulats, amb els models de veritat (60) | Telèfons i xarxes de veritat |
 | Telèfon | La prova en viu, pel propietari: requadres i zoom al seu Android (RF-46), i la foto (RF-53) | RF-47 a RF-52, RF-54 i RF-56, un iPhone, el camp amb dades mòbils |
 | Comptar quants n'hi ha alhora | 84 fotos i 15 imatges de vídeo, fins a una desena d'ocells (57) | Un estol de veritat al Delta |
-| So | Gravacions fetes a prop, amb soroll inventat | Un telèfon a fora, un micròfon fix |
+| So | Gravacions fetes a prop, barrejades amb soroll inventat i gravat | Un telèfon a fora, un micròfon fix |
 | Càmera connectada | Càmeres simulades | Cap de veritat |
 | Càmera amb zoom | Càmera, vídeo i paisatge simulats | Cap de veritat |
 

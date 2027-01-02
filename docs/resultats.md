@@ -1809,3 +1809,144 @@ Amb el programa de veritat (`python scripts/mesura_junts.py`), fent veure que ca
 - Si sempre surten junts en una sola caixa, des del principi, la regla no se n'adona.
 - A les fotos no s'hi fa res, i el mateix error hi pot sortir.
 - Falta el vídeo dels corbs marins, que és de 4K i molt llarg.
+
+## 63. El soroll de debò: la prova, abans de fer-la (2027-01-02)
+
+Escrit abans de baixar cap gravació i de tenir cap resultat. La prova de la secció 44 es va fer amb vent, fulles i aigua inventats per ordinador. Aquesta
+la repeteix amb sorolls gravats. La llista és a `dades/sorolls.csv`, feta per `scripts/baixa_sorolls.py --llista`, amb l'autor i la llicència de cada un.
+
+| Què s'hi sent | Gravat amb | Gravacions | Minuts | MB | D'on |
+|---|---|---|---|---|---|
+| De tot, sense cap ocell | telèfons | 60 | 10 | 37 | [Warblr](https://archive.org/details/warblrb10k_public), CC BY 4.0 |
+| Vent i vent fort | telèfons | 60 | 3 | 11 | [Wind Noise Dataset](https://zenodo.org/records/6687982), CC BY 4.0 |
+| Pluja | diversos | 25 | 2 | 11 | [ESC-10](https://github.com/karolpiczak/ESC-50), CC0 |
+| Onades | diversos | 25 | 2 | 11 | ESC-10, CC0 i CC BY 3.0 |
+| Riu, camp obert, trànsit i plaça amb gent | un micròfon bo | 4 | 20 | 76 | [DEMAND](https://zenodo.org/records/1227121), CC BY 4.0 |
+| **Total** | | **174** | **37** | **146** | |
+
+**Com es mesurarà.** Cada soroll es barreja amb els cants de les seccions 20 i 22, igual de fort que la gravació, 10 dB més i, el vent, també 20 dB més. Tres preguntes:
+
+1. **Quants animals se senten encara**, i si els sorolls inventats enganyaven.
+2. **Si netejar el so hi ajuda**: sense tocar, sense greus, traient el soroll de fons i, nou, aprenent com és el soroll dels segons d'abans.
+3. **Si el soroll sol fa sortir noms**, amb la regla que ara té l'aplicació. Aquesta regla es va triar amb una de cada tres gravacions: aquí es mira amb les altres.
+
+**Quan es donarà per bo** (proposta, decidida abans de veure cap resultat):
+
+- **Una neteja** es posa a l'aplicació si, sumant tots els sorolls, se senten un 10 % més d'animals que sense tocar, no surten més noms equivocats, i sense soroll
+  no se'n perden més de 2 de cada 100.
+- **La regla** es queda com està si amb el soroll sol surten, com a molt, 3 noms en els 37 minuts. Cada nom es mirarà a l'espectrograma: podria ser un ocell que ningú no va sentir.
+
+**Què no podrà dir aquesta prova:**
+
+- Barrejar dos sons no és el mateix que gravar-los junts: falten la distància, els ecos i el soroll que el telèfon es treu tot sol.
+- Les gravacions de vent només arriben als 8.000 Hz, i no diuen res del que hi ha més amunt.
+- De canyissar, de barques i de vent al Delta no n'hi ha: això s'ha de gravar allà.
+- No se sap si BirdNET+ es va entrenar amb alguna d'aquestes gravacions. Si és així, el resultat serà una mica massa bo.
+
+## 64. El soroll de debò: què ha sortit (2027-01-02)
+
+**Netejar el so tampoc no ajuda amb soroll gravat, ni aprenent abans com és el soroll.** El vent, la pluja i les onades no fan sortir cap nom. Les gravacions de telèfon
+amb gent parlant i xiulant, sí: la regla de l'aplicació diu massa segurs alguns noms que no ho són.
+
+**Quants animals se senten encara** (`python scripts/mesura_sorolls_reals.py`), dels 109 trossos de 3 segons de la secció 44:
+
+| Soroll | Igual de fort | +10 dB | +20 dB | El que s'hi assemblava, inventat |
+|---|---|---|---|---|
+| Vent | 103 | 95 | 71 | +10 dB: 101. +20 dB: 86 |
+| Vent fort | 102 | 98 | 85 | |
+| Camp obert | 98 | 78 | | |
+| Plaça amb gent | 87 | 54 | | |
+| Trànsit | 82 | 49 | | fulles i trànsit: 61 i 19 |
+| Riu | 77 | 41 | | aigua: 52 i 23 |
+| Telèfons, de tot | 71 | 46 | | |
+| Onades | 54 | 17 | | aigua: 52 i 23 |
+| Pluja | 48 | 16 | | aigua: 52 i 23 |
+
+Els sorolls inventats no enganyaven gaire: la pluja i les onades són les que tapen més, com l'aigua inventada, i el vent, poc. El trànsit de debò tapa menys que l'inventat.
+
+**Netejar el so**, sumant-ho tot (20 barreges de 109 trossos):
+
+| | Se senten | Respecte de no tocar-lo | Sense soroll, de 109 |
+|---|---|---|---|
+| Sense tocar | 1.372 | | 109 |
+| Sense greus (200 Hz) | 1.339 | −2 % | 107 |
+| Traient el soroll de fons | 1.192 | −13 % | 99 |
+| Aprenent el soroll dels 2 segons d'abans (sense el vent, que és massa curt) | 739 de 818 | −10 % | |
+
+Es demanava un 10 % més, i cap no hi arriba: **el so es queda sense tocar**. L'última és el millor cas possible, perquè als segons d'abans no hi havia l'animal.
+
+**La regla de l'aplicació** (`--regla`), amb les 82 gravacions de 15 segons que no van servir per triar-la. En diu bé 73 sense soroll, 67 amb vent fort (+15 dB), 65 amb trànsit, 63
+amb el riu i amb els telèfons, 51 amb onades i 41 amb pluja. Amb gravacions noves, doncs, aguanta com a la secció 44.
+
+**El soroll sol** (`--sol`). Es demanaven 3 noms com a molt en els 37 minuts, i n'han sortit 109. **No passa**, però gairebé tots venen d'un error en triar:
+
+- **Vent, pluja i onades: cap nom** en 110 gravacions (7 minuts).
+- **Camp, plaça, trànsit i riu: 94 noms.** Ningú no deia que no hi hagués ocells, i n'hi ha: a l'espectrograma del camp s'hi veuen cants a gairebé tots els trossos, i els noms de
+  la plaça i el trànsit són d'ocells de ciutat (pardal, falciot, oreneta cuablanca). No serveixen per comptar errors.
+- **Telèfons «sense cap ocell»: 15 noms en 12 de les 60 gravacions.** Dotze es diuen com a segurs (50 % o més). Als dibuixos hi ha veus, xiulets i cops, i alguns ocells que
+  potser ningú no va sentir:
+
+| Seguretat | Noms |
+|---|---|
+| 70 % o més | tórtora turca 92 %, gaig 88 %, pit-roig 84 %, pica-soques blau 84 % |
+| De 50 a 70 % | rascló 67 %, cotoliu 65 %, tudó 63 %, bruel 62 %, trencapinyes 60 %, calàbria grossa 60 %, gamarús 57 %, blauet 52 % |
+| «Potser» | pardal 48 %, gralla 40 %, corb 40 % |
+
+Els quatre de dalt són ocells de jardí corrents a la Gran Bretanya, on es van gravar. Entre els del mig n'hi ha d'estranys, com la calàbria grossa: el dibuix hi ensenya uns
+bufs amb una nota llarga, potser algú imitant un mussol. Claude ho ha mirat en dibuix i no ho pot sentir: quins són de debò no se sap.
+
+**Què se'n podria fer.** Que l'aplicació digui «Potser» també entre el 50 i el 70 %. No es perdria cap animal, només canviaria com es diu. Dels que ara diu bé com a segurs hi passaria
+el 13 % sense soroll, l'11 % amb vent fort, el 14 % amb els telèfons, el 20 % amb trànsit, el 22 % amb onades i el 31 % amb pluja. El 70 % s'ha triat mirant aquestes gravacions: abans de canviar-ho
+s'ha de comprovar amb unes altres de telèfon sense ocells, que n'hi ha 1.895 més.
+
+**De passada: el model va més de pressa amb menys nuclis.** Una petició de la prova en viu (5 segons de so) triga 0,86 s amb tots els nuclis i 0,18 s amb vuit, amb un joc obert a
+l'ordinador. Amb l'ordinador desocupat, a la secció 65.
+
+### Límits
+
+- Els de la secció 63: barrejar no és gravar junts, el vent només arriba als 8.000 Hz i del Delta no n'hi ha cap.
+- «Sense cap ocell» ho van dir voluntaris, i es poden equivocar.
+- Els noms «de més» quan es barregen cants i soroll no es poden jutjar: al soroll hi pot haver un ocell de debò.
+
+## 65. Dir «Potser» entre el 50 i el 70 %: la comprovació (2027-01-02)
+
+Escrit abans de baixar les gravacions noves: 120 més de telèfon marcades «sense cap ocell», de la mateixa font que les 60 de la secció 64 i triades a l'atzar entre les que quedaven
+(`dades/sorolls.csv`, «telèfons, per comprovar»: 20 minuts, CC BY 4.0).
+
+**Es posarà a l'aplicació si**, amb aquestes 120:
+
+- els noms que es diuen com a segurs baixen a la meitat o menys, i
+- en queden, com a molt, 4 en els 20 minuts (un cada cinc).
+
+Els noms es miraran un per un a l'espectrograma. Els que semblin d'un ocell de debò s'apuntaran, però **compten igual**: Claude no els pot sentir.
+
+### Què ha sortit
+
+`python scripts/mesura_sorolls_reals.py --sol --tipus "telèfons, per comprovar"`: 28 noms en 23 de les 120 gravacions.
+
+| | Ara (50 %) | Amb «Potser» fins al 70 % | Es demanava |
+|---|---|---|---|
+| Noms que es diuen com a segurs | 22 | 10 | 11 o menys |
+| El mateix, en 20 minuts | 22 | 10 | 4 o menys |
+
+**No passa**, i l'aplicació es queda com estava. Baixen a menys de la meitat, però en queden massa.
+
+Els deu de 70 % o més: tudó 94 %, gaig 88 %, mallerenga blava 87 %, tudó 80 %, gavià argentat de potes roses 80 %, graula 77 %, gat 75 %, ànec collverd 74 %, pardal de bardissa 73 % i
+òliba 70 %. Al dibuix, els dos tudons, la mallerenga, el gavià, la graula i el pardal de bardissa fan pinta de ser-hi de debò. Si és així, l'error no és del model sinó de l'etiqueta
+«sense cap ocell», i **aquest material no serveix per comptar noms inventats**. Mirant dibuixos no es pot decidir: ho ha d'escoltar algú.
+
+**El que falta.** Una pàgina amb els 30 trossos de telèfon que tenen algun nom dit com a segur (34 noms, de les dues tandes) per escoltar-los sense veure què en va dir el model. Decidit
+abans de tenir cap resposta, el «Potser» es posarà si:
+
+- dels noms de 70 % o més, com a mínim 8 de cada 10 són en un tros on se sent un animal de debò, i
+- dels que queden entre 50 i 70 %, en són menys de 6 de cada 10.
+
+Els «no ho sé» no compten. Qui escolta diu si hi ha un animal, no de quina espècie és.
+
+**El model del so, amb vuit nuclis.** Amb l'ordinador desocupat, una petició de la prova en viu (3 trossos) baixa de 0,64 a 0,18 s, i 16 trossos d'una gravació llarga, d'1,17 a 0,59 s.
+Les respostes són les mateixes (diferència màxima: 0,0000007). Ja és a `fauna/so.py`. Aquest ordinador té 24 nuclis, i amb un altre processador pot ser diferent.
+
+### Límits
+
+- El 70 % es va triar amb les 60 gravacions de la secció 64. Les 120 d'aquesta són noves, i les 30 de la pàgina barregen les dues tandes.
+- Són jardins de la Gran Bretanya, no el Delta.

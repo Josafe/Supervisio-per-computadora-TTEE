@@ -4,6 +4,7 @@ El so es mira a trossos de 3 segons, sense carregar-lo mai sencer: una nit de gr
 """
 import csv
 import io
+import os
 import wave
 from pathlib import Path
 
@@ -22,6 +23,7 @@ LOT = 16
 MINIM = 0.25  # per sota, no s'apunta
 PERSONA = "Homo sapiens"
 VEU = 0.02  # tan baix perquè un cant fort amaga la veu (docs/resultats.md, 21)
+NUCLIS = 8  # amb tots els de l'ordinador va més a poc a poc (docs/resultats.md, 65)
 UN_ALTRE = 0.2  # com de possible és que el que canta no sigui el que es veu (docs/resultats.md, 21)
 
 
@@ -125,7 +127,9 @@ class Oient:
         """noms: les espècies que interessen. Les que el model no coneix no se sentiran mai."""
         import onnxruntime  # triga a carregar: només quan cal
 
-        self.sessio = onnxruntime.InferenceSession(MODEL / "model.onnx", providers=["CPUExecutionProvider"])
+        opcions = onnxruntime.SessionOptions()
+        opcions.intra_op_num_threads = min(NUCLIS, os.cpu_count() or 1)
+        self.sessio = onnxruntime.InferenceSession(MODEL / "model.onnx", opcions, providers=["CPUExecutionProvider"])
         with (MODEL / "noms.csv").open(encoding="utf-8-sig", newline="") as fitxer:
             columna = {fila["scientific_name"]: i for i, fila in enumerate(csv.DictReader(fitxer))}
         self.noms = [nom for nom in noms if nom in columna and nom != PERSONA]

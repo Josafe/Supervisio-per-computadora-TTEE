@@ -2,7 +2,7 @@
 
 De cada gravació de dades/cants.csv i dades/cants_ocells.csv es queda el tros de 3 segons on l'animal se sent més clar, si hi arriba al 50 %.
 Hi barreja sorolls inventats, igual de forts que la gravació o molt més, i el passa pel model sense tocar i amb cada neteja.
-Els sorolls són inventats: no n'hi ha de gravats amb llicència lliure en aquest ordinador.
+Els sorolls són inventats. Amb sorolls gravats: scripts/mesura_sorolls_reals.py.
 
 Amb --regla mira quan s'ha de dir un nom: amb un sol tros prou clar, o amb dos de menys clars. Fa servir els 15 segons del voltant.
 
@@ -57,14 +57,24 @@ def passa_alts(tall):
     return neteja
 
 
-def porta(x, finestra=1024, salt=256, minim=0.1):
-    """Baixa cada freqüència fins que només queda el que surt del soroll de sempre d'aquella freqüència."""
+def porta(x, finestra=1024, salt=256, minim=0.1, abans=None):
+    """Baixa cada freqüència fins que només queda el que surt del soroll de sempre d'aquella freqüència.
+
+    abans: el so de just abans, sense l'animal. Si hi és, el soroll de sempre s'aprèn d'allà.
+    """
     han = np.hanning(finestra + 1)[:-1]
-    ple = np.pad(x, finestra)
-    inicis = np.arange(0, len(ple) - finestra, salt)
-    espectre = np.fft.rfft(ple[inicis[:, None] + np.arange(finestra)] * han)
+
+    def quadres(so):
+        ple = np.pad(so, finestra)
+        inicis = np.arange(0, len(ple) - finestra, salt)
+        return ple, inicis, np.fft.rfft(ple[inicis[:, None] + np.arange(finestra)] * han)
+
+    ple, inicis, espectre = quadres(x)
     potencia = np.abs(espectre) ** 2
-    soroll = np.percentile(potencia[4:-4], 30, axis=0) / 0.357  # el percentil 30 d'un soroll és 0,357 cops la seva mitjana
+    if abans is None:
+        soroll = np.percentile(potencia[4:-4], 30, axis=0) / 0.357  # el percentil 30 d'un soroll és 0,357 cops la seva mitjana
+    else:
+        soroll = (np.abs(quadres(abans)[2][4:-4]) ** 2).mean(0)
     guany = np.maximum(1 - 1.5 * soroll / (potencia + 1e-20), minim)
     guany = (np.pad(guany, ((1, 1), (0, 0)), "edge")[:-2] + guany + np.pad(guany, ((1, 1), (0, 0)), "edge")[2:]) / 3
     fora, pes = np.zeros(len(ple)), np.zeros(len(ple))
